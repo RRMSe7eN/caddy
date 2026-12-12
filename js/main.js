@@ -9,18 +9,44 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.tab===ui.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   const act=document.activeElement,fid=act&&(act.tagName==="INPUT"||act.tagName==="TEXTAREA")&&view.contains(act)?act.id:null;
   const sel=fid&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
-  view.innerHTML={baan:viewBaan,slag:viewSlag,plan:viewPlan,ronde:viewRonde,tas:viewTas}[ui.tab]();
+  if(ui.tab==="plan")ui.tab="slag"; // het tabblad Plan is opgegaan in Baan en Slag
+  view.innerHTML=({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }
 function seg(name,opts,cur){return`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" data-set="${name}" data-val="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join("")}</div>`;}
 
+// Naar een volgende hole (of ronde afronden): heeft de huidige hole nog geen score, vraag die dan eerst
+function goToHole(to){
+  const cur=round.holes[Math.min(ui.hole,round.holes.length-1)];
+  if(cur&&cur.score==null&&ui.tab!=="ronde"){
+    const sug=scoreSuggestion(ui.hole);
+    ui.sheet={from:ui.hole,to,score:sug?sug.score:null,putts:sug?2:null,fw:cur.fw||null,hint:sug?sug.hint:null};
+    render();return;
+  }
+  ui.sheet=null;
+  if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);return;}
+  setHole(to);render();window.scrollTo(0,0);
+}
+function saveSheet(){
+  const s=ui.sheet;if(!s||s.score==null)return;
+  const h=round.holes[s.from];if(!h)return;
+  h.score=s.score;h.putts=s.putts;if(h.par>3)h.fw=s.fw;
+  persist();
+  const to=s.to;ui.sheet=null;
+  if(to==null){ui.tab="ronde";render();window.scrollTo(0,0);return;}
+  setHole(to);render();window.scrollTo(0,0);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.sheet){ui.sheet=null;render();}});
 // Als je stilstaat stuurt de iPhone weinig nieuwe posities; daarom elke 4 s even controleren
 setInterval(()=>{if(ui.shot&&live.pos&&!live.prompt){shotWatch();if(live.prompt)render();else softRender();}},4000);
 /* ================= Interactie ================= */
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;ui.tab=b.dataset.tab;ui.armed=null;ui.picking=null;ui.pickQ="";ui.swapMsg=null;persist();render();window.scrollTo(0,0);});
 view.addEventListener("click",e=>{
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
+  if(e.target.classList.contains("sheet-bg")){ui.sheet=null;render();return;}
   const t=e.target.closest("button");if(!t||t.disabled)return;
+  if(t.dataset.sheet&&ui.sheet){const k=t.dataset.sheet,v=t.dataset.val;ui.sheet[k]=k==="fw"?(ui.sheet.fw===v?null:v):+v;
+    if(k==="score"&&ui.sheet.putts==null)ui.sheet.putts=2;render();return;}
   if(t.dataset.loop!=null){ui.loopSel=[t.dataset.loop];persist();render();return;}
   if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c){ui.chooser=false;loadCourse(c);}return;}
   if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
@@ -63,7 +89,11 @@ view.addEventListener("click",e=>{
   if(a==="startLoops"&&selectedHoles().length){startRound();render();window.scrollTo(0,0);}
   if(a==="chooserNo"){ui.confirmCourse=false;render();}
   if(a==="chooserBack"){ui.chooser=false;render();}
-  if(a==="takeSuggest"&&live.suggest!=null){setHole(live.suggest);render();}
+  if(a==="takeSuggest"&&live.suggest!=null){goToHole(live.suggest);}
+  if(a==="finishRound"){goToHole(null);}
+  if(a==="sheetSave"){saveSheet();}
+  if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
+  if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="clearTap"){live.tap=null;render();}
   if(a==="shotStart")startShot();
   if(a==="shotGood")recordShot("good");
@@ -84,9 +114,8 @@ view.addEventListener("click",e=>{
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}
   if(a==="resetGreen"){setGreenFix(curHole(),null);render();}
-  if(a==="toSlag"){ui.tab="slag";ui.auto=true;persist();render();window.scrollTo(0,0);}
-  if(a==="manual"){ui.auto=false;if(gpsInfo())ui.dist=r(gpsInfo().center);persist();render();}
-  if(a==="autoOn"){ui.auto=true;persist();render();}
+  if(a==="toSlag"){copyFromBaan();ui.tab="slag";persist();render();window.scrollTo(0,0);}
+  if(a==="copyBaan"){copyFromBaan();persist();render();}
   if(a==="addClub"){openPicker("new");}
   if(a==="addClubOut"){openPicker("new-out");}
   if(a==="pickCancel"){ui.picking=null;ui.pickQ="";render();}
@@ -98,7 +127,7 @@ view.addEventListener("click",e=>{
   if(a==="resetBagNo"){ui.confirmReset=false;render();}
   if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je begint opnieuw met de voorbeeldtas.";persist();render();window.scrollTo(0,0);}
   if(a==="prevHole"){setHole(ui.hole-1);render();}
-  if(a==="nextHole"){setHole(ui.hole+1);render();window.scrollTo(0,0);}
+  if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="newRound"){ui.confirmNew=true;render();}
   if(a==="newRoundNo"){ui.confirmNew=false;render();}
   if(a==="newRoundYes"){round=course&&course.holes.length?newRound(course.holes.length,course.name,course.holes.map(h=>h.par)):newRound(18,round.course);ui.confirmNew=false;setHole(0);render();}

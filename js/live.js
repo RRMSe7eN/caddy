@@ -64,6 +64,7 @@ const greenCenter=h=>h.gfix?h.gfix:h.green?centroid(h.green):h.line[h.line.lengt
 function setHole(i){
   const n=course&&course.holes.length?course.holes.length:round.holes.length;
   ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;
+  ui.lie="fairway";ui.pin="mid"; // nieuwe hole: ligging en vlag opnieuw instellen
   const h=curHole();if(h){ui.planLen=r(h.len);ui.planPar=Math.min(5,Math.max(3,h.par));}
   persist();ensureElev();
 }
@@ -83,5 +84,6 @@ function checkTee(){
   let s=cand.find(i=>i>ui.hole);if(s==null)s=cand.length?cand[0]:null;
   live.suggest=s;
 }
-const autoOn=()=>{const g=gpsInfo();return ui.auto&&g&&!g.far?g:null;};
+// Slag is altijd "zelf rekenen": de live GPS-berekening staat in het advies op Baan (advice.js → quickAdvice)
+const autoOn=()=>null;
 

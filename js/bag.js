@@ -43,6 +43,13 @@ function shotWatch(){
   const recent=live.track.filter(x=>now-x.t<15000);
   if(recent.length>=3&&now-recent[0].t>=9000&&recent.every(x=>dist(x.p,p)<6)){live.prompt=true;live.askedAt=p;}
 }
+// Voorstel voor de score: gemeten slagen van vandaag op deze hole + 2 putts
+function scoreSuggestion(holeIdx){
+  const today=new Date().toISOString().slice(0,10);
+  const n=(bag.shots||[]).filter(s=>s.hole===holeIdx&&s.date===today).length;
+  if(!n)return null;
+  return{score:n+2,hint:`Je hebt ${n} slag${n>1?"en":""} gemeten op deze hole. Met 2 putts is dat ${n+2}; pas aan als het anders was.`};
+}
 function clubStats(c){
   const all=(bag.shots||[]).filter(s=>s.club===c.id&&sameName(s.name,c.name));
   const good=all.filter(s=>s.q==="good").slice(-10);
@@ -70,6 +77,7 @@ function recordShot(q){
       if(c.total!==old)msg+=` ${c.name} bijgewerkt: totaal ${old} → ${c.total} m (gemiddelde van ${st.good} goede slagen).`;}
     else if(c)msg+=` Nog ${3-st.good} goede slag${3-st.good>1?"en":""} met deze club, dan past de app je afstand aan.`;
   }
+  ui.lie="fairway"; // nieuwe plek: ligging opnieuw kiezen als die anders is
   ui.lastShot={msg};ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];persist();render();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */

@@ -1,5 +1,5 @@
 /* Mijn Caddy - views.js
-   Schermen: Baan, Slag, Plan, Ronde en Tas (HTML-opbouw). */
+   Schermen: Baan (met score-overlay), Slag (zelf rekenen), Ronde en Tas (HTML-opbouw). */
 "use strict";
 /* ---------- Baan ---------- */
 function viewBaan(){
@@ -22,7 +22,7 @@ function viewBaan(){
   <section class="card">
     <div class="holebar"><button type="button" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
       <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><b>${h.lap===2?(course.startPos||1)+ui.hole:esc(h.no)}</b><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(h.len)} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
-      <button type="button" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button></div>
+      ${ui.hole>=n-1?`<button type="button" data-act="finishRound" aria-label="Ronde afronden" title="Ronde afronden">✓</button>`:`<button type="button" data-act="nextHole" aria-label="Volgende hole">›</button>`}</div>
     ${sug}
     ${yard}
     ${el!=null?`<div class="small" style="text-align:center">Green ligt ${Math.abs(el)<1?"op gelijke hoogte":`${Math.abs(r(el))} m ${el>0?"hoger":"lager"}`} dan jij</div>`:""}
@@ -41,9 +41,36 @@ function viewBaan(){
       <button type="button" class="pill" data-act="flipHole">⇅ Tee/green omdraaien${course.flips&&course.flips[h.loop+"|"+h.no]?" (aangepast)":""}</button>
     </div>
     ${live.tap?`<button class="btn ghost" type="button" data-act="clearTap">Meetpunt wissen</button>`:""}
-    <button class="btn wide" type="button" data-act="toSlag">Welke club? →</button>
+    <button class="btn ghost wide" type="button" data-act="toSlag">Zelf narekenen in Slag →</button>
   </section>
   ${wxCard()}`;
+}
+/* ---------- Score invullen bij naar de volgende hole gaan ---------- */
+const SCORE_NAMES={"-3":"Albatros","-2":"Eagle","-1":"Birdie","0":"Par","1":"Bogey","2":"Dubbel","3":"Triple"};
+function scoreSheet(){
+  const s=ui.sheet;if(!s)return"";
+  const h=round.holes[s.from];if(!h)return"";
+  const ch=course&&course.holes[s.from];
+  const label=ch?(ch.lap===2?(course.startPos||1)+s.from:ch.no):s.from+1;
+  const vals=[];for(let v=Math.max(1,h.par-2);v<=h.par+4;v++)vals.push(v);
+  if(s.score!=null&&!vals.includes(s.score))vals.push(s.score);
+  // Stand van de ronde als deze score erbij komt
+  let tot=0,par=0,cnt=0;round.holes.forEach((x,i)=>{const sc=i===s.from?s.score:x.score;if(sc!=null){tot+=sc;par+=x.par;cnt++;}});
+  const vs=tot-par,stand=cnt?`${vs===0?"Even par":(vs>0?"+":"−")+Math.abs(vs)} na ${cnt} hole${cnt>1?"s":""}`:"";
+  const nextLbl=s.to==null?"Opslaan · ronde afronden":`Opslaan · naar hole ${esc(course&&course.holes[s.to]?(course.holes[s.to].lap===2?(course.startPos||1)+s.to:course.holes[s.to].no):s.to+1)}`;
+  return`<div class="sheet-bg" data-act="sheetClose"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="Score hole ${esc(label)}">
+    <div class="sheet-head"><div><span class="label">Hole ${esc(label)} · par ${h.par}</span><h2>Hoe ging het?</h2></div><button type="button" class="sheet-x" data-act="sheetClose" aria-label="Sluiten">✕</button></div>
+    ${s.hint?`<div class="small">${esc(s.hint)}</div>`:""}
+    <div class="label">Slagen</div>
+    <div class="scoregrid">${vals.sort((a,b)=>a-b).map(v=>{const d=v-h.par;return`<button type="button" data-sheet="score" data-val="${v}" aria-pressed="${s.score===v}" class="${d<0?"under":d>0?"over":"even"}"><b>${v}</b><span>${SCORE_NAMES[d]||("+"+d)}</span></button>`;}).join("")}</div>
+    <div class="label">Putts</div>
+    <div class="seg">${[0,1,2,3,4].map(v=>`<button type="button" data-sheet="putts" data-val="${v}" aria-pressed="${s.putts===v}">${v}</button>`).join("")}</div>
+    ${h.par>3?`<div class="label">Afslag</div><div class="seg">${[["left","← Links"],["hit","Fairway"],["right","Rechts →"]].map(([v,t])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${t}</button>`).join("")}</div>`:""}
+    ${stand?`<div class="small" style="text-align:center">${s.score!=null?"Stand: ":""}${stand}</div>`:""}
+    <button class="btn wide" type="button" data-act="sheetSave" ${s.score==null?"disabled":""}>${nextLbl}</button>
+    <button class="btn ghost wide" type="button" data-act="sheetSkip">${s.to==null?"Nog niet afronden":"Later invullen"}</button>
+  </div>`;
 }
 function courseSwitch(){
   if(ui.confirmCourse)return`<div class="confirm" style="width:100%"><span>Je ronde heeft scores. Ronde stoppen en ${ui.confirmCourse==="loops"?"andere lussen":"een andere baan"} kiezen?</span><button class="btn warn" type="button" data-act="chooserYes">Ja</button><button class="btn ghost" type="button" data-act="chooserNo">Nee</button></div>`;
@@ -135,24 +162,23 @@ function shotCard(){
     <div class="small">${gpsOk?"Tik vlak voor je slag. Daarna meet de app hoe ver je bal kwam.":"Zet GPS aan om je slagen te meten."}${ui.shotMsg?" "+esc(ui.shotMsg):""}</div>
   </div>`;
 }
-/* ---------- Slag ---------- */
+/* ---------- Slag: zelf rekenen ----------
+   Voor als je geen GPS of holedata hebt, of een situatie wilt narekenen. Alles stel je hier zelf in;
+   met "Neem over van Baan" krijg je de afstand, wind, temperatuur en hoogte van de huidige hole. */
 function viewSlag(){
-  const g=autoOn();
-  const lieF=LIES[ui.lie].f;
-  let flag,center;
-  if(g){center=g.center;flag=ui.pin==="front"?Math.min(g.center,g.front+5):ui.pin==="back"?Math.max(g.center,g.back-5):g.center;}
-  else{flag=ui.dist;center=flag+{front:6,mid:0,back:-6}[ui.pin];}
+  const lieF=LIES[ui.lie]?LIES[ui.lie].f:1;
+  const flag=ui.dist,center=flag+{front:6,mid:0,back:-6}[ui.pin||"mid"];
   const pc=playsLike(center),pf=playsLike(flag);
   const pick=pickClub(pc.plays,lieF),pickF=pickClub(pf.plays,lieF);
   const w=windVec();
+  const h=course&&course.picked?curHole():null;
   let res="";
   if(!pick)res=`<section class="card result"><div>Voeg eerst clubs met afstanden toe in de tas.</div></section>`;
   else{
     const tips=[];
-    if(pick.short)tips.push(`Buiten bereik met één slag. Kijk bij <b>Plan</b> welke club je op je favoriete ${bag.fav} m laat liggen.`);
+    if(pick.short)tips.push(`Buiten bereik met één slag. Leg op zodat je je favoriete afstand van ${bag.fav} m overhoudt.`);
     if(Math.abs(pc.drift)>=2)tips.push(`De wind duwt je bal ~${r(Math.abs(pc.drift))} m naar ${pc.drift>0?"rechts":"links"}: mik zoveel ${pc.drift>0?"links":"rechts"} van je doel.`);
     if(w.head>15)tips.push("Tegenwind: neem liever een club extra en zwaai rustig. Hard slaan geeft meer spin en de bal klimt.");
-    if(live.wx&&g&&live.wx.gust-live.wx.spd>15)tips.push(`Vlagerige wind (stoten tot ${r(live.wx.gust)} km/u): wacht een rustig moment af en houd de bal laag.`);
     if(ui.pin==="front")tips.push("Vlag voor op de green: te kort is vaak de grootste straf. Speel naar het midden.");
     if(ui.pin==="back")tips.push("Vlag achter: lang gaan is zelden goed. Midden green laat een makkelijke putt over.");
     if(ui.lie==="bunker")tips.push("Fairwaybunker: sta stevig, bal iets naar achteren en raak eerst de bal.");
@@ -171,42 +197,31 @@ function viewSlag(){
       ${ui.pin!=="mid"?`<div class="flagline"><i></i><div>Mik op het midden van de green: ${r(center)} m.</div></div>`:""}
       ${flagTxt}
       <div class="breakdown">
-        <span>Doel (${ui.pin==="mid"?(g?"midden green":"vlag"):"midden green"})</span><span>${r(center)} m</span>
+        <span>Doel (${ui.pin==="mid"?"vlag":"midden green"})</span><span>${r(center)} m</span>
         <span>Wind · ${windName(w)}${w.kmh>=3?" "+r(w.kmh)+" km/u":""}</span><span>${sgn(pc.wind)} m</span>
         <span>Hoogteverschil</span><span>${sgn(pc.elev)} m</span>
         <span>Temperatuur ${r(getTemp())}°C</span><span>${sgn(pc.temp)} m</span>
-        <span>Ligging · ${LIES[ui.lie].n}</span><span>${lieF<1?"−"+r((1-lieF)*100)+"% carry":"normaal"}</span>
+        <span>Ligging · ${LIES[ui.lie]?LIES[ui.lie].n:"Fairway"}</span><span>${lieF<1?"−"+r((1-lieF)*100)+"% carry":"normaal"}</span>
       </div>
     </section>
     <section class="card"><h2>Caddy zegt</h2><ul class="tips">${tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul></section>`;
   }
-  const hasLive=!!(gpsInfo()&&!gpsInfo().far);
-  const top=g?`<section class="card">
-      <div class="row" style="justify-content:space-between"><span class="live">LIVE · HOLE ${esc(holeName(curHole()).toUpperCase())}</span><button class="pill" type="button" data-act="manual">Handmatig</button></div>
-      <div class="yard"><div><span class="label">Voor</span><b>${r(g.front)}</b></div><div class="c"><span class="label">Midden</span><b>${r(g.center)}</b></div><div><span class="label">Achter</span><b>${r(g.back)}</b></div></div>
-      <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin)}</div>
-    </section>`
-    :`<section class="card">
-      ${hasLive?`<button class="btn ghost" type="button" data-act="autoOn">Gebruik GPS en live weer</button>`:""}
+  const top=`<section class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start"><div style="min-width:0"><h2>Zelf rekenen</h2>
+        <div class="small">Voor als je geen GPS of baangegevens hebt, of een slag wilt narekenen. Op de baan staat het advies al op <b>Baan</b>.</div></div></div>
+      ${h?`<button class="btn ghost" type="button" data-act="copyBaan">Neem over van Baan (hole ${esc(holeName(h))})</button>`:""}
+      ${ui.slagNote?`<div class="flagline soft"><i></i><div>${esc(ui.slagNote)}</div></div>`:""}
       <div class="label">Afstand tot de vlag (m)</div>
       <div class="stepper">
         <button type="button" data-step="-10">−10</button><button type="button" data-step="-1">−1</button>
         <input id="dist" class="num" type="text" inputmode="numeric" pattern="[0-9]*" value="${ui.dist}" aria-label="Afstand tot vlag in meters">
         <button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button>
       </div>
-      <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin)}</div>
+      <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>
     </section>`;
   const arrows=[[-1,1,"↖"],[0,1,"↑"],[1,1,"↗"],[-1,0,"←"],[0,0,""],[1,0,"→"],[-1,-1,"↙"],[0,-1,"↓"],[1,-1,"↘"]];
   const lie=`<div class="field"><span class="label">Ligging</span>${seg("lie",Object.entries(LIES).map(([k,v])=>[k,v.n.replace("Lichte ","L. ").replace("Zware ","Z. ")]),ui.lie)}</div>`;
-  const cond=g?`<section class="card"><h2>Omstandigheden</h2>${lie}
-      <div class="breakdown">
-        <span>Wind (Open-Meteo)</span><span>${live.wx?`${r(live.wx.spd)} km/u uit ${COMPASS[Math.round(live.wx.dir/45)%8]}`:"laden…"}</span>
-        <span>Ten opzichte van je slag</span><span>${live.wx?windName(w):"–"}</span>
-        <span>Temperatuur</span><span>${live.wx?r(live.wx.temp)+"°C":"laden…"}</span>
-        <span>Hoogte green t.o.v. jou</span><span>${live.elevMe!=null&&live.elevGreen[ui.hole]!=null?sgn(getElev())+" m":"laden…"}</span>
-      </div>
-      <div class="small">Wind- en hoogtegegevens zijn een schatting: wind op 10 m hoogte, hoogte uit een terreinmodel van ±30 m nauwkeurig.</div></section>`
-    :`<section class="card"><h2>Omstandigheden</h2>${lie}
+  const cond=`<section class="card"><h2>Omstandigheden</h2>${lie}
     <div class="field"><span class="label">Wind · pijl = richting waarin de wind waait, boven = naar de vlag</span>
       <div class="wind">
         <div class="compass" role="group" aria-label="Windrichting">${arrows.map(([x,y,a])=>`<button type="button" data-wind="${x},${y}" aria-pressed="${ui.wdx===x&&ui.wdy===y}" ${a?`aria-label="Wind ${a}"`:""} class="${a?"":"c"}">${a||"geen"}</button>`).join("")}</div>
@@ -218,57 +233,21 @@ function viewSlag(){
       <label class="field"><span class="label">Temperatuur (°C)</span><input id="temp" type="text" inputmode="numeric" value="${ui.temp}"></label>
     </div>
     <div class="small">Green hoger dan jij: positief getal. Lager: negatief (bijv. −5).</div></section>`;
-  // Lopende slag of vraag "ligt je bal hier?" ook op dit tabblad tonen
-  const sc=ui.shot||live.prompt?`<section class="card">${shotCard()}</section>`:"";
-  return sc+top+res+cond;
-}
-
-/* ---------- Plan ---------- */
-function viewPlan(){
-  const list=playable();
-  if(!list.length)return`<section class="card">Voeg eerst clubs toe in de tas.</section>`;
-  const longest=list[list.length-1];
-  const tot=c=>+c.total||+c.carry;
-  const L=+ui.planLen||0,fav=+bag.fav||90;
-  const nonDriver=list.length>1?list.slice(0,-1):list;
-  const steps=[];let left=L;
-  if(tot(longest)>=L-10){const t=pickClub(L,1).club;steps.push({c:t,d:L,note:"Green bereikbaar vanaf de tee"});left=0;}
-  else{steps.push({c:longest,d:tot(longest)});left=L-tot(longest);}
-  const maxSecond=Math.max(...nonDriver.map(tot));
-  while(left>0&&steps.length<5){
-    if(left<=nonDriver[nonDriver.length-1].carry+2){steps.push({c:pickClub(left,1).club,d:left,note:"Naar de green"});left=0;}
-    else{const want=left-fav;const opts=nonDriver.filter(c=>tot(c)<=want+5);
-      const c=opts.length?opts[opts.length-1]:nonDriver[nonDriver.length-1];const d=Math.min(tot(c),left);
-      steps.push({c,d,note:opts.length&&want<=maxSecond?`Laat ${r(left-d)} m over (favoriet: ${fav} m)`:"Zo ver mogelijk"});left-=d;}
-  }
-  const regs=ui.planPar-2;
-  const planHtml=steps.map((s,i)=>`<div class="breakdown" style="grid-template-columns:28px 1fr auto"><span class="num" style="font-size:22px;font-weight:700;text-align:left">${i+1}</span><span><b>${esc(s.c.name)}</b>${s.note?`<br><span class="small">${s.note}</span>`:""}</span><span>${r(s.d)} m</span></div>`).join("");
-  const verdict=steps.length<regs?`<b>${steps.length} slag${steps.length>1?"en":""} naar de green</b>, onder regulatie (${regs}). Kans op birdie.`:steps.length===regs?`Green in regulatie mogelijk in ${regs} slag${regs>1?"en":""}.`:`Regulatie is ver weg. Speel op je favoriete afstand en mik op een makkelijke bogey.`;
-  const H=+ui.hazard||0;
+  // Rekenhulp: kom je over een hindernis heen of blijf je ervoor?
+  const list=playable(),tot=c=>+c.total||+c.carry,H=+ui.hazard||0;
   const over=list.filter(c=>c.carry>=H+10),under=list.filter(c=>tot(c)<=H-10);
-  const h=curHole();
-  return `
-  <section class="card">
-    <h2>Holeplan${h?` · hole ${esc(holeName(h))}`:""}</h2>
-    ${h?`<div class="small">Lengte en par komen uit de baangegevens; je kunt ze aanpassen.</div>`:""}
-    <div class="row">
-      <label class="field"><span class="label">Lengte hole (m)</span><input id="planLen" type="text" inputmode="numeric" value="${ui.planLen}"></label>
-      <label class="field"><span class="label">Favoriete afstand (m)</span><input id="fav" type="text" inputmode="numeric" value="${bag.fav}"></label>
-    </div>
-    <div class="field"><span class="label">Par</span>${seg("planPar",[[3,"Par 3"],[4,"Par 4"],[5,"Par 5"]],ui.planPar)}</div>
-    <div class="flagline soft"><i></i><div>${verdict}</div></div>
-    ${planHtml}
-    <div class="small">Afslag rekent met totale afstand (incl. rol), de laatste slag met carry.</div>
-  </section>
-  <section class="card">
+  const hazard=`<section class="card">
     <h2>Water of bunker in de weg?</h2>
     <label class="field"><span class="label">Afstand tot de hindernis (m)</span><input id="hazard" type="text" inputmode="numeric" value="${ui.hazard}"></label>
     <div class="breakdown">
       <span>Veilig er overheen (carry ≥ ${H+10} m)</span><span>${over.length?esc(over[0].name)+(over.length>1?" of langer":""):"geen"}</span>
       <span>Veilig ervoor blijven (totaal ≤ ${H-10} m)</span><span>${under.length?esc(under[under.length-1].name)+(under.length>1?" of korter":""):"geen"}</span>
     </div>
-    <div class="small">Tip: tik op de holekaart op de rand van het water om de afstand te meten.</div>
+    <div class="small">10 m marge, want ook een goede slag spreidt. Op de baan meet je de afstand door op de holekaart te tikken.</div>
   </section>`;
+  // Lopende slag of vraag "ligt je bal hier?" ook op dit tabblad tonen
+  const sc=ui.shot||live.prompt?`<section class="card">${shotCard()}</section>`:"";
+  return sc+top+res+cond+hazard;
 }
 
 /* ---------- Ronde ---------- */
@@ -422,6 +401,7 @@ function viewTas(){
     </div>
     ${ui.picking==="new"?pickerHtml():`<button class="btn" type="button" data-act="addClub">+ Club toevoegen</button>`}
     <div class="row"><span class="small">Sorteer:</span><button class="pill" type="button" data-act="sortClub" aria-pressed="${!bag.manual}">Op club</button><button class="pill" type="button" data-act="sortCarry">Op afstand</button>${bag.manual?`<span class="small">· eigen volgorde</span>`:""}</div>
+    <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">Favoriete afstand voor je approach (gebruikt bij layups)</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="Favoriete approach-afstand in meters"><span class="small">m</span></div>
     <div class="small">Sleep aan <b>⠿</b> om te sorteren of naar de andere sectie. De pijl haalt een club uit je tas. Tik op een club om het merk te kiezen, de club te wisselen of te verwijderen. Alleen clubs in je tas tellen mee in het advies.</div>
   </section>
   <section class="card">

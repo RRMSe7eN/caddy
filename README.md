@@ -23,7 +23,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
-| `js/views.js` | Schermen: Baan, Slag, Plan, Ronde, Tas |
+| `js/views.js` | Schermen: Baan (met score-overlay), Slag (zelf rekenen), Ronde, Tas |
 | `js/main.js` | Opstarten, tekenen en alle knoppen/invoer |
 | `tests.html` + `js/tests.js` | Tests van de rekenkern |
 

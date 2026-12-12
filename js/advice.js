@@ -71,6 +71,27 @@ function hazardsAlong(path){
   return merged;
 }
 let lastPlan=null;
+// Waarden van Baan overnemen in "Slag: zelf rekenen": afstand, wind (afgerond op 8 richtingen en 4 sterktes),
+// temperatuur, hoogte, ligging en vlag. Zo geeft Slag (bijna) hetzelfde advies als Baan.
+function copyFromBaan(){
+  const h=curHole();if(!h)return false;
+  const g=gpsInfo(),onHole=g&&!g.far,gc=greenCenter(h),from=onHole?me():h.line[0];
+  const center=onHole?g.center:dist(from,gc);
+  const pin=ui.pin||"mid";
+  ui.dist=r(pin==="front"?(onHole?Math.min(g.center,g.front+5):center-6):pin==="back"?(onHole?Math.max(g.center,g.back-5):center+6):center);
+  ui.wdx=0;ui.wdy=0;
+  if(live.wx&&live.wx.spd>=3){
+    const b=brg(from,gc),rel=((live.wx.dir+180)-b)*D,s=live.wx.spd,head=-Math.cos(rel)*s,side=Math.sin(rel)*s,t=s*0.38;
+    ui.wdy=head>t?-1:head<-t?1:0;ui.wdx=side>t?1:side<-t?-1:0;
+    const n=(ui.wdx&&ui.wdy)?Math.SQRT1_2:1,along=ui.wdy?Math.abs(head):Math.abs(side);
+    let best=0;WINDS.forEach((w,i)=>{if(Math.abs(w.v*n-along)<Math.abs(WINDS[best].v*n-along))best=i;});ui.wind=best;
+  }
+  if(live.wx)ui.temp=r(live.wx.temp);
+  ui.elev=onHole&&live.elevMe!=null&&live.elevGreen[ui.hole]!=null?r(live.elevGreen[ui.hole]-live.elevMe):0;
+  if(!onHole)ui.lie="tee";
+  ui.slagNote=`Overgenomen van hole ${holeName(h)} ${onHole?"vanaf jouw GPS-plek":"vanaf de tee"}. De wind is afgerond op 8 richtingen, dus het advies kan iets afwijken van Baan.`;
+  return true;
+}
 function quickAdvice(h,g){
   lastPlan=null;
   const list=playable();if(!list.length)return"";
@@ -91,27 +112,36 @@ function quickAdvice(h,g){
   const where=onHole?"vanaf jouw plek":"vanaf de tee";
   // Vanaf de fairway geen driver
   const fw=list.filter(x=>!/driver/i.test(x.name));const fwy=fw.length?fw:list;
+  // Ligging telt alleen voor de slag die je nu slaat (op de hole, met GPS); op de tee is de ligging altijd goed
+  const lie=onHole?(ui.lie||"fairway"):"tee",lf=LIES[lie]?LIES[lie].f:1;
+  const t1=c=>tot(c)*lf;
+  if(onHole&&lie==="deep")tips.push("Zware rough: het gras grijpt de club. Kies een club met loft (7-ijzer of korter) en speel terug naar de fairway.");
+  else if(onHole&&lie==="bunker")tips.push("Fairwaybunker: geen houten of hybride. Sta stevig, bal iets naar achteren en raak eerst de bal.");
+  else if(onHole&&lie==="rough")tips.push("Lichte rough: de bal kan 'flieren' (minder spin, meer uitrol). Mik iets korter.");
   if(plays<=longest.carry+5||h.par===3){
-    const p=pickClub(plays,1);
+    const p=pickClub(plays,lf);
     steps.push({lbl:"Approach",club:p.club.name,txt:`speelt als ${r(plays)} m · midden green`});
     if(p.short)tips.push("Buiten bereik: leg op naar je favoriete afstand.");
   }else{
     // Eerste slag zo ver mogelijk, maar niet in een hindernis die op landingsafstand ligt
-    const pool=onHole?fwy:list;
+    let pool=onHole?fwy:list;
+    // Uit zware rough alleen clubs met loft (7-ijzer en korter); uit een fairwaybunker geen houten of hybrides
+    if(lie==="deep"){const k7=CATALOG.findIndex(x=>x.name==="7-ijzer");const lofted=pool.filter(c=>!/driver|hout|hybride/i.test(c.name)&&clubRank(c)>=k7);if(lofted.length)pool=lofted;}
+    else if(lie==="bunker"){const irons=pool.filter(c=>!/driver|hout|hybride/i.test(c.name));if(irons.length)pool=irons;}
     let c=pool[pool.length-1];const first=c;
     // Hindernis op landingsafstand (±10 m): op je lijn, of water binnen 15 m naast je lijn
-    const inZone=x=>hz.find(z=>!z.green&&z.lo-10<tot(x)&&z.hi+10>tot(x)&&(z.side==="voor"||(z.t==="water"&&z.close<15)));
+    const inZone=x=>hz.find(z=>!z.green&&z.lo-10<t1(x)&&z.hi+10>t1(x)&&(z.side==="voor"||(z.t==="water"&&z.close<15)));
     let blocker=inZone(c);
-    if(blocker){const safe=pool.filter(x=>tot(x)<blocker.lo-10&&tot(x)>=0.55*tot(first));if(safe.length)c=safe[safe.length-1];else blocker=null;}
+    if(blocker){const safe=pool.filter(x=>t1(x)<blocker.lo-10&&t1(x)>=0.55*t1(first));if(safe.length)c=safe[safe.length-1];else blocker=null;}
     // Vanaf de fairway: blijft er na de langste slag maar een lastig halve-slagje over? Leg dan op naar je favoriete afstand
     let layFirst=false;
-    if(onHole&&!blocker){const total=Math.max(plays,viaPath),rest=total-tot(c);
-      if(rest>3&&rest<bag.fav-30){const want=total-bag.fav;const cc=pool.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,pool[0]);
-        if(tot(cc)<tot(c)){tips.push(`Met een ${esc(c.name)} hou je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Leg liever op met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
-    steps.push({lbl:layFirst?"Layup":onHole?"Volgende slag":"Afslag",club:c.name,txt:`±${r(tot(c))} m`,dist:tot(c)});
+    if(onHole&&!blocker){const total=Math.max(plays,viaPath),rest=total-t1(c);
+      if(rest>3&&rest<bag.fav-30){const want=total-bag.fav;const cc=pool.reduce((a,x)=>Math.abs(t1(x)-want)<Math.abs(t1(a)-want)?x:a,pool[0]);
+        if(t1(cc)<t1(c)){tips.push(`Met een ${esc(c.name)} hou je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Leg liever op met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
+    steps.push({lbl:layFirst?"Layup":onHole?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" (ligging)":""}`,dist:t1(c)});
     if(blocker)tips.push(`${blocker.t==="water"?"Water":"Bunker"} ${blocker.side==="voor"?"op je lijn":blocker.side} op ${r(blocker.lo)}–${r(blocker.hi)} m: daarom ${esc(c.name)} in plaats van ${esc(first.name)}.`);
     // Vervolgslagen: layup naar je favoriete afstand als de green nog te ver is, daarna de approach
-    let left=Math.max(plays,viaPath)-tot(c);
+    let left=Math.max(plays,viaPath)-t1(c);
     while(left>3&&steps.length<5){
       const maxC=fwy[fwy.length-1];
       if(left<=maxC.carry+3){const p=pickClub(left,1);steps.push({lbl:"Approach",club:p.club.name,txt:`±${r(left)} m · midden green`,dist:left});left=0;}
@@ -132,12 +162,14 @@ function quickAdvice(h,g){
     const playsA=direct?plays:(a.dist||0);
     const base=direct?d:Math.max(0,playsA/(1+windPct+tempPct));
     const wM=base*windPct,tM=base*tempPct;
-    const pl=playable(),c0=pickClub(base,1).club,c1=pickClub(playsA,1).club;
+    const lfA=direct?lf:1;
+    const pl=playable(),c0=pickClub(base,1).club,c1=pickClub(playsA,lfA).club;
     const diff=pl.indexOf(c1)-pl.indexOf(c0);
     const parts=[];
     if(Math.abs(wM)>=1)parts.push(`${head>0?"tegenwind":"meewind"} ${r(Math.abs(head))} km/u ${sgn(wM)} m`);
     if(Math.abs(tM)>=1)parts.push(`${temp<20?"koude":"warme"} lucht (${r(temp)}°C) ${sgn(tM)} m`);
     if(Math.abs(el)>=1)parts.push(`green ${Math.abs(r(el))} m ${el>0?"hoger":"lager"} ${sgn(el)} m`);
+    if(lfA<1)parts.push(`ligging (${LIES[lie].n.toLowerCase()}) ${r((1-lfA)*100)}% minder ver`);
     const lines=[];
     lines.push(`Het midden van de green ligt op <b>${r(base)} m</b>${direct?(onHole?" van jou":" van de tee"):" na je vorige slag"}.${parts.length?` Correcties: ${parts.join(", ")}. Daardoor speelt deze slag als <b>${r(playsA)} m</b>.`:" Er zijn geen correcties van betekenis."}`);
     const nw=n=>n===1?"één club":(["","","twee","drie","vier"][n]||n)+" clubs";
@@ -148,6 +180,12 @@ function quickAdvice(h,g){
     else if(head<=-5)lines.push("Meewind draagt de bal verder, maar hij spint minder en rolt na de landing verder door. Vuistregel: per ±20 km/u meewind één club minder, en mik iets korter op de green.");
     if(temp<12)lines.push("Koude lucht is dichter en een koude bal veert minder: hij komt minder ver dan in de zomer.");
     else if(temp>25)lines.push("In warme lucht vliegt de bal iets verder.");
+    // Vlagpositie: het advies mikt op het midden van de green; laat zien wat het op de vlag zou zijn
+    if(direct&&ui.pin&&ui.pin!=="mid"){
+      const fD=onHole&&g?(ui.pin==="front"?Math.min(g.center,g.front+5):Math.max(g.center,g.back-5)):(ui.pin==="front"?base-6:base+6);
+      const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;
+      lines.push(`Vlag ${ui.pin==="front"?"voor":"achter"} op de green: tot de vlag is het ±${r(fD)} m${cF!==c1?` (een ${esc(cF.name)})`:""}. Mik toch op het midden: ${ui.pin==="front"?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
+    }
     whyHtml=`<details class="why"><summary>Waarom ${esc(c1.name)}${diff?` (${diff>0?"+":"−"}${Math.abs(diff)} club${Math.abs(diff)>1?"s":""})`:""}?</summary>${lines.map(l=>`<p>${l}</p>`).join("")}</details>`;
    }}
   // Approach: waar mik je op de green, gezien de hindernissen eromheen
@@ -171,6 +209,8 @@ function quickAdvice(h,g){
   return`<div class="qa">
     <div class="qa-top"><span class="label">${steps[0].lbl} ${where}</span><b>${esc(club)}</b><span class="small">${steps[0].txt}</span></div>
     ${steps.length>1?`<ol class="plan">${steps.map((s,i)=>`<li><span class="pn">${i+1}</span><span><b>${esc(s.club)}</b> <span class="small">${s.lbl}</span></span><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
+    ${onHole?`<div class="qa-opt"><span class="label">Ligging</span>${seg("lie",[["fairway","Fairway"],["rough","L. rough"],["deep","Z. rough"],["bunker","Bunker"]],lie)}</div>`:""}
+    ${steps[0].lbl==="Approach"?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>`:""}
     ${whyHtml}
     <div class="qa-gps">${onHole?`📍 Live: dit advies rekent vanaf jouw GPS-positie (${r(d)} m tot het midden van de green) en past zich aan terwijl je loopt.`:live.pos?"Ben je op deze hole, dan rekent het advies vanaf jouw GPS-positie.":"Zet GPS aan, dan rekent het advies na je afslag vanaf jouw plek."}</div>
     ${tips.length?`<ul class="tips">${tips.slice(0,5).map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}

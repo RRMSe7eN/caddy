@@ -130,6 +130,27 @@ test("Tasadvies: putter en de wedge met de meeste loft altijd mee", () => {
   ok(adv.take.length <= 14, "maximaal 14 clubs");
 });
 
+/* ---------- Baan-advies, Slag en score ---------- */
+// seg() hoort bij het scherm (main.js); voor de tests is een lege versie genoeg
+function seg(){ return ""; }
+test("Advies op Baan: par 3 van 120 m zonder wind = 8-ijzer", () => {
+  testBag(); neutral(); testCourse(9); ui.hole = 0;
+  const html = quickAdvice(curHole(), null);
+  ok(html.includes("8-ijzer"), "8-ijzer verwacht in het advies");
+});
+test("Neem over van Baan: meewind en afstand komen goed in Slag", () => {
+  testBag(); neutral(); testCourse(9); ui.hole = 0; ui.pin = "mid";
+  live.wx = { spd: 20, dir: 180, temp: 9, gust: 25 }; // wind uit het zuiden, hole loopt naar het noorden = meewind
+  ok(copyFromBaan(), "overnemen moet lukken");
+  near(ui.dist, 120, 2, "afstand"); eq(ui.wdy, 1, "meewind (pijl omhoog)"); eq(ui.wdx, 0, "geen zijwind"); eq(ui.temp, 9, "temperatuur");
+  live.wx = null;
+});
+test("Scorevoorstel: 3 gemeten slagen op deze hole + 2 putts = 5", () => {
+  testBag(); const today = new Date().toISOString().slice(0, 10);
+  bag.shots = [1, 2, 3].map(() => ({ club: "t1", name: "x", d: 100, q: "good", hole: 4, date: today })).concat([{ club: "t1", name: "x", d: 100, q: "good", hole: 2, date: today }]);
+  eq(scoreSuggestion(4).score, 5, "score"); eq(scoreSuggestion(7), null, "geen slagen = geen voorstel");
+});
+
 /* ---------- Uitslag tonen ---------- */
 (function show(){
   const pass = results.filter(r => r.ok).length, fail = results.length - pass;
