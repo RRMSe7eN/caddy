@@ -236,13 +236,12 @@ nav.tabs button[aria-current="page"]{color:var(--green);background:var(--green-s
 /* ================= Instellingen & bronnen ================= */
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const METEO="https://api.open-meteo.com/v1/";
-// Mijn tas (gemeten carry / totaal in meters) — dit is ook de vaste back-up
-const BAG_VERSION="rick-2026-11-28";
-const MY_BAG=[["Driver",179.7,190.7],["3-hout",79.3,109.8],["5-hout",125.6,153.3],["3-ijzer",148.3,162.5],["4-ijzer",150.3,163.4],
-  ["5-ijzer",138.2,148.9],["6-ijzer",129.3,133.4],["7-ijzer",121.8,129.3],["8-ijzer",116.9,122.5],["9-ijzer",110.0,113.6],
-  ["PW",98.6,100.8],["SW",74.7,77.2],["Putter",0,0]];
-const myBag=()=>({clubs:MY_BAG.map((c,i)=>({id:"m"+i,name:c[0],carry:Math.round(c[1]),total:Math.round(c[2]),brand:""})),
-  example:false,fav:90,version:BAG_VERSION,orderV:1});
+// Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
+const BAG_VERSION="v2";
+const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],
+  ["7-ijzer",135,141],["8-ijzer",125,130],["9-ijzer",115,119],["PW",105,108],["GW 52°",90,93],["SW 56°",75,77],["Putter",0,0]];
+const myBag=()=>({clubs:EXAMPLE_BAG.map((c,i)=>({id:"e"+i,name:c[0],carry:c[1],total:c[2],brand:""})),
+  example:true,fav:90,version:BAG_VERSION,orderV:1});
 const BRANDS=["Titleist","TaylorMade","Callaway","Ping","Cobra","Mizuno","Srixon","Cleveland","Wilson","Honma","PXG","Bridgestone","Benross",
   "Odyssey","Scotty Cameron","Yonex","XXIO","Tour Edge","Ben Hogan","Takomo","Sub70","Miura","Epon","Fourteen","Lynx","MacGregor","Dunlop",
   "Powerbilt","US Kids Golf","Cobra-Puma","Evnroll","Bettinardi","L.A.B. Golf","Wilson Staff","Inesis","Kirkland","Vega","Krank"];
@@ -263,7 +262,7 @@ const live={pos:null,gpsErr:null,watch:null,wx:null,wxAt:0,wxErr:null,elevMe:nul
 
 const LS="caddy.v2";
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){if(s.bag&&Array.isArray(s.bag.clubs))bag=s.bag;
-  if(bag.version!==BAG_VERSION){const fav=bag.fav;bag=myBag();if(fav)bag.fav=fav;}
+  // Een tas die al op deze telefoon staat blijft altijd bewaard
   if(!bag.orderV){bag.orderV=1;bag.needsClubSort=true;}
   if(s.round&&Array.isArray(s.round.holes))round=s.round;if(s.ui)Object.assign(ui,s.ui,{armed:null,confirmNew:false,confirmCourse:false});}
   const c=JSON.parse(localStorage.getItem(LS+".course")||"null");if(c&&Array.isArray(c.holes)&&c.v>=2){course=c;
@@ -1363,6 +1362,63 @@ function clubRow(c){
     <button type="button" class="mv" data-move="${esc(c.id)}" aria-label="${out?`${esc(c.name)} in de tas doen`:`${esc(c.name)} uit de tas halen`}" title="${out?"In de tas":"Uit de tas"}">${out?ARROW_UP:ARROW_DOWN}</button>
   </div>${ui.picking===c.id?pickerHtml():""}`;
 }
+/* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */
+function bagAdvice(){
+  if(!course||!course.holes||!course.holes.length)return null;
+  const holes=course.holes;
+  const tot=c=>+c.total||+c.carry;
+  // Alle clubs die je hebt (ook "niet in mijn tas"), zonder putter en zonder duidelijk foute metingen
+  const all=bag.clubs.filter(c=>+c.carry>0&&!/putter/i.test(c.name));
+  const typ=c=>{const t=CATALOG.find(x=>sameName(x.name,c.name));return t?t.carry:null;};
+  const odd=new Set(all.filter(a=>{const ta=typ(a);return ta&&all.some(b=>{const tb=typ(b);return b!==a&&tb&&tb<=ta-20&&+b.carry>+a.carry+5;});}).map(c=>c.id));
+  const cand=all.filter(c=>!odd.has(c.id)).sort((a,b)=>a.carry-b.carry);
+  if(!cand.length)return null;
+  const pick=d=>cand.find(c=>c.carry>=d-2)||cand[cand.length-1];
+  const longest=cand[cand.length-1];
+  const fwy=cand.filter(c=>!/driver/i.test(c.name));const fw=fwy.length?fwy:cand;
+  const use={};const add=(c,role)=>{use[c.id]=use[c.id]||{tee:0,layup:0,appr:0};use[c.id][role]++;};
+  holes.forEach(h=>{
+    const L=h.len||0;if(!L)return;
+    if(h.par===3||L<=longest.carry+5){add(pick(L),"appr");return;}
+    add(longest,"tee");let left=L-tot(longest),n=0;
+    while(left>3&&n<4){n++;
+      const maxC=fw[fw.length-1];
+      if(left<=maxC.carry+3){add(pick(left),"appr");left=0;}
+      else{const want=left-bag.fav;let c=maxC;if(want<tot(maxC))c=fw.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,fw[0]);add(c,"layup");left-=Math.min(tot(c),left);}
+    }
+  });
+  const keep=new Set(Object.keys(use));
+  // Korte spel: altijd je wedge met de meeste loft (bunker, chippen) en je putter
+  if(cand.length)keep.add(cand[0].id);
+  bag.clubs.filter(c=>/putter/i.test(c.name)).forEach(c=>keep.add(c.id));
+  // Gaten opvullen: tussen twee clubs die je nodig hebt meer dan 20 m? Neem een club mee die daartussen valt, voor slagen tussen de afstanden in
+  const kept=()=>cand.filter(c=>keep.has(c.id));
+  let k=kept();
+  for(let i=1;i<k.length;i++){const gap=k[i].carry-k[i-1].carry;if(gap>20){const mid=cand.find(c=>!keep.has(c.id)&&c.carry>k[i-1].carry+6&&c.carry<k[i].carry-6);if(mid){keep.add(mid.id);k=kept();i=0;}}}
+  // Maximaal 14 clubs: minst gebruikte vallen af
+  let list=bag.clubs.filter(c=>keep.has(c.id));
+  if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee+u.layup+u.appr:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
+  const keepIds=new Set(list.map(c=>c.id));
+  const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return"putten";if(!u)return c.id===cand[0].id?"bunker en chippen rond de green":"vult een gat tussen je afstanden";
+    const p=[];if(u.tee)p.push(`afslag op ${u.tee} hole${u.tee>1?"s":""}`);if(u.layup)p.push(`layup ${u.layup}×`);if(u.appr)p.push(`approach ${u.appr}×`);return p.join(", ");};
+  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:odd.has(c.id)?"gemeten afstand klopt waarschijnlijk niet (korter dan clubs die normaal korter zijn)":+c.carry>0?"niet nodig op deze holes":"geen afstand ingevuld"}));
+  return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
+}
+function bagAdviceCard(){
+  const adv=bagAdvice();
+  if(!adv)return`<section class="card"><h2>Tasadvies voor je ronde</h2><div class="small">Kies eerst je baan en wat je speelt op het tabblad <b>Baan</b>. Dan rekent de app per hole uit welke clubs je nodig hebt.</div></section>`;
+  const same=bag.clubs.every(c=>(c.inBag!==false)===adv.keepIds.has(c.id));
+  return`<section class="card">
+    <h2>Tasadvies voor je ronde</h2>
+    <div class="small">${esc(course.name)} · ${adv.holes} holes. Gebaseerd op de holelengtes, je afstanden en je favoriete approach van ${bag.fav} m. Wind en ligging tellen niet mee.</div>
+    <div class="label">Meenemen (${adv.take.length})</div>
+    <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.take.map(({c,why})=>`<span><b>${esc(c.name)}</b></span><span class="small" style="text-align:left">${esc(why)}</span>`).join("")}</div>
+    ${adv.leave.length?`<div class="label">Thuislaten (${adv.leave.length})</div>
+    <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.leave.map(({c,reason})=>`<span>${esc(c.name)}</span><span class="small" style="text-align:left">${esc(reason)}</span>`).join("")}</div>`:""}
+    ${same?`<div class="small">✓ Je tas staat al zo klaar.</div>`:`<button class="btn" type="button" data-act="applyBagAdvice">Zet mijn tas zo klaar</button>
+    <div class="small">De clubs gaan naar "In mijn tas" en "Niet in mijn tas". Je kunt ze daarna altijd terugzetten.</div>`}
+  </section>`;
+}
 function measuredCard(){
   const rows=bag.clubs.map(c=>({c,st:clubStats(c)})).filter(x=>x.st.n);
   return`<section class="card">
@@ -1382,6 +1438,7 @@ function viewTas(){
   return `
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></div>
+    ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Vul je eigen clubs en afstanden in, of zet je eigen tas terug via <b>Back-up en herstel</b> onderaan.</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(ui.swapMsg)}</div></div>`:""}
     ${n>14?`<div class="warnnote">Je hebt meer dan 14 clubs in je tas: in een wedstrijd is dat niet toegestaan. Haal er een uit met de pijl.</div>`:""}
     <div class="bag" data-section="in">
@@ -1400,12 +1457,13 @@ function viewTas(){
     ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Reserveclub toevoegen</button>`}
   </section>
   <section class="card" id="overview">${overviewHtml()}</section>
+  ${bagAdviceCard()}
   ${measuredCard()}
   <details class="card backup" id="backupBox" ${ui.backupOpen?"open":""}>
     <summary><h2>Back-up en herstel</h2><span class="small">Tik om te openen</span></summary>
-    <div class="small">Je tas staat op deze telefoon. Je eigen tas (uit je metingen) zit ook vast in de app, dus die kun je altijd terugzetten.</div>
-    ${ui.confirmReset?`<div class="confirm"><span>Huidige tas vervangen door je vaste tas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, terugzetten</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleer</button></div>`
-      :`<button class="btn ghost" type="button" data-act="resetBag">Zet mijn vaste tas terug</button>`}
+    <div class="small">Je tas, metingen en merken staan alleen op deze telefoon. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuwe telefoon.</div>
+    ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleer</button></div>`
+      :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
     <textarea id="backup" spellcheck="false">${esc(JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual}))}</textarea>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
@@ -1493,6 +1551,7 @@ view.addEventListener("click",e=>{
   if(a==="shotNo"){live.prompt=false;render();}
   if(a==="shotHere"){if(me()){live.askedAt=me();live.prompt=true;}render();}
   if(a==="shotCancel"){ui.shot=null;live.prompt=false;live.askedAt=null;persist();render();}
+  if(a==="applyBagAdvice"){const adv=bagAdvice();if(adv){bag.clubs.forEach(c=>{c.inBag=adv.keepIds.has(c.id);});ui.swapMsg=`Je tas staat klaar voor ${course.name}: ${adv.take.length} clubs mee.`;persist();render();window.scrollTo(0,0);}}
   if(a==="autoLearn"){bag.autoLearn=bag.autoLearn===false;persist();render();}
   if(a==="clearShots"){if(ui.confirmShots){bag.shots=[];ui.confirmShots=false;persist();}else ui.confirmShots=true;render();}
   if(a==="flipHole"){const h=curHole();const m=h&&course.allHoles&&course.allHoles.find(x=>x.loop===h.loop&&x.no===h.no);if(m){course.flips=course.flips||{};const k=h.loop+"|"+h.no;
@@ -1517,7 +1576,7 @@ view.addEventListener("click",e=>{
   if(a==="brandClear")setBrand("");
   if(a==="resetBag"){ui.confirmReset=true;ui.backupOpen=true;render();}
   if(a==="resetBagNo"){ui.confirmReset=false;render();}
-  if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je vaste tas is teruggezet.";persist();render();window.scrollTo(0,0);}
+  if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je begint opnieuw met de voorbeeldtas.";persist();render();window.scrollTo(0,0);}
   if(a==="prevHole"){setHole(ui.hole-1);render();}
   if(a==="nextHole"){setHole(ui.hole+1);render();window.scrollTo(0,0);}
   if(a==="newRound"){ui.confirmNew=true;render();}
