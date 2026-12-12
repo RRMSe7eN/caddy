@@ -105,17 +105,20 @@ function loopPicker(){
     <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>Start ronde${k?` (${k} holes)`:""}</button>
   </section>`;
 }
+// Weer: wordt automatisch ververst (bij openen en als het ouder is dan 10 minuten); met de knop kan het meteen
 function wxCard(){
   const w=live.wx;
-  if(!w)return`<section class="card"><h2>Weer</h2><div class="small">${live.wxErr?esc(live.wxErr):"Weer wordt opgehaald zodra je locatie of baan bekend is."}</div></section>`;
-  const g=autoOn();const wv=g?windVec():null;
-  return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Weer nu</h2><span class="small">${esc((w.time||"").slice(11,16))} · Open-Meteo</span></div>
+  const btn=`<button class="pill" type="button" data-act="refreshWx" ${live.wxBusy?"disabled":""}>${live.wxBusy?"Bezig…":"↻ Ververs"}</button>`;
+  if(!w)return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Weer</h2>${btn}</div><div class="small">${live.wxErr?esc(live.wxErr):"Weer wordt opgehaald zodra je locatie of baan bekend is."}</div></section>`;
+  const mins=live.wxAt?Math.max(0,Math.round((Date.now()-live.wxAt)/60000)):null;
+  const ago=mins==null?"":mins<1?"zojuist":`${mins} min geleden`;
+  return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Weer nu</h2>${btn}</div>
     <div class="wx">
       <div class="stat"><b>${r(w.temp)}°</b><span>Temperatuur</span></div>
       <div class="stat"><b>${r(w.spd)}</b><span>Wind km/u uit ${COMPASS[Math.round(w.dir/45)%8]}</span></div>
       <div class="stat"><b>${r(w.gust)}</b><span>Windstoten</span></div>
     </div>
-    ${wv?`<div class="flagline soft"><i></i><div>Voor deze slag: <b>${windName(wv)}</b> (${r(Math.abs(wv.head))} km/u ${wv.head>=0?"tegen":"mee"}, ${r(Math.abs(wv.side))} km/u zijwaarts)</div></div>`:""}
+    <div class="small">Meting van ${esc((w.time||"").slice(11,16))} (Open-Meteo werkt elk kwartier bij) · opgehaald ${ago}. Ververst vanzelf als het ouder is dan 10 minuten.${live.wxErr?" "+esc(live.wxErr):""}</div>
   </section>`;
 }
 function courseListHtml(){
@@ -449,7 +452,8 @@ function viewTas(){
     <div class="label">Of als tekst (voor Notities)</div>
     <textarea id="backup" spellcheck="false">${esc(JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,history}))}</textarea>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
-  </details>`;
+  </details>
+  <div class="small" style="text-align:center">Mijn Caddy · versie ${esc(APP_VERSION)}</div>`;
 }
 function brandOptions(){
   const q=(ui.brandQ||"").trim().toLowerCase();

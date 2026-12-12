@@ -28,6 +28,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/main.js` | Opstarten, tekenen en alle knoppen/invoer |
 | `tests.html` + `js/tests.js` | Tests van de rekenkern |
 
+## Nieuwe versie uitbrengen
+
+1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`.
+2. Upload alle bestanden.
+3. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.
+
+Het `?v=`-nummer zorgt dat telefoons de nieuwe CSS- en JS-bestanden ophalen in plaats van oude uit hun geheugen.
+
 ## Testen
 
 Open `tests.html` (bijv. `https://jouwnaam.github.io/mijn-caddy/tests.html`). Alle tests horen groen te zijn. Draai ze na elke wijziging; ze raken je opgeslagen gegevens niet.

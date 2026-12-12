@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231E5E39'/%3E%3Cpath d='M70 140V40l60 22-60 22' fill='%23F0BE2C'/%3E%3Ccircle cx='110' cy='140' r='12' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/styles.css?v=2026.12.12-3">
 </head>
 <body>
 <div class="wrap">
@@ -36,17 +36,18 @@
   <button type="button" data-tab="tas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7h8l-1 14H9z"/><path d="M10 7V3M13 7V2M15 7l2-4"/></svg>Tas</button>
 </div></nav>
 
-<!-- Volgorde is belangrijk: eerst instellingen en hulpjes, dan de onderdelen, als laatste main.js (start de app) -->
-<script src="js/config.js"></script>
-<script src="js/util.js"></script>
-<script src="js/state.js"></script>
-<script src="js/bag.js"></script>
-<script src="js/course.js"></script>
-<script src="js/rounds.js"></script>
-<script src="js/live.js"></script>
-<script src="js/advice.js"></script>
-<script src="js/map.js"></script>
-<script src="js/views.js"></script>
-<script src="js/main.js"></script>
+<!-- ?v= = versie (gelijk aan APP_VERSION in js/config.js): verhoog bij elke upload, dan laadt de iPhone de nieuwe bestanden.
+     Volgorde is belangrijk: eerst instellingen en hulpjes, dan de onderdelen, als laatste main.js (start de app) -->
+<script src="js/config.js?v=2026.12.12-3"></script>
+<script src="js/util.js?v=2026.12.12-3"></script>
+<script src="js/state.js?v=2026.12.12-3"></script>
+<script src="js/bag.js?v=2026.12.12-3"></script>
+<script src="js/course.js?v=2026.12.12-3"></script>
+<script src="js/rounds.js?v=2026.12.12-3"></script>
+<script src="js/live.js?v=2026.12.12-3"></script>
+<script src="js/advice.js?v=2026.12.12-3"></script>
+<script src="js/map.js?v=2026.12.12-3"></script>
+<script src="js/views.js?v=2026.12.12-3"></script>
+<script src="js/main.js?v=2026.12.12-3"></script>
 </body>
 </html>

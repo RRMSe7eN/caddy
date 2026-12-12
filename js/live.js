@@ -31,8 +31,8 @@ const me=()=>live.pos?[live.pos.lat,live.pos.lon]:null;
 async function ensureWeather(force){
   const at=me()||(course&&course.center);
   if(!at)return;
-  if(!force&&(live.wxBusy||Date.now()-live.wxAt<10*60000))return;
-  live.wxBusy=true;
+  if(live.wxBusy||(!force&&Date.now()-live.wxAt<10*60000))return;
+  live.wxBusy=true;softRender();
   try{
     const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`);
     const j=await res.json();const c=j.current;

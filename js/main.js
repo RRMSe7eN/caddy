@@ -98,6 +98,7 @@ view.addEventListener("click",e=>{
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="clearTap"){live.tap=null;render();}
+  if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
   if(a==="shotStart")startShot();
   if(a==="shotGood")recordShot("good");
   if(a==="shotBad")recordShot("bad");
