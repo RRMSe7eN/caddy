@@ -194,7 +194,7 @@ function quickAdvice(h,g){
       const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;
       lines.push(`Vlag ${ui.pin==="front"?"voor":"achter"} op de green: tot de vlag is het ±${r(fD)} m${cF!==c1?` (een ${esc(cF.name)})`:""}. Mik toch op het midden: ${ui.pin==="front"?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
     }
-    whyHtml=`<details class="why"><summary>Waarom ${esc(c1.name)}${diff?` (${diff>0?"+":"−"}${Math.abs(diff)} club${Math.abs(diff)>1?"s":""})`:""}?</summary>${lines.map(l=>`<p>${l}</p>`).join("")}</details>`;
+    whyHtml=`<details class="why" data-key="why"><summary>Waarom ${esc(c1.name)}${diff?` (${diff>0?"+":"−"}${Math.abs(diff)} club${Math.abs(diff)>1?"s":""})`:""}?</summary>${lines.map(l=>`<p>${l}</p>`).join("")}</details>`;
    }}
   // Approach: waar mik je op de green, gezien de hindernissen eromheen
   const gs=hz.filter(z=>z.green);
