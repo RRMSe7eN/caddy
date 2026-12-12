@@ -1,9 +1,18 @@
 /* Mijn Caddy - rounds.js
    Eerdere rondes: een voltooide ronde bewaren, terugkijken en verwijderen. Opgeslagen op dit toestel. */
 "use strict";
+// Let op: "history" is hier de lijst rondes. Voor de adresbalk van de browser gebruik je window.history.
 let history=[];
-function loadHistory(){try{const h=JSON.parse(localStorage.getItem(LS+".history")||"[]");if(Array.isArray(h))history=h;}catch(e){history=[];}}
-function saveHistory(){try{localStorage.setItem(LS+".history",JSON.stringify(history));}catch(e){}}
+// Verwijderde rondes onthouden (alleen het id), zodat ze bij synchroniseren niet terugkomen van een ander toestel
+let deletedRounds=[];
+function loadHistory(){
+  try{const h=JSON.parse(localStorage.getItem(LS+".history")||"[]");if(Array.isArray(h))history=h;}catch(e){history=[];}
+  try{const d=JSON.parse(localStorage.getItem(LS+".deleted")||"[]");if(Array.isArray(d))deletedRounds=d;}catch(e){deletedRounds=[];}
+}
+function saveHistory(){
+  try{localStorage.setItem(LS+".history",JSON.stringify(history));localStorage.setItem(LS+".deleted",JSON.stringify(deletedRounds));}catch(e){}
+  if(typeof syncSoon==="function")syncSoon("hist");
+}
 
 // Slagen, par, gespeelde holes en putts van een lijst holes
 function roundTotals(holes){
@@ -31,7 +40,7 @@ function archiveRound(){
   history=history.slice(0,200);saveHistory();persist();
   return entry;
 }
-function deleteRound(id){history=history.filter(x=>x.id!==id);saveHistory();}
+function deleteRound(id){history=history.filter(x=>x.id!==id);deletedRounds=[...deletedRounds.filter(x=>x!==id),id].slice(-500);saveHistory();}
 // Lege nieuwe ronde op dezelfde baan en dezelfde holes
 function freshRound(){
   return course&&course.holes&&course.holes.length?newRound(course.holes.length,course.name,course.holes.map(h=>h.par)):newRound(18,round.course);

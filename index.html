@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <!-- Beveiliging: de app mag alleen eigen scripts draaien en alleen praten met de diensten die hij nodig heeft -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://service.pdok.nl https://server.arcgisonline.com; connect-src https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://api.open-meteo.com https://nominatim.openstreetmap.org https://photon.komoot.io; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://service.pdok.nl https://server.arcgisonline.com; connect-src https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://api.open-meteo.com https://nominatim.openstreetmap.org https://photon.komoot.io https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231E5E39'/%3E%3Cpath d='M70 140V40l60 22-60 22' fill='%23F0BE2C'/%3E%3Ccircle cx='110' cy='140' r='12' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=2026.12.12-8">
+<link rel="stylesheet" href="css/styles.css?v=2026.12.12-10">
 </head>
 <body>
 <div class="wrap">
@@ -38,26 +38,29 @@
 
 <!-- ?v= = versie (gelijk aan APP_VERSION in js/config.js): verhoog bij elke upload, dan laadt de iPhone de nieuwe bestanden.
      Volgorde is belangrijk: eerst instellingen en hulpjes, dan de onderdelen, als laatste main.js (start de app) -->
-<script src="js/config.js?v=2026.12.12-8"></script>
-<script src="js/util.js?v=2026.12.12-8"></script>
-<script src="js/state.js?v=2026.12.12-8"></script>
-<script src="js/bag.js?v=2026.12.12-8"></script>
-<script src="js/holes.js?v=2026.12.12-8"></script>
-<script src="js/course.js?v=2026.12.12-8"></script>
-<script src="js/rounds.js?v=2026.12.12-8"></script>
-<script src="js/stats.js?v=2026.12.12-8"></script>
-<script src="js/backup.js?v=2026.12.12-8"></script>
-<script src="js/live.js?v=2026.12.12-8"></script>
-<script src="js/advice.js?v=2026.12.12-8"></script>
-<script src="js/map.js?v=2026.12.12-8"></script>
-<script src="js/render.js?v=2026.12.12-8"></script>
-<script src="js/view-baan.js?v=2026.12.12-8"></script>
-<script src="js/view-course.js?v=2026.12.12-8"></script>
-<script src="js/view-slag.js?v=2026.12.12-8"></script>
-<script src="js/view-ronde.js?v=2026.12.12-8"></script>
-<script src="js/view-tas.js?v=2026.12.12-8"></script>
-<script src="js/events.js?v=2026.12.12-8"></script>
-<script src="js/dragsort.js?v=2026.12.12-8"></script>
-<script src="js/main.js?v=2026.12.12-8"></script>
+<script src="js/config.js?v=2026.12.12-10"></script>
+<script src="js/util.js?v=2026.12.12-10"></script>
+<script src="js/state.js?v=2026.12.12-10"></script>
+<script src="js/bag.js?v=2026.12.12-10"></script>
+<script src="js/holes.js?v=2026.12.12-10"></script>
+<script src="js/course.js?v=2026.12.12-10"></script>
+<script src="js/rounds.js?v=2026.12.12-10"></script>
+<script src="js/stats.js?v=2026.12.12-10"></script>
+<script src="js/backup.js?v=2026.12.12-10"></script>
+<script src="js/account.js?v=2026.12.12-10"></script>
+<script src="js/sync.js?v=2026.12.12-10"></script>
+<script src="js/live.js?v=2026.12.12-10"></script>
+<script src="js/advice.js?v=2026.12.12-10"></script>
+<script src="js/map.js?v=2026.12.12-10"></script>
+<script src="js/render.js?v=2026.12.12-10"></script>
+<script src="js/view-baan.js?v=2026.12.12-10"></script>
+<script src="js/view-course.js?v=2026.12.12-10"></script>
+<script src="js/view-slag.js?v=2026.12.12-10"></script>
+<script src="js/view-ronde.js?v=2026.12.12-10"></script>
+<script src="js/view-account.js?v=2026.12.12-10"></script>
+<script src="js/view-tas.js?v=2026.12.12-10"></script>
+<script src="js/events.js?v=2026.12.12-10"></script>
+<script src="js/dragsort.js?v=2026.12.12-10"></script>
+<script src="js/main.js?v=2026.12.12-10"></script>
 </body>
 </html>

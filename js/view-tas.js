@@ -117,6 +117,7 @@ function viewTas(){
   <section class="card" id="overview">${overviewHtml()}</section>
   ${bagAdviceCard()}
   ${measuredCard()}
+  ${accountCard()}
   <details class="card backup" id="backupBox" ${ui.backupOpen?"open":""}>
     <summary><h2>Back-up en herstel</h2><span class="small">Tik om te openen</span></summary>
     <div class="small">Je tas, metingen en merken staan alleen op deze telefoon. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuwe telefoon.</div>

@@ -24,6 +24,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
 | `js/stats.js` | Statistieken over je bewaarde rondes |
 | `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
+| `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
+| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan (geeft gegevens, geen HTML) |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
@@ -32,6 +34,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
 | `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, statistieken, eerdere rondes |
+| `js/view-account.js` | Kaart Account op Tas: inloggen, synchronisatiestatus, uitloggen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, metingen, back-up |
 | `js/events.js` | Alle knoppen en invoer |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
@@ -52,9 +55,32 @@ Het `?v=`-nummer zorgt dat telefoons de nieuwe CSS- en JS-bestanden ophalen in p
 
 Open `tests.html` (bijv. `https://jouwnaam.github.io/mijn-caddy/tests.html`). Alle tests horen groen te zijn. Draai ze na elke wijziging; ze raken je opgeslagen gegevens niet.
 
+## Inloggen en cloud (Firebase)
+
+Inloggen is niet verplicht. Wie inlogt (tabblad **Tas → Inloggen**) krijgt een link per mail; daarna staan tas, metingen en eerdere rondes ook in Firebase Firestore en zijn ze op elk toestel gelijk.
+
+- De app praat met Firebase via de REST-API (gewone `fetch`), zonder extra bibliotheek.
+- Op het beginscherm-icoon: houd de link in de mail ingedrukt, kies **Kopieer link** en plak hem in de app.
+- Samenvoegen: rondes van alle toestellen blijven bewaard, verwijderde rondes blijven weg, bij de tas wint de laatst gewijzigde.
+- Zuinig met de gratis daglimiet (Firestore: 50.000× lezen, 20.000× schrijven per dag): een wijziging wordt na 10 s rust in één keer weggeschreven zonder eerst te lezen; automatisch ophalen gebeurt hooguit elk kwartier; na ophalen wordt alleen geschreven als er iets veranderd is. Eén gebruiker zit op een golfdag rond de 20–50 keer lezen en schrijven.
+- Benodigde instellingen in Firebase: Authentication met **Email link** aan, je GitHub-adres bij **Authorized domains**, en deze Firestore-regels:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
 ## Veiligheid en privacy
 
-- Geen server, geen accounts, geen geheime sleutels. Tas, scores en metingen blijven op je eigen telefoon.
+- Geen eigen server en geen wachtwoorden. Zonder inloggen blijven tas, scores en metingen alleen op je telefoon.
+- De Firebase-gegevens in `js/config.js` (apiKey, projectId) zijn bedoeld om openbaar te zijn; de beveiliging zit in de Firestore-regels: alleen de ingelogde gebruiker kan zijn eigen gegevens lezen en schrijven.
+- Gegevens uit de cloud worden net zo gecontroleerd en opgeschoond als een back-up.
 - Een Content Security Policy staat alleen de eigen scripts toe en alleen verbindingen met de diensten die de app nodig heeft.
 - Gegevens van buiten (baannamen, zoekresultaten) worden ontsmet voordat ze op het scherm komen.
 - Voor weer, hoogte en baangegevens wordt je locatie naar Open-Meteo en de OpenStreetMap-diensten gestuurd.

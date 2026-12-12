@@ -83,6 +83,14 @@ view.addEventListener("click",e=>{
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="clearTap"){live.tap=null;render();}
   if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
+  // Account (inloggen met e-maillink) en synchroniseren
+  if(a==="sendLink")acctSend();
+  if(a==="linkLogin")acctLogin();
+  if(a==="acctBack"){ui.acctStep=null;ui.acctMsg=null;ui.acctLink="";persist();render();}
+  if(a==="syncNow")syncNow(); // knop: altijd ophalen en samenvoegen
+  if(a==="signOut"){ui.confirmSignOut=true;render();}
+  if(a==="signOutNo"){ui.confirmSignOut=false;render();}
+  if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:"Je bent uitgelogd. Je gegevens staan nog op deze telefoon."};render();}
   if(a==="shotStart")startShot();
   if(a==="shotGood")recordShot("good");
   if(a==="shotBad")recordShot("bad");
@@ -129,6 +137,24 @@ view.addEventListener("click",e=>{
       persist();render();document.getElementById("bkMsg").textContent="Tas hersteld";}
     catch(err){m.textContent="Deze tekst is geen geldige back-up.";}}
 });
+// Inloglink aanvragen: Firebase stuurt een mail met een link
+async function acctSend(){
+  const email=ui.acctEmail!=null?ui.acctEmail:storedLoginEmail();
+  ui.acctBusy=true;ui.acctMsg=null;render();
+  try{ui.acctEmail=await sendLoginLink(email);ui.acctStep="sent";ui.acctLink="";persist();}
+  catch(err){ui.acctMsg={err:true,t:netMsg(err)};}
+  ui.acctBusy=false;render();
+}
+// Inloggen met de geplakte link uit de mail
+async function acctLogin(){
+  const p=parseOobCode(ui.acctLink||"");
+  if(!p){ui.acctMsg={err:true,t:"Dit lijkt geen inloglink. Kopieer de hele link uit de mail en plak hem hier."};render();return;}
+  ui.acctBusy=true;ui.acctMsg=null;render();
+  try{await signInWithCode(ui.acctEmail!=null?ui.acctEmail:storedLoginEmail(),p.code);forgetCloud();
+    ui.acctStep=null;ui.acctLink="";ui.acctMsg={t:"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd."};persist();syncNow();}
+  catch(err){ui.acctMsg={err:true,t:netMsg(err)};}
+  ui.acctBusy=false;render();
+}
 function openPicker(id){
   ui.picking=id;ui.pickQ="";ui.armed=null;ui.swapMsg=null;render();
   const q=document.getElementById("pickq");
@@ -137,6 +163,8 @@ function openPicker(id){
 view.addEventListener("input",e=>{
   const el=e.target;
   if(el.id==="course"){round.course=el.value.slice(0,80);persist();return;}
+  if(el.id==="acctEmail"){ui.acctEmail=el.value.slice(0,120);return;}
+  if(el.id==="acctLink"){ui.acctLink=el.value.slice(0,2000);return;}
   // Zoekveld: wat je typt meteen onthouden (zodat het nooit terugspringt), zoeken pas als je even stopt met typen
   if(el.id==="q"){ui.courseQ=el.value;clearTimeout(searchTimer);const v=el.value;searchTimer=setTimeout(()=>searchName(v),400);return;}
   if(el.id==="pickq"){ui.pickQ=el.value;const l=document.getElementById("pickList");if(l)l.innerHTML=pickOptions();

@@ -10,14 +10,32 @@ async function wake(on){
 }
 if(!("wakeLock" in navigator))wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true);ensureWeather();});
+// Terug in de app: weer bijwerken en zo nodig synchroniseren (ophalen hooguit elk kwartier, zie sync.js)
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true);ensureWeather();autoSync();});
 setInterval(()=>{gpsPill();ensureWeather();},60000);
 window.addEventListener("resize",()=>{if(ui.tab==="baan")softRender();});
+
+// Geopend via de inloglink uit de mail (gebeurt in gewone Safari): inloggen afmaken en het adres weer opschonen
+async function finishLinkFromUrl(){
+  const p=parseOobCode(location.href);if(!p)return;
+  window.history.replaceState(null,"",appUrl()); // "history" is in deze app de lijst rondes, daarom window.history
+  ui.tab="tas";
+  const email=storedLoginEmail();
+  if(!email){ui.acctStep="sent";ui.acctLink=location.href;ui.acctMsg={t:"Vul je e-mailadres in en tik op Inloggen."};render();return;}
+  ui.acctBusy=true;render();
+  try{await signInWithCode(email,p.code);forgetCloud();ui.acctStep=null;ui.acctMsg={t:"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd."};syncNow();}
+  catch(err){ui.acctMsg={err:true,t:netMsg(err)};}
+  ui.acctBusy=false;persist();render();
+}
 
 /* Start: bij openen meteen GPS vragen (iPhone toont de toestemmingsvraag de eerste keer) */
 loadLocal();
 loadHistory();
+loadAccount();
+initSync();
 if(bag.needsClubSort){delete bag.needsClubSort;bag.manual=false;sortByClub();persist();}
 render();
 startGps();
 if(course){ensureWeather(true);refreshFeats();}
+if(location.href.includes("oobCode"))finishLinkFromUrl();
+else autoSync();

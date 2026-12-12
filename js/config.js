@@ -4,10 +4,16 @@
 /* ================= Instellingen & bronnen ================= */
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 const METEO="https://api.open-meteo.com/v1/";
-// Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
+// Firebase (inloggen + cloud-opslag). Deze gegevens zijn openbaar bedoeld en mogen in de website staan: de beveiliging
+// zit in de databaseregels in Firebase (alleen de ingelogde gebruiker kan bij zijn eigen gegevens).
+const FIREBASE={apiKey:"AIzaSyBTQXIbgvUV3j5SbSqeeuCR_Y687NgVCic",projectId:"mijn-caddy"};
+const FB_AUTH="https://identitytoolkit.googleapis.com/v1/accounts:";
+const FB_TOKEN="https://securetoken.googleapis.com/v1/token";
+const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 // Versie van de app: verhoog dit bij elke nieuwe upload, en zet hetzelfde nummer achter ?v= in index.html
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
-const APP_VERSION="2026.12.12-8";
+const APP_VERSION="2026.12.12-10";
+// Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
 const BAG_VERSION="v2";
 const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],
   ["7-ijzer",135,141],["8-ijzer",125,130],["9-ijzer",115,119],["PW",105,108],["GW 52°",90,93],["SW 56°",75,77],["Putter",0,0]];

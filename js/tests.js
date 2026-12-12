@@ -7,6 +7,8 @@
 saveLocal = function(){};
 saveCourse = function(){};
 saveHistory = function(){};
+saveSyncMeta = function(){};
+saveAccount = function(){};
 
 const results = [];
 function test(name, fn){
@@ -217,6 +219,52 @@ test("Back-up: rare waarden worden opgeschoond, kapotte tekst geweigerd", () => 
   eq(h.par, 6, "par begrensd"); eq(h.score, 20, "score begrensd"); eq(h.putts, 0, "putts begrensd"); eq(h.fw, null, "onbekende fairway weg");
   let threw = false; try { parseBackup("{kapot"); } catch (e) { threw = true; } ok(threw, "kapotte tekst moet een fout geven");
   threw = false; try { parseBackup('{"fav":90}'); } catch (e) { threw = true; } ok(threw, "zonder clubs moet een fout geven");
+});
+
+/* ---------- Inloggen en synchroniseren (zonder internet: alleen de rekenlogica) ---------- */
+test("Inloglink: code uit de link in de mail halen", () => {
+  const mail = "https://mijn-caddy.firebaseapp.com/__/auth/action?apiKey=AIza&mode=signIn&oobCode=AbC_123-xyz456&continueUrl=https://x.github.io/mijn-caddy/&lang=nl";
+  eq(parseOobCode(mail).code, "AbC_123-xyz456", "code"); eq(parseOobCode(mail).mode, "signIn", "soort");
+  eq(parseOobCode("Klik hier: " + mail.replace(/&/g, "&amp;") + " groet").code, "AbC_123-xyz456", "link met tekst eromheen en &amp;");
+  eq(parseOobCode("https://x.github.io/?link=" + encodeURIComponent("https://a.b/?oobCode=Nested12345")).code, "Nested12345", "link in een link");
+  eq(parseOobCode("geen link"), null, "geen link"); eq(parseOobCode("https://x.nl/?oobCode=<script>"), null, "rare code geweigerd");
+});
+test("E-mailadres controleren", () => { ok(validEmail("a@b.nl"), "geldig"); ok(!validEmail("ab.nl"), "zonder @"); ok(!validEmail("a @b.nl"), "met spatie"); });
+const tb = (name, at, ex) => ({ bag: { clubs: [{ id: "c", name, carry: 100, total: 100, brand: "", inBag: true }], fav: 90, shots: [], autoLearn: true, manual: false }, example: !!ex, bagAt: at, history: [], deleted: [] });
+test("Samenvoegen: nieuwste tas wint, voorbeeldtas wint nooit van een echte tas", () => {
+  eq(mergeData(tb("Oud", 100), tb("Nieuw", 200)).bag.clubs[0].name, "Nieuw", "cloud nieuwer");
+  eq(mergeData(tb("Nieuw", 300), tb("Oud", 200)).bag.clubs[0].name, "Nieuw", "dit toestel nieuwer");
+  eq(mergeData(tb("Voorbeeld", 999, true), tb("Echt", 5)).bag.clubs[0].name, "Echt", "nieuwe telefoon met voorbeeldtas");
+  eq(mergeData(tb("Echt", 1), tb("Voorbeeld", 999, true)).bag.clubs[0].name, "Echt", "lege cloud met voorbeeldtas");
+  eq(mergeData(tb("Hier", 1), null).bag.clubs[0].name, "Hier", "nog niets in de cloud");
+});
+test("Samenvoegen: rondes van beide toestellen, verwijderde blijven weg", () => {
+  const a = tb("x", 1), b = tb("x", 1);
+  a.history = [mkRound("r1", [[4, 5, 2]]), mkRound("r2", [[4, 4, 2]])]; a.deleted = ["r3"];
+  b.history = [mkRound("r3", [[4, 6, 2]]), mkRound("r4", [[3, 3, 1]]), mkRound("r1", [[4, 5, 2], [4, 4, 2]])];
+  const m = mergeData(a, b), ids = m.history.map(x => x.id).sort().join(",");
+  eq(ids, "r1,r2,r4", "r3 is verwijderd, de rest samen"); eq(m.history.find(x => x.id === "r1").played, 2, "langste versie van r1");
+  ok(m.deleted.includes("r3"), "verwijdering onthouden");
+});
+test("Cloud-opslag: heen en terug, en opgeschoond", () => {
+  const d = tb("7-ijzer", 123); d.history = [mkRound("r1", [[4, 5, 2]])]; d.deleted = ["rX"];
+  const back = decodeCloud(encodeCloud(d));
+  eq(back.bag.clubs[0].name, "7-ijzer", "club"); eq(back.bagAt, 123, "tijd"); eq(back.history[0].strokes, 5, "ronde"); eq(back.deleted[0], "rX", "verwijderd");
+  const bad = decodeCloud({ fields: { data: { stringValue: JSON.stringify({ bag: { clubs: [{ name: "x", carry: 5000 }] }, history: [{ holes: [{ par: 4, score: 99 }] }] }) } } });
+  eq(bad.bag.clubs[0].carry, 400, "carry begrensd"); eq(bad.history[0].holes[0].score, 20, "score begrensd");
+  eq(decodeCloud(null), null, "leeg document");
+});
+test("Zuinig synchroniseren: wanneer automatisch ophalen of wegschrijven", () => {
+  const now = 1e12;
+  eq(syncPlan({ dirty: true }, now, false), null, "niet ingelogd: niets");
+  eq(syncPlan({ dirty: true, lastCheck: now }, now, true), "push", "eigen wijziging: alleen wegschrijven");
+  eq(syncPlan({ dirty: false, lastCheck: now - 5 * 60000 }, now, true), null, "5 min geleden opgehaald: niets");
+  eq(syncPlan({ dirty: false, lastCheck: now - 16 * 60000 }, now, true), "full", "16 min geleden: ophalen");
+  eq(syncPlan({ dirty: false }, now, true), "full", "nog nooit opgehaald: ophalen");
+});
+test("Verwijderde ronde wordt onthouden voor andere toestellen", () => {
+  history = [mkRound("r1", [[4, 5, 2]])]; deletedRounds = []; deleteRound("r1");
+  eq(history.length, 0, "weg"); eq(deletedRounds[0], "r1", "onthouden");
 });
 
 /* ---------- Uitslag tonen ---------- */
