@@ -30,6 +30,7 @@ async function finishLinkFromUrl(){
 
 /* Start: bij openen meteen GPS vragen (iPhone toont de toestemmingsvraag de eerste keer) */
 loadLocal();
+ui.shotClub=null; // een clubkeuze van de vorige keer geldt niet meer: de keuzelijst volgt weer het advies
 loadHistory();
 loadAccount();
 initSync();

@@ -14,6 +14,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | Bestand | Inhoud |
 |---|---|
 | `index.html` | Pagina, beveiligingsregels (Content Security Policy) en de volgorde van de scripts |
+| `icons/` + `manifest.webmanifest` | App-pictogram (iPhone: `apple-touch-icon.png` 180×180) en app-gegevens voor het beginscherm |
 | `css/styles.css` | Alle opmaak, licht en donker thema |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
