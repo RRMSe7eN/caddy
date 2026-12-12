@@ -4,14 +4,31 @@
 /* ================= Weergave ================= */
 const view=document.getElementById("view");
 let rq=false;
-function softRender(){gpsPill();if(ui.tab!=="baan"&&ui.tab!=="slag")return;if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;render();});}
+// Automatisch hertekenen (bij nieuwe GPS-positie, weer, enz.). Niet als je aan het typen bent, als de score-overlay
+// openstaat, of op het scherm "Kies je baan": daar verandert GPS niets en zou het je invoer onderbreken.
+function softRender(){
+  gpsPill();
+  if(ui.tab!=="baan"&&ui.tab!=="slag")return;
+  if(ui.sheet)return;
+  if(ui.tab==="baan"&&(!course||ui.chooser))return;
+  const a=document.activeElement;if(a&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
+  if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;render();});
+}
 function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.tab===ui.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   const act=document.activeElement,fid=act&&(act.tagName==="INPUT"||act.tagName==="TEXTAREA")&&view.contains(act)?act.id:null;
   const sel=fid&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
   if(ui.tab==="plan")ui.tab="slag"; // het tabblad Plan is opgegaan in Baan en Slag
   view.innerHTML=({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
+  ui.sheetAnim=false;
+  lockScroll(!!ui.sheet);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
+}
+// Achtergrond vastzetten zolang de score-overlay openstaat (iPhone: overflow:hidden alleen is niet genoeg)
+let lockY=null;
+function lockScroll(on){
+  if(on&&lockY==null){lockY=window.scrollY;document.body.style.top=(-lockY)+"px";document.body.classList.add("locked");}
+  else if(!on&&lockY!=null){document.body.classList.remove("locked");document.body.style.top="";window.scrollTo(0,lockY);lockY=null;}
 }
 function seg(name,opts,cur){return`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" data-set="${name}" data-val="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join("")}</div>`;}
 
@@ -20,7 +37,7 @@ function goToHole(to){
   const cur=round.holes[Math.min(ui.hole,round.holes.length-1)];
   if(cur&&cur.score==null&&ui.tab!=="ronde"){
     const sug=scoreSuggestion(ui.hole);
-    ui.sheet={from:ui.hole,to,score:sug?sug.score:null,putts:sug?2:null,fw:cur.fw||null,hint:sug?sug.hint:null};
+    ui.sheet={from:ui.hole,to,score:sug?sug.score:null,putts:sug?2:null,fw:cur.fw||null,hint:sug?sug.hint:null};ui.sheetAnim=true;
     render();return;
   }
   ui.sheet=null;
@@ -158,7 +175,8 @@ function openPicker(id){
 view.addEventListener("input",e=>{
   const el=e.target;
   if(el.id==="course"){round.course=el.value.slice(0,80);persist();return;}
-  if(el.id==="q"){clearTimeout(searchTimer);const v=el.value;searchTimer=setTimeout(()=>searchName(v),350);return;}
+  // Zoekveld: wat je typt meteen onthouden (zodat het nooit terugspringt), zoeken pas als je even stopt met typen
+  if(el.id==="q"){ui.courseQ=el.value;clearTimeout(searchTimer);const v=el.value;searchTimer=setTimeout(()=>searchName(v),400);return;}
   if(el.id==="brandq"){ui.brandQ=el.value;const l=document.getElementById("brandList");if(l)l.innerHTML=brandOptions();return;}
   if(el.id==="pickq"){ui.pickQ=el.value;const l=document.getElementById("pickList");if(l)l.innerHTML=pickOptions();
     const bc=document.getElementById("brandChips"),cur=bag.clubs.find(c=>c.id===ui.picking);if(bc&&cur)bc.innerHTML=brandChips(cur);return;}
@@ -169,7 +187,7 @@ view.addEventListener("input",e=>{
 });
 view.addEventListener("change",e=>{
   const el=e.target;
-  const map={dist:["dist",1,600,140],elev:["elev",-80,80,0],temp:["temp",-10,45,15],planLen:["planLen",50,700,360],hazard:["hazard",10,400,210],hazardEnd:["hazardEnd",10,450,225]};
+  const map={dist:["dist",1,600,140],elev:["elev",-80,80,0],temp:["temp",-10,45,15],planLen:["planLen",50,700,360]};
   if(map[el.id]){const[k,lo,hi,d]=map[el.id];ui[k]=clampInt(el.value,lo,hi,d);persist();render();return;}
   if(el.id==="fav"){bag.fav=clampInt(el.value,30,200,90);persist();render();return;}
   if(el.id==="shotClub"){ui.shotClub=el.value;persist();return;}

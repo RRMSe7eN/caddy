@@ -59,7 +59,7 @@ function scoreSheet(){
   const vs=tot-par,stand=cnt?`${vs===0?"Even par":(vs>0?"+":"−")+Math.abs(vs)} na ${cnt} hole${cnt>1?"s":""}`:"";
   const nextLbl=s.to==null?"Opslaan · ronde afronden":`Opslaan · naar hole ${esc(course&&course.holes[s.to]?(course.holes[s.to].lap===2?(course.startPos||1)+s.to:course.holes[s.to].no):s.to+1)}`;
   return`<div class="sheet-bg" data-act="sheetClose"></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="Score hole ${esc(label)}">
+  <div class="sheet${ui.sheetAnim?" anim":""}" role="dialog" aria-modal="true" aria-label="Score hole ${esc(label)}">
     <div class="sheet-head"><div><span class="label">Hole ${esc(label)} · par ${h.par}</span><h2>Hoe ging het?</h2></div><button type="button" class="sheet-x" data-act="sheetClose" aria-label="Sluiten">✕</button></div>
     ${s.hint?`<div class="small">${esc(s.hint)}</div>`:""}
     <div class="label">Slagen</div>
@@ -133,7 +133,7 @@ function chooser(){
   return`<section class="card">
     <h2>Kies je baan</h2>
     <label class="field"><span class="label">Zoek op naam of plaats</span>
-      <input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(live.lastQ||"")}"></label>
+      <input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"></label>
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>
     <div id="courseList">${courseListHtml()}</div>
     ${course?`<button class="btn ghost" type="button" data-act="chooserBack">Terug naar ${esc(course.name)}</button>`:""}
@@ -236,25 +236,10 @@ function viewSlag(){
       <label class="field"><span class="label">Temperatuur (°C)</span><input id="temp" type="text" inputmode="numeric" value="${ui.temp}"></label>
     </div>
     <div class="small">Green hoger dan jij: positief getal. Lager: negatief (bijv. −5).</div></section>`;
-  // Rekenhulp: kom je over een hindernis heen of blijf je ervoor?
-  const H=+ui.hazard||0,H2=Math.max(H,+ui.hazardEnd||H+15);
-  const hc=hazardClubs(H,H2,1);
-  const hazard=`<section class="card">
-    <h2>Rekenhulp: water of bunker in de weg?</h2>
-    <div class="small">Op de baan doet het advies op <b>Baan</b> dit automatisch voor hindernissen op je lijn. Gebruik dit als de hindernis niet op de kaart staat.</div>
-    <div class="row">
-      <label class="field"><span class="label">Begint op (m)</span><input id="hazard" type="text" inputmode="numeric" value="${H}"></label>
-      <label class="field"><span class="label">Eindigt op (m)</span><input id="hazardEnd" type="text" inputmode="numeric" value="${H2}"></label>
-    </div>
-    <div class="breakdown">
-      <span>Veilig eroverheen (carry ≥ ${H2+10} m)</span><span>${hc.over?esc(hc.over.name)+" of langer":"geen"}</span>
-      <span>Veilig ervoor blijven (totaal ≤ ${H-10} m)</span><span>${hc.under?esc(hc.under.name)+" of korter":"geen"}</span>
-    </div>
-    <div class="small">10 m marge, want ook een goede slag spreidt. Zonder wind; meet de afstanden door op de holekaart te tikken.</div>
-  </section>`;
+  // Hindernissen (water/bunker) staan automatisch in het advies op Baan
   // Lopende slag of vraag "ligt je bal hier?" ook op dit tabblad tonen
   const sc=ui.shot||live.prompt?`<section class="card">${shotCard()}</section>`:"";
-  return sc+top+res+cond+hazard;
+  return sc+top+res+cond;
 }
 
 /* ---------- Ronde ---------- */
