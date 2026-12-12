@@ -4,7 +4,23 @@
 "use strict";
 
 function backupText(){
-  return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,history});
+  return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
+    hcp:bag.hcp!=null?bag.hcp:null,ratings:bag.ratings||{},history});
+}
+const numOr=(v,lo,hi)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi,v)):null;
+// Een gemeten slag opschonen (alleen bekende velden, getallen binnen redelijke grenzen)
+function cleanShot(s){
+  const o={club:String(s.club||"").slice(0,30),name:String(s.name||"").slice(0,24),d:Math.max(0,Math.min(500,Math.round(s.d))),
+    q:s.q==="bad"?"bad":"good",hole:clampInt(s.hole,0,40,0),date:String(s.date||"").slice(0,10)};
+  const off=numOr(s.off,-200,200);if(off!=null)o.off=Math.round(off);
+  return o;
+}
+// Course rating en slope per baan
+function cleanRatings(r){
+  const out={};if(!r||typeof r!=="object")return out;
+  Object.keys(r).slice(0,100).forEach(k=>{const v=r[k]||{},cr=numOr(v.cr,20,90),slope=numOr(v.slope,55,155);
+    if(cr!=null||slope!=null)out[String(k).slice(0,120)]={cr,slope:slope!=null?Math.round(slope):null};});
+  return out;
 }
 // Leest een back-up. Geeft {bag, history} terug (history = null als de back-up geen rondes had), of gooit een fout.
 function parseBackup(text){
@@ -13,16 +29,18 @@ function parseBackup(text){
   const newBag={
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
     fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
-    shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500):[]
+    shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
+    hcp:numOr(d.hcp,-10,54),ratings:cleanRatings(d.ratings)
   };
   let rounds=null;
   if(Array.isArray(d.history)){
     rounds=d.history.filter(x=>x&&Array.isArray(x.holes)).slice(0,200).map(x=>({
       id:String(x.id||("r"+Math.random().toString(36).slice(2))).slice(0,30),date:String(x.date||"").slice(0,10),
       course:String(x.course||"Ronde").slice(0,80),loop:String(x.loop||"").slice(0,40),
+      cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),
       holes:x.holes.slice(0,36).map(h=>({no:String(h&&h.no||"").slice(0,4),par:clampInt(h&&h.par,3,6,4),
         score:h&&h.score!=null?clampInt(h.score,1,20,null):null,putts:h&&h.putts!=null?clampInt(h.putts,0,10,null):null,
-        fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null}))
+        fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null}))
     })).map(x=>Object.assign(x,roundTotals(x.holes)));
   }
   return{bag:newBag,history:rounds};

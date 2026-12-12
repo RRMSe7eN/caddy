@@ -12,7 +12,8 @@ function saveSyncMeta(){try{localStorage.setItem(LS+".sync",JSON.stringify(syncM
 // Korte vingerafdruk van een tekst, om snel te zien of iets veranderd is
 function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+":"+s.length;}
 // Het deel van de tas dat gesynchroniseerd wordt (zelfde velden als de back-up)
-const bagPart=b=>({clubs:b.clubs,fav:b.fav,shots:b.shots||[],autoLearn:b.autoLearn!==false,manual:!!b.manual});
+const bagPart=b=>({clubs:b.clubs,fav:b.fav,shots:b.shots||[],autoLearn:b.autoLearn!==false,manual:!!b.manual,
+  hcp:b.hcp!=null?b.hcp:null,ratings:b.ratings||{}});
 const bagHashNow=()=>hashStr(JSON.stringify(bagPart(bag)));
 const histHashNow=()=>hashStr(JSON.stringify([history,deletedRounds]));
 function localData(){return{bag:bagPart(bag),example:!!bag.example,bagAt:syncMeta.bagAt||0,history,deleted:deletedRounds};}

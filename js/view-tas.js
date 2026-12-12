@@ -76,18 +76,6 @@ function bagAdviceCard(){
     <div class="small">De clubs gaan naar "In mijn tas" en "Niet in mijn tas". Je kunt ze daarna altijd terugzetten.</div>`}
   </section>`;
 }
-function measuredCard(){
-  const rows=bag.clubs.map(c=>({c,st:clubStats(c)})).filter(x=>x.st.n);
-  return`<section class="card">
-    <div class="row" style="justify-content:space-between"><h2>Gemeten met GPS</h2>
-      <button class="pill" type="button" data-act="autoLearn" aria-pressed="${bag.autoLearn!==false}">${bag.autoLearn!==false?"✓ Tas leert mee":"Tas leert niet mee"}</button></div>
-    ${rows.length?`<div class="breakdown" style="grid-template-columns:1fr auto auto;gap:6px 12px">
-      ${rows.map(({c,st})=>`<span>${esc(c.name)}</span><span class="small">${st.good} goed · ${st.bad} mislukt</span><span>${st.avg?r(st.avg)+" m":"–"}</span>`).join("")}</div>
-      <div class="small">Gemiddelde totale afstand van je laatste 10 goede slagen. Mislukte slagen tellen niet mee. ${bag.autoLearn!==false?"Na 3 goede slagen past de app de afstand van die club automatisch aan.":"Automatisch bijwerken staat uit."}</div>
-      <button class="btn ghost" type="button" data-act="clearShots">${ui.confirmShots?"Tik nogmaals: alle metingen wissen":"Metingen wissen"}</button>`
-    :`<div class="small">Nog geen slagen gemeten. Op het tabblad <b>Baan</b> tik je vlak voor een slag op <b>Ik sla nu</b>. Loop naar je bal: als je stilstaat vraagt de app of je bal daar ligt en of het een goede slag was.</div>`}
-  </section>`;
-}
 function viewTas(){
   const inBag=bag.clubs.filter(c=>c.inBag!==false),outBag=bag.clubs.filter(c=>c.inBag===false);
   const n=inBag.length;
@@ -117,7 +105,9 @@ function viewTas(){
   <section class="card" id="overview">${overviewHtml()}</section>
   ${bagAdviceCard()}
   ${measuredCard()}
+  ${spreadCard()}
   ${accountCard()}
+  ${skinCard()}
   <details class="card backup" id="backupBox" ${ui.backupOpen?"open":""}>
     <summary><h2>Back-up en herstel</h2><span class="small">Tik om te openen</span></summary>
     <div class="small">Je tas, metingen en merken staan alleen op deze telefoon. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuwe telefoon.</div>

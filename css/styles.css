@@ -249,3 +249,31 @@ nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;pa
 nav.tabs button svg{width:22px;height:22px}
 nav.tabs button[aria-current="page"]{color:var(--green);background:var(--green-soft)}
 @media (max-width:380px){.club-big{font-size:42px}.stepper{grid-template-columns:44px 40px 1fr 40px 44px}.stats{grid-template-columns:repeat(2,1fr)}.yard .c b{font-size:54px}}
+
+/* Spreiding per club (Tas) */
+.spread{display:grid;gap:10px}
+.spread-row{display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center}
+.spreadsvg{width:104px;height:104px;border-radius:10px;border:1px solid var(--line);display:block;background:var(--surface-2)}
+/* Handicap en Stableford (Ronde) */
+.hcpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.hcpgrid input{width:100%}
+.pts{display:inline-block;min-width:1.6em;text-align:center;font-weight:700;border-radius:6px;padding:0 4px;background:var(--green-soft);color:var(--ink)}
+.holes button small.pt{display:block;font-size:10px;color:var(--muted)}
+
+/* Green met hellingen (Baan) */
+.greensvg{width:100%;max-width:340px;aspect-ratio:1;display:block;margin:8px auto;border-radius:14px;background:var(--map-rough)}
+
+/* ---------- Baan: compacte baanbalk en meelopend balkje bovenaan (hole · afstand · club) ---------- */
+.card.coursebar{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px}
+.coursebar b{display:block;font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coursebar>div:first-child{flex:1;min-width:0}
+.coursebar .row{flex-wrap:nowrap;flex:none}
+.coursebar .btn{min-height:34px!important;padding:4px 10px!important;font-size:13px}
+.minibar{position:fixed;left:0;right:0;top:0;box-sizing:border-box;width:100%;z-index:15;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
+  padding:calc(6px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px));
+  background:var(--surface);border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);transform:translateY(-110%);transition:transform .18s ease}
+.minibar b{font-family:var(--display);font-size:26px;line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+.minibar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.minibar span:last-child{text-align:right;font-weight:600;color:var(--ink)}
+body.show-minibar .minibar{transform:none}
+@media (prefers-reduced-motion:reduce){.minibar{transition:none}}

@@ -40,3 +40,10 @@ function accountCard(){
     <div class="small">Je krijgt een mail met een link. Geen wachtwoord nodig.</div>
   </section>`;
 }
+// Kaart Uiterlijk: skin kiezen (skins.js). Het voorbeeldvlakje toont de kleuren van die skin.
+function skinCard(){
+  const cur=loadSkin();
+  return`<section class="card"><h2>Uiterlijk</h2>
+    <div class="skins">${SKINS.map(s=>`<button type="button" class="skin" data-skin="${s.id}" aria-pressed="${s.id===cur}"><span class="sw sw-${s.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(s.name)}</b><span class="small">${esc(s.txt)}</span></button>`).join("")}</div>
+  </section>`;
+}

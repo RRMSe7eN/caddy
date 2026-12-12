@@ -66,7 +66,9 @@ function mapSvg(h,g){
       prev=Q;
     });
   }
-  const G=P(gc),T=P(tee);
+  // Vlag: op de geplaatste vlag van vandaag, anders in het midden van de green
+  const pin=pinOf(h),G=P(pin||gc),T=P(tee);
+  if(pin){const C=P(gc);out+=`<circle cx="${C[0].toFixed(1)}" cy="${C[1].toFixed(1)}" r="${(fs*0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity=".8"/>`;}
   // Teebox: gestippeld vierkant met het holenummer
   const tb=fs*1.7;
   out+=`<rect x="${(T[0]-tb/2).toFixed(1)}" y="${(T[1]-tb/2).toFixed(1)}" width="${tb.toFixed(1)}" height="${tb.toFixed(1)}" rx="${(tb*0.08).toFixed(1)}" fill="rgba(0,0,0,.35)" stroke="#fff" stroke-width="2" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
@@ -77,7 +79,7 @@ function mapSvg(h,g){
   const from=showMe?p:tee;
   if(live.tap){
     const A=P(from),B=P(live.tap);
-    const d1=dist(from,live.tap),d2=dist(live.tap,gc);
+    const d1=dist(from,live.tap),d2=dist(live.tap,pin||gc);
     const lbl=(a,b,t)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;return`<g><rect x="${mx-fs*1.3}" y="${my-fs*0.7}" width="${fs*2.6}" height="${fs*1.3}" rx="${fs*0.3}" fill="rgba(0,0,0,.7)"/><text x="${mx}" y="${my+fs*0.35}" font-size="${fs}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#fff">${t}</text></g>`;};
     out+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${B[0]}" y1="${B[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
       <circle cx="${B[0]}" cy="${B[1]}" r="${fs*0.4}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${lbl(A,B,r(d1))}${lbl(B,G,r(d2))}`;
@@ -95,6 +97,11 @@ function mapTap(ev){
   const {c,s,o,kx,ky}=mapProj;const xp=q.x,yp=-q.y;
   const x=xp*c+yp*s,y=-xp*s+yp*c;
   const pt2=[o[0]+y/ky,o[1]+x/kx];
+  if(live.placePin){
+    const h=curHole();
+    if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
+    setPin(ui.hole,pt2);live.placePin=false;live.pinMsg=null;render();return;
+  }
   if(live.placeGreen){setGreenFix(curHole(),pt2);live.placeGreen=false;render();return;}
   if(live.placeTee){setTeeFix(curHole(),pt2);live.placeTee=false;render();return;}
   live.tap=pt2;render();

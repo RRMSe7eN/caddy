@@ -6,7 +6,7 @@ let bag=myBag();
 let round=newRound(18);
 let course=null; // {id,type,name,center,holes:[{ref,par,line,green,len}],feats:[{t,pts}]}
 let ui={tab:"baan",dist:140,pin:"mid",lie:"fairway",wdx:0,wdy:0,wind:1,elev:0,temp:15,hole:0,
-  planLen:360,planPar:4,hazard:210,auto:true,armed:null,confirmNew:false,confirmCourse:false};
+  planLen:360,planPar:4,armed:null,confirmNew:false,confirmCourse:false};
 const live={pos:null,gpsErr:null,watch:null,wx:null,wxAt:0,wxErr:null,elevMe:null,elevMeAt:null,elevGreen:{},
   search:null,searching:false,loadMsg:null,tap:null,suggest:null};
 

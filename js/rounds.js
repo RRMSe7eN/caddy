@@ -28,12 +28,31 @@ function holeLabel(i){
   }
   return i+1;
 }
+/* ---------- Handicap en Stableford (rekenwerk in handicap.js) ---------- */
+// Course rating en slope worden per baan + lussen onthouden in de tas (bag.ratings), zodat ze ook naar je andere toestellen gaan
+function ratingKey(){
+  const loops=course&&course.holes?[...new Set(course.holes.map(h=>h.loop).filter(Boolean))].join("+"):"";
+  return String(round.course||(course&&course.name)||"").trim().toLowerCase().slice(0,80)+"|"+loops.slice(0,38);
+}
+const roundRating=()=>(bag.ratings||{})[ratingKey()]||{};
+// Moeilijkheid per hole van de huidige ronde (uit de baan als die past, anders op volgorde)
+function currentSi(){
+  const ok=course&&course.holes&&course.holes.length===round.holes.length;
+  return ok?siRanks(course.holes):{ranks:round.holes.map((h,i)=>i+1),estimated:true};
+}
+// De huidige ronde in de vorm die handicap.js verwacht
+function hcpRound(){
+  const si=currentSi().ranks,rt=roundRating();
+  return{holes:round.holes.map((h,i)=>({par:h.par,score:h.score,si:si[i]})),cr:rt.cr||null,slope:rt.slope||null,hi:bag.hcp!=null?bag.hcp:null};
+}
 // De huidige ronde bewaren in de geschiedenis. Nog een keer bewaren werkt dezelfde ronde bij (geen dubbele).
 function archiveRound(){
   const t=roundTotals(round.holes);if(!t.played)return null;
+  const hr=hcpRound();
   const entry={id:round.archiveId||("r"+Date.now().toString(36)),date:round.started||new Date().toISOString().slice(0,10),
     course:round.course||(course&&course.name)||"Ronde",loop:course&&course.holes&&course.holes[0]?course.holes[0].loop||"":"",
-    holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null})),...t};
+    cr:hr.cr,slope:hr.slope,hi:hr.hi,
+    holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si})),...t};
   round.archiveId=entry.id;
   const i=history.findIndex(x=>x.id===entry.id);
   if(i>=0)history[i]=entry;else history.unshift(entry);

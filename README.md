@@ -15,33 +15,43 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 |---|---|
 | `index.html` | Pagina, beveiligingsregels (Content Security Policy) en de volgorde van de scripts |
 | `css/styles.css` | Alle opmaak, licht en donker thema |
+| `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
+| `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
 | `js/stats.js` | Statistieken over je bewaarde rondes |
+| `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
 | `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
 | `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |
-| `js/live.js` | GPS, weer, hoogte, afstanden tot de green |
-| `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan (geeft gegevens, geen HTML) |
+| `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
+| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) |
+| `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
+| `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
+| `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden |
+| `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen |
 | `js/view-baan.js` | Tabblad Baan: hole, afstanden, advies, hindernislijst, slag meten, weer |
+| `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
-| `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, statistieken, eerdere rondes |
-| `js/view-account.js` | Kaart Account op Tas: inloggen, synchronisatiestatus, uitloggen |
-| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, metingen, back-up |
+| `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |
+| `js/view-history.js` | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
+| `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
+| `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
+| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |
 | `js/events.js` | Alle knoppen en invoer |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
 | `js/main.js` | Opstarten (als laatste geladen) |
-| `tests.html` + `js/tests.js` | Tests van de rekenkern |
+| `tests.html` + `js/tests*.js` | Tests van de rekenkern (basis, functies, gegevens) |
 
-Richtlijn: houd elk bestand onder ±250 regels en bij één onderwerp. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
+Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
 
 ## Nieuwe versie uitbrengen
 
@@ -83,11 +93,12 @@ service cloud.firestore {
 - Gegevens uit de cloud worden net zo gecontroleerd en opgeschoond als een back-up.
 - Een Content Security Policy staat alleen de eigen scripts toe en alleen verbindingen met de diensten die de app nodig heeft.
 - Gegevens van buiten (baannamen, zoekresultaten) worden ontsmet voordat ze op het scherm komen.
-- Voor weer, hoogte en baangegevens wordt je locatie naar Open-Meteo en de OpenStreetMap-diensten gestuurd.
+- Voor weer, hoogte en baangegevens wordt je locatie naar Open-Meteo, PDOK (hoogtekaart, alleen in Nederland) en de OpenStreetMap-diensten gestuurd.
 
 ## Bronnen
 
 - Baan- en holegegevens: © OpenStreetMap-bijdragers (Overpass, Nominatim, Photon)
-- Weer en hoogte: Open-Meteo
+- Weer: Open-Meteo; hoogte buiten Nederland: Open-Meteo
+- Hoogte en hellingen in Nederland: Actueel Hoogtebestand Nederland (AHN, 0,5 m maaiveld) via PDOK
 - Luchtfoto Nederland: PDOK / Beeldmateriaal Nederland
 - Luchtfoto buiten Nederland: Esri World Imagery

@@ -58,16 +58,26 @@ function clubStats(c){
 }
 function startShot(){
   if(!live.pos||live.pos.acc>30){ui.shotMsg="Nog geen nauwkeurige GPS-positie. Wacht even en probeer opnieuw.";render();return;}
-  const c=bag.clubs.find(x=>x.id===ui.shotClub)||shotClubs()[0];if(!c)return;
-  ui.shot={start:me(),clubId:c.id,name:c.name,hole:ui.hole,t:Date.now()};
+  // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door shotCard)
+  const c=bag.clubs.find(x=>x.id===(ui.shotClub||live.shotSel))||shotClubs()[0];if(!c)return;
+  ui.shotClub=null; // na deze slag volgt de lijst weer het advies
+  // Waar mik je op? Het punt op de speellijn op de afstand van deze club (of de vlag/green als die dichterbij is).
+  // Daarmee meten we straks hoeveel meter links of rechts je bal lag (spreiding, spread.js).
+  const start=me(),h=curHole();let aim=null;
+  if(h){const path=playPath(h,start,true),pin=pinOf(h);if(pin)path[path.length-1]=pin;
+    const tgt=pointAlong(path,Math.max(30,+c.total||+c.carry));if(dist(start,tgt)>20)aim=brg(start,tgt);}
+  ui.shot={start,clubId:c.id,name:c.name,hole:ui.hole,t:Date.now(),aim};
   live.prompt=false;live.askedAt=null;live.track=[];ui.shotMsg=null;ui.lastShot=null;persist();render();
 }
 function recordShot(q){
   const s=ui.shot;if(!s)return;
   const end=live.askedAt||me();if(!end)return;
   const d=r(dist(s.start,end));
-  bag.shots=(bag.shots||[]).concat([{club:s.clubId,name:s.name,d,q,hole:s.hole,date:new Date().toISOString().slice(0,10)}]).slice(-500);
-  let msg=`${s.name}: ${d} m, ${q==="good"?"goede slag":"mislukte slag"} opgeslagen.`;
+  const shot={club:s.clubId,name:s.name,d,q,hole:s.hole,date:new Date().toISOString().slice(0,10)};
+  if(s.aim!=null&&d>=20)shot.off=r(lateralOff(s.start,end,s.aim));
+  bag.shots=(bag.shots||[]).concat([shot]).slice(-500);
+  const side=shot.off==null||Math.abs(shot.off)<3?"":`, ${Math.abs(shot.off)} m ${shot.off>0?"rechts":"links"} van je lijn`;
+  let msg=`${s.name}: ${d} m${side}, ${q==="good"?"goede slag":"mislukte slag"} opgeslagen.`;
   // Leren: na 3 goede slagen wordt de totale afstand het gemiddelde van je laatste 10 goede slagen
   const c=bag.clubs.find(x=>x.id===s.clubId);
   if(q==="good"&&c&&bag.autoLearn!==false){

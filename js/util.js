@@ -16,6 +16,15 @@ const sgn=n=>(r(n)>0?"+":r(n)<0?"−":"±")+Math.abs(r(n));
 const clubNum=v=>{const n=parseFloat(String(v).replace(",","."));return isNaN(n)?0:Math.max(0,Math.min(400,Math.round(n)));}
 const clampInt=(v,lo,hi,def)=>{const n=parseInt(String(v).replace(/[−–]/g,"-"),10);return isNaN(n)?def:Math.max(lo,Math.min(hi,n));};
 
+// Kommagetal uit een invoerveld ("24,5", "+2" = plushandicap −2); leeg of ongeldig = null
+const decNum=(v,lo,hi)=>{const s=String(v==null?"":v).trim().replace(",",".").replace(/[−–]/g,"-");if(!s)return null;
+  const n=parseFloat(s.replace(/^\+/,"-"));return isNaN(n)?null:Math.max(lo,Math.min(hi,Math.round(n*10)/10));};
+// Waarde op een bepaald percentage van een gesorteerde lijst (0.1 = 10%), met tussenwaarden
+function pctl(sorted,p){
+  if(!sorted.length)return null;
+  const i=(sorted.length-1)*p,lo=Math.floor(i),hi=Math.ceil(i);
+  return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo);
+}
 const sameName=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
 function pip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
   if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}

@@ -41,30 +41,53 @@ async function ensureWeather(force){
   }catch(e){live.wxErr="Weer ophalen lukte niet.";}
   live.wxBusy=false;softRender();
 }
+// Hoogteverschil jij ↔ green. In Nederland uit de hoogtekaart AHN (op centimeters nauwkeurig, ahn.js), anders of als dat
+// niet lukt uit Open-Meteo (vakken van ±90 m, grover). Beide hoogtes komen altijd uit dezelfde bron, anders klopt het verschil niet.
 async function ensureElev(){
+  ensureSlope();
   const h=curHole(),p=me();
   if(!h||!p||live.elevBusy)return;
   const gc=greenCenter(h);
+  const useAhn=inNL(p)&&inNL(gc)&&typeof DecompressionStream!=="undefined"&&!(live.ahnDown&&Date.now()-live.ahnDown<300000);
+  const src=useAhn?"ahn":"meteo";
+  if(live.elevSrc!==src){live.elevGreen={};live.elevMeAt=null;}
   const needG=live.elevGreen[ui.hole]==null;
   const needMe=!live.elevMeAt||dist(live.elevMeAt.pt,p)>20&&Date.now()-live.elevMeAt.t>15000;
   if(!needG&&!needMe)return;
   live.elevBusy=true;
   const hole=ui.hole;
   try{
-    const res=await fetch(`${METEO}elevation?latitude=${p[0].toFixed(5)},${gc[0].toFixed(5)}&longitude=${p[1].toFixed(5)},${gc[1].toFixed(5)}`);
-    const j=await res.json();
-    if(Array.isArray(j.elevation)){live.elevMe=j.elevation[0];live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=j.elevation[1];}
-  }catch(e){}
+    if(useAhn){
+      const gs=slopeCache()[slopeKey(h)];
+      const[em,eg]=await Promise.all([needMe?ahnHeight(p):live.elevMe,needG?(gs&&gs.z!=null?gs.z:ahnHeight(gc)):live.elevGreen[hole]]);
+      if(em==null||eg==null)throw new Error("geen meting");
+      live.elevMe=em;live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=eg;live.elevSrc="ahn";
+    }else{
+      const res=await fetch(`${METEO}elevation?latitude=${p[0].toFixed(5)},${gc[0].toFixed(5)}&longitude=${p[1].toFixed(5)},${gc[1].toFixed(5)}`);
+      const j=await res.json();
+      if(Array.isArray(j.elevation)){live.elevMe=j.elevation[0];live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=j.elevation[1];live.elevSrc="meteo";}
+    }
+  }catch(e){if(useAhn)live.ahnDown=Date.now();} // hoogtekaart lukt even niet: 5 minuten Open-Meteo gebruiken
   live.elevBusy=false;softRender();
 }
 
 /* ================= Hole & GPS-afstanden ================= */
 const curHole=()=>course&&course.holes.length?course.holes[Math.min(ui.hole,course.holes.length-1)]:null;
 const greenCenter=h=>h.gfix?h.gfix:h.green?centroid(h.green):h.line[h.line.length-1];
+// Vlag van vandaag: per hole van deze ronde (round.pins[holenummer in de ronde]). Vlaggen staan elke dag ergens anders,
+// daarom hoort de plek bij de ronde en niet bij de baan. Een nieuwe ronde begint zonder vlaggen.
+const PIN_MAX=60; // verder dan dit van het midden van de green kan de vlag niet staan
+const pinAt=i=>round.pins&&round.pins[i]||null;
+const pinOf=h=>{const i=course&&course.holes?course.holes.indexOf(h):-1;return i>=0?pinAt(i):null;};
+function setPin(i,pt){
+  round.pins=round.pins||{};
+  if(pt)round.pins[i]=[rd6(pt[0]),rd6(pt[1])];else delete round.pins[i];
+  persist();
+}
 function setHole(i){
   const n=course&&course.holes.length?course.holes.length:round.holes.length;
-  ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;
-  ui.lie="fairway";ui.pin="mid"; // nieuwe hole: ligging en vlag opnieuw instellen
+  ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;live.placePin=false;live.pinMsg=null;
+  ui.lie="fairway";ui.pin="mid";ui.shotClub=null; // nieuwe hole: ligging, vlag en club weer volgens het advies
   const h=curHole();if(h){ui.planLen=r(h.len);ui.planPar=Math.min(5,Math.max(3,h.par));}
   persist();ensureElev();
 }
@@ -73,7 +96,8 @@ function gpsInfo(){
   const c=greenCenter(h),dc=dist(p,c),bc=brg(p,c);
   let front=dc,back=dc;
   if(h.green){front=Infinity;back=-Infinity;h.green.forEach(v=>{const a=dist(p,v)*Math.cos((brg(p,v)-bc)*D);if(a<front)front=a;if(a>back)back=a;});}
-  return{center:dc,front:Math.max(0,front),back,bearing:bc,far:dc>650};
+  const pin=pinOf(h);
+  return{center:dc,front:Math.max(0,front),back,bearing:bc,far:dc>650,pin:pin?dist(p,pin):null};
 }
 function checkTee(){
   if(!course)return;const p=me();if(!p)return;
@@ -84,6 +108,4 @@ function checkTee(){
   let s=cand.find(i=>i>ui.hole);if(s==null)s=cand.length?cand[0]:null;
   live.suggest=s;
 }
-// Slag is altijd "zelf rekenen": de live GPS-berekening staat in het advies op Baan (advice.js → quickAdvice)
-const autoOn=()=>null;
 

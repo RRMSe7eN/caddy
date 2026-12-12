@@ -25,6 +25,7 @@ function render(){
   view.innerHTML=({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
   view.querySelectorAll("details[data-key]").forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
   ui.sheetAnim=false;
+  if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");
   lockScroll(!!ui.sheet);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }

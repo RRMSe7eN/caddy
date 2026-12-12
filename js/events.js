@@ -40,6 +40,7 @@ view.addEventListener("click",e=>{
   if(t.dataset.loop!=null){ui.loopSel=[t.dataset.loop];persist();render();return;}
   if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c){ui.chooser=false;loadCourse(c);}return;}
   if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
+  if(t.dataset.skin){setSkin(t.dataset.skin);render();return;}
   if(t.dataset.set){
     const k=t.dataset.set,v=t.dataset.val,h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     if(k==="par")h.par=+v;
@@ -106,8 +107,10 @@ view.addEventListener("click",e=>{
       orientHoles(course.allHoles,course.feats);
       if(dist(m.line[0],newTee)<1)delete course.flips[k]; // komt overeen met de automatische richting: geen aanpassing nodig
       saveFixes();syncHoles();live.elevGreen={};live.tap=null;saveCourse();ensureElev();render();}}
-  if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;render();}
-  if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;render();}
+  if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
+  if(a==="clearPin"){setPin(ui.hole,null);render();}
+  if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}
+  if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}
   if(a==="resetGreen"){setGreenFix(curHole(),null);render();}
   if(a==="toSlag"){copyFromBaan();ui.tab="slag";persist();render();window.scrollTo(0,0);}
@@ -179,6 +182,11 @@ view.addEventListener("change",e=>{
   const map={dist:["dist",1,600,140],elev:["elev",-80,80,0],temp:["temp",-10,45,15],planLen:["planLen",50,700,360]};
   if(map[el.id]){const[k,lo,hi,d]=map[el.id];ui[k]=clampInt(el.value,lo,hi,d);persist();render();return;}
   if(el.id==="fav"){bag.fav=clampInt(el.value,30,200,90);persist();render();return;}
+  // Handicap (index) en per baan de course rating en slope (Stableford, handicap.js)
+  if(el.id==="hcpIdx"){bag.hcp=decNum(el.value,-10,54);persist();render();return;}
+  if(el.id==="cr"||el.id==="slope"){const k=ratingKey(),rt=Object.assign({cr:null,slope:null},(bag.ratings||{})[k]);
+    if(el.id==="cr")rt.cr=decNum(el.value,20,90);else{const v=decNum(el.value,55,155);rt.slope=v==null?null:Math.round(v);}
+    bag.ratings=Object.assign({},bag.ratings,{[k]:rt});persist();render();return;}
   if(el.id==="shotClub"){ui.shotClub=el.value;persist();return;}
   if(el.id==="rangeFrom"||el.id==="rangeTo"){ui[el.id]=+el.value;persist();render();return;}
   if(el.closest(".club")){sortBag();persist();render();}
