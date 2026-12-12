@@ -6,6 +6,7 @@
 // Tests mogen niets opslaan in de echte app-gegevens op dit toestel
 saveLocal = function(){};
 saveCourse = function(){};
+saveHistory = function(){};
 
 const results = [];
 function test(name, fn){
@@ -149,6 +150,30 @@ test("Scorevoorstel: 3 gemeten slagen op deze hole + 2 putts = 5", () => {
   testBag(); const today = new Date().toISOString().slice(0, 10);
   bag.shots = [1, 2, 3].map(() => ({ club: "t1", name: "x", d: 100, q: "good", hole: 4, date: today })).concat([{ club: "t1", name: "x", d: 100, q: "good", hole: 2, date: today }]);
   eq(scoreSuggestion(4).score, 5, "score"); eq(scoreSuggestion(7), null, "geen slagen = geen voorstel");
+});
+
+test("Hindernis 100–120 m: eroverheen met 7-ijzer (carry 130), ervoor met SW (totaal 78)", () => {
+  testBag(); const hc = hazardClubs(100, 120, 1);
+  eq(hc.over && hc.over.name, "7-ijzer", "eroverheen"); eq(hc.under && hc.under.name, "SW", "ervoor");
+});
+test("Hindernis met 20 km/u tegenwind (×1,12): 146 m carry nodig = 5-ijzer", () => {
+  testBag(); const hc = hazardClubs(100, 120, 1.12);
+  eq(hc.over && hc.over.name, "5-ijzer", "eroverheen met tegenwind");
+});
+
+/* ---------- Eerdere rondes ---------- */
+test("Ronde bewaren: totaal, par en geen dubbele bij opnieuw bewaren", () => {
+  testBag(); testCourse(9); history = [];
+  round = newRound(3, "Testbaan", [3, 4, 5]); round.holes[0].score = 4; round.holes[1].score = 4; round.holes[1].putts = 2;
+  const e = archiveRound();
+  ok(e, "bewaard"); eq(e.strokes, 8, "slagen"); eq(e.par, 7, "par van gespeelde holes"); eq(e.vs, 1, "t.o.v. par"); eq(e.played, 2, "gespeeld");
+  round.holes[2].score = 5; archiveRound();
+  eq(history.length, 1, "nog steeds één ronde"); eq(history[0].strokes, 13, "bijgewerkt");
+});
+test("Lege ronde wordt niet bewaard; verwijderen werkt", () => {
+  history = []; round = newRound(9, "X"); eq(archiveRound(), null, "lege ronde");
+  round.holes[0].score = 3; const e = archiveRound(); eq(history.length, 1);
+  deleteRound(e.id); eq(history.length, 0, "verwijderd");
 });
 
 /* ---------- Uitslag tonen ---------- */

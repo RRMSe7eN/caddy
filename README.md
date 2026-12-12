@@ -20,6 +20,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/state.js` | Toestand van de app en opslag op het toestel |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
 | `js/course.js` | Banen zoeken, holes ophalen, holerichting, eigen tee/green, lussen |
+| `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |

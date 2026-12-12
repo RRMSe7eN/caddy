@@ -234,16 +234,20 @@ function viewSlag(){
     </div>
     <div class="small">Green hoger dan jij: positief getal. Lager: negatief (bijv. −5).</div></section>`;
   // Rekenhulp: kom je over een hindernis heen of blijf je ervoor?
-  const list=playable(),tot=c=>+c.total||+c.carry,H=+ui.hazard||0;
-  const over=list.filter(c=>c.carry>=H+10),under=list.filter(c=>tot(c)<=H-10);
+  const H=+ui.hazard||0,H2=Math.max(H,+ui.hazardEnd||H+15);
+  const hc=hazardClubs(H,H2,1);
   const hazard=`<section class="card">
-    <h2>Water of bunker in de weg?</h2>
-    <label class="field"><span class="label">Afstand tot de hindernis (m)</span><input id="hazard" type="text" inputmode="numeric" value="${ui.hazard}"></label>
-    <div class="breakdown">
-      <span>Veilig er overheen (carry ≥ ${H+10} m)</span><span>${over.length?esc(over[0].name)+(over.length>1?" of langer":""):"geen"}</span>
-      <span>Veilig ervoor blijven (totaal ≤ ${H-10} m)</span><span>${under.length?esc(under[under.length-1].name)+(under.length>1?" of korter":""):"geen"}</span>
+    <h2>Rekenhulp: water of bunker in de weg?</h2>
+    <div class="small">Op de baan doet het advies op <b>Baan</b> dit automatisch voor hindernissen op je lijn. Gebruik dit als de hindernis niet op de kaart staat.</div>
+    <div class="row">
+      <label class="field"><span class="label">Begint op (m)</span><input id="hazard" type="text" inputmode="numeric" value="${H}"></label>
+      <label class="field"><span class="label">Eindigt op (m)</span><input id="hazardEnd" type="text" inputmode="numeric" value="${H2}"></label>
     </div>
-    <div class="small">10 m marge, want ook een goede slag spreidt. Op de baan meet je de afstand door op de holekaart te tikken.</div>
+    <div class="breakdown">
+      <span>Veilig eroverheen (carry ≥ ${H2+10} m)</span><span>${hc.over?esc(hc.over.name)+" of langer":"geen"}</span>
+      <span>Veilig ervoor blijven (totaal ≤ ${H-10} m)</span><span>${hc.under?esc(hc.under.name)+" of korter":"geen"}</span>
+    </div>
+    <div class="small">10 m marge, want ook een goede slag spreidt. Zonder wind; meet de afstanden door op de holekaart te tikken.</div>
   </section>`;
   // Lopende slag of vraag "ligt je bal hier?" ook op dit tabblad tonen
   const sc=ui.shot||live.prompt?`<section class="card">${shotCard()}</section>`:"";
@@ -258,7 +262,12 @@ function viewRonde(){
   const vs=strokes-par;
   const label=i=>course&&course.holes[i]?(course.holes.some(x=>x.lap===2)||new Set(course.holes.map(x=>x.loop)).size>1?(course.startPos||1)+i:course.holes[i].no):i+1;
   const holeBtns=H.map((x,i)=>{const d=x.score!=null?x.score-x.par:null;return`<button type="button" data-hole="${i}" class="${i===hi?"cur ":""}${d!=null?(d<0?"u":d>0?"o":""):""}" aria-label="Hole ${esc(label(i))}">${esc(label(i))}<small>${x.score!=null?x.score:"·"}</small></button>`;}).join("");
-  const conf=ui.confirmNew?`<div class="confirm"><span>Scores van deze ronde wissen?</span><button class="btn warn" type="button" data-act="newRoundYes">Ja, wissen</button><button class="btn ghost" type="button" data-act="newRoundNo">Annuleer</button></div>`:`<button class="btn ghost" type="button" data-act="newRound">Scores wissen / nieuwe ronde</button>`;
+  const saved=round.archiveId&&history.some(x=>x.id===round.archiveId);
+  const conf=ui.confirmNew?`<div class="confirm" style="flex-direction:column;align-items:stretch"><span>Nieuwe ronde beginnen?${played?" Wil je deze ronde eerst bewaren?":""}</span>
+      ${played?`<button class="btn" type="button" data-act="newRoundSave">Bewaren en nieuwe ronde</button><button class="btn warn" type="button" data-act="newRoundYes">Niet bewaren, scores wissen</button>`:`<button class="btn" type="button" data-act="newRoundYes">Ja, nieuwe ronde</button>`}
+      <button class="btn ghost" type="button" data-act="newRoundNo">Annuleer</button></div>`
+    :`<div class="row">${played?`<button class="btn" type="button" data-act="saveRound" style="flex:1">${saved?"✓ Bewaard · opnieuw bewaren":"Ronde bewaren"}</button>`:""}<button class="btn ghost" type="button" data-act="newRound" style="flex:1">Nieuwe ronde</button></div>
+      ${ui.roundMsg?`<div class="small">✓ ${esc(ui.roundMsg)}</div>`:""}`;
   return `
   <section class="card">
     <label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>
@@ -280,7 +289,25 @@ function viewRonde(){
     ${h.par>3?`<div class="field"><span class="label">Afslag</span>${seg("fw",[["left","← Links"],["hit","Fairway"],["right","Rechts →"]],h.fw)}</div>`:""}
     <div class="row"><button class="btn ghost" type="button" data-act="prevHole" ${hi===0?"disabled":""}>← Vorige</button><button class="btn" style="flex:1" type="button" data-act="nextHole" ${hi>=H.length-1?"disabled":""}>Volgende hole →</button></div>
   </section>
-  <section class="card">${conf}</section>`;
+  <section class="card">${conf}</section>
+  ${historyCard()}`;
+}
+// Eerdere rondes: datum, baan, score; uitklappen voor de scorekaart; verwijderen met twee keer tikken
+function historyCard(){
+  if(!history.length)return`<section class="card"><h2>Eerdere rondes</h2><div class="small">Nog geen bewaarde rondes. Een ronde wordt bewaard als je op de laatste hole je score invult en afrondt, of met de knop <b>Ronde bewaren</b>.</div></section>`;
+  const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:d;};
+  const vsTxt=v=>v===0?"E":(v>0?"+":"−")+Math.abs(v);
+  return`<section class="card"><h2>Eerdere rondes (${history.length})</h2>
+    <div class="hist">${history.map(x=>{const open=ui.histOpen===x.id,armed=ui.armedRound===x.id;
+      return`<div class="hist-row">
+        <button type="button" class="hist-main" data-hist="${esc(x.id)}" aria-expanded="${open}">
+          <span><b>${esc(x.course)}</b>${x.loop?` <span class="small">· ${esc(x.loop)}</span>`:""}<br><span class="small">${esc(fmt(x.date))} · ${x.played} hole${x.played>1?"s":""}${x.putts?` · ${x.putts} putts`:""}</span></span>
+          <span class="hist-score"><b>${x.strokes}</b><span class="${x.vs<0?"under":x.vs>0?"over":""}">${vsTxt(x.vs)}</span></span>
+        </button>
+        ${open?`<div class="hist-card">${x.holes.map(h=>`<div class="hc ${h.score==null?"":h.score<h.par?"u":h.score>h.par?"o":""}"><span>${esc(h.no)}</span><b>${h.score??"–"}</b><small>par ${h.par}</small></div>`).join("")}</div>
+          <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${armed?"Tik nogmaals om deze ronde te verwijderen":"Verwijder deze ronde"}</button>`:""}
+      </div>`;}).join("")}</div>
+  </section>`;
 }
 
 /* ---------- Tas ---------- */
@@ -420,7 +447,7 @@ function viewTas(){
     ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleer</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
-    <textarea id="backup" spellcheck="false">${esc(JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual}))}</textarea>
+    <textarea id="backup" spellcheck="false">${esc(JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,history}))}</textarea>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   </details>`;
 }

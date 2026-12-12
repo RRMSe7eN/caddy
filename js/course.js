@@ -238,6 +238,8 @@ function rangeOf(N){
   return[1,N];
 }
 function startRound(){
+  // Een ronde met scores gaat nooit verloren: eerst bewaren bij Eerdere rondes
+  if(typeof archiveRound==="function"&&round.holes.some(h=>h.score!=null))archiveRound();
   if(!course.picked){const hs=selectedHoles(),[a,b]=rangeOf(hs.length);course.holes=hs.slice(a-1,b);course.startPos=a;course.picked=true;}
   const n=course.holes.length;
   round=n?newRound(n,course.name,course.holes.map(h=>h.par)):newRound(18,course.name);

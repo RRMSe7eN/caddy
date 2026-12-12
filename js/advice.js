@@ -71,6 +71,14 @@ function hazardsAlong(path){
   return merged;
 }
 let lastPlan=null;
+// Hindernis van lo tot hi meter: kortste club die er met 10 m marge overheen vliegt (carry) en langste club die
+// er met 10 m marge voor blijft (totaal, incl. uitrollen). k = correctie voor wind/temperatuur (1 = geen).
+function hazardClubs(lo,hi,k){
+  k=k||1;const list=playable(),tot=c=>+c.total||+c.carry;
+  const over=list.find(c=>c.carry>=(hi+10)*k)||null;
+  const shorter=list.filter(c=>tot(c)<=(lo-10)/k&&!/putter/i.test(c.name));
+  return{over,under:shorter.length?shorter[shorter.length-1]:null};
+}
 // Waarden van Baan overnemen in "Slag: zelf rekenen": afstand, wind (afgerond op 8 richtingen en 4 sterktes),
 // temperatuur, hoogte, ligging en vlag. Zo geeft Slag (bijna) hetzelfde advies als Baan.
 function copyFromBaan(){
@@ -203,7 +211,10 @@ function quickAdvice(h,g){
   if(spd>=3)tips.push(`Wind ${r(spd)} km/u, ${windName({head,side,kmh:spd}).toLowerCase()}${Math.abs(drift)>=3?`: mik ~${r(Math.abs(drift))} m ${drift>0?"links":"rechts"}`:""}.`);
   hz.filter(z=>z.hi>35&&!z.green&&!tips.some(t=>t.includes(`${r(z.lo)}–${r(z.hi)} m`))).slice(0,3).forEach(z=>{const nm=z.t==="water"?"Water":"Bunker";
     if(z.green)return;
-    else if(z.side==="voor"&&z.hi-z.lo<=60)tips.push(`${nm} op je lijn ${r(z.lo)}–${r(z.hi)} m: carry ${r(z.hi+5)} m om eroverheen, of blijf onder ${r(z.lo-5)} m.`);
+    else if(z.side==="voor"&&z.hi-z.lo<=60){
+      // Automatisch: welke club komt er (met wind en temperatuur) veilig overheen, en welke blijft er veilig voor?
+      const hc=hazardClubs(z.lo,z.hi,d>0?plays/d:1);
+      tips.push(`${nm} op je lijn ${r(z.lo)}–${r(z.hi)} m: eroverheen ${hc.over?`met een <b>${esc(hc.over.name)}</b> of langer`:"lukt met geen enkele club"}, ervoor blijven ${hc.under?`met een <b>${esc(hc.under.name)}</b> of korter`:"lukt niet"} (10 m marge).`);}
     else if(z.side==="voor")tips.push(`${nm} langs je lijn van ${r(z.lo)} tot ${r(z.hi)} m ${where}.`);
     else tips.push(`${nm} ${z.side} op ${r(z.lo)}–${r(z.hi)} m ${where}.`);});
   return`<div class="qa">
