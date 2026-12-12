@@ -181,6 +181,8 @@ test("Lege ronde wordt niet bewaard; verwijderen werkt", () => {
   const pass = results.filter(r => r.ok).length, fail = results.length - pass;
   const out = document.getElementById("out");
   const sum = document.getElementById("sum");
+  const ver = document.getElementById("ver");
+  if (ver) ver.textContent = "Versie " + APP_VERSION;
   sum.textContent = fail ? `${fail} van ${results.length} tests mislukt` : `Alle ${results.length} tests geslaagd`;
   sum.className = fail ? "bad" : "good";
   results.forEach(r => {
