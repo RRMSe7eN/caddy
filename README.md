@@ -19,14 +19,26 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
-| `js/course.js` | Banen zoeken, holes ophalen, holerichting, eigen tee/green, lussen |
+| `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
+| `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
+| `js/stats.js` | Statistieken over je bewaarde rondes |
+| `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green |
-| `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan |
+| `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, hindernissen, slagenplan (geeft gegevens, geen HTML) |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
-| `js/views.js` | Schermen: Baan (met score-overlay), Slag (zelf rekenen), Ronde, Tas |
-| `js/main.js` | Opstarten, tekenen en alle knoppen/invoer |
+| `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen |
+| `js/view-baan.js` | Tabblad Baan: hole, afstanden, advies, hindernislijst, slag meten, weer |
+| `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
+| `js/view-slag.js` | Tabblad Slag: zelf rekenen |
+| `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, statistieken, eerdere rondes |
+| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, metingen, back-up |
+| `js/events.js` | Alle knoppen en invoer |
+| `js/dragsort.js` | Clubs sorteren door te slepen |
+| `js/main.js` | Opstarten (als laatste geladen) |
 | `tests.html` + `js/tests.js` | Tests van de rekenkern |
+
+Richtlijn: houd elk bestand onder ±250 regels en bij één onderwerp. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
 
 ## Nieuwe versie uitbrengen
 

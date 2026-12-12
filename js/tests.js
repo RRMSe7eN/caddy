@@ -132,12 +132,16 @@ test("Tasadvies: putter en de wedge met de meeste loft altijd mee", () => {
 });
 
 /* ---------- Baan-advies, Slag en score ---------- */
-// seg() hoort bij het scherm (main.js); voor de tests is een lege versie genoeg
-function seg(){ return ""; }
 test("Advies op Baan: par 3 van 120 m zonder wind = 8-ijzer", () => {
   testBag(); neutral(); testCourse(9); ui.hole = 0;
-  const html = quickAdvice(curHole(), null);
-  ok(html.includes("8-ijzer"), "8-ijzer verwacht in het advies");
+  const a = holeAdvice(curHole(), null);
+  ok(a, "advies verwacht"); eq(a.steps[0].club, "8-ijzer", "club"); eq(a.steps[0].lbl, "Approach", "soort slag");
+  near(a.k, 1, 0.001, "geen wind/20 °C: geen correctie");
+});
+test("Advies geeft gegevens, geen schermopmaak (geen knoppen in de uitkomst)", () => {
+  testBag(); neutral(); testCourse(9); ui.hole = 0;
+  const a = holeAdvice(curHole(), null);
+  ok(!JSON.stringify(a.tips).includes("<button"), "tips zonder knoppen"); ok(Array.isArray(a.hz), "hindernissen als lijst");
 });
 test("Neem over van Baan: meewind en afstand komen goed in Slag", () => {
   testBag(); neutral(); testCourse(9); ui.hole = 0; ui.pin = "mid";
@@ -174,6 +178,45 @@ test("Lege ronde wordt niet bewaard; verwijderen werkt", () => {
   history = []; round = newRound(9, "X"); eq(archiveRound(), null, "lege ronde");
   round.holes[0].score = 3; const e = archiveRound(); eq(history.length, 1);
   deleteRound(e.id); eq(history.length, 0, "verwijderd");
+});
+
+/* ---------- Statistieken ---------- */
+// Bewaarde ronde maken: [par, score, putts, fairway] per hole
+const mkRound = (id, rows) => { const holes = rows.map((x, i) => ({ no: String(i + 1), par: x[0], score: x[1], putts: x[2], fw: x[3] || null })); return Object.assign({ id, date: "2026-12-0" + id.slice(-1), course: "Testbaan", loop: "", holes }, roundTotals(holes)); };
+test("Statistieken: geen rondes = geen statistieken", () => { eq(roundStats([]), null); eq(roundStats([mkRound("r1", [[4, null, null]])]), null, "ronde zonder scores"); });
+test("Statistieken: putts, GIR, fairways en scoreverdeling", () => {
+  // par 4 in 4 met 2 putts (GIR), par 3 in 2 met 1 putt (birdie, GIR), par 5 in 7 met 3 putts (dubbel), fairway links
+  const s = roundStats([mkRound("r1", [[4, 4, 2, "hit"], [3, 2, 1], [5, 7, 3, "left"]])]);
+  eq(s.holes, 3, "holes"); near(s.puttsPerHole, 2, 0.001, "putts per hole"); near(s.girPct, 66.67, 0.1, "GIR %");
+  near(s.fwPct, 50, 0.001, "fairway %"); eq(s.fwLeft, 1, "links gemist");
+  eq(s.dist.birdie, 1, "birdie"); eq(s.dist.par, 1, "par"); eq(s.dist.double, 1, "dubbel");
+  near(s.byPar[5].vs, 2, 0.001, "par 5 gemiddeld +2");
+});
+test("Statistieken: 9 holes +4 telt als +8 per 18; beste ronde vergelijkt eerlijk", () => {
+  const nine = mkRound("r2", Array.from({ length: 9 }, (_, i) => [4, i < 4 ? 5 : 4, 2]));   // +4 over 9
+  const full = mkRound("r1", Array.from({ length: 18 }, (_, i) => [4, i < 6 ? 5 : 4, 2])); // +6 over 18
+  const s = roundStats([nine, full]);
+  near(s.avgVsPer18, 7, 0.001, "gemiddeld (+8 en +6)"); eq(s.best.id, "r1", "18 holes +6 is beter dan 9 holes +4");
+});
+test("Statistieken: trend laatste 5 tegen de 5 daarvoor", () => {
+  const rs = []; for (let i = 0; i < 10; i++) rs.push(mkRound("r" + i, Array.from({ length: 18 }, (_, k) => [4, k < (i < 5 ? 10 : 14) ? 5 : 4, 2])));
+  const s = roundStats(rs); near(s.trend, -4, 0.001, "4 slagen beter"); eq(s.last.length, 10, "laatste 10");
+});
+
+/* ---------- Back-up ---------- */
+test("Back-up: heen en terug geeft dezelfde tas en rondes", () => {
+  testBag(); history = [mkRound("r1", [[4, 5, 2, "hit"]])];
+  const res = parseBackup(backupText());
+  eq(res.bag.clubs.length, bag.clubs.length, "clubs"); eq(res.bag.clubs[0].carry, 200, "carry"); eq(res.history[0].strokes, 5, "ronde");
+});
+test("Back-up: rare waarden worden opgeschoond, kapotte tekst geweigerd", () => {
+  const res = parseBackup(JSON.stringify({ clubs: [{ name: "<b>x</b>".repeat(10), carry: "9999", total: -5 }], fav: 5000,
+    history: [{ holes: [{ par: 12, score: 99, putts: -1, fw: "<script>" }] }] }));
+  eq(res.bag.clubs[0].name.length, 24, "naam ingekort"); eq(res.bag.clubs[0].carry, 400, "carry begrensd"); eq(res.bag.clubs[0].total, 0, "geen negatief");
+  eq(res.bag.fav, 200, "favoriet begrensd"); const h = res.history[0].holes[0];
+  eq(h.par, 6, "par begrensd"); eq(h.score, 20, "score begrensd"); eq(h.putts, 0, "putts begrensd"); eq(h.fw, null, "onbekende fairway weg");
+  let threw = false; try { parseBackup("{kapot"); } catch (e) { threw = true; } ok(threw, "kapotte tekst moet een fout geven");
+  threw = false; try { parseBackup('{"fav":90}'); } catch (e) { threw = true; } ok(threw, "zonder clubs moet een fout geven");
 });
 
 /* ---------- Uitslag tonen ---------- */

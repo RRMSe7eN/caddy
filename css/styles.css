@@ -198,6 +198,19 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .why summary::after{content:" ▾";color:var(--muted)}
 .why[open] summary::after{content:" ▴"}
 .why p{margin:8px 0 0}
+/* Hindernislijst op Baan */
+.hzlist .hzgrid{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:baseline;margin:10px 0 6px}
+.hzgrid b{font-size:17px;text-align:right}.hzgrid .label{text-align:right}.hzgrid .label:first-child{text-align:left}
+.hzgrid small{font-size:11px;font-weight:500;color:var(--muted)}
+/* Statistieken op Ronde */
+.dist{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.dist i{display:block;min-width:2px}
+.dist .e,.legend .e{background:#2B6CB0}.dist .b,.legend .b{background:var(--green)}.dist .p,.legend .p{background:#8DB89A}.dist .o,.legend .o{background:var(--flag)}.dist .d,.legend .d{background:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.trend{display:flex;align-items:flex-end;gap:4px;height:70px;margin:8px 0 2px;border-bottom:1px solid var(--line)}
+.trend span{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.trend span.over{background:var(--flag)}
 .qa-gps{font-size:12px;color:var(--muted)}
 .plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(0,0,0,.08);padding-top:8px}
 .plan li{display:grid;grid-template-columns:22px auto 1fr;gap:8px;align-items:baseline;font-size:14px}
