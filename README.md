@@ -27,6 +27,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
+| `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
+| `js/games.js` | Spelvormen: matchplay, skins en scramble (rekenwerk) |
 | `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
 | `js/stats.js` | Statistieken over je bewaarde rondes |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
@@ -36,7 +38,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen) |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
-| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) |
+| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
 | `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden |
@@ -53,14 +55,16 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
 | `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |
 | `js/view-history.js` |
-| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
+| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes | Ook: training deze week. |
+| `js/view-game.js` | Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
-| `js/view-extra.js` | Notitie, tee, batterij sparen en het balkje "Nu op de baan" op Tas |
+| `js/view-extra.js` | Notitie, tee en batterij sparen |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |
-| `js/events.js` | Alle knoppen en invoer |
+| `js/events.js` | Knoppen (tikken) en hole afronden |
+| `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
 | `js/main.js` | Opstarten (als laatste geladen) |
 | `tests.html` + `js/tests*.js` | Tests van de rekenkern (basis, functies, ronde, gegevens) |

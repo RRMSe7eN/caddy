@@ -1,10 +1,11 @@
 /* Mijn Caddy - map-wind.js
    Windlijnen op de holekaart (foto én kaart, dezelfde projectie P uit map.js):
    wit = recht naar het doel, oranje = verwachte balvlucht (breder bij weinig zekerheid), groen gestippeld = mikrichting
-   met een groen richtpunt. Plus de windpijl in de hoek en het verslepen van je punt op de kaart. */
+   met een groen richtpunt. Plus de windpijl in de hoek en het verslepen van je punt op de kaart.
+   Daarnaast de spreidingsovaal rond je landingsplek (spreadLayer). */
 "use strict";
-// Welke lijnen staan aan: t = doellijn, f = balvlucht, a = mikrichting (Baan › onder de kaart)
-const layerOn=k=>(ui.mapLayers==null?"tfa":ui.mapLayers).includes(k);
+// Welke lagen staan aan: t = doellijn, f = balvlucht, a = mikrichting, s = spreiding (Baan › onder de kaart)
+const layerOn=k=>(ui.mapLayers==null?"tfas":ui.mapLayers).includes(k); // s = spreidingsovaal
 function windLayers(P,fs,m){
   if(!m||!m.flight)return"";
   const pt=q=>{const v=P(q);return v[0].toFixed(1)+" "+v[1].toFixed(1);};
@@ -29,7 +30,7 @@ function windBadge(){
 }
 function layerPills(){
   const b=(k,t)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${t}</button>`;
-  return`<div class="maptools layers" role="group" aria-label="Lijnen op de kaart">${b("t","Doellijn")}${b("f","Balvlucht")}${b("a","Mikrichting")}</div>`;
+  return`<div class="maptools layers" role="group" aria-label="Lijnen op de kaart">${b("t","Doellijn")}${b("f","Balvlucht")}${b("a","Mikrichting")}${b("s","Spreiding")}</div>`;
 }
 // Schermpunt → [lat,lon] (zelfde omrekening als tikken op de kaart)
 function mapLatLon(svg,x,y){
@@ -42,4 +43,14 @@ function dragTapMove(svg,e){
   const p=mapLatLon(svg,e.clientX,e.clientY);if(!p)return;live.tap=p;
   const q=svgPoint(svg,e.clientX,e.clientY);
   svg.querySelectorAll("[data-drag]").forEach(el=>{el.setAttribute("cx",q.x.toFixed(1));el.setAttribute("cy",q.y.toFixed(1));});
+}
+// Spreidingsovaal rond de landingsplek (spread.js › shotSpread), gedraaid in de slagrichting; de windmarge komt erbij
+function spreadLayer(P,fs,m){
+  if(!m||!m.club||!layerOn("s"))return"";
+  const c=playable().find(x=>x.name===m.club),sp=shotSpread(c,m.d);
+  const a=sp.a,b=sp.b+(m.band||0),pts=[];
+  for(let i=0;i<24;i++){const t=i/24*2*Math.PI;pts.push(P(destPt(destPt(m.land,m.bearing,a*Math.cos(t)),m.bearing+90,b*Math.sin(t))));}
+  const L=P(m.land);
+  return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>
+    <text x="${(L[0]+fs*0.4).toFixed(1)}" y="${(Math.min(...pts.map(v=>v[1]))-fs*0.3).toFixed(1)}" font-size="${(fs*0.55).toFixed(1)}" font-family="Inter,system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke">${sp.own?`8 van 10 (${sp.n} slagen)`:"spreiding geschat"}</text>`;
 }

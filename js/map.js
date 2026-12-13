@@ -78,7 +78,7 @@ function mapSvg(h,g){
   out+=`<line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-fs*1.6}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${G[0]} ${G[1]-fs*1.6}l${fs*1.1} ${fs*0.35}l-${fs*1.1} ${fs*0.35}z" fill="var(--flag)"/>`;
   out+=planMarks;
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
-  if(plan)out+=windLayers(P,fs,plan.tapShot||plan.aim);
+  if(plan)out+=spreadLayer(P,fs,plan.tapShot||plan.aim)+windLayers(P,fs,plan.tapShot||plan.aim);
   const from=showMe?p:tee;
   if(live.tap){
     const A=P(from),B=P(live.tap);

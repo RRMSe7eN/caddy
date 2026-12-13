@@ -6,7 +6,7 @@ const nl1=v=>v==null?"–":nlNum(Math.round(v*10)/10);
 const TREND_M={vs:["T.o.v. par","per 18 holes · lager is beter",false],putts:["Putts","per 18 holes · lager is beter",false],
   diff:["Differential","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
 function coachCard(){
-  return`<section class="card coach"><h2>Coach</h2>${hcpBlock()}${lostBlock()}${trendBlock()}
+  return`<section class="card coach"><h2>Coach</h2>${hcpBlock()}${lostBlock()}${trainBlock()}${trendBlock()}
     <div class="small">Schattingen voor jezelf. Je officiële handicap komt van de NGF.</div></section>`;
 }
 function hcpBlock(){
@@ -58,4 +58,10 @@ function trendBlock(){
   const a0=avg[avg.length-1],first=vs.slice(0,Math.min(5,vs.length)),f0=first.reduce((x,y)=>x+y,0)/first.length,better=up?a0>f0:a0<f0;
   const pk=pts[ui.trendPick];
   return head+svg+(pk?`<div class="noteline">${esc(fmt(pk.date))} · ${esc(pk.course||"")}: <b>${nl1(pk.v)}</b> ${esc(lbl.toLowerCase())}</div>`:"")+`<div class="small">${esc(lbl)} ${esc(sub)}. Lijn = per ronde, stippellijn = gemiddelde van 5 rondes (nu ${nl1(a0)}${pts.length>=6?`, ${better?"beter":"niet beter"} dan je eerste rondes (${nl1(f0)})`:""}). Tik op een punt voor de ronde.</div>`;
+}
+// Training: hooguit 3 oefeningen uit je eigen gegevens (training.js)
+function trainBlock(){
+  const t=trainingTips(history,bag.clubs,bag.shots);
+  if(!t.length)return`<div class="label">Training</div><div class="small">Oefeningen verschijnen zodra er genoeg rondes (met putts) of gemeten slagen zijn.</div>`;
+  return`<div class="label">Training deze week</div><ol class="train">${t.map(x=>`<li><b>${esc(x.t)}</b><div class="small">${esc(x.d)}</div></li>`).join("")}</ol>`;
 }

@@ -44,3 +44,11 @@ function shotRisk(c,hz,f,shots){
 }
 // "3 van de 10" in gewone taal
 const outOf10=p=>Math.max(0,Math.min(10,Math.round(p*10)));
+// Spreidingsovaal voor de kaart: halve lengte (a, langs de slag) en halve breedte (b) in meters waarbinnen ±8 van de
+// 10 slagen landen. Met genoeg eigen slagen (SPREAD_SHOW) uit je metingen, anders een geschatte vuistregel voor
+// een recreatieve golfer (±7% in lengte, ±8% opzij) - dat staat er dan ook bij ("geschat").
+function shotSpread(c,d,shots){
+  const s=c?clubSpread(c,shots):{n:0};
+  if(s.n>=SPREAD_SHOW&&s.dHi>s.dLo)return{own:true,n:s.n,a:Math.max(3,(s.dHi-s.dLo)/2),b:Math.max(3,(s.latHi-s.latLo)/2)};
+  return{own:false,n:s.n||0,a:Math.max(4,0.07*d),b:Math.max(4,0.08*d)};
+}

@@ -74,9 +74,11 @@ function viewRonde(){
       <div class="field"><span class="label">Straf</span><div class="mini"><button type="button" data-inc="pen:-1" aria-label="Strafslag min">−</button><output class="num">${h.pen||0}</output><button type="button" data-inc="pen:1" aria-label="Strafslag plus">+</button></div></div>
     </div>
     ${h.par>3?`<div class="field"><span class="label">Afslag</span>${seg("fw",[["left","← Links"],["hit","Fairway"],["right","Rechts →"]],h.fw)}</div>`:""}
+    ${gameHoleHtml(hi)}
     ${sf?`<div class="small">Je krijgt op deze hole <b>${sf.strokes[hi]} slag${Math.abs(sf.strokes[hi])===1?"":"en"}</b>${h.score!=null?` · <span class="pts">${sf.points[hi]}</span> punt${sf.points[hi]===1?"":"en"}`:` · netto par = ${h.par+sf.strokes[hi]}`}</div>`:""}
     <div class="row"><button class="btn ghost" type="button" data-act="prevHole" ${hi===0?"disabled":""}>← Vorige</button><button class="btn" style="flex:1" type="button" data-act="nextHole" ${hi>=H.length-1?"disabled":""}>Volgende hole →</button></div>
   </section>
+  ${gameCard()}
   ${hcpCard(sf)}
   <section class="card">${conf}</section>
   ${statsCard()}

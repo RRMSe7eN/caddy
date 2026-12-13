@@ -108,8 +108,9 @@ function bagAdvice(){
   const pick=d=>cand.find(c=>c.carry>=d-2)||cand[cand.length-1];
   const longest=cand[cand.length-1];
   const fwy=cand.filter(c=>!/driver/i.test(c.name));const fw=fwy.length?fwy:cand;
-  const use={};const add=(c,role)=>{use[c.id]=use[c.id]||{tee:0,layup:0,appr:0};use[c.id][role]++;};
-  holes.forEach(h=>{
+  // Per club onthouden op wélke holes je hem gebruikt (holenummer zoals op de scorekaart, ook bij 2× een lus van 9)
+  const use={};let hn="";const add=(c,role)=>{use[c.id]=use[c.id]||{tee:[],layup:[],appr:[]};if(!use[c.id][role].includes(hn))use[c.id][role].push(hn);};
+  holes.forEach((h,i)=>{hn=String(h.lap===2?(course.startPos||1)+i:h.no);
     const L=h.len||0;if(!L)return;
     if(h.par===3||L<=longest.carry+5){add(pick(L),"appr");return;}
     add(longest,"tee");let left=L-tot(longest),n=0;
@@ -129,10 +130,11 @@ function bagAdvice(){
   for(let i=1;i<k.length;i++){const gap=k[i].carry-k[i-1].carry;if(gap>20){const mid=cand.find(c=>!keep.has(c.id)&&c.carry>k[i-1].carry+6&&c.carry<k[i].carry-6);if(mid){keep.add(mid.id);k=kept();i=0;}}}
   // Maximaal 14 clubs: minst gebruikte vallen af
   let list=bag.clubs.filter(c=>keep.has(c.id));
-  if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee+u.layup+u.appr:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
+  if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee.length+u.layup.length+u.appr.length:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
   const keepIds=new Set(list.map(c=>c.id));
   const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return"putten";if(!u)return c.id===cand[0].id?"bunker en chippen rond de green":"vult een gat tussen je afstanden";
-    const p=[];if(u.tee)p.push(`afslag op ${u.tee} hole${u.tee>1?"s":""}`);if(u.layup)p.push(`layup ${u.layup}×`);if(u.appr)p.push(`approach ${u.appr}×`);return p.join(", ");};
+    const hs=a=>`hole${a.length>1?"s":""} ${a.join(", ")}`;
+    const p=[];if(u.tee.length)p.push(u.tee.length>4?`afslag op ${u.tee.length} holes`:`afslag op ${hs(u.tee)}`);if(u.layup.length)p.push(`layup op ${hs(u.layup)}`);if(u.appr.length)p.push(`approach op ${hs(u.appr)}`);return p.join(" · ");};
   const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:odd.has(c.id)?"gemeten afstand klopt waarschijnlijk niet (korter dan clubs die normaal korter zijn)":+c.carry>0?"niet nodig op deze holes":"geen afstand ingevuld"}));
   return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
 }

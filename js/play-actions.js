@@ -1,14 +1,19 @@
 /* Mijn Caddy - play-actions.js
-   Knoppen en invoer van fase 2 (lijnen op de kaart, tee, besparingsmodus, notities, naar Baan).
+   Knoppen en invoer van fase 2–4 (kaartlagen, tee, besparingsmodus, notities, doelhandicap, spelvorm).
    events.js roept playClick/playInput eerst aan; geven die true terug, dan is de actie afgehandeld. */
 "use strict";
 function playClick(t){
   const d=t.dataset;
-  if(d.layer){const cur=ui.mapLayers==null?"tfa":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}
+  if(d.layer){const cur=ui.mapLayers==null?"tfas":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}
   if(d.tee!=null){setTeeAdj(+d.tee===0?0:teeAdj()+ +d.tee);render();return true;}
   if(d.saver){ui.saver=!ui.saver;persist();if(typeof restartGps==="function")restartGps();render();return true;}
   if(d.set==="trendM")ui.trendPick=null; // andere maatstaf: gekozen punt vergeten (de rest doet events.js)
-  if(d.goto){ui.tab=d.goto;persist();render();window.scrollTo(0,0);return true;}
+  // Spelvorm (view-game.js): kiezen, spelers toevoegen/weghalen, score per hole van een flightgenoot
+  if(d.gmode!=null){const g=round.game=round.game||{players:[]};g.mode=d.gmode||null;if(g.mode&&!g.players.length)g.players.push({name:"",hi:null,scores:[]});persist();render();return true;}
+  if(d.gadd){(round.game.players=round.game.players||[]).push({name:"",hi:null,scores:[]});persist();render();return true;}
+  if(d.gdel!=null){round.game.players.splice(+d.gdel,1);persist();render();return true;}
+  if(d.gs){const[k,dd]=d.gs.split(":").map(Number),p=round.game.players[k],i=Math.min(ui.hole,round.holes.length-1);p.scores=p.scores||[];
+    p.scores[i]=p.scores[i]==null?round.holes[i].par:Math.max(1,Math.min(15,p.scores[i]+dd));persist();render();return true;}
   return false;
 }
 function playInput(el){
@@ -20,5 +25,7 @@ function playChange(el){
   if(el.id==="hcpTarget"){const v=decNum(el.value,-10,54);
     if(v!==bag.hcpTarget){const o=hcpOverview(history,bag.hcp,v,null,null);bag.hcpTarget=v;bag.hcpStart=v==null?null:o.now;}
     persist();render();return true;}
+  {const m=/^g(name|hcp)(\d+)$/.exec(el.id);if(m&&round.game&&round.game.players[+m[2]]){const p=round.game.players[+m[2]];
+    if(m[1]==="name")p.name=el.value.trim().slice(0,20);else p.hi=decNum(el.value,-10,54);persist();render();return true;}}
   return false;
 }
