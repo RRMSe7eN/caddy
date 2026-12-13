@@ -9,21 +9,8 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
 .sheet>*{flex-shrink:0}
 .sheet-bg{cursor:pointer}
 .sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto -2px;flex-shrink:0}
-.sheet.dragging,.psheet.dragging{transition:none!important}
+.sheet.dragging{transition:none!important}
 .sheet.settle{transition:transform .2s ease-out}
-/* Baan: paneel helemaal omlaag (alleen de greep en één regel) */
-.psheet{transition:height .2s ease-out}
-.psheet.low .pscroll{padding-bottom:8px}
-.plow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;padding:2px 0 4px;color:inherit;text-align:left;font-size:14px}
-.plow b{font-family:var(--display);font-size:20px}
-.plow span{color:var(--muted);font-size:12px;white-space:nowrap}
-/* Club kiezen en "Ik sla nu" in één knop */
-.pbtns:has(.split){grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
-.split{display:flex;min-width:0}
-.split .btn{flex:1;min-width:0;border-radius:0 12px 12px 0;padding:8px 6px}
-.clubchip{position:relative;display:flex;align-items:center;gap:2px;padding:0 10px;min-height:46px;border-radius:12px 0 0 12px;background:var(--green-soft);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;max-width:58%;overflow:hidden}
-.clubchip span{overflow:hidden;text-overflow:ellipsis}
-.clubchip select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
 /* Licht/donker vast kiezen (alleen Klassiek; de andere uiterlijken hebben vaste kleuren) */
 :root[data-theme="dark"]:not([data-skin]){
   --bg:#0D1611; --surface:#15221A; --surface-2:#1B2B21; --ink:#E7EEE5; --muted:#93A396; --line:#2A3B30;
@@ -33,15 +20,3 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
   --bg:#EDF1E8; --surface:#FFFFFF; --surface-2:#F5F8F2; --ink:#14251A; --muted:#5A6A5E; --line:#D2DBCD;
   --green:#1E5E39; --green-ink:#FFFFFF; --green-soft:#DCEBDD; --flag:#F0BE2C; --flag-ink:#1B1A0F; --warn:#B0432C;
   --map-rough:#7FA86A; --map-fair:#9CCB7E; --map-green:#BFE59A; --map-sand:#EADCA8; --map-water:#6FA8DC; --map-tee:#B3D98F; --map-line:#FFFFFF; --map-me:#1C6EF2; --map-wood:#4E7A3E; color-scheme:light}
-/* Gele adviesregel onderin Baan (view-advice.js adviceLine): één regel, ✕ om je mikpunt weg te halen */
-.pline{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 4px 4px 12px;border-radius:12px;background:var(--flag);color:var(--flag-ink);font-size:14px}
-.pline>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pline b{font-family:var(--display);font-size:19px;text-transform:uppercase}
-.pline button{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.12);color:inherit;font-size:15px;flex-shrink:0}
-.pline.conf-laag{background:#FF9F1C}
-.psheet .grab{display:flex;flex-direction:column;align-items:center;height:22px}
-.psheet .grab i{margin-top:6px}
-.psheet .grab small{font-size:9px;line-height:1;color:var(--muted);margin-top:1px}
-.wxchip .gst{color:var(--flag);font-weight:700;margin-top:1px}
-.pline .pe{font-style:normal}
-@media (max-width:380px){.pline{font-size:13px;gap:4px;padding-left:10px}.pline b{font-size:17px}.pline .pe{display:none}}

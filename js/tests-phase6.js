@@ -50,11 +50,6 @@ test("Vegen: venster dicht bij genoeg afstand of een snelle veeg", () => {
   ok(swipeCloses(120,600),"ver genoeg");ok(swipeCloses(40,50),"snelle korte veeg");
   ok(!swipeCloses(40,400),"langzaam en kort: blijft open");ok(!swipeCloses(20,10),"te kort");
 });
-test("Baan-paneel: drie standen, één of twee stappen per veeg", () => {
-  eq(snapAfter(1,-80),2,"half omhoog = open");eq(snapAfter(1,80),0,"half omlaag = omlaag");
-  eq(snapAfter(2,300),0,"lange veeg van open naar omlaag");eq(snapAfter(0,-300),2,"lange veeg omhoog");
-  eq(snapAfter(1,20),1,"kleine beweging telt niet");eq(snapAfter(0,90),0,"niet verder dan omlaag");
-});
 test("Korte mikaanwijzing voor de gele regel", () => {
   eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m links","links");
   eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m rechts","rechts");

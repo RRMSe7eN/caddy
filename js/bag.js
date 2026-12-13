@@ -58,7 +58,7 @@ function trimOutliers(ds){
 }
 function startShot(){
   if(!live.pos||live.pos.acc>30){ui.shotMsg="Nog geen nauwkeurige GPS-positie. Wacht even en probeer opnieuw.";render();return;}
-  // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door shotCard)
+  // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door playCard in view-shot.js)
   const c=bag.clubs.find(x=>x.id===(ui.shotClub||live.shotSel))||shotClubs()[0];if(!c)return;
   ui.shotClub=null; // na deze slag volgt de lijst weer het advies
   // Waar mik je op? Het punt op de speellijn op de afstand van deze club (of de vlag/green als die dichterbij is).

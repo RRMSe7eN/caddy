@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-17",items:[
+    "Baan: geen schuifpaneel meer. De kaart vult het scherm; onderin zweeft een gele kaart met advies, club kiezen, Ik sla nu en Hole af.",
+    "De gele kaart loopt mee met je slag: Ik sla nu → Bal ligt hier → Ligt je bal hier?",
+    "Plan, ligging, tips en de hulpmiddelen van de hole zitten achter ⋯ Meer rechtsonder."]},
   {v:"2026.12.13-16",items:[
     "Nieuw tabblad Instellingen (account, uiterlijk, voorlezen, opgeslagen banen, back-up). Tas gaat nu alleen over je tas.",
     "Het tabblad Slag is het venster Zelf rekenen geworden: op Baan bij geen GPS of geen holedata, en in het open paneel.",

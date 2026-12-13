@@ -19,7 +19,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
-| `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk), club-in-knop en licht/donker |
+| `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk, vensters omlaag vegen) en licht/donker |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
@@ -56,10 +56,10 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en wind, onderin een paneel met club, mikpunt en Ik sla nu (omhoog vegen voor meer) |
-| `js/view-shot.js` | Onderin Baan: Ik sla nu, Hole af en een lopende slagmeting |
-| `js/play-sheet.js` | Baan op één schermhoogte; onderpaneel in drie standen (omlaag, half, open) dat je vinger volgt |
+| `js/view-shot.js` | De gele kaart onderin Baan: advies, club kiezen, Ik sla nu, Bal ligt hier, Hole af; inhoud van het venster Meer |
+| `js/play-sheet.js` | Baan op één schermhoogte; kaart past tussen de knoppen bovenin en de gele kaart onderin |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten |
-| `js/view-advice.js` | Advies op Baan: de gele regel onderin (club, speelt-als, mikpunt of je eigen punt), het uitgebreide advies na omhoog vegen en het venster Waarom |
+| `js/view-advice.js` | Advies op Baan: het uitgebreide advies (venster Meer) en het venster Waarom |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |

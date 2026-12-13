@@ -13,7 +13,7 @@ function viewBaan(){
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
   const adv=holeAdvice(h,g);live.adv=adv; // live.adv: voor de overlays Waarom en Hindernissen
-  const holeNo=holeNoOf(ui.hole),snap=ui.shot||live.suggest!=null?Math.max(1,playSnapNow()):playSnapNow(),open=snap===2;
+  const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
     <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}
       <div class="mapzoom" role="group" aria-label="Zoomen"><button type="button" data-act="mapIn" aria-label="Inzoomen">+</button><button type="button" data-act="mapOut" aria-label="Uitzoomen" ${live.mapView?"":"disabled"}>−</button><button type="button" data-act="mapFit" aria-label="Hele hole in beeld" ${live.mapView?"":"disabled"}>⤢</button></div>
@@ -25,22 +25,14 @@ function viewBaan(){
       <button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>
     </div>
     ${placeBanner()||distBox(h,g,el)}
-
     <div class="pright">${wxChip()}
       <button type="button" class="pbtn sm" data-act="placePin" aria-pressed="${!!live.placePin}">⚑<small>${live.placePin?"Stop":"Vlag"}</small></button>
       <button type="button" class="pbtn sm" data-panel="layers">≡<small>Kaart</small></button>
     </div>
-    <div class="psheet${open?" open":snap===0?" low":""}" id="psheet">
-      <button type="button" class="grab" data-act="playSheet" aria-expanded="${open}" aria-label="${open?"Minder tonen":"Meer tonen: plan, ligging, tips"}"><i></i><small>${open?"▾":"▴"}</small></button>
-      ${snap===0?`<div class="pscroll">${playLow(adv)}</div>`:`
-      <div class="pscroll">
-        ${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}
-        ${adv?(open?adviceHead(adv):adviceLine(adv)):`<div class="small">Geen advies voor deze hole.</div>`}
-
-        ${shotCard()}
-        ${open?`<div class="pmore">${live.tap&&adv?adviceLine(adv)+tapHtml(adv.tap):""}${adviceMore(adv)}${holeToolsRow(h,adv)}
-          </div>`:""}
-      </div>`}
+    <button type="button" class="pbtn sm pmorebtn" data-panel="more" aria-label="Meer: plan, ligging, tips en hulpmiddelen">⋯<small>Meer</small></button>
+    <div class="pdock" id="pdock">
+      ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}</div>`:""}
+      ${playCard(adv)}
     </div>
   </div>`;
 }
@@ -101,9 +93,4 @@ function wxBody(){
     </div>
     <div class="small">Het advies rekent dit automatisch mee. Meting van ${esc((w.time||"").slice(11,16))}, opgehaald ${ago}; ververst vanzelf elke 10 minuten.${mins>60?" <b>Verouderd</b> (geen internet?): het windadvies is minder zeker.":""}${live.wxErr?" "+esc(live.wxErr):""}</div>
     ${btn}`;
-}
-// Paneel helemaal omlaag: één regel met het advies; tik of veeg omhoog voor de knoppen
-function playLow(adv){
-  const s0=adv&&adv.steps&&adv.steps[0];
-  return`<button type="button" class="plow" data-snap="1" aria-label="Advies en knoppen tonen"><b>${s0?esc(s0.club):"Advies"}</b><span>${s0?esc(adv.where)+" · ":""}veeg omhoog ▴</span></button>`;
 }
