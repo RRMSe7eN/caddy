@@ -23,6 +23,7 @@ function render(){
   if(ui.tab==="plan")ui.tab="slag"; // het tabblad Plan is opgegaan in Baan en Slag
   // Uitgeklapte uitleg (details met data-key) open houden als het scherm opnieuw getekend wordt (bijv. bij een GPS-update)
   const ps=view.querySelector(".pscroll"),pst=ps?ps.scrollTop:0; // play-sheet.js: plek in het open paneel bewaren
+  const ss=view.querySelector(".sheet"),sst=ss?[ss.classList.contains("panel"),ss.scrollTop]:null; // venster: niet naar boven springen bij een tik
   const openKeys=new Set([...view.querySelectorAll("details[data-key][open]")].map(d=>d.dataset.key));
   // Lukte bewaren niet (opslag vol, store.js)? Dan bovenaan op elk tabblad een duidelijke melding
   const warn=live.storeErr?`<div class="warnnote" role="alert">${esc(live.storeErr)}</div>`:"";
@@ -31,6 +32,7 @@ function render(){
   ui.sheetAnim=false;
   if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");
   {const ps2=view.querySelector(".pscroll");if(ps2&&pst)ps2.scrollTop=pst;}
+  {const ss2=view.querySelector(".sheet");if(ss2&&sst&&sst[1]&&ss2.classList.contains("panel")===sst[0]&&!ss2.classList.contains("anim"))ss2.scrollTop=sst[1];}
   if(typeof fitPlay==="function")fitPlay(); // play-sheet.js
   if(typeof speakAuto==="function")speakAuto(live.inTap); // speak.js
   lockScroll(!!ui.sheet||!!ui.panel);

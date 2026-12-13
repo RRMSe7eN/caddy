@@ -19,6 +19,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
+| `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk), club-in-knop en licht/donker |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
@@ -56,7 +57,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en wind, onderin een paneel met club, mikpunt en Ik sla nu (omhoog vegen voor meer) |
 | `js/view-shot.js` | Onderin Baan: Ik sla nu, Hole af en een lopende slagmeting |
-| `js/play-sheet.js` | Schermhoogte van Baan, het onderpaneel omhoog/omlaag vegen, en de randen waarbinnen de kaart de hole past |
+| `js/play-sheet.js` | Baan op één schermhoogte; onderpaneel in drie standen (omlaag, half, open) dat je vinger volgt |
+| `js/swipe.js` | Vensters omlaag vegen om te sluiten |
 | `js/view-advice.js` | Advies op Baan: kop (club, afstand, mikpunt) en de rest na omhoog vegen; overlays Waarom en Hindernissen |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |

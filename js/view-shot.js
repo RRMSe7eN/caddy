@@ -26,14 +26,12 @@ function shotCard(){
   const sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
   const msg=ui.lastShot?`✓ ${esc(ui.lastShot.msg)}`:ui.shotMsg?esc(ui.shotMsg):clubs.length&&!gpsOk?"Zet GPS aan om je slagen te meten.":"";
   return`${msg?`<div class="small shotmsg">${msg}</div>`:""}<div class="pbtns">
-    ${clubs.length?`<button class="btn" type="button" data-act="shotStart" ${gpsOk?"":"disabled"}>Ik sla nu<small> · ${esc(name)}</small></button>`:""}
+    ${clubs.length?`<div class="split">${clubChip(clubs,sel,name)}<button class="btn" type="button" data-act="shotStart" ${gpsOk?"":"disabled"}>Ik sla nu</button></div>`:""}
     ${!h?"":last&&h.score!=null?`<button class="btn ghost" type="button" data-act="finishGo">Ronde opslaan</button>`
       :`<button class="btn ghost" type="button" data-act="holeDone">${h.score!=null?`✓ ${h.score} · wijzig`:last?"Hole af · opslaan":"Hole af"}</button>`}
   </div>`;
 }
-// Andere club voor de meting kiezen (na omhoog vegen)
-function shotClubRow(){
-  const clubs=shotClubs();if(!clubs.length||ui.shot)return"";
-  const sel=shotSel(clubs);
-  return`<label class="field shotclub"><span class="label">Club voor de meting</span><select id="shotClub">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`;
+// Club voor de meting, links in de knop "Ik sla nu": tik = keuzewiel van de iPhone (volgt het advies tot je zelf kiest)
+function clubChip(clubs,sel,name){
+  return`<label class="clubchip"><span>${esc(name)}</span> ▾<select id="shotClub" aria-label="Club voor de meting">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`;
 }

@@ -10,6 +10,7 @@ function playClick(t){
   if(d.parfix){const h=course&&course.holes[+d.pi];if(h){setParFix(h,+d.parfix);if(ui.sheet)ui.sheet.par=+d.parfix;render();}return true;} // coursedata.js
   if(roundFlowClick(d.act))return true; // round-flow.js
   if(d.act==="playSheet"){playSheet();return true;} // play-sheet.js
+  if(d.snap!=null){playSnapTo(+d.snap);return true;} // play-sheet.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
   if(d.gpx){gpxShareRound(d.gpx);return true;}
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js

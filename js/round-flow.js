@@ -6,7 +6,7 @@
 const roundRunning=()=>!!(course&&course.picked&&course.holes&&course.holes.length);
 function leaveRound(){
   if(course&&course.allHoles&&course.allHoles.length)course.picked=false;
-  ui.backHole=null;ui.playOpen=false;ui.shot=null;ui.confirmFinish=false;ui.confirmStop=false;
+  ui.backHole=null;ui.playOpen=false;ui.playSnap=1;ui.shot=null;ui.confirmFinish=false;ui.confirmStop=false;
   if(typeof saveCourse==="function")saveCourse();
 }
 function finishRoundNow(){

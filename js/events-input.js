@@ -53,7 +53,7 @@ view.addEventListener("change",e=>{
     delete rt.t; // zelf getypt: geen tee van de scorekaart meer
     if(el.id==="cr")rt.cr=decNum(el.value,20,90);else{const v=decNum(el.value,55,155);rt.slope=v==null?null:Math.round(v);}
     bag.ratings=Object.assign({},bag.ratings,{[k]:rt});persist();render();return;}
-  if(el.id==="shotClub"){ui.shotClub=el.value;persist();return;}
+  if(el.id==="shotClub"){ui.shotClub=el.value;persist();render();return;}
   if(el.id==="rangeFrom"||el.id==="rangeTo"){ui[el.id]=+el.value;persist();render();return;}
   if(el.closest(".club")){sortBag();persist();render();}
 });

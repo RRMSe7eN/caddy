@@ -46,3 +46,12 @@ test("Scorekaart Welderen par 3/4: par en SI, eigen correctie wint", () => {
 test("Handicap 28,6 op Welderen par 3/4 geel: 7 slagen over 9 holes", () => {
   eq(playingHcp(28.6,54,71,29,9),7,"playing handicap");
 });
+test("Vegen: venster dicht bij genoeg afstand of een snelle veeg", () => {
+  ok(swipeCloses(120,600),"ver genoeg");ok(swipeCloses(40,50),"snelle korte veeg");
+  ok(!swipeCloses(40,400),"langzaam en kort: blijft open");ok(!swipeCloses(20,10),"te kort");
+});
+test("Baan-paneel: drie standen, één of twee stappen per veeg", () => {
+  eq(snapAfter(1,-80),2,"half omhoog = open");eq(snapAfter(1,80),0,"half omlaag = omlaag");
+  eq(snapAfter(2,300),0,"lange veeg van open naar omlaag");eq(snapAfter(0,-300),2,"lange veeg omhoog");
+  eq(snapAfter(1,20),1,"kleine beweging telt niet");eq(snapAfter(0,90),0,"niet verder dan omlaag");
+});

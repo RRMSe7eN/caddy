@@ -45,5 +45,6 @@ function skinCard(){
   const cur=loadSkin();
   return`<section class="card"><h2>Uiterlijk</h2>
     <div class="skins">${SKINS.map(s=>`<button type="button" class="skin" data-skin="${s.id}" aria-pressed="${s.id===cur}"><span class="sw sw-${s.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(s.name)}</b><span class="small">${esc(s.txt)}</span></button>`).join("")}</div>
+    ${cur==="klassiek"?`<div class="field"><span class="label">Licht of donker</span><div class="seg" role="group">${THEMES.map(([v,t])=>`<button type="button" data-theme="${v}" aria-pressed="${loadTheme()===v}">${t}</button>`).join("")}</div><span class="small">Automatisch volgt je iPhone.</span></div>`:""}
   </section>`;
 }

@@ -3,6 +3,12 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-13",items:[
+    "Knoppen reageren meteen, ook bij twee keer snel tikken (geen inzoomen meer).",
+    "Vensters passen boven de Safari-balk, springen niet meer naar boven en veeg je omlaag om te sluiten.",
+    "Baan: paneel in drie standen (omlaag, half, open) dat je vinger volgt.",
+    "Club kiezen zit nu in de knop Ik sla nu.",
+    "Uiterlijk Klassiek: kies Automatisch, Licht of Donker."]},
   {v:"2026.12.13-12",items:[
     "Ronde is nu je scorekaart: tik op een score om hem te wijzigen; Baan blijft op je hole.",
     "Ronde afronden en ronde stoppen (bewaren tot zover of niet), ook meteen vanaf de laatste hole.",

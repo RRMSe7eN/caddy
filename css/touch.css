@@ -1,0 +1,35 @@
+/* Mijn Caddy - touch.css
+   Aanraken op de iPhone: snel tikken zonder inzoomen, vensters die passen boven de Safari-balk en die je omlaag veegt
+   (swipe.js), het onderpaneel van Baan in drie standen (play-sheet.js) en de keuze licht/donker (skins.js). */
+/* Twee keer snel tikken (bijv. + bij strafslagen) is geen dubbeltik-zoom; de tik telt meteen */
+html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation}
+/* Vensters: hoogte van wat je echt ziet (dvh), inhoud krimpt niet maar scrollt */
+.sheet{max-height:92vh;max-height:92dvh}
+.sheet.panel{max-height:85vh;max-height:85dvh}
+.sheet>*{flex-shrink:0}
+.sheet-bg{cursor:pointer}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto -2px;flex-shrink:0}
+.sheet.dragging,.psheet.dragging{transition:none!important}
+.sheet.settle{transition:transform .2s ease-out}
+/* Baan: paneel helemaal omlaag (alleen de greep en één regel) */
+.psheet{transition:height .2s ease-out}
+.psheet.low .pscroll{padding-bottom:8px}
+.plow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;padding:2px 0 4px;color:inherit;text-align:left;font-size:14px}
+.plow b{font-family:var(--display);font-size:20px}
+.plow span{color:var(--muted);font-size:12px;white-space:nowrap}
+/* Club kiezen en "Ik sla nu" in één knop */
+.pbtns:has(.split){grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.split{display:flex;min-width:0}
+.split .btn{flex:1;min-width:0;border-radius:0 12px 12px 0;padding:8px 6px}
+.clubchip{position:relative;display:flex;align-items:center;gap:2px;padding:0 10px;min-height:46px;border-radius:12px 0 0 12px;background:var(--green-soft);color:var(--ink);font-weight:700;font-size:14px;white-space:nowrap;max-width:58%;overflow:hidden}
+.clubchip span{overflow:hidden;text-overflow:ellipsis}
+.clubchip select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
+/* Licht/donker vast kiezen (alleen Klassiek; de andere uiterlijken hebben vaste kleuren) */
+:root[data-theme="dark"]:not([data-skin]){
+  --bg:#0D1611; --surface:#15221A; --surface-2:#1B2B21; --ink:#E7EEE5; --muted:#93A396; --line:#2A3B30;
+  --green:#3C9862; --green-ink:#08130C; --green-soft:#1F3627; --flag:#F2C53C; --flag-ink:#1B1A0F; --warn:#E47A5F;
+  --map-rough:#2F4A29; --map-fair:#46703A; --map-green:#6FA552; --map-sand:#B8A66A; --map-water:#2F6496; --map-tee:#5B8C47; --map-line:#E7EEE5; --map-me:#5B9BFF; --map-wood:#1F3A1A; color-scheme:dark}
+:root[data-theme="light"]:not([data-skin]){
+  --bg:#EDF1E8; --surface:#FFFFFF; --surface-2:#F5F8F2; --ink:#14251A; --muted:#5A6A5E; --line:#D2DBCD;
+  --green:#1E5E39; --green-ink:#FFFFFF; --green-soft:#DCEBDD; --flag:#F0BE2C; --flag-ink:#1B1A0F; --warn:#B0432C;
+  --map-rough:#7FA86A; --map-fair:#9CCB7E; --map-green:#BFE59A; --map-sand:#EADCA8; --map-water:#6FA8DC; --map-tee:#B3D98F; --map-line:#FFFFFF; --map-me:#1C6EF2; --map-wood:#4E7A3E; color-scheme:light}

@@ -44,6 +44,7 @@ function onViewClick(e){
   if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c){ui.chooser=false;loadCourse(c);}return;}
   if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
   if(t.dataset.skin){setSkin(t.dataset.skin);render();return;}
+  if(t.dataset.theme){setTheme(t.dataset.theme);render();return;} // skins.js
   // Opgeslagen baan verwijderen: eerst "Zeker?", dan pas weg
   if(t.dataset.forget){const id=t.dataset.forget;if(ui.armedForget===id){forgetCourse(id);ui.armedForget=null;}else ui.armedForget=id;render();return;}
   if(t.dataset.set){
