@@ -98,7 +98,7 @@ function onViewClick(e){
   if(a==="mapOut"){mapZoomStep(1/1.6);render();}
   if(a==="mapFit"){live.mapView=null;render();}
   if(a==="summaryClose"){ui.summary=false;render();}
-  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Mikpunt weg",{undo:()=>{live.tap=was;render();}});}
+  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt weg",{undo:()=>{live.tap=was;render();}});}
   if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
   if(a==="wxTap"){wxTap();} // weather-tap.js
   // Account (inloggen met e-maillink) en synchroniseren
@@ -142,7 +142,7 @@ function onViewClick(e){
   if(a==="prevHole"){setHole(ui.hole-1);render();}
   if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
-    const done=()=>{m.textContent="Gekopieerd";toast("Gekopieerd · plak het in Notities",{kind:"ok"});};
+    const done=()=>{m.textContent="Gekopieerd";toast("Gekopieerd",{kind:"ok",sub:"Plak het in Notities"});};
     try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";}}
   if(a==="restore"){const m=document.getElementById("bkMsg");
     try{const res=parseBackup(document.getElementById("backup").value);

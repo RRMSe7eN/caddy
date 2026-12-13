@@ -57,10 +57,11 @@ test("Korte mikaanwijzing voor de gele regel", () => {
 });
 test("Weer verversen: korte, duidelijke melding", () => {
   const wx={spd:14,gust:24,time:"2026-12-13T10:15"};
-  eq(wxToastText("new",wx,0).msg,"Weer bijgewerkt · wind 14 km/u, stoten 24","nieuw");eq(wxToastText("new",wx,0).kind,"ok","groen vinkje");
-  eq(wxToastText("same",wx,3).msg,"Nog geen nieuwe meting (de vorige is van 10:15)","zelfde meting");
-  eq(wxToastText("recent",wx,1.2).msg,"Net bijgewerkt, 1 min geleden","te snel");
-  eq(wxToastText("err",wx,25).msg,"Geen verbinding · weer van 25 min geleden","geen internet");
+  eq(wxToastText("new",wx,0).sub,"Wind 14 km/u, stoten 24","nieuw");eq(wxToastText("new",wx,0).kind,"ok","groen vinkje");
+  eq(wxToastText("same",wx,3).sub,"Laatste meting 10:15","zelfde meting");
+  eq(wxToastText("recent",wx,1.2).sub,"1 min geleden","te snel");
+  eq(wxToastText("err",wx,25).msg,"Geen verbinding","geen internet");
+  ["new","same","recent","err",""].forEach(o=>ok(wxToastText(o,wx,3).msg.length<=24,"kop past op één regel: "+o));
 });
 test("Waar sta je: tee, green, bunker, fairway, rough", () => {
   const sq=(a,b,s)=>[[a,b],[a+s,b],[a+s,b+s],[a,b+s]];
@@ -75,4 +76,21 @@ test("Tik op een club in de clublijst wordt geen hole-wissel", () => {
   const b=document.createElement("button");b.dataset.pick="LW 60°";
   eq(holePickClick(b),false,"data-pick is van de clublijst");
   eq(nameKey("LW 60"),nameKey("LW 60°"),"LW 60 = LW 60°");
+});
+test("Hindernissen in gewone zinnen", () => {
+  const w=hazardText({t:"water",side:"voor",lo:45,hi:215,green:false},1.1,{over:{name:"Driver"},under:{name:"9-ijzer"}});
+  eq(w.title,"💧 Water op je lijn","titel");eq(w.dist,"Begint op 45 m · over na 215 m (speelt 237 m)","afstanden apart, niet aan elkaar");
+  eq(w.tips,"Erover: Driver · Ervoor blijven: 9-ijzer","clubs");
+  const b=hazardText({t:"bunker",side:"rechts",lo:10,hi:14,green:false},1,{});
+  eq(b.title,"⛱ Bunker rechts van je lijn","zijkant");eq(b.dist,"Van 10 tot 14 m","geen 1014");eq(b.tips,"","geen club bekend");
+});
+test("Eigen club kiezen: de lijn wordt korter of langer", () => {
+  testBag();
+  const sw=bag.clubs.find(c=>/SW|sand/i.test(c.name))||bag.clubs[bag.clubs.length-2];
+  const drv=bag.clubs.find(c=>/driver/i.test(c.name))||bag.clubs[0];
+  const a=ownPlan(375,sw),b=ownPlan(375,drv);
+  ok(a.first.m<b.first.m,"wedge korter dan driver");
+  ok(a.next&&a.next.left>b.next.left,"na de wedge blijft er meer over");
+  const c=ownPlan(150,drv);eq(c.next,null,"driver op 150 m: geen tweede slag");ok(c.first.over>10,"en hij meldt te ver");
+  eq(ownPlan(300,{name:"X",carry:0,total:0}),null,"club zonder afstand: gewoon het advies");
 });

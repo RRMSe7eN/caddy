@@ -20,10 +20,11 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
 | `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk, vensters omlaag vegen) en licht/donker |
+| `css/toast.css` | Opmaak van de meldingen bovenin: wit kaartje, gekleurd rondje, aftelbalkje |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
-| `js/toast.js` | Korte melding bovenin die vanzelf verdwijnt, eventueel met Ongedaan maken |
+| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel ↶ Terug |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
@@ -55,6 +56,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen |
 | `js/map-wind.js` | Windlijnen (wit/oranje/groen), windpijl, lijnen aan/uit en je punt verslepen |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
+| `js/plan-draw.js` | Het slagenplan op de kaart; met je eigen club een eigen lijn (korter of langer) en de approach-club; label van slag 1 in je tee-kleur |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole |
@@ -62,8 +64,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/play-sheet.js` | Baan op één schermhoogte; kaart past tussen de knoppen bovenin en de gele kaart onderin |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten |
 | `js/view-advice.js` | Advies op Baan: het uitgebreide advies (venster Meer) en het venster Waarom |
+| `js/hazard-view.js` | Venster Hindernissen: per hindernis in gewone zinnen waar hij ligt, en welke club erover gaat of ervoor blijft |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
-| `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
+| `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes); binnen 80 m van de green verschijnt vanzelf een groene knop |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
@@ -90,7 +93,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
 | `js/main.js` | Opstarten (als laatste geladen) |
-| `tests.html` + `js/tests*.js` | Tests van de rekenkern (basis, functies, ronde, gegevens) |
+| `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open |
 | `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https) |
 
 Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.

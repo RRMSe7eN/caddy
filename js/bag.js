@@ -57,7 +57,7 @@ function trimOutliers(ds){
   return{keep:ds.filter(d=>Math.abs(d-med)<=tol),out:ds.filter(d=>Math.abs(d-med)>tol)};
 }
 function startShot(){
-  if(!live.pos||live.pos.acc>30){toast("Nog geen nauwkeurige GPS. Wacht even en probeer opnieuw.",{kind:"warn"});return;}
+  if(!live.pos||live.pos.acc>30){toast("GPS nog niet nauwkeurig",{kind:"warn",sub:"Wacht even en probeer opnieuw"});return;}
   // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door playCard in view-shot.js)
   const c=bag.clubs.find(x=>x.id===(ui.shotClub||live.shotSel))||shotClubs()[0];if(!c)return;
   ui.shotClub=null; // na deze slag volgt de lijst weer het advies
@@ -81,18 +81,20 @@ function recordShot(q){
   addRoundShot(s.hole,{t:s.t,club:s.clubId,name:s.name,d,q});
   const side=shot.off==null||Math.abs(shot.off)<3?"":`, ${Math.abs(shot.off)} m ${shot.off>0?"rechts":"links"} van je lijn`;
   let msg=`${s.name}: ${d} m${side}, ${q==="good"?"goede slag":"mislukte slag"} opgeslagen.`;
+  let learn=""; // kort, voor de melding
   // Leren: na 3 goede slagen wordt de totale afstand het gemiddelde van je laatste 10 goede slagen
   const c=bag.clubs.find(x=>x.id===s.clubId);
   if(q==="good"&&c&&bag.autoLearn!==false){
     const st=clubStats(c);
     if(st.good>=3&&st.avg){const old=+c.total||+c.carry,ratio=+c.total>0&&+c.carry>0?c.carry/c.total:0.93;
       c.total=r(st.avg);c.carry=r(st.avg*ratio);
+      if(c.total!==old)learn=`Totaal nu ${c.total} m (was ${old})`;
       if(c.total!==old)msg+=` ${c.name} bijgewerkt: totaal ${old} → ${c.total} m (gemiddelde van ${st.good} goede slagen${st.out?`; ${st.out} uitschieter${st.out>1?"s":""} niet meegeteld`:""}).`;}
     else if(c)msg+=` Nog ${3-st.good} goede slag${3-st.good>1?"en":""} met deze club, dan past de app je afstand aan.`;
   }
   ui.lie="fairway"; // nieuwe plek: ligging opnieuw kiezen als die anders is
   ui.lastShot=null;ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];live.lastZone=null;persist();render();
-  if(msg)toast(msg.trim(),{kind:"ok"}); // toast.js
+  toast(`${s.name} · ${d} m bewaard`,{kind:q==="good"?"ok":"info",sub:learn||[side.replace(/^, /,""),q==="good"?"":"mislukte slag"].filter(Boolean).join(" · ")}); // toast.js
   if(ui.saver&&typeof restartGps==="function")restartGps();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */

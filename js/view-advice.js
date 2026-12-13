@@ -29,14 +29,6 @@ function whyBody(a){
     ${a.tips.length?`<h3>Tips</h3><ul class="tips">${a.tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}
     <p class="small">${a.onHole?`Live vanaf jouw plek: ${r(a.d)} m tot ${a.pin?"de vlag":"het midden van de green"}.`:"Gerekend vanaf de tee. Sta je met GPS op de hole, dan rekent het advies vanaf jouw plek."}</p>`;
 }
-// Overlay "Hindernissen": tot waar je kunt slaan en hoe ver je moet om eroverheen te komen. "Speelt" telt wind en temperatuur mee.
-const hazardRows=a=>a&&a.hz?a.hz.filter(z=>z.hi>0).slice(0,8):[];
-function hazardBody(a){
-  const rows=hazardRows(a);
-  if(!rows.length)return`<div class="small">Geen water of bunkers op of naast je lijn.</div>`;
-  const corr=Math.abs(a.k-1)>=0.02;
-  return`<div class="hzgrid"><span class="label">Wat</span><span class="label">Tot</span><span class="label">Over</span>
-    ${rows.map(z=>`<span>${z.t==="water"?"💧 Water":"⛱ Bunker"} <span class="small">${z.green?"bij de green":z.side==="voor"?"op je lijn":z.side}</span></span>
-      <b class="num">${r(z.lo)}</b><b class="num">${r(z.hi)}${corr?`<small> · speelt ${r(z.hi*a.k)}</small>`:""}</b>`).join("")}</div>
-    <div class="small">Meters ${a.where} langs de speellijn. <b>Tot</b> = waar de hindernis begint, <b>Over</b> = hoe ver je bal moet vliegen.${corr?" \"Speelt\" telt wind en temperatuur mee.":""}</div>`;
-}
+// Hindernissen bij het advies (venster: hazard-view.js)
+// Naast je lijn en vlak bij je (< 40 m): hoort bij een andere hole, niet tonen
+const hazardRows=a=>a&&a.hz?a.hz.filter(z=>z.hi>0&&(z.side==="voor"||z.hi>=40)).slice(0,8):[];

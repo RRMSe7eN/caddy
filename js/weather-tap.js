@@ -7,12 +7,12 @@ const WX_MIN_GAP=2*60000;
 // Pure tekst van de melding (getest): wat er gebeurde, en wat je nu weet
 function wxToastText(out,wx,ageMin){
   const t=wx&&wx.time?String(wx.time).slice(11,16):"";
-  const sum=wx?`wind ${Math.round(wx.spd)} km/u${wx.gust>=wx.spd+8?`, stoten ${Math.round(wx.gust)}`:""}`:"";
-  if(out==="new")return{msg:`Weer bijgewerkt · ${sum}`,kind:"ok"};
-  if(out==="same")return{msg:`Nog geen nieuwe meting${t?` (de vorige is van ${t})`:""}`};
-  if(out==="recent")return{msg:`Net bijgewerkt, ${ageMin<1?"zojuist":Math.round(ageMin)+" min geleden"}`};
-  if(out==="err")return{msg:wx?`Geen verbinding · weer van ${Math.round(ageMin)} min geleden`:"Geen verbinding · nog geen weer",kind:"warn"};
-  return{msg:"Weer volgt zodra je locatie of baan bekend is"};
+  const sub=wx?`Wind ${Math.round(wx.spd)} km/u${wx.gust>=wx.spd+8?`, stoten ${Math.round(wx.gust)}`:""}`:"";
+  if(out==="new")return{msg:"Weer bijgewerkt",sub,kind:"ok"};
+  if(out==="same")return{msg:"Geen nieuwe meting",sub:t?`Laatste meting ${t}`:""};
+  if(out==="recent")return{msg:"Weer is net bijgewerkt",sub:ageMin<1?"Zojuist":`${Math.round(ageMin)} min geleden`};
+  if(out==="err")return{msg:"Geen verbinding",sub:wx?`Weer van ${Math.round(ageMin)} min geleden`:"Nog geen weer",kind:"warn"};
+  return{msg:"Nog geen weer",sub:"Volgt zodra je locatie bekend is"};
 }
 async function wxTap(){
   if(live.wxBusy)return;

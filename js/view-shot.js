@@ -35,7 +35,9 @@ function playTop(a,clubs,sel,name,go){
   const t=live.tap&&a.tap,s0=a.steps[0],advClub=t?t.club:s0.club;
   const other=name&&advClub&&name!==advClub?` · advies ${esc(advClub)}`:"";
   let txt;
-  if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
+  const own=!t&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
+  if(op)txt=`${op.first.m} m${op.first.over?` · ${op.first.over} m te ver`:op.next?` · nog ${op.next.left} m`:""}`; // eigen club: wat jij ermee haalt (plan-draw.js)
+  else if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
   else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),aim=a.aim?shortAim(a.aim.txt.head):"";
     txt=esc([pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""),aim].filter(Boolean).join(" · "));}
   return`<div class="pc-top${t?" tapped":""}">${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;

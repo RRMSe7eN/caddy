@@ -9,7 +9,7 @@ function startGps(){
   live.watch=navigator.geolocation.watchPosition(onPos,err=>{
     live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
     live.gpsDenied=err.code===1;
-    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast("GPS kwijt · afstanden kunnen oud zijn",{kind:"warn"});}
+    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast("GPS kwijt",{kind:"warn",sub:"Afstanden kunnen oud zijn"});}
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
     gpsPill();softRender();
   },gpsOpts());
@@ -20,7 +20,7 @@ const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,
 function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
 function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
-  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast("GPS weer gevonden",{kind:"ok"});}
+  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast("GPS terug",{kind:"ok"});}
   live.gpsErr=null;gpsPill();
   const before=live.suggest,prompt=live.prompt;
   checkTee();ensureElev();ensureWeather();shotWatch();trailAdd(live.pos); // trail.js: route voor Strava

@@ -3,6 +3,15 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-22",items:[
+    "Hindernissen: de getallen stonden aan elkaar (1014 = 10 en 14 m). Nu per hindernis in gewone zinnen, met welke club erover gaat en welke ervoor blijft.",
+    "Binnen 80 m van de green verschijnt vanzelf een groene knop met de helling van de green; verder weg staat hij in Meer.",
+    "Zelf een club kiezen past de lijn op de kaart aan: korter met een wedge, langer met de driver (ook voorbij de green), met de approach-club voor wat overblijft.",
+    "Op de tee heeft het label van je eerste slag de kleur van je tee.",
+    "Testpagina ingedeeld per onderwerp, uitklapbaar."]},
+  {v:"2026.12.13-21",items:[
+    "Meldingen bovenin zijn korter (één vetgedrukte regel, eventueel een klein regeltje eronder) en vallen beter op: wit kaartje met gekleurd rondje en een balkje dat aftelt.",
+    "Tik op een melding om hem meteen weg te halen. Punt of vlag per ongeluk weg? Tik op ↶ Terug."]},
   {v:"2026.12.13-20",items:[
     "Club toevoegen of wisselen in Tas werkt weer: een tik op een club in de lijst werd per ongeluk gelezen als hole kiezen. Elke regel heeft nu een duidelijke knop Toevoegen; een club die je al hebt zie je erbij, met Naar reserve of In je tas.",
     "Punt op de kaart: op de lijn staat de afstand en de club vanaf jou of de tee, en op het tweede stuk de club voor de approach naar de vlag.",

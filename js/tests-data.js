@@ -108,20 +108,3 @@ test("Verwijderde ronde wordt onthouden voor andere toestellen", () => {
   eq(history.length, 0, "weg"); eq(deletedRounds[0], "r1", "onthouden");
 });
 
-/* ---------- Uitslag tonen ---------- */
-(function show(){
-  const pass = results.filter(r => r.ok).length, fail = results.length - pass;
-  const out = document.getElementById("out");
-  const sum = document.getElementById("sum");
-  const ver = document.getElementById("ver");
-  if (ver) ver.textContent = "Versie " + APP_VERSION;
-  sum.textContent = fail ? `${fail} van ${results.length} tests mislukt` : `Alle ${results.length} tests geslaagd`;
-  sum.className = fail ? "bad" : "good";
-  results.forEach(r => {
-    const li = document.createElement("li");
-    li.className = r.ok ? "good" : "bad";
-    li.textContent = (r.ok ? "✓ " : "✗ ") + r.name + (r.ok ? "" : " — " + r.msg);
-    out.appendChild(li);
-  });
-  document.title = (fail ? "✗ " : "✓ ") + "Mijn Caddy tests";
-})();

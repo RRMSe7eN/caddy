@@ -1,0 +1,29 @@
+/* Mijn Caddy - toast.css: melding bovenin (toast.js). Valt op boven de luchtfoto: stevig kaartje met
+   gekleurd rondje, dikke rand links in dezelfde kleur, en een balkje dat aftelt tot hij verdwijnt.
+   Altijd licht: op de donkere app en de luchtfoto springt wit het meest in het oog. */
+.toast{--tc:#3C9862;position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:60;
+  display:flex;align-items:center;gap:12px;width:max-content;max-width:min(92vw,420px);min-height:56px;
+  padding:10px 14px 10px 12px;border-radius:16px;overflow:hidden;cursor:pointer;
+  background:#FFFFFF;color:#14201A;border:1px solid rgba(0,0,0,.08);border-left:6px solid var(--tc);
+  box-shadow:0 12px 32px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25);
+  transform:translate(-50%,-150%) scale(.96);opacity:0;pointer-events:none;
+  transition:transform .32s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+.toast.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:auto}
+.toast.ok{--tc:#2E9E5B}.toast.warn{--tc:#E0662F}.toast.undo{--tc:#14201A}.toast.info{--tc:#1C6EF2}
+.toast .ti{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--tc);color:#fff;font-style:normal;font-weight:800;font-size:16px}
+.toast .tx{display:flex;flex-direction:column;min-width:0}
+.toast .tx b{font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast .tx small{font-size:13px;color:#4A5A50;line-height:1.25;margin-top:1px}
+.toast button{flex:none;margin-left:4px;min-height:36px;padding:6px 12px;border-radius:18px;border:0;background:#14201A;color:#fff;font-weight:700;font-size:14px}
+.toast .tbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--tc);opacity:.55;transform-origin:left;text-decoration:none}
+.toast.show .tbar{animation:tbar var(--t,3s) linear forwards}
+@keyframes tbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.toast{transition:opacity .2s}.toast.show .tbar{animation:none}}
+/* Venster Hindernissen (hazard-view.js) */
+.hzlist2{list-style:none;margin:8px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hzitem{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--surface-2);border-left:5px solid #EADCA8}
+.hzitem.water{border-left-color:#6FA8DC}
+.hzitem b{font-size:15px}.hzitem span{font-size:14px}
+.hztip{color:var(--green);font-weight:600}
+/* Green-knop dichtbij de green (view-green.js greenNear) */
+.greennear{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:40px;padding:6px 14px;border-radius:20px;border:0;background:#7CF29A;color:#0B2414;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(0,0,0,.35);pointer-events:auto}

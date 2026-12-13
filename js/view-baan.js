@@ -32,7 +32,7 @@ function viewBaan(){
     </div>
     <button type="button" class="pbtn sm pmorebtn" data-panel="more" aria-label="Meer: plan, ligging, tips en hulpmiddelen">⋯<small>Meer</small></button>
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
-      ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}</div>`:""}
+      ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
       ${playCard(adv)}
     </div>
   </div>`;

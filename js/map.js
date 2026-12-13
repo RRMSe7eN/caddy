@@ -52,28 +52,9 @@ function mapSvg(h,g){
   }
   const plan=lastPlan&&lastPlan.h===h?lastPlan:null;
   out+=`<path d="${path(h.line)}" fill="none" stroke="var(--map-line)" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity="${plan?".45":".9"}"/>`;
-  // Slagenplan: lijnen per slag (approach geel gestippeld) en genummerde landingspunten met de club
+  // Slagenplan (plan-draw.js): lijnen per slag met de clubs; met je eigen club een eigen lijn
   let planMarks="";
-  if(plan){
-    let prev=P(plan.from);
-    // Punt op de kaart getikt? Dan het advies dun en grijs, zonder clubs. Zelf een club gekozen? Dan die club bij slag 1.
-    const dim=!!live.tap,own=!dim&&ui.shotClub?bag.clubs.find(c=>c.id===ui.shotClub):null;
-    plan.marks.forEach(mk=>{
-      const mine=own&&mk.no===1&&own.name!==mk.club?own:null;
-      const Q=P(mk.last?plan.gc:pointAlong(plan.path,mine?(+mine.total||+mine.carry||mk.m):mk.m));
-      const appr=mk.lbl==="Approach"&&!dim;
-      out+=`<line x1="${prev[0].toFixed(1)}" y1="${prev[1].toFixed(1)}" x2="${Q[0].toFixed(1)}" y2="${Q[1].toFixed(1)}" stroke="${dim?"rgba(255,255,255,.4)":appr?"var(--flag)":"#fff"}" stroke-width="${dim?1.5:appr?3:2.5}" ${appr?'stroke-dasharray="6 4"':""} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
-      if(dim){prev=Q;return;} // grijs: geen stippen en clubnamen
-      if(!mk.last){
-        planMarks+=`<circle cx="${Q[0].toFixed(1)}" cy="${Q[1].toFixed(1)}" r="${(fs*0.32).toFixed(1)}" fill="var(--green)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-      }
-      // Label met de club die je vanaf dit punt slaat (bij het vertrekpunt van de slag)
-      const lx=prev[0]+fs*0.7,ly=prev[1]-fs*0.9,txt=`${mk.no} ${mine?mine.name:mk.club}`,tw=fs*(txt.length*0.36+0.6);
-      planMarks+=`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="${appr?"var(--flag)":"rgba(0,0,0,.72)"}"/>
-        <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="${appr?"#1B1A0F":"#fff"}">${esc(txt)}</text></g>`;
-      prev=Q;
-    });
-  }
+  if(plan){const ps=planSvg(plan,P,fs);out+=ps.lines;planMarks=ps.marks;}
   // Vlag: op de geplaatste vlag van vandaag, anders in het midden van de green
   const pin=pinOf(h),G=P(pin||gc),T=P(tee);
   if(pin){const C=P(gc);out+=`<circle cx="${C[0].toFixed(1)}" cy="${C[1].toFixed(1)}" r="${(fs*0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity=".8"/>`;}
@@ -85,7 +66,7 @@ function mapSvg(h,g){
   out+=`<line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-fs*1.6}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${G[0]} ${G[1]-fs*1.6}l${fs*1.1} ${fs*0.35}l-${fs*1.1} ${fs*0.35}z" fill="var(--flag)"/>`;
   out+=planMarks;
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
-  if(plan)out+=spreadLayer(P,fs,plan.tapShot||plan.aim)+windLayers(P,fs,plan.tapShot||plan.aim);
+  if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){
     const A=P(from),B=P(live.tap);

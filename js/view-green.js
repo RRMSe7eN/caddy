@@ -53,3 +53,10 @@ function puttHtml(h,g,gs){
   return`<div class="putt"><b>Puttadvies</b> <span class="small">(${ball===live.tap?"vanaf je getikte punt":"vanaf jouw plek"} naar ${pin?"de vlag":"het midden van de green"})</span>
     <div>${puttText(p)}</div><div class="small">Vuistregel voor een gemiddeld snelle green, uit de hoogtekaart. Lees de green ook zelf.</div></div>`;
 }
+// Binnen 80 m van de green: de green-knop komt vanzelf boven de kaart onderin (verder weg: in Meer)
+const GREEN_NEAR=80;
+function greenNear(h,g){
+  if(!g||g.far||g.center>GREEN_NEAR)return"";
+  const l=greenLabel(h);if(!l)return"";
+  return`<button type="button" class="greennear" data-panel="green">⛳ ${esc(l)} <span aria-hidden="true">›</span></button>`;
+}
