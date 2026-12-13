@@ -25,7 +25,11 @@ function tapShot(ctx){
   if(!live.tap)return null;
   const m=shotModel(ctx.from,live.tap,{wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,ageMin:wxAgeMin(),acc:ctx.onHole&&live.pos?live.pos.acc:null});
   const p=pickClub(m.plays,ctx.onHole&&!ctx.atTee?ctx.lf:1);
-  return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"je punt")});
+  // Daarna: de approach vanaf je punt naar de vlag (of het midden van de green), vanaf de fairway gerekend
+  const to=ctx.pin||ctx.gc,m2=to?shotModel(live.tap,to,{wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,ageMin:wxAgeMin()}):null;
+  const p2=m2&&m2.plays>=30?pickClub(m2.plays,1):null; // korter dan 30 m: chippen of putten, geen club noemen
+  return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"je punt"),
+    next:p2?p2.club.name:null});
 }
 // HTML: het mikpunt als één regel (aimLine) en de uitleg erbij (aimWhy, voor de overlay "Uitleg")
 function aimLine(m){

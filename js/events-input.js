@@ -71,6 +71,7 @@ function applyPick(name,custom){
     const diff=est.carry-oldCarry;
     ui.swapMsg=`${old} vervangen door ${opt.name}${est.carry?`: geschat ${est.carry} m carry (${diff>0?diff+" m langer":diff<0?(-diff)+" m korter":"even ver"})`:""}. De lijst is bijgewerkt; pas de afstand aan als die anders is.`;}
   bag.example=false;sortBag();ui.flash=id;ui.picking=null;ui.pickQ="";persist();render();
+  if(String(ui.swapMsg).includes("toegevoegd"))toast(`${opt.name} toegevoegd${ui.swapMsg.includes("niet in mijn tas")?" bij reserve":""}`,{kind:"ok"}); // toast.js
   ui.flash=null;
 }
 view.addEventListener("keydown",e=>{

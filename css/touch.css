@@ -33,3 +33,7 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
 .wxchip.fresh{animation:wxfresh 1.2s ease-out}
 @keyframes wxfresh{0%{box-shadow:0 0 0 0 rgba(124,242,154,.9);background:rgba(60,152,98,.95)}100%{box-shadow:0 0 0 12px rgba(124,242,154,0);background:rgba(12,20,15,.78)}}
 @media (prefers-reduced-motion:reduce){.wxspin{animation-duration:2.4s}.wxchip.fresh{animation:none;outline:2px solid #7CF29A}}
+/* Clubkeuze-lijst (picker-options.js): duidelijke knop per regel */
+.picklist .pk-go{flex-shrink:0;padding:6px 10px;border-radius:8px;background:var(--green);color:#fff;font-size:13px}
+.picklist small{color:var(--muted);font-weight:400}
+.pk-have{display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;border:1px dashed var(--line);color:var(--muted);font-size:14px}

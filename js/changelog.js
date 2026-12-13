@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-20",items:[
+    "Club toevoegen of wisselen in Tas werkt weer: een tik op een club in de lijst werd per ongeluk gelezen als hole kiezen. Elke regel heeft nu een duidelijke knop Toevoegen; een club die je al hebt zie je erbij, met Naar reserve of In je tas.",
+    "Punt op de kaart: op de lijn staat de afstand en de club vanaf jou of de tee, en op het tweede stuk de club voor de approach naar de vlag.",
+    "Weer verversen: gelukt = het knopje licht op, zonder melding. Alleen bij geen nieuwe meting, te snel opnieuw of geen verbinding komt er een korte melding."]},
   {v:"2026.12.13-19",items:[
     "Kies per ronde je tee (wit, geel, blauw, rood, oranje, zwart). Op de tee heeft de kaart onderin die kleur; elders de kleur van waar je staat (fairway, rough, bunker, green), en de ligging gaat mee.",
     "Tik op het weerknopje om te verversen; een korte melding zegt wat er gebeurde. Tijdens ophalen draait een rondje, daarna licht het knopje op.",

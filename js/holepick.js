@@ -10,7 +10,7 @@ function holeCount(){return course&&course.holes.length?course.holes.length:roun
 function holePickHtml(){
   const home=ui.backHole!=null?ui.backHole:ui.hole;
   const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
-    return`<button type="button" data-pick="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
+    return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
   return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
     <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>`;
 }
@@ -24,7 +24,7 @@ function backHoleHtml(){
 function holePickClick(t){
   const d=t.dataset;
   if(d.act==="pickHoles"){openPanel("holes");return true;}
-  if(d.pick!=null){const i=+d.pick;
+  if(d.gohole!=null){const i=+d.gohole; // eigen naam: data-pick is de clublijst (Tas)
     if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;
     ui.panel=null;setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;}
   if(d.act==="backHole"){const b=ui.backHole;ui.backHole=null;if(b!=null)setHole(b);persist();render();window.scrollTo(0,0);return true;}

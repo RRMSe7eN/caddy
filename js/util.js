@@ -26,6 +26,7 @@ function pctl(sorted,p){
   return sorted[lo]+(sorted[hi]-sorted[lo])*(i-lo);
 }
 const sameName=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+const nameKey=s=>String(s).toLowerCase().replace(/[°\s-]/g,""); // "LW 60" = "LW 60°" = "lw-60"
 function pip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
   if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
 function destPt(p,bearingDeg,m){return[p[0]+m*Math.cos(bearingDeg*D)/110540,p[1]+m*Math.sin(bearingDeg*D)/(111320*Math.cos(p[0]*D))];}

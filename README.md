@@ -42,7 +42,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen) |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
-| `js/weather-tap.js` | Tik op het weerknopje = verversen, met een korte melding (niet vaker dan eens per 2 minuten) |
+| `js/weather-tap.js` | Tik op het weerknopje = verversen; gelukt = knopje licht op, melding alleen bij geen nieuwe meting, te snel of geen verbinding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
@@ -84,6 +84,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
+| `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
 | `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |

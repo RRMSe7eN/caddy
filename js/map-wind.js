@@ -52,13 +52,17 @@ function spreadLayer(P,fs,m){
   for(let i=0;i<24;i++){const t=i/24*2*Math.PI;pts.push(P(destPt(destPt(m.land,m.bearing,a*Math.cos(t)),m.bearing+90,b*Math.sin(t))));}
   const L=P(m.land);
   return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>
-    <text x="${(L[0]+fs*0.4).toFixed(1)}" y="${(Math.min(...pts.map(v=>v[1]))-fs*0.3).toFixed(1)}" font-size="${(fs*0.55).toFixed(1)}" font-family="Inter,system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke">${sp.own?`8 van 10 (${sp.n} slagen)`:"spreiding geschat"}</text>`;
+    <text x="${L[0].toFixed(1)}" y="${(Math.max(...pts.map(v=>v[1]))+fs*0.75).toFixed(1)}" text-anchor="middle" font-size="${(fs*0.55).toFixed(1)}" font-family="Inter,system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke">${sp.own?`8 van 10 (${sp.n} slagen)`:"spreiding geschat"}</text>`;
 }
-// Bij je oranje punt: de club die ook in de gele kaart staat (je eigen keuze, anders het advies naar dit punt)
-function tapClubLabel(B,fs){
+// Clubs bij je punt op de kaart: eerst (vanaf jou/de tee) je eigen keuze of het advies, dan de approach naar de vlag
+function tapClubs(){
   const own=ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),t=live.adv&&live.adv.tap;
-  const name=own?own.name:t&&t.club;if(!name)return"";
-  const lx=B[0]+fs*0.8,ly=B[1]-fs*0.5,tw=fs*(name.length*0.36+0.6);
-  return`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="var(--flag)"/>
-    <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="#1B1A0F">${esc(name)}</text></g>`;
+  return{first:own?own.name:t&&t.club,next:t&&t.next};
+}
+// Label midden op een stuk lijn: "278 · Driver" (club geel = wat je nu slaat; tweede stuk = de approach)
+function tapSegLabel(a,b,d,club,fs){
+  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,txt=club?`${d} · ${club}`:String(d);
+  const w=fs*(txt.length*0.4+0.7),h=fs*1.3;
+  return`<g><rect x="${(mx-w/2).toFixed(1)}" y="${(my-h/2-fs*0.15).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs*0.3).toFixed(1)}" fill="rgba(0,0,0,.72)"/>
+    <text x="${mx.toFixed(1)}" y="${(my+fs*0.3).toFixed(1)}" font-size="${fs}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#fff">${d}${club?`<tspan fill="var(--flag)"> · ${esc(club)}</tspan>`:""}</text></g>`;
 }

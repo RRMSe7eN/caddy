@@ -2,18 +2,6 @@
    Tabblad Tas: clubs en afstanden, club kiezen/wisselen, merk, overzicht, tasadvies, metingen en back-up. */
 "use strict";
 /* ---------- Tas ---------- */
-function pickOptions(){
-  const q=(ui.pickQ||"").toLowerCase().replace(/[-°]/g," ").trim();
-  const toks=q.split(/\s+/).filter(Boolean);
-  const free=CATALOG.filter(o=>!bag.clubs.some(c=>sameName(c.name,o.name)));
-  const hits=free.filter(o=>toks.every(t=>o.hay.includes(t)));
-  let html=hits.map(o=>{const e=estimate(o);return`<button type="button" role="option" data-pick="${esc(o.name)}"><span>${esc(o.name)}</span><span>${e.carry?`± ${e.carry} m`:""}</span></button>`;}).join("");
-  const raw=(ui.pickQ||"").trim();
-  if(raw&&!CATALOG.some(o=>sameName(o.name,raw))&&!bag.clubs.some(c=>sameName(c.name,raw)))
-    html+=`<button type="button" role="option" data-pickcustom="1"><span>“${esc(raw.slice(0,24))}” als eigen club</span><span>afstand zelf invullen</span></button>`;
-  if(!html)html=`<div class="small" style="padding:8px">${raw&&bag.clubs.some(c=>sameName(c.name,raw))?"Deze club zit al in je tas.":"Geen club gevonden."}</div>`;
-  return html;
-}
 function brandChips(cur){
   const q=(ui.pickQ||"").trim().toLowerCase();
   const used=[...new Set(bag.clubs.map(c=>c.brand).filter(Boolean))];
@@ -31,7 +19,7 @@ function pickerHtml(){
   return`<div class="picker">
     <input id="pickq" type="search" placeholder="${cur?"Zoek merk of club…":"Zoek club, bijv. hybride 7"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.pickQ||"")}">
     ${cur?`<div class="label">Merk van ${esc(cur.name)}${cur.brand?` · nu ${esc(cur.brand)}`:""}</div><div class="chips" id="brandChips">${brandChips(cur)}</div>`:""}
-    <div class="label">${cur?`${esc(cur.name)} wisselen voor`:ui.picking==="new-out"?"Reserveclub toevoegen":"Club toevoegen"}</div>
+    <div class="label">${cur?`${esc(cur.name)} wisselen voor`:"Tik op een club om toe te voegen"}</div>
     <div class="picklist" id="pickList" role="listbox">${pickOptions()}</div>
     <div class="row">${cur?`<button class="btn ${ui.armed===cur.id?"warn":"ghost"}" type="button" data-del="${esc(cur.id)}">${ui.armed===cur.id?"Tik nogmaals om te verwijderen":"Verwijder club"}</button>`:""}<button class="btn ghost" type="button" data-act="pickCancel" style="flex:1">Sluiten</button></div>
   </div>`;

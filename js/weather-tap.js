@@ -1,5 +1,6 @@
 /* Mijn Caddy - weather-tap.js
-   Tik op het weerknopje = verversen, met een korte melding (toast.js). Minder dan 2 minuten na de vorige keer
+   Tik op het weerknopje = verversen. Gelukt: het knopje licht op. Een korte melding (toast.js) alleen bij geen nieuwe
+   meting, te snel opnieuw of geen verbinding. Minder dan 2 minuten na de vorige keer
    haalt de app niets op (het weerbureau meet maar eens per kwartier). */
 "use strict";
 const WX_MIN_GAP=2*60000;
@@ -18,5 +19,7 @@ async function wxTap(){
   const age=live.wxAt?(Date.now()-live.wxAt)/60000:9e9;
   if(live.wx&&age*60000<WX_MIN_GAP){const m=wxToastText("recent",live.wx,age);toast(m.msg,m);return;}
   live.wxErr=null;const out=await ensureWeather(true);
+  // Gelukt: het knopje licht op, dat is genoeg. Een melding alleen als er iets anders is dan je verwacht.
+  if(out==="new")return;
   const m=wxToastText(out,live.wx,live.wxAt?(Date.now()-live.wxAt)/60000:0);toast(m.msg,m);
 }

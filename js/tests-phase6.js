@@ -71,3 +71,8 @@ test("Waar sta je: tee, green, bunker, fairway, rough", () => {
   eq(zoneOf([52.0007,5.003],h,feats),"rough","naast de fairway");eq(zoneOf([52.0007,5.003],h,[]),"baan","geen fairways op de kaart");
   eq(zoneOf(null,h,feats),"tee","zonder GPS: vanaf de tee");
 });
+test("Tik op een club in de clublijst wordt geen hole-wissel", () => {
+  const b=document.createElement("button");b.dataset.pick="LW 60°";
+  eq(holePickClick(b),false,"data-pick is van de clublijst");
+  eq(nameKey("LW 60"),nameKey("LW 60°"),"LW 60 = LW 60°");
+});
