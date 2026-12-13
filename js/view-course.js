@@ -60,9 +60,10 @@ function chooser(){
 function startHcpHtml(holes){
   const rk=ratingKey(holes,course.name),cd=courseData(course.name,holes[0]&&holes[0].loop);
   const saved=(bag.ratings||{})[rk],rt=saved||defaultRating(cd);
-  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`<div class="small">Handicap ${esc(hcpText(bag.hcp))} · ${rt.t?esc(rt.t)+" · ":""}CR ${esc(nlNum(rt.cr))} · slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">wijzig</button></div>`;
+  const tees=teeColorRow(rk);
+  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`${tees}<div class="small">Handicap ${esc(hcpText(bag.hcp))} · ${rt.t?esc(rt.t)+" · ":""}CR ${esc(nlNum(rt.cr))} · slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">wijzig</button></div>`;
   const q=encodeURIComponent(course.name+" course rating slope");
-  return`<div class="starthcp"><span class="label">Voor je Stablefordpunten <span class="small">(mag leeg)</span></span>
+  return`${tees}<div class="starthcp"><span class="label">Voor je Stablefordpunten <span class="small">(mag leeg)</span></span>
     ${cd?teePills(rk,cd,rt):""}
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="24,5"></label>

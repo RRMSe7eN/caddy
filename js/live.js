@@ -9,6 +9,7 @@ function startGps(){
   live.watch=navigator.geolocation.watchPosition(onPos,err=>{
     live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
     live.gpsDenied=err.code===1;
+    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast("GPS kwijt · afstanden kunnen oud zijn",{kind:"warn"});}
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
     gpsPill();softRender();
   },gpsOpts());
@@ -19,6 +20,7 @@ const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,
 function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
 function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
+  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast("GPS weer gevonden",{kind:"ok"});}
   live.gpsErr=null;gpsPill();
   const before=live.suggest,prompt=live.prompt;
   checkTee();ensureElev();ensureWeather();shotWatch();trailAdd(live.pos); // trail.js: route voor Strava
@@ -45,8 +47,9 @@ const me=()=>live.pos?[live.pos.lat,live.pos.lon]:null;
 /* ================= Live: weer & hoogte (Open-Meteo) ================= */
 async function ensureWeather(force){
   const at=me()||(course&&course.center);
-  if(!at)return;
-  if(live.wxBusy||(!force&&Date.now()-live.wxAt<10*60000))return;
+  if(!at)return"none";
+  if(live.wxBusy||(!force&&Date.now()-live.wxAt<10*60000))return"skip";
+  const before=live.wx&&live.wx.time;let out="new";
   live.wxBusy=true;softRender();
   try{
     const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`);
@@ -55,8 +58,10 @@ async function ensureWeather(force){
     live.wxAt=Date.now();live.wxErr=null;
     // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
     storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
-  }catch(e){live.wxErr="Weer ophalen lukte niet.";}
-  live.wxBusy=false;softRender();
+    if(before&&before===c.time)out="same"; // het weerbureau meet eens per kwartier
+  }catch(e){live.wxErr="Weer ophalen lukte niet.";out="err";}
+  live.wxBusy=false;live.wxFlash=Date.now();softRender(); // wxFlash: knopje licht even op (view-baan.js wxChip)
+  return out;
 }
 // Hoogteverschil jij ↔ green. In Nederland uit de hoogtekaart AHN (op centimeters nauwkeurig, ahn.js), anders of als dat
 // niet lukt uit Open-Meteo (vakken van ±90 m, grover). Beide hoogtes komen altijd uit dezelfde bron, anders klopt het verschil niet.

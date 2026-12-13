@@ -15,6 +15,7 @@ function openSheet(i,to){ui.sheet=sheetStart(i,to);ui.sheetAnim=true;render();}
 const nextIdx=()=>ui.hole>=round.holes.length-1?null:ui.hole+1;
 function saveSheet(){
   const s=ui.sheet;if(!s||!sheetApply(s))return;
+  scoreToast(s.from); // toast.js
   persist();
   const to=s.to;ui.sheet=null;
   if(to==="stay"){render();return;} // vanaf de scorekaart (Ronde): alleen opslaan
@@ -45,8 +46,9 @@ function onViewClick(e){
   if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
   if(t.dataset.skin){setSkin(t.dataset.skin);render();return;}
   if(t.dataset.theme){setTheme(t.dataset.theme);render();return;} // skins.js
-  // Opgeslagen baan verwijderen: eerst "Zeker?", dan pas weg
-  if(t.dataset.forget){const id=t.dataset.forget;if(ui.armedForget===id){forgetCourse(id);ui.armedForget=null;}else ui.armedForget=id;render();return;}
+  // Opgeslagen baan verwijderen: meteen weg, met "Ongedaan maken" in de melding (toast.js)
+  if(t.dataset.forget){const id=t.dataset.forget,c=savedCourses().find(x=>x.id===id),keys=[LS+".c8."+id,LS+".slope."+id],snap=keys.map(k=>[k,storeLS().getItem(k)]);
+    if(forgetCourse(id)){render();toast(`${c?c.name:"Baan"} verwijderd`,{undo:()=>{snap.forEach(([k,v])=>{if(v!=null)storeLS().setItem(k,v);});render();}});}return;}
   if(t.dataset.set){
     const k=t.dataset.set,v=t.dataset.val,h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     if(k==="par")h.par=+v;
@@ -96,8 +98,9 @@ function onViewClick(e){
   if(a==="mapOut"){mapZoomStep(1/1.6);render();}
   if(a==="mapFit"){live.mapView=null;render();}
   if(a==="summaryClose"){ui.summary=false;render();}
-  if(a==="clearTap"){live.tap=null;render();}
+  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Mikpunt weg",{undo:()=>{live.tap=was;render();}});}
   if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
+  if(a==="wxTap"){wxTap();} // weather-tap.js
   // Account (inloggen met e-maillink) en synchroniseren
   if(a==="sendLink")acctSend();
   if(a==="linkLogin")acctLogin();
@@ -122,7 +125,7 @@ function onViewClick(e){
       if(dist(m.line[0],newTee)<1)delete course.flips[k]; // komt overeen met de automatische richting: geen aanpassing nodig
       saveFixes();syncHoles();live.elevGreen={};live.tap=null;saveCourse();ensureElev();render();}}
   if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
-  if(a==="clearPin"){setPin(ui.hole,null);live.placePin=false;live.pinMsg=null;render();}
+  if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast("Vlag weg",{undo:()=>{setPin(hi,was);render();}});}
   if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}
@@ -139,7 +142,7 @@ function onViewClick(e){
   if(a==="prevHole"){setHole(ui.hole-1);render();}
   if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
-    const done=()=>{m.textContent="Gekopieerd";};
+    const done=()=>{m.textContent="Gekopieerd";toast("Gekopieerd · plak het in Notities",{kind:"ok"});};
     try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";}}
   if(a==="restore"){const m=document.getElementById("bkMsg");
     try{const res=parseBackup(document.getElementById("backup").value);

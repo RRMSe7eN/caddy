@@ -5,8 +5,7 @@
 function storageCard(){
   const list=savedCourses();
   const rows=list.length?list.map(c=>`<li><div><b>${esc(c.name)}</b><span class="small">${c.holes} holes · ±${c.kb} kB${c.current?" · nu in gebruik":""}</span></div>
-      ${c.current?"":ui.armedForget===c.id?`<button type="button" class="btn warn" data-forget="${esc(c.id)}" style="min-height:36px;padding:4px 10px">Zeker?</button>`
-        :`<button type="button" class="pill" data-forget="${esc(c.id)}">Verwijderen</button>`}</li>`).join("")
+      ${c.current?"":`<button type="button" class="pill" data-forget="${esc(c.id)}">Verwijderen</button>`}</li>`).join("")
     :`<li><span class="small">Nog geen banen opgeslagen.</span></li>`;
   return`<section class="card"><h2>Opgeslagen banen</h2>
     <div class="small">Een baan die je hebt geopend staat op je telefoon, zodat je hem zonder internet kunt spelen. Verwijderen maakt ruimte vrij; je rondes, je tas en je eigen tee/green-aanpassingen blijven bewaard. Totaal in gebruik: ±${storeKb()} kB.</div>

@@ -70,7 +70,7 @@ function mapPtrEnd(e){
   if(mapPtrs.size)return;
   const moved=mapG&&mapG.moved,onDot=mapG&&mapG.drag;mapG=null;
   // Kort getikt op je oranje mikpunt (niet gesleept)? Dan haal je het weg
-  if(onDot&&!moved&&e.type==="pointerup"){live.tap=null;live.mapMovedAt=Date.now();render();return;}
+  if(onDot&&!moved&&e.type==="pointerup"){const was=live.tap;live.tap=null;live.mapMovedAt=Date.now();render();toast("Mikpunt weg",{undo:()=>{live.tap=was;render();}});return;}
   // Na slepen of knijpen geen meting, maar wel opnieuw tekenen (letters en stippen op de juiste maat)
   if(moved){live.mapMovedAt=Date.now();render();}
 }

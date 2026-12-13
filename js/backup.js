@@ -5,7 +5,7 @@
 
 function backupText(){
   return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
-    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},
+    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},
     mine:typeof collectMine==="function"?collectMine():{},history});
 }
 const numOr=(v,lo,hi)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi,v)):null;
@@ -20,7 +20,7 @@ function cleanShot(s){
 function cleanRatings(r){
   const out={};if(!r||typeof r!=="object")return out;
   Object.keys(r).slice(0,100).forEach(k=>{const v=r[k]||{},cr=numOr(v.cr,20,90),slope=numOr(v.slope,55,155);
-    if(cr!=null||slope!=null)out[String(k).slice(0,120)]={cr,slope:slope!=null?Math.round(slope):null};});
+    if(cr!=null||slope!=null){out[String(k).slice(0,120)]={cr,slope:slope!=null?Math.round(slope):null};if(typeof v.t==="string")out[String(k).slice(0,120)].t=v.t.slice(0,40);}});
   return out;
 }
 // Leest een back-up. Geeft {bag, history} terug (history = null als de back-up geen rondes had), of gooit een fout.
@@ -31,7 +31,7 @@ function parseBackup(text){
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
     fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
     shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
-    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings)
+    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols)
   };
   let rounds=null;
   if(Array.isArray(d.history)){
@@ -53,5 +53,11 @@ function cleanMine(m){
   Object.keys(m).slice(0,200).forEach(id=>{const v=m[id]||{},notes={};
     if(v.notes&&typeof v.notes==="object")Object.keys(v.notes).slice(0,60).forEach(k=>{const t=String(v.notes[k]||"").slice(0,500);if(t.trim())notes[String(k).slice(0,60)]=t;});
     const tee=clampInt(v.tee,-120,120,0);if(Object.keys(notes).length||tee)out[String(id).slice(0,80)]={notes,tee};});
+  return out;
+}
+// Tee-kleur per baan (tee-color.js): alleen bekende kleuren
+function cleanTeeCols(t){
+  const out={};if(!t||typeof t!=="object")return out;
+  Object.keys(t).slice(0,200).forEach(k=>{if(/^(wit|geel|blauw|rood|oranje|zwart)$/.test(t[k]))out[String(k).slice(0,120)]=t[k];});
   return out;
 }

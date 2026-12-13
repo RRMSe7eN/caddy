@@ -23,6 +23,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
+| `js/toast.js` | Korte melding bovenin die vanzelf verdwijnt, eventueel met Ongedaan maken |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
@@ -41,6 +42,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen) |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
+| `js/weather-tap.js` | Tik op het weerknopje = verversen, met een korte melding (niet vaker dan eens per 2 minuten) |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
@@ -55,7 +57,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en wind, onderin een paneel met club, mikpunt en Ik sla nu (omhoog vegen voor meer) |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/play-sheet.js` | Baan op één schermhoogte; kaart past tussen de knoppen bovenin en de gele kaart onderin |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten |
@@ -64,6 +66,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
+| `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
 | `js/round-flow.js` | Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |

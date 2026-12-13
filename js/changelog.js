@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-19",items:[
+    "Kies per ronde je tee (wit, geel, blauw, rood, oranje, zwart). Op de tee heeft de kaart onderin die kleur; elders de kleur van waar je staat (fairway, rough, bunker, green), en de ligging gaat mee.",
+    "Tik op het weerknopje om te verversen; een korte melding zegt wat er gebeurde. Tijdens ophalen draait een rondje, daarna licht het knopje op.",
+    "Korte meldingen bovenin: slag bewaard, score ingevuld, GPS kwijt of terug, en Ongedaan maken bij mikpunt, vlag of baan verwijderen.",
+    "Bij je punt op de kaart staat de club."]},
   {v:"2026.12.13-18",items:[
     "Gele kaart op één regel: club, advies en Ik sla nu. Hole af is weg: dat doet de pijl › al; op de laatste hole wordt die 🏁.",
     "Punt op de kaart: het advies-plan wordt dun en grijs, jouw lijn valt op. Kies je zelf een club, dan staat die op de kaart.",

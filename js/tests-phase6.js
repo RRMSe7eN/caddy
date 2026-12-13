@@ -55,3 +55,19 @@ test("Korte mikaanwijzing voor de gele regel", () => {
   eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m rechts","rechts");
   eq(shortAim("Mik recht op de vlag"),"mik recht","recht");eq(shortAim(""),"","leeg");
 });
+test("Weer verversen: korte, duidelijke melding", () => {
+  const wx={spd:14,gust:24,time:"2026-12-13T10:15"};
+  eq(wxToastText("new",wx,0).msg,"Weer bijgewerkt · wind 14 km/u, stoten 24","nieuw");eq(wxToastText("new",wx,0).kind,"ok","groen vinkje");
+  eq(wxToastText("same",wx,3).msg,"Nog geen nieuwe meting (de vorige is van 10:15)","zelfde meting");
+  eq(wxToastText("recent",wx,1.2).msg,"Net bijgewerkt, 1 min geleden","te snel");
+  eq(wxToastText("err",wx,25).msg,"Geen verbinding · weer van 25 min geleden","geen internet");
+});
+test("Waar sta je: tee, green, bunker, fairway, rough", () => {
+  const sq=(a,b,s)=>[[a,b],[a+s,b],[a+s,b+s],[a,b+s]];
+  const h={line:[[52,5],[52.002,5]],green:sq(52.0019,4.9999,0.0002)};
+  const feats=[{t:"fairway",pts:sq(52.0005,4.9995,0.001)},{t:"bunker",pts:sq(52.0008,4.9998,0.0001)}];
+  eq(zoneOf([52,5],h,feats),"tee","op de tee");eq(zoneOf([52.002,5],h,feats),"green","op de green");
+  eq(zoneOf([52.00085,4.99985],h,feats),"bunker","bunker gaat voor fairway");eq(zoneOf([52.0007,5],h,feats),"fairway","fairway");
+  eq(zoneOf([52.0007,5.003],h,feats),"rough","naast de fairway");eq(zoneOf([52.0007,5.003],h,[]),"baan","geen fairways op de kaart");
+  eq(zoneOf(null,h,feats),"tee","zonder GPS: vanaf de tee");
+});

@@ -12,6 +12,7 @@ function viewBaan(){
   if(!h)return top+`<section class="card"><h2>Geen holedata</h2><div>Voor deze baan staan nog geen holes op OpenStreetMap. Je kunt wel zelf rekenen met afstand en wind.</div><button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button>${wxBody()}</section>`;
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
+  const zc=playZone(h,g); // tee-color.js: kleur van de gele kaart (en de ligging als je naar een andere plek loopt)
   const adv=holeAdvice(h,g);live.adv=adv; // live.adv: voor de overlays Waarom en Hindernissen
   const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
@@ -30,7 +31,7 @@ function viewBaan(){
       <button type="button" class="pbtn sm" data-panel="layers">≡<small>Kaart</small></button>
     </div>
     <button type="button" class="pbtn sm pmorebtn" data-panel="more" aria-label="Meer: plan, ligging, tips en hulpmiddelen">⋯<small>Meer</small></button>
-    <div class="pdock" id="pdock">
+    <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
       ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}</div>`:""}
       ${playCard(adv)}
     </div>
@@ -43,12 +44,6 @@ function distBox(h,g,el){
     return`<div class="pdist"><b>${r(pin?g.pin:g.center)}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span><span>${r(g.front)} voor · ${r(g.back)} achter</span></div>`;
   }
   return`<div class="pdist off"><b>${r(holeLen(h))}</b><span>m vanaf de tee</span></div>`;
-}
-// Rechtsboven: wind (pijl ten opzichte van de hole) en temperatuur; tik = overlay Weer
-function wxChip(){
-  const w=live.wx,old=live.wxAt&&Date.now()-live.wxAt>3600000;
-  const gust=w&&w.gust>=w.spd+8?r(w.gust):null; // flinke windstoten: erbij in de knop
-  return`<button type="button" class="pbtn wxchip" data-panel="wx" aria-label="Weer${gust?`, stoten ${gust} km/u`:""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${live.wxBusy?"…":"weer"}</small>`}</button>`;
 }
 // Melding over de kaart als je iets op de kaart aanwijst (vlag, tee of green)
 function placeBanner(){
@@ -93,4 +88,12 @@ function wxBody(){
     </div>
     <div class="small">Het advies rekent dit automatisch mee. Meting van ${esc((w.time||"").slice(11,16))}, opgehaald ${ago}; ververst vanzelf elke 10 minuten.${mins>60?" <b>Verouderd</b> (geen internet?): het windadvies is minder zeker.":""}${live.wxErr?" "+esc(live.wxErr):""}</div>
     ${btn}`;
+}
+// Rechtsboven: wind (pijl ten opzichte van de hole), stoten en temperatuur. Tik = verversen (weather-tap.js).
+// Tijdens ophalen draait er een rondje; daarna licht het knopje even op (ook bij automatisch verversen).
+function wxChip(){
+  const w=live.wx,old=live.wxAt&&Date.now()-live.wxAt>3600000,age=live.wxFlash?Date.now()-live.wxFlash:9e9;
+  const gust=w&&w.gust>=w.spd+8?r(w.gust):null; // flinke windstoten: erbij in de knop
+  const cls=live.wxBusy?" busy":age<1200?" fresh":"";
+  return`<button type="button" class="pbtn wxchip${cls}" data-act="wxTap" ${age<1200?`style="animation-delay:-${age}ms"`:""} aria-label="Weer verversen${w?`: wind ${r(w.spd)} km/u${gust?`, stoten ${gust}`:""}, ${r(w.temp)} graden`:""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>weer</small>`}${live.wxBusy?`<i class="wxspin" aria-hidden="true"></i>`:""}</button>`;
 }

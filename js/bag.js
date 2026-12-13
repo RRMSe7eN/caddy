@@ -57,7 +57,7 @@ function trimOutliers(ds){
   return{keep:ds.filter(d=>Math.abs(d-med)<=tol),out:ds.filter(d=>Math.abs(d-med)>tol)};
 }
 function startShot(){
-  if(!live.pos||live.pos.acc>30){ui.shotMsg="Nog geen nauwkeurige GPS-positie. Wacht even en probeer opnieuw.";render();return;}
+  if(!live.pos||live.pos.acc>30){toast("Nog geen nauwkeurige GPS. Wacht even en probeer opnieuw.",{kind:"warn"});return;}
   // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door playCard in view-shot.js)
   const c=bag.clubs.find(x=>x.id===(ui.shotClub||live.shotSel))||shotClubs()[0];if(!c)return;
   ui.shotClub=null; // na deze slag volgt de lijst weer het advies
@@ -91,7 +91,8 @@ function recordShot(q){
     else if(c)msg+=` Nog ${3-st.good} goede slag${3-st.good>1?"en":""} met deze club, dan past de app je afstand aan.`;
   }
   ui.lie="fairway"; // nieuwe plek: ligging opnieuw kiezen als die anders is
-  ui.lastShot={msg};ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];persist();render();
+  ui.lastShot=null;ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];live.lastZone=null;persist();render();
+  if(msg)toast(msg.trim(),{kind:"ok"}); // toast.js
   if(ui.saver&&typeof restartGps==="function")restartGps();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */

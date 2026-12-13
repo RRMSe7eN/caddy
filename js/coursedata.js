@@ -38,7 +38,7 @@ function setParFix(h,v){
   parDataInit();saveCourse();persist();
 }
 // Course rating en slope: eerste tee van de scorekaart als standaard (Geel · heren), tot je zelf iets anders kiest
-const defaultRating=cd=>cd&&cd.tees&&cd.tees[0]?{t:cd.tees[0].t,cr:cd.tees[0].cr,slope:cd.tees[0].slope}:{};
+const defaultRating=cd=>{if(!cd||!cd.tees)return{};const col=typeof teeColNow==="function"&&course?teeColNow():"",x=cd.tees.find(t=>t.t.toLowerCase().startsWith(col))||(col&&(bag.teeCols||{})[teeKey()]?null:cd.tees[0]);return x?{t:x.t,cr:x.cr,slope:x.slope}:{};};
 function ratingDefaultFill(){
   if(!course||!course.holes||!course.holes.length)return;
   const cd=courseData(course.name,course.holes[0].loop),k=ratingKey();
@@ -46,7 +46,8 @@ function ratingDefaultFill(){
 }
 // Knoppen per tee (alleen als de scorekaart bekend is); rk = ratingKey van wat je speelt
 function teePills(rk,cd,rt){
-  return`<div class="teepills">${cd.tees.map((x,i)=>`<button type="button" class="pill" data-teer="${i}" data-rk="${esc(rk)}" aria-pressed="${rt.t===x.t}">${esc(x.t)} <span class="small">${nlNum(x.cr)} / ${x.slope}</span></button>`).join("")}</div>`;
+  const col=teeColNow(),list=cd.tees.map((x,i)=>[x,i]).filter(([x])=>x.t.toLowerCase().startsWith(col));if(list.length<2)return""; // één rij: die is al gekozen
+  return`<div class="teepills">${list.map(([x,i])=>`<button type="button" class="pill" data-teer="${i}" data-rk="${esc(rk)}" aria-pressed="${rt.t===x.t}">${esc(x.t)} <span class="small">${nlNum(x.cr)} / ${x.slope}</span></button>`).join("")}</div>`;
 }
 function teePick(rk,i){
   const cd=courseData(course.name,(course.holes[0]||course.allHoles[0]||{}).loop),x=cd&&cd.tees[i];if(!x)return;

@@ -24,9 +24,9 @@ function playCard(adv){
       <div class="pc-btns"><button class="btn" type="button" data-act="shotHere">Bal ligt hier</button><button class="btn ghost" type="button" data-act="shotCancel" aria-label="Meting stoppen">✕</button></div></div>`;
   }
   const clubs=shotClubs(),sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
-  const msg=ui.lastShot?`✓ ${esc(ui.lastShot.msg)}`:ui.shotMsg?esc(ui.shotMsg):"";
+
   const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>Ik sla nu</button>`:"";
-  return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}${msg?`<div class="pc-msg">${msg}</div>`:""}</div>`;
+  return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}</div>`;
 }
 // Eén regel: club (tik = kiezen), het advies erachter (of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
 function playTop(a,clubs,sel,name,go){

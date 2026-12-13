@@ -54,3 +54,11 @@ function spreadLayer(P,fs,m){
   return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>
     <text x="${(L[0]+fs*0.4).toFixed(1)}" y="${(Math.min(...pts.map(v=>v[1]))-fs*0.3).toFixed(1)}" font-size="${(fs*0.55).toFixed(1)}" font-family="Inter,system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="3" paint-order="stroke" vector-effect="non-scaling-stroke">${sp.own?`8 van 10 (${sp.n} slagen)`:"spreiding geschat"}</text>`;
 }
+// Bij je oranje punt: de club die ook in de gele kaart staat (je eigen keuze, anders het advies naar dit punt)
+function tapClubLabel(B,fs){
+  const own=ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),t=live.adv&&live.adv.tap;
+  const name=own?own.name:t&&t.club;if(!name)return"";
+  const lx=B[0]+fs*0.8,ly=B[1]-fs*0.5,tw=fs*(name.length*0.36+0.6);
+  return`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="var(--flag)"/>
+    <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="#1B1A0F">${esc(name)}</text></g>`;
+}
