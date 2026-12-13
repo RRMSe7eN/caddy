@@ -25,6 +25,7 @@ function viewBaan(){
       <button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>
     </div>
     ${placeBanner()||distBox(h,g,el)}
+    ${tapChip(adv)}
     <div class="pright">${wxChip()}
       <button type="button" class="pbtn sm" data-act="placePin" aria-pressed="${!!live.placePin}">⚑<small>${live.placePin?"Stop":"Vlag"}</small></button>
       <button type="button" class="pbtn sm" data-panel="layers">≡<small>Kaart</small></button>
@@ -35,9 +36,9 @@ function viewBaan(){
       <div class="pscroll">
         ${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}
         ${adv?adviceHead(adv):`<div class="small">Geen advies voor deze hole.</div>`}
-        ${live.tap&&adv?tapHtml(adv.tap)+`<button type="button" class="pill" data-act="clearTap">Meetpunt wissen</button>`:""}
+
         ${shotCard()}
-        ${open?`<div class="pmore">${adviceMore(adv)}${condLine(el)}${holeToolsRow(h,adv)}
+        ${open?`<div class="pmore">${live.tap&&adv?tapHtml(adv.tap):""}${adviceMore(adv)}${condLine(el)}${holeToolsRow(h,adv)}
           ${pinOf(h)&&!live.placePin?`<div class="maptools"><button type="button" class="pill" data-act="clearPin">Vlag weg</button></div>`:""}</div>`
           :`<button type="button" class="linkbtn pmorebtn" data-act="playSheet">Meer: plan, ligging, tips ▴</button>`}
       </div>`}
@@ -105,4 +106,9 @@ function wxBody(){
 function playLow(adv){
   const s0=adv&&adv.steps&&adv.steps[0];
   return`<button type="button" class="plow" data-snap="1" aria-label="Advies en knoppen tonen"><b>${s0?esc(s0.club):"Advies"}</b><span>${s0?esc(adv.where)+" · ":""}veeg omhoog ▴</span></button>`;
+}
+// Je mikpunt op de kaart: één label boven het paneel (het paneel groeit er niet van). ✕ of tik op de stip = weg.
+function tapChip(adv){
+  const t=live.tap&&adv&&adv.tap;if(!t)return"";
+  return`<div class="ptap"><span><b>${t.club?esc(t.club):"–"}</b> · ${Math.round(t.d)} m${Math.round(t.plays)!==Math.round(t.d)?` <small>(speelt ${Math.round(t.plays)})</small>`:""}${t.short?" · buiten bereik":""}</span><button type="button" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button></div>`;
 }

@@ -3,6 +3,9 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-14",items:[
+    "Mikpunt op de kaart: tik op de oranje stip of op ✕ om hem weg te halen.",
+    "Het paneel onderin schuift niet meer omhoog als je een mikpunt zet; club en afstand staan in een label op de kaart."]},
   {v:"2026.12.13-13",items:[
     "Knoppen reageren meteen, ook bij twee keer snel tikken (geen inzoomen meer).",
     "Vensters passen boven de Safari-balk, springen niet meer naar boven en veeg je omlaag om te sluiten.",

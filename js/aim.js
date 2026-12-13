@@ -51,5 +51,5 @@ function tapHtml(t){
   if(!t)return"";
   return`<div class="qa tapshot"><div class="qa-top"><span class="label">Naar je punt op de kaart</span><b>${t.club?esc(t.club):"–"}</b>
     <span class="small">${Math.round(t.d)} m · speelt als ${Math.round(t.plays)} m${t.alt?` · of ${esc(t.alt)}`:""}${t.short?" · buiten bereik":""}</span></div>
-    ${aimHtml(t,"tapwhy")}<div class="small">Sleep de oranje stip op de kaart om je punt te verplaatsen.</div></div>`;
+    ${aimHtml(t,"tapwhy")}<div class="small">Sleep de oranje stip om je punt te verplaatsen; tik erop om hem weg te halen.</div></div>`;
 }

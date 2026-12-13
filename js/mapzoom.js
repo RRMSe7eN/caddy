@@ -68,7 +68,9 @@ function mapPtrEnd(e){
   // Van twee vingers naar één: verder schuiven vanaf hier (anders springt de kaart)
   if(mapPtrs.size===1&&mapG){const r=[...mapPtrs.values()][0];mapG.start=r;mapG.box=zoomBox(live.mapBase,live.mapView);mapG.pinch=null;return;}
   if(mapPtrs.size)return;
-  const moved=mapG&&mapG.moved;mapG=null;
+  const moved=mapG&&mapG.moved,onDot=mapG&&mapG.drag;mapG=null;
+  // Kort getikt op je oranje mikpunt (niet gesleept)? Dan haal je het weg
+  if(onDot&&!moved&&e.type==="pointerup"){live.tap=null;live.mapMovedAt=Date.now();render();return;}
   // Na slepen of knijpen geen meting, maar wel opnieuw tekenen (letters en stippen op de juiste maat)
   if(moved){live.mapMovedAt=Date.now();render();}
 }
