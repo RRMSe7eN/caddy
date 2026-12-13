@@ -2,6 +2,7 @@
    Tabblad Tas: je met GPS gemeten slagen (gemiddelde afstanden) en de spreiding per club (rekenwerk in spread.js). */
 "use strict";
 function measuredCard(){
+  if(!(bag.shots||[]).length)return""; // nog niets gemeten: kaart weg (uitleg staat bij "Ik sla nu" op Baan)
   const rows=bag.clubs.map(c=>({c,st:clubStats(c)})).filter(x=>x.st.n);
   return`<section class="card">
     <div class="row" style="justify-content:space-between"><h2>Gemeten met GPS</h2>
@@ -10,7 +11,7 @@ function measuredCard(){
       ${rows.map(({c,st})=>`<span>${esc(c.name)}</span><span class="small">${st.good} goed · ${st.bad} mislukt</span><span>${st.avg?r(st.avg)+" m":"–"}</span>`).join("")}</div>
       <div class="small">Gemiddelde totale afstand van je laatste 10 goede slagen. Mislukte slagen tellen niet mee. ${bag.autoLearn!==false?"Na 3 goede slagen past de app de afstand van die club automatisch aan.":"Automatisch bijwerken staat uit."}</div>
       <button class="btn ghost" type="button" data-act="clearShots">${ui.confirmShots?"Tik nogmaals: alle metingen wissen":"Metingen wissen"}</button>`
-    :`<div class="small">Nog geen slagen gemeten. Op het tabblad <b>Baan</b> tik je vlak voor een slag op <b>Ik sla nu</b>. Loop naar je bal: als je stilstaat vraagt de app of je bal daar ligt en of het een goede slag was.</div>`}
+    :""}
   </section>`;
 }
 // Spreiding per club (rekenwerk in spread.js): plaatje met je slagen en in woorden hoe ver en hoe recht

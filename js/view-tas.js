@@ -44,7 +44,7 @@ function overviewHtml(){
   const gaps=[];
   const gl=playable();
   for(let i=1;i<gl.length;i++){const g=gl[i].carry-gl[i-1].carry;if(g>18)gaps.push(`Groot gat (${g} m) tussen ${esc(gl[i-1].name)} en ${esc(gl[i].name)}.`);if(g<5)gaps.push(`${esc(gl[i-1].name)} en ${esc(gl[i].name)} liggen maar ${g} m uit elkaar.`);}
-  return`<h2>Afstanden overzicht</h2>${oddHtml}
+  return`${oddHtml}
     <div class="gapbar">${list.slice().reverse().map(c=>`<div class="gaprow"><span>${esc(c.name)}</span><span class="track"><b style="width:${(c.carry/max*100).toFixed(1)}%"></b>${c.total>c.carry?`<em style="left:${(c.carry/max*100).toFixed(1)}%;width:${((c.total-c.carry)/max*100).toFixed(1)}%"></em>`:""}</span><span class="num" style="font-size:17px;font-weight:600;text-align:right">${c.carry}</span></div>`).join("")}</div>
     <div class="small">Groen = carry, geel = uitrol.</div>
     ${gaps.length?`<ul class="tips">${gaps.map(g=>`<li><span>${g}</span></li>`).join("")}</ul>`:""}`;
@@ -67,13 +67,13 @@ function bagAdviceCard(){
   const same=bag.clubs.every(c=>(c.inBag!==false)===adv.keepIds.has(c.id));
   return`<section class="card">
     <h2>Tasadvies voor je ronde</h2>
-    <div class="small">${esc(course.name)} · ${adv.holes} holes. Gebaseerd op de holelengtes, je afstanden en je favoriete approach van ${bag.fav} m. Wind en ligging tellen niet mee.</div>
+    <div class="small">${esc(course.name)} · ${adv.holes} holes, op basis van holelengtes en je afstanden.</div>
     <div class="label">Meenemen (${adv.take.length})</div>
     <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.take.map(({c,why})=>`<span><b>${esc(c.name)}</b></span><span class="small" style="text-align:left">${esc(why)}</span>`).join("")}</div>
     ${adv.leave.length?`<div class="label">Thuislaten (${adv.leave.length})</div>
     <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.leave.map(({c,reason})=>`<span>${esc(c.name)}</span><span class="small" style="text-align:left">${esc(reason)}</span>`).join("")}</div>`:""}
     ${same?`<div class="small">✓ Je tas staat al zo klaar.</div>`:`<button class="btn" type="button" data-act="applyBagAdvice">Zet mijn tas zo klaar</button>
-    <div class="small">De clubs gaan naar "In mijn tas" en "Niet in mijn tas". Je kunt ze daarna altijd terugzetten.</div>`}
+    `}
   </section>`;
 }
 function viewTas(){
@@ -82,7 +82,7 @@ function viewTas(){
   const head=`<div class="club head"><span></span><span>Club</span><span>Carry</span><span>Totaal</span><span></span></div>`;
   return `
   <section class="card">
-    <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></div>
+    <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="pill" type="button" data-panel="overview" aria-label="Afstanden in beeld">📊</button><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></span></div>
     ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Vul je eigen clubs en afstanden in, of zet je eigen tas terug via <b>Back-up en herstel</b> onderaan.</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(ui.swapMsg)}</div></div>`:""}
     ${n>14?`<div class="warnnote">Je hebt meer dan 14 clubs in je tas: in een wedstrijd is dat niet toegestaan. Haal er een uit met de pijl.</div>`:""}
@@ -92,8 +92,8 @@ function viewTas(){
     </div>
     ${ui.picking==="new"?pickerHtml():`<button class="btn" type="button" data-act="addClub">+ Club toevoegen</button>`}
     <div class="row"><span class="small">Sorteer:</span><button class="pill" type="button" data-act="sortClub" aria-pressed="${!bag.manual}">Op club</button><button class="pill" type="button" data-act="sortCarry">Op afstand</button>${bag.manual?`<span class="small">· eigen volgorde</span>`:""}</div>
-    <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">Favoriete afstand voor je approach (gebruikt bij layups)</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="Favoriete approach-afstand in meters"><span class="small">m</span></div>
-    <div class="small">Sleep aan <b>⠿</b> om te sorteren of naar de andere sectie. De pijl haalt een club uit je tas. Tik op een club om het merk te kiezen, de club te wisselen of te verwijderen. Alleen clubs in je tas tellen mee in het advies.</div>
+    <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">Favoriete approach (m)</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="Favoriete approach-afstand in meters"><span class="small">m</span></div>
+    <div class="small">⠿ slepen = sorteren · ↓ = uit je tas · tik op een club voor merk of wisselen.</div>
   </section>
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>Niet in mijn tas</h2><span class="pill num" style="font-size:14px">${outBag.length} club${outBag.length===1?"":"s"}</span></div>
@@ -102,22 +102,33 @@ function viewTas(){
     </div>
     ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Reserveclub toevoegen</button>`}
   </section>
-  <section class="card" id="overview">${overviewHtml()}</section>
+
   ${bagAdviceCard()}
   ${measuredCard()}
   ${spreadCard()}
-  ${accountCard()}
-  ${skinCard()}
-  <section class="card">${saverCard()}</section>
-  ${storageCard()}
-  <details class="card backup" id="backupBox" ${ui.backupOpen?"open":""}>
-    <summary><h2>Back-up en herstel</h2><span class="small">Tik om te openen</span></summary>
+  ${settingsCard()}`;
+}
+// Instellingen: één kaart met regels die elk een overlay openen (overlay.js), zodat Tas niet eindeloos lang wordt
+function settingsCard(){
+  const row=(p,t,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${t}</span><span class="small">${v} ›</span></button>`;
+  const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0];
+  return`<section class="card settings"><h2>Instellingen</h2>
+    ${row("account",account?"☁ Account":"☁ Inloggen",account?"ingelogd":"niet verplicht")}
+    ${row("skin","Uiterlijk",esc(sk.name))}
+    ${saverCard()}
+    ${row("storage","Opgeslagen banen",savedCourses().length)}
+    ${row("backup","Back-up en herstel","tekst voor Notities")}
+    ${row("changelog","Versie "+esc(APP_VERSION),"wat is er nieuw?")}
+  </section>`;
+}
+// Inhoud van de overlay "Back-up en herstel"
+function backupBody(){
+  return`
     <div class="small">Je tas, metingen en merken staan alleen op deze telefoon. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuwe telefoon.</div>
     ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleer</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
     <textarea id="backup" spellcheck="false">${esc(backupText())}</textarea>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
-  </details>
-  <button type="button" class="verlink" data-panel="changelog">Mijn Caddy · versie ${esc(APP_VERSION)} · <u>wat is er nieuw?</u></button>`;
+  `;
 }

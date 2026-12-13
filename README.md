@@ -17,6 +17,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `icons/` + `manifest.webmanifest` | App-pictogram (iPhone: `apple-touch-icon.png` 180×180) en app-gegevens voor het beginscherm |
 | `css/styles.css` | Alle opmaak, licht en donker thema |
 | `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
+| `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
@@ -52,9 +53,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: hole, afstanden, kaart, slag meten, weer |
-| `js/view-advice.js` | Het adviesblok en de hindernislijst op Baan (HTML bij advice.js) |
-| `js/overlay.js` | Overlays (hole kiezen, versiegeschiedenis, notitie, tee, kaart corrigeren, GPS-uitleg): nieuw paneel = één regel in PANELS |
+| `js/view-baan.js` | Tabblad Baan voor op de baan: hole, afstand, weerregel, advies, slag meten, kaart. De rest opent als overlay |
+| `js/view-advice.js` | Compact adviesblok en de overlays Waarom en Hindernissen |
+| `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |

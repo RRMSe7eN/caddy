@@ -10,7 +10,7 @@ let rq=false;
 function softRender(){
   gpsPill();
   if(ui.tab!=="baan"&&ui.tab!=="slag")return;
-  if(ui.sheet||ui.panel)return;
+  if(ui.sheet||(ui.panel&&ui.panel!=="wx"))return; // open overlay niet onder je handen verversen (weer wel: dat wacht op nieuwe gegevens)
   if(typeof mapPtrs!=="undefined"&&mapPtrs.size)return; // niet hertekenen terwijl je de kaart verschuift of knijpt
   if(ui.tab==="baan"&&(!course||ui.chooser))return;
   const a=document.activeElement;if(a&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;

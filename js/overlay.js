@@ -9,7 +9,20 @@ const PANELS={
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Voor alle holes",title:()=>"Mijn tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de kaart niet?",body:()=>holeFixBody(curHole())},
-  gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()}
+  gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
+  why:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
+  hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
+  green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
+  layers:{label:()=>"Kaart",title:()=>"Lijnen op de kaart",body:()=>layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
+  wx:{label:()=>"Weer",title:()=>"Weer nu",body:()=>wxBody()},                                  // view-baan.js
+  game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
+  hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
+  account:{label:()=>"Instellingen",title:()=>account?"Account":"Inloggen",body:()=>accountCard()},  // view-account.js
+  skin:{label:()=>"Instellingen",title:()=>"Uiterlijk",body:()=>skinCard()},
+  storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-storage.js
+  backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
+  overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
+  course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };
 function panelHtml(){
   const p=PANELS[ui.panel];if(!p)return"";
@@ -28,13 +41,14 @@ function gpsHelpBody(){
     <li>Open Mijn Caddy opnieuw en tik op <b>GPS aan</b>.</li></ol>
     <button type="button" class="btn" data-act="panelClose">Begrepen</button>`;
 }
+const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 function openPanel(name){ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
 function closePanel(){ui.panel=null;render();}
 // Klikken: true = afgehandeld (play-actions.js roept dit als eerste aan)
 function panelClick(t){
   if(t.dataset.panel){openPanel(t.dataset.panel);return true;}
   if(t.dataset.act==="panelClose"){closePanel();return true;}
-  // Een actie in een paneel die op de kaart verdergaat (bijv. tee verplaatsen): paneel dicht, events.js doet de rest
-  if(ui.panel&&t.dataset.act&&t.closest(".sheet.panel"))ui.panel=null;
+  // Acties die op de kaart verdergaan (tee/green/vlag plaatsen): paneel dicht, events.js doet de rest. Andere knoppen laten het paneel open.
+  if(ui.panel&&PANEL_CLOSE_ON.includes(t.dataset.act))ui.panel=null;
   return false;
 }

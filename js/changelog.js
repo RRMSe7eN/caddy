@@ -3,6 +3,12 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-8",items:[
+    "Baan opnieuw ingedeeld voor op de baan: hole, afstand, club en mikpunt bovenaan; uitleg, hindernissen, green, notitie en tee via knoppen.",
+    "Weer als één regel onder de afstand (tik voor details) in plaats van een eigen blok.",
+    "Slag: afstand tot de vlag weer netjes op één regel; tips in het advies zelf.",
+    "Ronde: spelvorm en handicap achter knoppen; Coach pas zichtbaar als je rondes hebt.",
+    "Tas: instellingen samen in één kaart; minder tekst overal."]},
   {v:"2026.12.13-7",items:[
     "Tasadvies volgt nu ook de dogleg: dezelfde club naar de bocht als het advies op Baan.",
     "Hole kiezen, versiegeschiedenis, notitie, tee en kaart corrigeren openen als overlay: Baan is korter en rustiger.",

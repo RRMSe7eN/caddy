@@ -7,12 +7,14 @@
 const noteLine=h=>{const n=holeNote(h);return n?`<div class="noteline">📝 ${esc(n)}</div>`:"";};
 const holeChanged=h=>!!(h.tfix||h.gfix||(course.flips&&course.flips[h.loop+"|"+h.no]));
 // Eén rij knoppen onder de kaart in plaats van drie uitklapblokken
-function holeToolsRow(h){
-  const n=holeNote(h),t=teeAdj();
+function holeToolsRow(h,a){
+  const n=holeNote(h),t=teeAdj(),hz=hazardRows(a).length,gl=greenLabel(h);
   return`<div class="holetools">
+    ${hz?`<button type="button" class="pill" data-panel="hazards">⚠ Hindernissen ${hz}</button>`:""}
+    ${gl?`<button type="button" class="pill" data-panel="green">${esc(gl)}</button>`:""}
     <button type="button" class="pill" data-panel="note">📝 Notitie${n?" ✓":""}</button>
-    <button type="button" class="pill" data-panel="tee">Mijn tee${t?` ${t>0?"+":"−"}${Math.abs(t)} m`:""}</button>
-    <button type="button" class="pill" data-panel="holefix">Kaart klopt niet?${holeChanged(h)?" ✓":""}</button></div>`;
+    <button type="button" class="pill" data-panel="tee">Tee${t?` ${t>0?"+":"−"}${Math.abs(t)} m`:""}</button>
+    <button type="button" class="pill" data-panel="holefix">Kaart fout?${holeChanged(h)?" ✓":""}</button></div>`;
 }
 function noteBody(h){
   return`<textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea>
@@ -40,6 +42,6 @@ function holeFixBody(h){
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto
 function saverCard(){
-  return`<div class="saver"><div><b>Batterij sparen</b><div class="small">GPS minder vaak (behalve tijdens een slag die je meet), scherm pas bijwerken bij 5 m verplaatsing, en de kaart zonder luchtfoto. Afstanden zijn dan iets minder vers.</div></div>
+  return`<div class="saver"><div><b>Batterij sparen</b><div class="small">Minder GPS, geen luchtfoto</div></div>
     <button type="button" class="pill" data-saver="1" aria-pressed="${!!ui.saver}">${ui.saver?"Aan":"Uit"}</button></div>`;
 }

@@ -27,18 +27,25 @@ function tapShot(ctx){
   const p=pickClub(m.plays,ctx.onHole&&!ctx.atTee?ctx.lf:1);
   return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"je punt")});
 }
-// HTML: het mikpunt onder de club, met uitleg en betrouwbaarheid
-function aimHtml(m,key){
+// HTML: het mikpunt als één regel (aimLine) en de uitleg erbij (aimWhy, voor de overlay "Uitleg")
+function aimLine(m){
   if(!m)return"";
-  const conf=m.conf.lvl==="geen"?"":` · betrouwbaarheid ${CONF_NL[m.conf.lvl]}`;
-  const band=m.band>=1?` (marge ±${Math.round(m.band)} m)`:"";
+  const band=m.band>=1?` <span class="small">±${Math.round(m.band)} m</span>`:"";
+  return`<div class="aimline conf-${m.conf.lvl}"><b>🎯 ${esc(m.txt.head)}</b>${band}</div>`;
+}
+function aimWhy(m){
+  if(!m)return[];
   const lines=[];
   if(m.txt.parts.length)lines.push(`Zo is het mikpunt bepaald: ${m.txt.parts.join("; ")}.`);
   if(m.spd>=3)lines.push(`Wind ${Math.round(m.spd)} km/u, ${windName({head:m.head,side:m.side,kmh:m.spd}).toLowerCase()}. ${Math.abs(m.windM)>=1?`Lengte: ${sgn(m.windM)} m door de wind.`:""} De bal is bij deze afstand ±${nlNum(Math.round(flightTime(m.d)*10)/10)} s in de lucht; hoe langer, hoe meer hij wegwaait.`);
-  if(m.conf.why.length&&m.conf.lvl!=="hoog")lines.push(`Minder zeker door: ${m.conf.why.join(", ")}. Houd daarom wat marge.`);
+  if(m.conf.lvl!=="geen")lines.push(`Betrouwbaarheid: <b>${CONF_NL[m.conf.lvl]}</b>${m.band>=1?`, marge ±${Math.round(m.band)} m`:""}.${m.conf.why.length&&m.conf.lvl!=="hoog"?` Minder zeker door: ${m.conf.why.join(", ")}.`:""}`);
   lines.push("Op de kaart: witte lijn = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt.");
-  return`<div class="aimline conf-${m.conf.lvl}"><b>🎯 ${esc(m.txt.head)}</b>${band}<span class="small">${conf}</span></div>
-    <details class="why" data-key="${key||"aimwhy"}"><summary>Hoe is dit mikpunt bepaald?</summary>${lines.map(l=>`<p>${l}</p>`).join("")}</details>`;
+  return lines;
+}
+// Met uitklapbare uitleg (gebruikt bij de slag naar je getikte punt)
+function aimHtml(m,key){
+  if(!m)return"";
+  return`${aimLine(m)}<details class="why" data-key="${key||"aimwhy"}"><summary>Hoe is dit mikpunt bepaald?</summary>${aimWhy(m).map(l=>`<p>${l}</p>`).join("")}</details>`;
 }
 function tapHtml(t){
   if(!t)return"";

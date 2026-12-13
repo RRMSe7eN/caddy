@@ -6,6 +6,7 @@ const nl1=v=>v==null?"–":nlNum(Math.round(v*10)/10);
 const TREND_M={vs:["T.o.v. par","per 18 holes · lager is beter",false],putts:["Putts","per 18 holes · lager is beter",false],
   diff:["Differential","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
 function coachCard(){
+  if(!history.length)return""; // zonder eerdere rondes valt er nog niets te coachen
   return`<section class="card coach"><h2>Coach</h2>${hcpBlock()}${lostBlock()}${trainBlock()}${trendBlock()}
     <div class="small">Schattingen voor jezelf. Je officiële handicap komt van de NGF.</div></section>`;
 }

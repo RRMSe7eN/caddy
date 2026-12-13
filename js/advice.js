@@ -94,7 +94,7 @@ function holeAdvice(h,g){
   const dl=doglegToFollow(path,gc,course&&course.feats);
   if((plays<=longest.carry+5||h.par===3)&&!dl){
     const p=pickClub(plays,lf);
-    steps.push({lbl:"Approach",club:p.club.name,txt:`speelt als ${r(plays)} m · ${tgt}`});
+    steps.push({lbl:"Approach",club:p.club.name,txt:`speelt als ${r(plays)} m${pin?" · vlag":""}`});
     if(p.short)tips.push("Buiten bereik: leg op naar je favoriete afstand.");
   }else{
     // Eerste slag zo ver mogelijk, maar niet in een hindernis die op landingsafstand ligt

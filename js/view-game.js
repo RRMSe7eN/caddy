@@ -10,21 +10,21 @@ function gameResult(){
   if(g.mode==="skins")return ps.length>=2?{mode:"skins",ps,r:skinsGame(rd,ps)}:null;
   return{mode:"scramble",ps,r:scrambleHcp(rd,ps)};
 }
-function gameCard(){
+function gameBody(){
   const g=round.game||{},mode=g.mode||"",others=g.players||[];
   const mb=(v,t)=>`<button type="button" data-gmode="${v}" aria-pressed="${mode===v}">${t}</button>`;
   const rows=others.map((p,i)=>`<div class="gplayer"><input id="gname${i}" type="text" maxlength="20" value="${esc(p.name||"")}" placeholder="Naam" autocomplete="off">
     <input id="ghcp${i}" type="text" inputmode="decimal" value="${p.hi!=null?esc(nlNum(p.hi)):""}" placeholder="hcp" autocomplete="off" aria-label="Handicap ${esc(p.name||"speler")}">
     <button type="button" class="pill" data-gdel="${i}" aria-label="Speler weghalen">✕</button></div>`).join("");
   const need=mode==="match"?1:mode?1:0,max=mode==="match"?1:GAME_MAX-1;
-  return`<details class="card game" data-key="game"${mode?" open":""}><summary><h2 style="display:inline">Spelvorm${mode?`: ${GAME_MODES[mode]}`:""}</h2></summary>
+  return`<div class="game">
     <div class="seg" role="group">${mb("","Geen")}${mb("match","Matchplay")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
     ${mode?`<div class="label">Met${mode==="match"?" (tegenstander)":""}</div>${rows}
       ${others.length<max?`<button type="button" class="pill" data-gadd="1">+ Speler</button>`:""}
       ${others.length<need?`<div class="small">Voeg ${mode==="match"?"je tegenstander":"minstens één speler"} toe.</div>`:""}
       ${gameSummary()}
       <div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart hierboven.":"Vul per hole hun score in bij de hole hierboven. Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit toestel.</div>`:`<div class="small">Speel je matchplay, skins of scramble? Kies het hier; de app houdt de stand bij.</div>`}
-  </details>`;
+  </div>`;
 }
 function gameSummary(){
   const x=gameResult();if(!x)return"";

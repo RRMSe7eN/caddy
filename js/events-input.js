@@ -71,7 +71,6 @@ function applyPick(name,custom){
   bag.example=false;sortBag();ui.flash=id;ui.picking=null;ui.pickQ="";persist();render();
   ui.flash=null;
 }
-view.addEventListener("toggle",e=>{if(e.target.id==="backupBox")ui.backupOpen=e.target.open;},true);
 view.addEventListener("keydown",e=>{
   if(e.target.id==="pickq"&&e.key==="Escape"){ui.picking=null;ui.pickQ="";render();return;}
   if(e.key!=="Enter"||e.target.tagName!=="INPUT")return;

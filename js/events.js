@@ -123,14 +123,13 @@ view.addEventListener("click",e=>{
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}
   if(a==="resetGreen"){setGreenFix(curHole(),null);render();}
-  if(a==="toSlag"){copyFromBaan();ui.tab="slag";persist();render();window.scrollTo(0,0);}
   if(a==="copyBaan"){copyFromBaan();persist();render();}
   if(a==="addClub"){openPicker("new");}
   if(a==="addClubOut"){openPicker("new-out");}
   if(a==="pickCancel"){ui.picking=null;ui.pickQ="";render();}
   if(a==="sortClub"){bag.manual=false;sortByClub();persist();render();}
   if(a==="sortCarry"){bag.manual=true;sortByCarry();persist();render();}
-  if(a==="resetBag"){ui.confirmReset=true;ui.backupOpen=true;render();}
+  if(a==="resetBag"){ui.confirmReset=true;render();}
   if(a==="resetBagNo"){ui.confirmReset=false;render();}
   if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je begint opnieuw met de voorbeeldtas.";persist();render();window.scrollTo(0,0);}
   if(a==="prevHole"){setHole(ui.hole-1);render();}

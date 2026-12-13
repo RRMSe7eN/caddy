@@ -31,7 +31,7 @@ function statsCard(){
 }
 // Eerdere rondes: datum, baan, score; uitklappen voor de scorekaart; verwijderen met twee keer tikken
 function historyCard(){
-  if(!history.length)return`<section class="card"><h2>Eerdere rondes</h2><div class="small">Nog geen bewaarde rondes. Een ronde wordt bewaard als je op de laatste hole je score invult en afrondt, of met de knop <b>Ronde bewaren</b>.</div></section>`;
+  if(!history.length)return`<section class="card"><h2>Eerdere rondes</h2><div class="small">Nog geen. Een ronde wordt bewaard als je de laatste hole afrondt.</div></section>`;
   const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}-${p[1]}-${p[0]}`:d;};
   const vsTxt=v=>v===0?"E":(v>0?"+":"−")+Math.abs(v);
   return`<section class="card"><h2>Eerdere rondes (${history.length})</h2>

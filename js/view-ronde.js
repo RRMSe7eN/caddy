@@ -56,14 +56,14 @@ function viewRonde(){
       ${ui.roundMsg?`<div class="small">✓ ${esc(ui.roundMsg)}</div>`:""}`;
   return `${summaryCard()}
   <section class="card">
-    <label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>
+    ${course?`<span class="label">${esc(round.course||course.name)}</span>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
     <div class="stats">
       <div class="stat"><b>${played?strokes:"–"}</b><span>Slagen</span></div>
       <div class="stat"><b>${!played?"–":vs===0?"E":(vs>0?"+":"−")+Math.abs(vs)}</b><span>T.o.v. par</span></div>
       <div class="stat"><b>${played?putts:"–"}</b><span>Putts</span></div>
       <div class="stat"><b>${played?gir+"/"+played:"–"}</b><span>GIR</span></div>
     </div>
-    <div class="small">${fwN?`Fairways geraakt: ${fwH}/${fwN}`:"Vul per hole je score in."}${played?` · ${played} van ${H.length} holes`:""}${sf&&played?` · <b>${sf.total} Stablefordpunten</b>`:""}</div>
+    <div class="small">${fwN?`Fairways ${fwH}/${fwN}`:""}${played?` · ${played} van ${H.length} holes`:""}${sf&&played?` · <b>${sf.total} Stablefordpunten</b>`:""}</div>
   </section>
   <section class="card">
     <div class="holes">${holeBtns}</div>
@@ -78,18 +78,17 @@ function viewRonde(){
     ${sf?`<div class="small">Je krijgt op deze hole <b>${sf.strokes[hi]} slag${Math.abs(sf.strokes[hi])===1?"":"en"}</b>${h.score!=null?` · <span class="pts">${sf.points[hi]}</span> punt${sf.points[hi]===1?"":"en"}`:` · netto par = ${h.par+sf.strokes[hi]}`}</div>`:""}
     <div class="row"><button class="btn ghost" type="button" data-act="prevHole" ${hi===0?"disabled":""}>← Vorige</button><button class="btn" style="flex:1" type="button" data-act="nextHole" ${hi>=H.length-1?"disabled":""}>Volgende hole →</button></div>
   </section>
-  ${gameCard()}
-  ${hcpCard(sf)}
+  ${roundSetupRow(sf)}
   <section class="card">${conf}</section>
   ${statsCard()}
   ${coachCard()}
   ${historyCard()}`;
 }
 // Handicap, course rating en slope invullen; daarna telt de app Stableford-punten (rekenwerk in handicap.js)
-function hcpCard(sf){
+function hcpBody(sf){
   const rt=roundRating(),si=currentSi();
   const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de course rating":null,!rt.slope?"de slope":null].filter(Boolean);
-  return`<section class="card"><h2>Stableford</h2>
+  return`
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(bag.hcp!=null?(bag.hcp<0?"+"+nlNum(-bag.hcp):nlNum(bag.hcp)):"")}" placeholder="bijv. 24,5"></label>
       <label class="field"><span class="label">Course rating</span><input id="cr" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="bijv. 71,2"></label>
@@ -102,5 +101,16 @@ function hcpCard(sf){
       <div class="small">Je speelt ${n} holes met ${sf.ph} slagen (playing handicap: handicap × slope ÷ 113 + course rating − par${n<=9?", bij 9 holes de halve handicap":""}). De slagen gaan eerst naar de moeilijkste holes${si.estimated?`. <b>Let op:</b> de moeilijkheid per hole (SI) staat niet op de kaart van deze baan; de app schat die op lengte. Wijkt het af van je scorekaart, dan kunnen de punten per hole iets anders zijn`:" (strokeindex van de baan)"}.</div>`
     :`<div class="small">Vul ${missing.join(", ").replace(/, ([^,]*)$/," en $1")} in, dan telt de app je Stablefordpunten per hole.</div>`}
     <div class="small">Course rating en slope staan op de scorekaart of de baanhandicaptabel bij jouw tee (geel, rood, …). De app onthoudt ze voor deze baan; 18-holeswaarden mogen ook bij 9 holes.</div>
+  `;
+}// Spelvorm en handicap: tijdens de ronde zelden nodig, dus twee knoppen die een overlay openen (overlay.js).
+// Loopt er een spel of telt Stableford mee, dan staat de stand er kort onder.
+function roundSetupRow(sf){
+  const g=round.game||{},mode=g.mode;
+  return`<section class="card">
+    <div class="holetools" style="margin:0">
+      <button type="button" class="pill" data-panel="game">Spelvorm: ${mode?esc(GAME_MODES[mode]):"geen"} ›</button>
+      <button type="button" class="pill" data-panel="hcp">${sf?`Stableford: ${sf.played?sf.total+" pt":sf.ph+" slagen"}`:"Handicap en slope"} ›</button>
+    </div>
+    ${mode?gameSummary():""}
   </section>`;
-}
+}

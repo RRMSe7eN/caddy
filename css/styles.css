@@ -37,10 +37,11 @@ button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
 textarea{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:90px}
-.stepper{display:grid;grid-template-columns:52px 44px 1fr 44px 52px;gap:6px;align-items:stretch}
-.stepper button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:600;font-size:18px;min-height:56px}
-.stepper button:active{background:var(--green-soft)}
-.stepper input{text-align:center;font-family:var(--display);font-weight:700;font-size:40px;padding:0;background:var(--surface);border-width:2px;border-color:var(--green)}
+/* Afstand op Slag (.diststep; .stepper is de score-teller in play.css) */
+.diststep{display:grid;grid-template-columns:48px 40px minmax(0,1fr) 40px 48px;gap:6px;align-items:stretch}
+.diststep button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:600;font-size:18px;min-height:56px;padding:0}
+.diststep button:active{background:var(--green-soft)}
+.diststep input{width:100%;min-width:0;text-align:center;font-family:var(--display);font-weight:700;font-size:40px;padding:0;background:var(--surface);border-width:2px;border-color:var(--green)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
 .seg button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:9px 4px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);min-height:40px}
 .seg button[aria-pressed="true"]{background:var(--green);color:var(--green-ink)}
@@ -213,7 +214,6 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .trend{display:flex;align-items:flex-end;gap:4px;height:70px;margin:8px 0 2px;border-bottom:1px solid var(--line)}
 .trend span{flex:1;background:var(--green);border-radius:4px 4px 0 0;min-height:3px;position:relative}
 .trend span.over{background:var(--flag)}
-.qa-gps{font-size:12px;color:var(--muted)}
 .plan{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(0,0,0,.08);padding-top:8px}
 .plan li{display:grid;grid-template-columns:22px auto 1fr;gap:8px;align-items:baseline;font-size:14px}
 .plan .pn{width:20px;height:20px;border-radius:50%;background:var(--green);color:var(--green-ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}

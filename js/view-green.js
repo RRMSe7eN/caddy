@@ -1,22 +1,26 @@
 /* Mijn Caddy - view-green.js
-   De green van dichtbij met hellingen (rekenwerk in slope.js, ophalen in ahn.js): kleuren = hoog/laag,
-   pijltjes = waar de bal heen rolt. Plus puttadvies (putt.js). Gedraaid zoals jij naar de green kijkt (jij staat onderaan). */
+   De green van dichtbij (overlay "Green" op Baan): hellingen (slope.js, ahn.js), kleuren = hoog/laag, pijltjes = waar de bal
+   heen rolt, gedraaid zoals jij naar de green kijkt. Plus puttadvies (putt.js). */
 "use strict";
-function greenCard(h,g){
+// Korte naam voor de knop onder de kaart ("Green: helt naar links"), of null als er geen hellingen zijn
+function greenLabel(h){
+  const st=greenSlopeState(h);if(st.na)return null;if(!st.gs)return"Green";
+  const gs=st.gs,v=greenView(h,gpsInfo());
+  return gs.pct<0.8?"Green vlak":`Green ↘ ${sideOf(gs.dir,v.playBrg)}`;
+}
+// Inhoud van de overlay "Green": tekening, tips en puttadvies
+function greenBody(h,g){
   const st=greenSlopeState(h);
-  if(st.na)return"";
-  if(st.busy||st.err)return`<details class="why" data-key="green"><summary>Green en hellingen</summary><div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div></details>`;
+  if(st.na)return`<div class="small">${esc(st.na)}</div>`;
+  if(st.busy||st.err)return`<div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div>`;
   const gs=st.gs,v=greenView(h,g),pin=pinOf(h),pct=n=>n.toFixed(1).replace(".",",");
   const side=sideOf(gs.dir,v.playBrg);
-  const tips=greenAdvice(h,g).tips;
-  return`<details class="why" data-key="green"><summary>Green: ${gs.pct<0.8?"vrijwel vlak":`helt ${steepWord(gs.pct)} naar ${side} (${pct(gs.pct)}%)`}</summary>
+  return`<div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
+    ${puttHtml(h,g,gs)}
     ${greenSvg(h,gs,v,pin)}
     <div class="legend"><span><i style="background:hsl(205 55% 32%)"></i>laag</span><span><i style="background:hsl(55 60% 60%)"></i>hoog</span><span>➝ bal rolt naar</span>${pin?`<span>⚑ vlag</span>`:""}</div>
-    <div class="small">Hoogteverschil op de green ±${String(Math.round(gs.rise*100))} cm. ${pin?"":"Plaats de vlag op de kaart voor de helling bij de vlag. "}Je kijkt vanaf ${g&&!g.far?"jouw plek":"de fairway"} naar de green.</div>
-    <ul class="tips">${tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
-    ${puttHtml(h,g,gs)}
-    <div class="small">Bron: hoogtekaart AHN (PDOK), gemeten in 2020–2022. Is de green sindsdien veranderd, dan klopt dit niet meer.</div>
-  </details>`;
+    <ul class="tips">${greenAdvice(h,g).tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
+    <div class="small">Je kijkt vanaf ${g&&!g.far?"jouw plek":"de fairway"} naar de green.${pin?"":" Plaats de vlag voor de helling bij de vlag."} Bron: hoogtekaart AHN (2020–2022).</div>`;
 }
 // De tekening: vakjes van 1 m gekleurd van laag (blauw) naar hoog (geel), pijltjes om de 3 m
 function greenSvg(h,gs,v,pin){
@@ -43,7 +47,7 @@ function greenSvg(h,gs,v,pin){
 function puttHtml(h,g,gs){
   const gc=greenCenter(h),pin=pinOf(h),near=p=>p&&dist(p,gc)<=30;
   const ball=g&&!g.far&&near(me())?me():near(live.tap)?live.tap:null;
-  if(!ball)return`<div class="putt small"><b>Puttadvies:</b> sta je op de green, dan rekent de app je putt uit. Of tik op de kaart waar je bal op de green ligt.</div>`;
+  if(!ball)return`<div class="putt small"><b>Puttadvies:</b> sta je op de green, of tik op de kaart waar je bal ligt.</div>`;
   const p=puttRead(gs,wgsToRd(ball),wgsToRd(pin||gc));
   if(!p)return"";
   return`<div class="putt"><b>Puttadvies</b> <span class="small">(${ball===live.tap?"vanaf je getikte punt":"vanaf jouw plek"} naar ${pin?"de vlag":"het midden van de green"})</span>
