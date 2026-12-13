@@ -30,6 +30,8 @@ setInterval(()=>{if(ui.shot&&live.pos&&!live.prompt){shotWatch();if(live.prompt)
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;ui.tab=b.dataset.tab;ui.armed=null;ui.picking=null;ui.pickQ="";ui.swapMsg=null;persist();render();window.scrollTo(0,0);});
 view.addEventListener("click",e=>{live.inTap=true;try{onViewClick(e);}finally{live.inTap=false;}});
 function onViewClick(e){
+  // Rijtje knoppen open (map-tools.js)? Een tik op de kaart klapt het alleen dicht
+  if(ui.toolsOpen&&!e.target.closest(".ptools")){ui.toolsOpen=false;if(e.target.closest("#mapsvg")){render();return;}}
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
   if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;render();return;}

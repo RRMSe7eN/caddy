@@ -5,9 +5,9 @@
 "use strict";
 const PANELS={
   holes:{label:()=>"Hole kiezen",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holepick.js
-  changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>changelogHtml()}, // changelog.js
+  changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // version-check.js // changelog.js
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
-  tee:{label:()=>"Voor alle holes",title:()=>"Mijn tee",body:()=>teeBody()},
+  tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
   gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
   why:{label:holeLbl,title:()=>live.adv&&live.adv.steps[0]?`Waarom ${live.adv.why?live.adv.why.club:live.adv.steps[0].club}?`:"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
@@ -24,7 +24,8 @@ const PANELS={
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-storage.js
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
-  more:{label:holeLbl,title:()=>"Meer bij deze hole",body:()=>moreBody()},                   // view-shot.js
+  more:{label:holeLbl,title:()=>"Advies en tips",body:()=>moreBody()},
+  pins:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>pinsBody()},             // map-tools.js                   // view-shot.js
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
   course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };
@@ -46,7 +47,7 @@ function gpsHelpBody(){
     <button type="button" class="btn" data-act="panelClose">Begrepen</button>`;
 }
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
-function openPanel(name){ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
+function openPanel(name){ui.toolsOpen=false;ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
 function closePanel(){ui.panel=null;render();}
 // Klikken: true = afgehandeld (play-actions.js roept dit als eerste aan)
 function panelClick(t){

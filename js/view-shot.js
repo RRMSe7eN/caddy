@@ -40,12 +40,13 @@ function playTop(a,clubs,sel,name,go){
   else if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
   else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),aim=a.aim?shortAim(a.aim.txt.head):"";
     txt=esc([pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""),aim].filter(Boolean).join(" · "));}
-  return`<div class="pc-top${t?" tapped":""}">${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;
+  const teeDot=live.lastZone==="tee"?`<button type="button" class="pc-tee" data-panel="tee" style="--tc:${teeColor(teeColNow()).bg}" aria-label="Tee ${esc(teeColor(teeColNow()).name)}: andere tee kiezen"></button>`:""; // tee-color.js
+  return`<div class="pc-top${t?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;
 }
 // Venster "Meer" (⋯ rechtsonder op de kaart): wat niet al in de gele kaart staat
 function moreBody(){
   const a=live.adv,h=curHole(),g=gpsInfo();
   const far=g&&g.far?`<div class="small">Je bent ${(g.center/1000).toFixed(1)} km van deze green; live afstanden verschijnen zodra je op de hole staat.</div>`:"";
   const speak=a&&canSpeak()?`<button type="button" class="pill speak" data-act="speak">🔊 Advies voorlezen</button>`:"";
-  return`${far}${speak}${live.tap&&a&&a.tap?`<h3>Naar je punt op de kaart</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">Geen advies voor deze hole.</div>`}${h?holeToolsRow(h,a):""}`;
+  return`${far}${speak}${live.tap&&a&&a.tap?`<h3>Naar je punt op de kaart</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">Geen advies voor deze hole.</div>`}`; // knoppen voor de hole: map-tools.js
 }

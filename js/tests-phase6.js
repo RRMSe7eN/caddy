@@ -94,3 +94,12 @@ test("Eigen club kiezen: de lijn wordt korter of langer", () => {
   const c=ownPlan(150,drv);eq(c.next,null,"driver op 150 m: geen tweede slag");ok(c.first.over>10,"en hij meldt te ver");
   eq(ownPlan(300,{name:"X",carry:0,total:0}),null,"club zonder afstand: gewoon het advies");
 });
+test("Nieuwe versie herkennen", () => {
+  ok(versionNewer("2026.12.13-23","2026.12.13-22"),"volgnummer hoger");ok(versionNewer("2026.12.14-1","2026.12.13-22"),"latere datum");
+  ok(!versionNewer("2026.12.13-22","2026.12.13-22"),"zelfde versie");ok(!versionNewer("2026.12.13-9","2026.12.13-22"),"9 is lager dan 22, niet als tekst vergelijken");
+});
+test("Knoppen op de kaart: vastgezet of onder Meer", () => {
+  const vis=[{id:"tee"},{id:"note"},{id:"calc"}];
+  const s=toolSplit(["note"],vis);eq(s.pinned.map(t=>t.id).join(),"note","vast");eq(s.rest.map(t=>t.id).join(),"tee,calc","onder Meer");
+  eq(toolSplit(["green"],vis).pinned.length,0,"vastgezette knop die er nu niet is (geen green) verschijnt niet");
+});

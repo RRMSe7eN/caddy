@@ -7,7 +7,7 @@
    - Externe diensten (weer, kaarten, hoogte, cloud) gaan gewoon via internet; daar bemoeit dit bestand zich niet mee.
    VERSION gelijk houden met APP_VERSION in js/config.js: een nieuwe versie maakt een nieuwe opslag en ruimt de oude op. */
 "use strict";
-const VERSION="2026.12.13-22";
+const VERSION="2026.12.13-23";
 const CACHE="caddy-app-"+VERSION;
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{
@@ -31,8 +31,10 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET"||url.origin!==location.origin)return; // externe diensten: niet aanraken
   if(req.mode==="navigate"){
     // De pagina: nieuwste versie als er internet is, anders de bewaarde
-    e.respondWith((async()=>{try{const r=await fetch(req);const c=await caches.open(CACHE);c.put("./",r.clone());return r;}
-      catch(err){return(await caches.match("./"))||Response.error();}})());
+    // Alleen de app zelf bewaren als "./" (niet tests.html, anders opent de app zonder internet de testpagina)
+    const app=/\/(index\.html)?$/.test(url.pathname);
+    e.respondWith((async()=>{try{const r=await fetch(req);if(app&&r.ok){const c=await caches.open(CACHE);c.put("./",r.clone());}return r;}
+      catch(err){return(await caches.match(app?"./":req))||(await caches.match("./"))||Response.error();}})());
     return;
   }
   e.respondWith((async()=>(await caches.match(req))||fetch(req))());

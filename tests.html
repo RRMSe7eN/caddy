@@ -22,6 +22,8 @@ li.good{color:var(--good)} li.bad{color:var(--bad);font-weight:600}
 .tgroup summary{display:flex;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer;font-weight:600;font-size:16px}
 .tgroup.good summary b{color:var(--good)} .tgroup.bad{border-color:var(--bad)} .tgroup.bad summary b{color:var(--bad)}
 .tgroup ul{border-radius:0}.tgroup li{padding:6px 14px}.tgroup small{font-weight:400}
+.tgroup li summary{display:block;padding:0;font-weight:400;font-size:15px}.tgroup li em{font-style:normal;color:var(--muted,#888);font-size:13px;margin-right:4px;font-variant-numeric:tabular-nums}
+.tgroup li p{margin:4px 0 4px 22px;font-size:14px;color:var(--muted,#666);line-height:1.4}.tbtns{flex-wrap:wrap;align-items:center}.twhen{font-size:13px;color:var(--muted,#888)}
 p{opacity:.75;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
 #ver{font-size:13px;opacity:.75}
@@ -37,58 +39,62 @@ p{opacity:.75;margin:0}
   <div id="out"></div>
 </main>
 <!-- Alleen de onderdelen zonder scherm laden; daarna de tests -->
-<script src="js/config.js?v=2026.12.13-22"></script>
-<script src="js/util.js?v=2026.12.13-22"></script>
-<script src="js/toast.js?v=2026.12.13-22"></script>
-<script src="js/state.js?v=2026.12.13-22"></script>
-<script src="js/store.js?v=2026.12.13-22"></script>
-<script src="js/skins.js?v=2026.12.13-22"></script>
-<script src="js/bag.js?v=2026.12.13-22"></script>
-<script src="js/holes.js?v=2026.12.13-22"></script>
-<script src="js/course.js?v=2026.12.13-22"></script>
-<script src="js/coursedata.js?v=2026.12.13-22"></script>
-<script src="js/tee-color.js?v=2026.12.13-22"></script>
-<script src="js/rounds.js?v=2026.12.13-22"></script>
-<script src="js/stats.js?v=2026.12.13-22"></script>
-<script src="js/handicap.js?v=2026.12.13-22"></script>
-<script src="js/coach.js?v=2026.12.13-22"></script>
-<script src="js/training.js?v=2026.12.13-22"></script>
-<script src="js/games.js?v=2026.12.13-22"></script>
-<script src="js/backup.js?v=2026.12.13-22"></script>
-<script src="js/account.js?v=2026.12.13-22"></script>
-<script src="js/sync.js?v=2026.12.13-22"></script>
-<script src="js/mine.js?v=2026.12.13-22"></script>
-<script src="js/holeplay.js?v=2026.12.13-22"></script>
-<script src="js/trail.js?v=2026.12.13-22"></script>
-<script src="js/swipe.js?v=2026.12.13-22"></script>
-<script src="js/play-sheet.js?v=2026.12.13-22"></script>
-<script src="js/live.js?v=2026.12.13-22"></script>
-<script src="js/weather-tap.js?v=2026.12.13-22"></script>
-<script src="js/spread.js?v=2026.12.13-22"></script>
-<script src="js/slope.js?v=2026.12.13-22"></script>
-<script src="js/putt.js?v=2026.12.13-22"></script>
-<script src="js/ahn.js?v=2026.12.13-22"></script>
-<script src="js/hazards.js?v=2026.12.13-22"></script>
-<script src="js/hazard-view.js?v=2026.12.13-22"></script>
-<script src="js/plan-draw.js?v=2026.12.13-22"></script>
-<script src="js/dogleg.js?v=2026.12.13-22"></script>
-<script src="js/wind.js?v=2026.12.13-22"></script>
-<script src="js/advice-why.js?v=2026.12.13-22"></script>
-<script src="js/advice.js?v=2026.12.13-22"></script>
-<script src="js/aim.js?v=2026.12.13-22"></script>
-<script src="js/mapzoom.js?v=2026.12.13-22"></script>
-<script src="js/tests.js?v=2026.12.13-22"></script>
-<script src="js/tests-features.js?v=2026.12.13-22"></script>
-<script src="js/tests-play.js?v=2026.12.13-22"></script>
-<script src="js/tests-wind.js?v=2026.12.13-22"></script>
-<script src="js/tests-coach.js?v=2026.12.13-22"></script>
-<script src="js/speak.js?v=2026.12.13-22"></script>
-<script src="js/changelog.js?v=2026.12.13-22"></script>
-<script src="js/tests-games.js?v=2026.12.13-22"></script>
-<script src="js/tests-phase5.js?v=2026.12.13-22"></script>
-<script src="js/holepick.js?v=2026.12.13-22"></script>
-<script src="js/tests-phase6.js?v=2026.12.13-22"></script>
-<script src="js/tests-data.js?v=2026.12.13-22"></script>
-<script src="js/tests-report.js?v=2026.12.13-22"></script>
+<script src="js/config.js?v=2026.12.13-23"></script>
+<script src="js/util.js?v=2026.12.13-23"></script>
+<script src="js/toast.js?v=2026.12.13-23"></script>
+<script src="js/state.js?v=2026.12.13-23"></script>
+<script src="js/store.js?v=2026.12.13-23"></script>
+<script src="js/skins.js?v=2026.12.13-23"></script>
+<script src="js/bag.js?v=2026.12.13-23"></script>
+<script src="js/holes.js?v=2026.12.13-23"></script>
+<script src="js/course.js?v=2026.12.13-23"></script>
+<script src="js/coursedata.js?v=2026.12.13-23"></script>
+<script src="js/tee-color.js?v=2026.12.13-23"></script>
+<script src="js/rounds.js?v=2026.12.13-23"></script>
+<script src="js/stats.js?v=2026.12.13-23"></script>
+<script src="js/handicap.js?v=2026.12.13-23"></script>
+<script src="js/coach.js?v=2026.12.13-23"></script>
+<script src="js/training.js?v=2026.12.13-23"></script>
+<script src="js/games.js?v=2026.12.13-23"></script>
+<script src="js/backup.js?v=2026.12.13-23"></script>
+<script src="js/account.js?v=2026.12.13-23"></script>
+<script src="js/sync.js?v=2026.12.13-23"></script>
+<script src="js/mine.js?v=2026.12.13-23"></script>
+<script src="js/holeplay.js?v=2026.12.13-23"></script>
+<script src="js/trail.js?v=2026.12.13-23"></script>
+<script src="js/swipe.js?v=2026.12.13-23"></script>
+<script src="js/play-sheet.js?v=2026.12.13-23"></script>
+<script src="js/live.js?v=2026.12.13-23"></script>
+<script src="js/weather-tap.js?v=2026.12.13-23"></script>
+<script src="js/spread.js?v=2026.12.13-23"></script>
+<script src="js/slope.js?v=2026.12.13-23"></script>
+<script src="js/putt.js?v=2026.12.13-23"></script>
+<script src="js/ahn.js?v=2026.12.13-23"></script>
+<script src="js/hazards.js?v=2026.12.13-23"></script>
+<script src="js/hazard-view.js?v=2026.12.13-23"></script>
+<script src="js/plan-draw.js?v=2026.12.13-23"></script>
+<script src="js/dogleg.js?v=2026.12.13-23"></script>
+<script src="js/wind.js?v=2026.12.13-23"></script>
+<script src="js/advice-why.js?v=2026.12.13-23"></script>
+<script src="js/advice.js?v=2026.12.13-23"></script>
+<script src="js/aim.js?v=2026.12.13-23"></script>
+<script src="js/mapzoom.js?v=2026.12.13-23"></script>
+<script src="js/tests.js?v=2026.12.13-23"></script>
+<script src="js/tests-features.js?v=2026.12.13-23"></script>
+<script src="js/tests-play.js?v=2026.12.13-23"></script>
+<script src="js/tests-wind.js?v=2026.12.13-23"></script>
+<script src="js/tests-coach.js?v=2026.12.13-23"></script>
+<script src="js/speak.js?v=2026.12.13-23"></script>
+<script src="js/changelog.js?v=2026.12.13-23"></script>
+<script src="js/tests-games.js?v=2026.12.13-23"></script>
+<script src="js/tests-phase5.js?v=2026.12.13-23"></script>
+<script src="js/holepick.js?v=2026.12.13-23"></script>
+<script src="js/map-tools.js?v=2026.12.13-23"></script>
+<script src="js/version-check.js?v=2026.12.13-23"></script>
+<script src="js/tests-phase6.js?v=2026.12.13-23"></script>
+<script src="js/tests-data.js?v=2026.12.13-23"></script>
+<script src="js/tests-info-a.js?v=2026.12.13-23"></script>
+<script src="js/tests-info-b.js?v=2026.12.13-23"></script>
+<script src="js/tests-report.js?v=2026.12.13-23"></script>
 </body>
 </html>

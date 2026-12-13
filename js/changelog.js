@@ -3,6 +3,14 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-23",items:[
+    "Meer klapt nu open tot een rijtje knoppen op de kaart (Tee, Green, Hindernissen, Notitie, Hole aanpassen, Zelf rekenen, Advies en tips) en wordt dan Minder.",
+    "Instellingen › Knoppen op de kaart: zet tot 3 knoppen vast, die staan dan altijd op de kaart.",
+    "Tee wisselen tijdens de ronde: tik op het gekleurde rondje in het blok onderin (op de tee). Kleur en lengte staan nu samen in één venster Tee.",
+    "Meldingen in dezelfde donkere stijl als de knoppen op de kaart.",
+    "Instellingen › Versie: controleren op een nieuwe versie, en een link naar de testpagina. Staat er online een nieuwere versie, dan krijg je vanzelf een melding met Bijwerken.",
+    "Testpagina: elke test heeft een nummer en uitleg, en een knop Opnieuw draaien.",
+    "Zonder internet opende de app soms de testpagina; opgelost."]},
   {v:"2026.12.13-22",items:[
     "Hindernissen: de getallen stonden aan elkaar (1014 = 10 en 14 m). Nu per hindernis in gewone zinnen, met welke club erover gaat en welke ervoor blijft.",
     "Binnen 80 m van de green verschijnt vanzelf een groene knop met de helling van de green; verder weg staat hij in Meer.",

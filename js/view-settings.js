@@ -11,6 +11,7 @@ function settingsCard(){
     ${row("account",account?"☁ Account":"☁ Inloggen",account?"ingelogd":"niet verplicht")}
     ${canSpeak()?row("speak","🔊 Voorlezen",ui.speakAuto?"automatisch":"op verzoek"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
+    ${row("pins","Knoppen op de kaart",pinsNow().length?pinsNow().length+" vast":"alles onder Meer")}
     ${saverCard()}
     ${row("storage","Opgeslagen banen",savedCourses().length)}
     ${row("backup","Back-up en herstel","tekst voor Notities")}

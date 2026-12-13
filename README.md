@@ -20,11 +20,12 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
 | `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk, vensters omlaag vegen) en licht/donker |
-| `css/toast.css` | Opmaak van de meldingen bovenin: wit kaartje, gekleurd rondje, aftelbalkje |
+| `css/toast.css` | Opmaak van de meldingen bovenin: donker en half doorzichtig zoals de kaartknoppen, gekleurd rondje, aftelbalkje |
+| `css/map-tools.css` | Opmaak van de knoppen rechtsonder op de kaart (rijtje onder Meer) en het tee-rondje in het blok onderin |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
-| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel ↶ Terug |
+| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken) |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
@@ -81,7 +82,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
-| `js/view-extra.js` | Knoppenrij onder de kaart en de inhoud van notitie, tee en kaart corrigeren; batterij sparen |
+| `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
+| `js/map-tools.js` | Knoppen rechtsonder op de kaart: Meer klapt open tot een rijtje, Minder klapt dicht; tot 3 knoppen vastzetten (Instellingen › Knoppen op de kaart) |
+| `js/version-check.js` | Staat er online een nieuwere versie? Zelf controleren bij Versie, of vanzelf bij openen (hooguit eens per uur); melding met Bijwerken |
 | `js/holepick.js` | Hole kiezen via het holenummer en terug naar de hole waar je bent |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
@@ -93,8 +96,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
 | `js/main.js` | Opstarten (als laatste geladen) |
-| `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open |
-| `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https) |
+| `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open. Elke test heeft een nummer en uitleg (`js/tests-info-a.js`, `js/tests-info-b.js`); knop Opnieuw draaien. Link vanuit Instellingen › Versie |
+| `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https). Alleen de app zelf wordt als startpagina bewaard, niet de testpagina |
 
 Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
 

@@ -30,7 +30,7 @@ function viewBaan(){
       <button type="button" class="pbtn sm" data-act="placePin" aria-pressed="${!!live.placePin}">⚑<small>${live.placePin?"Stop":"Vlag"}</small></button>
       <button type="button" class="pbtn sm" data-panel="layers">≡<small>Kaart</small></button>
     </div>
-    <button type="button" class="pbtn sm pmorebtn" data-panel="more" aria-label="Meer: plan, ligging, tips en hulpmiddelen">⋯<small>Meer</small></button>
+    ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
       ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
       ${playCard(adv)}

@@ -4,7 +4,7 @@
    Staat buiten #view, zodat opnieuw tekenen hem niet weghaalt. */
 "use strict";
 let toastTimer=null,toastUndo=null;
-// opt: {kind:"ok"|"warn"|"" , sub:"tweede regel", undo:functie}
+// opt: {kind:"ok"|"warn"|"info", sub:"tweede regel", undo:functie, btn:"knoptekst" (standaard Terug)}
 function toast(msg,opt){
   opt=opt||{};let el=document.getElementById("toast");
   if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);
@@ -13,7 +13,7 @@ function toast(msg,opt){
   const kind=opt.kind||(opt.undo?"undo":"info"),icon={ok:"✓",warn:"!",undo:"✕",info:"i"}[kind];
   const ms=opt.undo?5000:Math.min(6000,Math.max(2600,(msg.length+(opt.sub||"").length)*60));
   el.className="toast "+kind;el.style.setProperty("--t",ms+"ms");
-  el.innerHTML=`<i class="ti" aria-hidden="true">${icon}</i><span class="tx"><b>${esc(msg)}</b>${opt.sub?`<small>${esc(opt.sub)}</small>`:""}</span>${toastUndo?`<button type="button" data-undo>↶ Terug</button>`:""}<s class="tbar" aria-hidden="true"></s>`;
+  el.innerHTML=`<i class="ti" aria-hidden="true">${icon}</i><span class="tx"><b>${esc(msg)}</b>${opt.sub?`<small>${esc(opt.sub)}</small>`:""}</span>${toastUndo?`<button type="button" data-undo>${esc(opt.btn||"Terug")}</button>`:""}<s class="tbar" aria-hidden="true"></s>`;
   void el.offsetWidth;el.classList.add("show"); // opnieuw laten inschuiven, ook als er al een melding stond
   clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,ms);
 }
