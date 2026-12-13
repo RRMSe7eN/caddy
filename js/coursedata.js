@@ -34,7 +34,7 @@ function parDataInit(){
 }
 // Par van een hole corrigeren (geldt voor deze baan, ook volgende rondes)
 function setParFix(h,v){
-  const fx=parFixes();fx[parKey(h)]=v;storeSet(parFixKey(),JSON.stringify(fx),true);
+  const fx=parFixes();fx[parKey(h)]=v;storeSet(parFixKey(),JSON.stringify(fx),true);if(typeof syncSoon==="function")syncSoon("bag"); // ook naar de cloud
   parDataInit();saveCourse();persist();
 }
 // Course rating en slope: eerste tee van de scorekaart als standaard (Geel · heren), tot je zelf iets anders kiest

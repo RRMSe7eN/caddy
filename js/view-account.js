@@ -11,7 +11,8 @@ function accountCard(){
       ${msg}
       <div>Ingelogd als <b>${esc(account.email)}</b></div>
       <div class="small${s.state==="err"?" errtxt":""}" aria-live="polite">${status}</div>
-      <div class="small">Je tas, metingen en eerdere rondes staan ook in de cloud. Log op een ander toestel in met hetzelfde e-mailadres, dan heb je ze daar ook. Wijzigingen gaan vanzelf mee.</div>
+      ${syncAskHtml()}${syncInfoHtml()}
+      <div class="small">In de cloud: je tas en metingen, rondes, handicapdoel, notities en tee per baan, je hole-correcties en de banen die je gespeeld hebt. Log op een ander toestel in met hetzelfde e-mailadres, dan heb je ze daar ook. Per onderdeel wint de nieuwste wijziging, dus een wijziging op het ene toestel maakt de rest niet kapot.</div>
       ${ui.confirmSignOut?`<div class="confirm"><span>Uitloggen? Je gegevens blijven op deze telefoon staan, maar worden niet meer gesynchroniseerd.</span><button class="btn warn" type="button" data-act="signOutYes">Uitloggen</button><button class="btn ghost" type="button" data-act="signOutNo">Annuleer</button></div>`
         :`<div class="row"><button class="btn ghost" type="button" data-act="syncNow" ${s.state==="busy"?"disabled":""} style="flex:1">↻ Nu synchroniseren</button><button class="btn ghost" type="button" data-act="signOut">Uitloggen</button></div>`}
     </section>`;
@@ -47,4 +48,21 @@ function skinCard(){
     <div class="skins">${SKINS.map(s=>`<button type="button" class="skin" data-skin="${s.id}" aria-pressed="${s.id===cur}"><span class="sw sw-${s.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(s.name)}</b><span class="small">${esc(s.txt)}</span></button>`).join("")}</div>
     ${cur==="klassiek"?`<div class="field"><span class="label">Licht of donker</span><div class="seg" role="group">${THEMES.map(([v,t])=>`<button type="button" data-theme="${v}" aria-pressed="${loadTheme()===v}">${t}</button>`).join("")}</div><span class="small">Automatisch volgt je iPhone.</span></div>`:""}
   </section>`;
+}// Net ingelogd en hier staat een andere tas dan in de cloud (sync.js fullSync): wat wil je houden?
+function syncAskHtml(){
+  const q=live.syncAsk;if(!q)return"";
+  return`<div class="syncask"><b>Welke tas wil je houden?</b>
+    <div class="small">Op dit toestel: ${q.here} clubs en ${q.shotsHere} metingen. In de cloud: ${q.cloud} clubs en ${q.shotsCloud} metingen.</div>
+    <button class="btn wide" type="button" data-act="syncChoice" data-v="cloud">Tas uit de cloud (aanbevolen)</button>
+    <button class="btn ghost wide" type="button" data-act="syncChoice" data-v="merge">Samenvoegen (per club de nieuwste)</button>
+    <button class="btn ghost wide" type="button" data-act="syncChoice" data-v="local">Tas van dit toestel</button>
+    <div class="small">Je rondes, notities en correcties worden altijd samengevoegd. De tas die je niet kiest, kun je daarna nog terugzetten.</div></div>`;
+}
+// Wat er de laatste keer gebeurde, en de vorige tas terugzetten
+function syncInfoHtml(){
+  const i=live.syncInfo,p=storeGet(LS+".prevBag",null);let t="";
+  if(i){const got=syncCountText(Object.assign({},i.got||{},{rounds:i.rounds}));
+    t=`Laatste keer: ${got?"opgehaald "+got:"niets nieuws opgehaald"}${i.pushed?" · je wijziging weggeschreven":i.sentN?` · ${i.sentN} wijziging${i.sentN===1?"":"en"} weggeschreven`:""}.`;}
+  const when=p&&p.at?new Date(p.at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  return(t?`<div class="small">${esc(t)}</div>`:"")+(p&&p.text?`<button class="btn ghost wide" type="button" data-act="undoCloudBag">↶ Tas van vóór ${esc(when)} terugzetten</button>`:"");
 }

@@ -108,3 +108,58 @@ test("Verwijderde ronde wordt onthouden voor andere toestellen", () => {
   eq(history.length, 0, "weg"); eq(deletedRounds[0], "r1", "onthouden");
 });
 
+// ---------- Samenvoegen per onderdeel (sync-items.js) ----------
+const cl = (id, name, carry) => ({ id, name, carry, total: carry + 8, brand: "", inBag: true });
+const side = (clubs, at, opt) => { const o = opt || {}, items = toItems({ clubs, fav: 90, shots: o.shots || [], hcpTarget: o.goal ?? null }, o.extra), a = {};
+  Object.keys(items).forEach(k => { a[k] = (o.at && o.at[k]) ?? at; }); return { items, at: a, del: o.del || {}, example: !!o.example, history: [], deleted: [] }; };
+test("Samenvoegen per club: wijziging hier en daar blijven allebei bewaard", () => {
+  const L = side([cl("7", "7-ijzer", 140), cl("p", "PW", 100)], 100, { at: { "club:7": 500 } });
+  const C = side([cl("7", "7-ijzer", 130), cl("p", "PW", 95)], 100, { at: { "club:p": 600 } });
+  const m = mergeData(L, C), by = id => m.bag.clubs.find(c => c.id === id);
+  eq(by("7").carry, 140, "7-ijzer: hier het laatst gewijzigd"); eq(by("p").carry, 95, "PW: in de cloud het laatst gewijzigd");
+});
+test("Samenvoegen: club weggehaald op het andere toestel blijft weg", () => {
+  const L = side([cl("7", "7-ijzer", 140), cl("3h", "3-hout", 190)], 100);
+  const C = side([cl("7", "7-ijzer", 140)], 100, { del: { "club:3h": 700 } });
+  ok(!mergeData(L, C).bag.clubs.some(c => c.id === "3h"), "3-hout weg");
+  const L2 = side([cl("7", "7-ijzer", 140), cl("3h", "3-hout", 195)], 100, { at: { "club:3h": 900 } });
+  ok(mergeData(L2, C).bag.clubs.some(c => c.id === "3h"), "daarna opnieuw toegevoegd: blijft");
+});
+test("Nieuw toestel: aangepaste voorbeeldtas overschrijft je echte tas niet", () => {
+  // Voorbeeldclubs nooit aangeraakt (tijd 0), één afstand aangepast; in de cloud je echte tas
+  const L = side([cl("d", "Driver", 200), cl("7", "7-ijzer", 150), cl("x", "Hybride", 170)], 0, { at: { "club:7": 900 } });
+  const C = side([cl("d", "Driver", 230), cl("7", "7-ijzer", 140), cl("p", "PW", 105)], 300);
+  const m = mergeData(L, C), ids = m.bag.clubs.map(c => c.id).sort().join(",");
+  eq(ids, "7,d,p", "geen voorbeeldclub erbij, PW uit de cloud blijft"); eq(m.bag.clubs.find(c => c.id === "d").carry, 230, "Driver uit de cloud");
+  const E = side([cl("d", "Driver", 200)], 0, { example: true });
+  eq(mergeData(E, C).bag.clubs.length, 3, "onaangeraakte voorbeeldtas: helemaal de cloud");
+});
+test("Samenvoegen: metingen van beide toestellen, weggehaalde meting blijft weg", () => {
+  const s1 = { club: "7-ijzer", d: 141, date: "2026-12-01", hole: 3, q: "good" }, s2 = { club: "PW", d: 98, date: "2026-12-02", hole: 5, q: "good" };
+  const L = side([cl("7", "7-ijzer", 140)], 100, { shots: [s1] }), C = side([cl("7", "7-ijzer", 140)], 100, { shots: [s1, s2] });
+  eq(mergeData(L, C).bag.shots.length, 2, "samen 2 metingen");
+  const k2 = Object.keys(C.items).find(k => k.startsWith("shot:") && k.includes("PW"));
+  eq(mergeData(Object.assign(L, { del: { [k2]: 800 } }), C).bag.shots.length, 1, "weggehaalde meting komt niet terug");
+});
+test("Wijziging bijhouden: alleen wat veranderde krijgt een nieuwe tijd", () => {
+  const a = toItems({ clubs: [cl("7", "7-ijzer", 140), cl("p", "PW", 100)], fav: 90 }), s0 = stampItems(a, null, 1000, 5);
+  eq(s0.st["club:7"].at, 5, "eerste keer: leeftijd van de tas");
+  const b = toItems({ clubs: [cl("7", "7-ijzer", 145)], fav: 90 }), s1 = stampItems(b, s0, 2000, 0);
+  eq(s1.st["club:7"].at, 2000, "gewijzigd"); eq(s1.st["f:fav"].at, 5, "fav ongewijzigd"); eq(s1.del["club:p"], 2000, "PW weggehaald");
+  ok(!changedStamps(stampItems(b, s1, 3000, 0), s1), "niets veranderd = niets te doen");
+});
+test("Cloud-opslag (nieuw): notities, tee, handicapdoel en correcties gaan mee; oude vorm wordt nog gelezen", () => {
+  const L = side([cl("7", "7-ijzer", 140)], 100, { goal: 18.5, extra: { mine: { way1: { notes: { "|3": "Water links" }, tee: -10 } }, fix: { way1: { g: { "|3": [52.1, 5.2] }, p: { "|3": 4 } } }, played: { way1: { name: "Testbaan", d: "2026-12-12" } } } });
+  const m = mergeData(L, null), back = decodeCloud(encodeCloud(m)), fi = fromItems(back.items);
+  eq(fi.bag.hcpTarget, 18.5, "handicapdoel"); eq(fi.extra.mine.way1.notes["|3"], "Water links", "notitie"); eq(fi.extra.mine.way1.tee, -10, "tee");
+  eq(fi.extra.fix.way1.g["|3"][0], 52.1, "green verplaatst"); eq(fi.extra.fix.way1.p["|3"], 4, "par"); eq(fi.extra.played.way1.name, "Testbaan", "gespeelde baan");
+  eq(back.at["club:7"], 100, "tijden blijven bewaard");
+  const old = decodeCloud({ fields: { data: { stringValue: JSON.stringify({ bag: { clubs: [cl("7", "7-ijzer", 133)] }, bagAt: 50 }) } } });
+  eq(mergeData(side([], 0, { example: true }), old).bag.clubs[0].carry, 133, "oude cloud (vorige app-versie) wordt gelezen");
+  eq(cleanFixes({ w: { g: { a: "<script>", b: [1, 2] } } }).w.g.a, undefined, "rare waarde in correcties geweigerd");
+});
+test("Baan uit de cloud: alleen een geldige baan wordt gebruikt", () => {
+  ok(validCourse({ name: "B", allHoles: [{ line: [[52, 5], [52.001, 5.001]] }], feats: [] }), "geldig");
+  ok(!validCourse({ name: "B", allHoles: [{ line: [[52, "x"]] }] }), "rare punten"); ok(!validCourse(null), "leeg");
+  eq(syncCountText({ club: 2, shot: 1, rounds: 1 }), "2 wijzigingen in je clubs, 1 meting, 1 ronde", "korte samenvatting");
+});

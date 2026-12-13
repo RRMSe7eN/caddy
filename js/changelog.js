@@ -3,6 +3,13 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-25",items:[
+    "Veiliger synchroniseren: per club, meting en instelling wint de nieuwste wijziging, in plaats van de hele tas. Een aangepaste voorbeeldtas op een nieuw toestel kan je echte tas niet meer wissen.",
+    "Net ingelogd en staat er hier een andere tas dan in de cloud? De app vraagt welke je wilt houden: uit de cloud, samenvoegen of van dit toestel.",
+    "Vangnet: verandert de cloud je tas, dan kun je met Terug (of bij Account) de vorige tas terugzetten. Bij Account staat ook wat er de laatste keer is opgehaald en weggeschreven.",
+    "Nu ook in de cloud: handicapdoel en starthandicap, notities en tee per baan, je hole-correcties (tee/green verplaatst, par) en de banen die je gespeeld hebt.",
+    "Gespeelde banen staan zelf ook in je cloud: op een nieuw toestel zijn ze er in ±1 s in plaats van 10–60 s bij OpenStreetMap.",
+    "Op een nieuw toestel met de voorbeeldtas vraagt de app of je wilt inloggen om je gegevens op te halen."]},
   {v:"2026.12.13-24",items:[
     "Laadscherm: zie je hoeveel procent geladen is, hoe lang het nog duurt en welke onderdelen er al zijn. Gaat er iets mis (bijvoorbeeld terwijl GitHub de site bijwerkt), dan zie je wat en kun je opnieuw laden. Ook op de testpagina.",
     "Sneller starten: alle onderdelen komen tegelijk binnen, het lettertype houdt de eerste weergave niet meer op, en het bewaren voor gebruik zonder internet begint pas als de app geladen is.",
@@ -116,4 +123,39 @@ const CHANGELOG=[
 function changelogHtml(){
   return`<div class="changelog">
     ${CHANGELOG.map(c=>`<h3>${esc(c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`).join("")}</div>`;
+}
+
+/* ===== Voorheen version-check.js (samengevoegd zodat de upload onder 100 bestanden blijft) ===== */
+/* Mijn Caddy - version-check.js
+   Staat er online een nieuwere versie? We lezen het versienummer uit index.html op de website (?v=…).
+   - Zelf: Instellingen › Versie › Controleren op nieuwe versie.
+   - Vanzelf: bij openen en als je de app weer in beeld haalt, hooguit eens per uur. Alleen een melding als er
+     echt iets nieuws is ("Nieuwe versie · Bijwerken"); bijwerken = de pagina opnieuw laden. */
+const VC_GAP=3600000;let vcAt=0;
+// Pure (getest): is versie a nieuwer dan b? Vorm 2026.12.13-22 (datum, dan volgnummer)
+function versionNewer(a,b){
+  const p=v=>String(v||"").split(/[.-]/).map(Number);const x=p(a),y=p(b);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}
+  return false;
+}
+async function onlineVersion(){
+  const res=await fetch("./index.html?vc="+Date.now(),{cache:"no-store"});if(!res.ok)throw new Error("http");
+  const m=/config\.js\?v=([0-9.-]+)"/.exec(await res.text());return m?m[1]:null;
+}
+async function checkVersion(manual){
+  if(!manual&&Date.now()-vcAt<VC_GAP)return;
+  vcAt=Date.now();
+  try{
+    const v=await onlineVersion();
+    if(v&&versionNewer(v,APP_VERSION))toast("Nieuwe versie",{kind:"info",sub:v,btn:"Bijwerken",undo:()=>location.reload()});
+    else if(manual)toast("Je hebt de nieuwste versie",{kind:"ok",sub:APP_VERSION});
+  }catch(e){if(manual)toast("Geen verbinding",{kind:"warn",sub:"Probeer het straks opnieuw"});}
+}
+function versionTools(){
+  return`<div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 12px"><button type="button" class="btn ghost" data-act="checkVersion">Controleren op nieuwe versie</button>
+    <a class="pill" href="tests.html" target="_blank" rel="noopener">Testpagina (controle) ›</a></div>`;
+}
+if(document.getElementById("view")){ // alleen in de app, niet op de testpagina
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion(false);});
+  setTimeout(()=>checkVersion(false),4000); // even na het openen, als GPS en weer al bezig zijn
 }

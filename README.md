@@ -41,11 +41,12 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
 | `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
-| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |
+| `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
+| `js/sync-items.js` | Pure logica: tas, metingen, instellingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
+| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw toestel in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug |
-| `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
-| `js/weather-tap.js` | Tik op het weerknopje = verversen; gelukt = knopje licht op, melding alleen bij geen nieuwe meting, te snel of geen verbinding |
+| `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
@@ -82,10 +83,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
 | `js/map-tools.js` | Knoppen rechtsonder op de kaart: Meer klapt open tot een rijtje, Minder klapt dicht; tot 3 knoppen vastzetten (Instellingen › Knoppen op de kaart) |
-| `js/version-check.js` | Staat er online een nieuwere versie? Zelf controleren bij Versie, of vanzelf bij openen (hooguit eens per uur); melding met Bijwerken |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
-| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
+| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen. Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
 | `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
 | `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
@@ -117,7 +117,8 @@ Inloggen is niet verplicht. Wie inlogt (tabblad **Tas → Inloggen**) krijgt een
 
 - De app praat met Firebase via de REST-API (gewone `fetch`), zonder extra bibliotheek.
 - Op het beginscherm-icoon: houd de link in de mail ingedrukt, kies **Kopieer link** en plak hem in de app.
-- Samenvoegen: rondes van alle toestellen blijven bewaard, verwijderde rondes blijven weg, bij de tas wint de laatst gewijzigde.
+- Samenvoegen per onderdeel: per club, meting, instelling, notitie en hole-correctie wint de nieuwste wijziging; rondes van alle toestellen blijven bewaard, verwijderde blijven weg. Een voorbeeldtas wint nooit van een echte tas.
+- In de cloud: tas en metingen, handicap(doel), course rating en tee-kleur, rondes, notities en tee per baan, hole-correcties, gespeelde banen (elk ook als eigen document onder users/&lt;id&gt;/courses). Niet: luchtfoto's, hellingen, gelopen routes, uiterlijk.
 - Zuinig met de gratis daglimiet (Firestore: 50.000× lezen, 20.000× schrijven per dag): een wijziging wordt na 10 s rust in één keer weggeschreven zonder eerst te lezen; automatisch ophalen gebeurt hooguit elk kwartier; na ophalen wordt alleen geschreven als er iets veranderd is. Eén gebruiker zit op een golfdag rond de 20–50 keer lezen en schrijven.
 - Benodigde instellingen in Firebase: Authentication met **Email link** aan, je GitHub-adres bij **Authorized domains**, en deze Firestore-regels:
 

@@ -64,3 +64,12 @@ Object.assign(TEST_INFO,{
 "Laadscherm: procent en resttijd":"Het laadscherm rekent het percentage en de resterende tijd goed uit, en gokt niet als het nog te vroeg is.",
 "Baan ophalen: balk loopt per stap op en blijft onder 100%":"De balk bij het ophalen van een baan loopt op, en zegt nooit klaar zolang hij nog bezig is.",
 });
+Object.assign(TEST_INFO,{
+"Samenvoegen per club: wijziging hier en daar blijven allebei bewaard":"Pas je op je telefoon het 7-ijzer aan en op je tablet de PW, dan blijven beide wijzigingen bewaard.",
+"Samenvoegen: club weggehaald op het andere toestel blijft weg":"Een club die je ergens weghaalt, komt niet terug via een ander toestel; voeg je hem later weer toe, dan blijft hij.",
+"Nieuw toestel: aangepaste voorbeeldtas overschrijft je echte tas niet":"Precies wat er misging: op een nieuw toestel de voorbeeldtas aanpassen mag je echte tas in de cloud niet wissen.",
+"Samenvoegen: metingen van beide toestellen, weggehaalde meting blijft weg":"Metingen van beide toestellen worden opgeteld, zonder dubbele en zonder weggehaalde terug te halen.",
+"Wijziging bijhouden: alleen wat veranderde krijgt een nieuwe tijd":"Alleen wat je echt wijzigt telt als nieuw; daardoor wint het per onderdeel en niet voor de hele tas.",
+"Cloud-opslag (nieuw): notities, tee, handicapdoel en correcties gaan mee; oude vorm wordt nog gelezen":"Alles wat je zelf invoert gaat mee naar de cloud, en een toestel met een oudere versie van de app werkt nog.",
+"Baan uit de cloud: alleen een geldige baan wordt gebruikt":"Een beschadigde baan uit de cloud wordt niet gebruikt; dan haalt de app hem gewoon bij OpenStreetMap.",
+});

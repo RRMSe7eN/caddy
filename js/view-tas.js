@@ -71,7 +71,7 @@ function viewTas(){
   return `
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="pill" type="button" data-panel="overview" aria-label="Afstanden in beeld">📊</button><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></span></div>
-    ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Vul je eigen clubs en afstanden in, of zet je eigen tas terug via <b>Back-up en herstel</b> onderaan.</div></div>`:""}
+    ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Gebruik je Mijn Caddy al op een ander toestel? ${account?"Je tas komt zo uit de cloud.":`<button type="button" class="linkbtn" data-panel="account">Log in</button> om je tas, metingen en rondes op te halen.`} Of vul je eigen clubs in, of zet een back-up terug onderaan.</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(ui.swapMsg)}</div></div>`:""}
     ${n>14?`<div class="warnnote">Je hebt meer dan 14 clubs in je tas: in een wedstrijd is dat niet toegestaan. Haal er een uit met de pijl.</div>`:""}
     <div class="bag" data-section="in">

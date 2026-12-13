@@ -6,7 +6,7 @@ function playClick(t){
   const d=t.dataset;
   if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
   if(holePickClick(t))return true; // holeplay.js: hole kiezen en terug
-  if(d.act==="checkVersion"){checkVersion(true);return true;} // version-check.js
+  if(d.act==="checkVersion"){checkVersion(true);return true;} // changelog.js (versie controleren)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
   if(d.pin){pinToggle(d.pin);render();return true;}
   if(d.teecol){teeColPick(d.teecol,d.rk);toast(`Tee ${teeColor(d.teecol).name}`,{kind:"ok"});render();return true;} // tee-color.js

@@ -100,7 +100,7 @@ function setTeeFix(h,pt){
   saveFixes();orientHoles(course.allHoles,course.feats);syncHoles();
   live.elevGreen={};live.tap=null;saveCourse();ensureElev();
 }
-function saveFixes(){const id=course.type+course.id;storeSet(LS+".tfix."+id,JSON.stringify(course.tfix||{}),true);storeSet(LS+".gfix."+id,JSON.stringify(course.gfix||{}),true);storeSet(LS+".flips."+id,JSON.stringify(course.flips||{}),true);}
+function saveFixes(){const id=course.type+course.id;storeSet(LS+".tfix."+id,JSON.stringify(course.tfix||{}),true);storeSet(LS+".gfix."+id,JSON.stringify(course.gfix||{}),true);storeSet(LS+".flips."+id,JSON.stringify(course.flips||{}),true);if(typeof syncSoon==="function")syncSoon("bag");} // ook naar de cloud (sync.js)
 function setGreenFix(h,pt){
   if(!h||!course.allHoles)return;
   course.gfix=course.gfix||{};const k=h.loop+"|"+h.no;

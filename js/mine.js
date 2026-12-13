@@ -9,7 +9,7 @@ function mine(){
   if(!live.mine||live.mine.k!==k)live.mine={k,d:Object.assign({notes:{},tee:0},storeGet(k,{}))};
   return live.mine.d;
 }
-function saveMine(){const k=mineKey();if(k)storeSet(k,JSON.stringify(mine()),true);}
+function saveMine(){const k=mineKey();if(k)storeSet(k,JSON.stringify(mine()),true);if(typeof syncSoon==="function")syncSoon("bag");} // ook naar de cloud (sync.js)
 // Notitie per hole (de 2e keer rond bij een 9-holes baan: dezelfde notitie)
 const noteKey=h=>(h.loop||"")+"|"+h.no;
 const holeNote=h=>h?mine().notes[noteKey(h)]||"":"";

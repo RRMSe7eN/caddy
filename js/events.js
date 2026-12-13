@@ -102,12 +102,14 @@ function onViewClick(e){
   if(a==="summaryClose"){ui.summary=false;render();}
   if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt weg",{undo:()=>{live.tap=was;render();}});}
   if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
-  if(a==="wxTap"){wxTap();} // weather-tap.js
+  if(a==="wxTap"){wxTap();} // live.js (weer verversen)
   // Account (inloggen met e-maillink) en synchroniseren
   if(a==="sendLink")acctSend();
   if(a==="linkLogin")acctLogin();
   if(a==="acctBack"){ui.acctStep=null;ui.acctMsg=null;ui.acctLink="";persist();render();}
   if(a==="syncNow")syncNow(); // knop: altijd ophalen en samenvoegen
+  if(a==="syncChoice")syncChoose(t.dataset.v); // sync.js: keuze na inloggen
+  if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
   if(a==="signOut"){ui.confirmSignOut=true;render();}
   if(a==="signOutNo"){ui.confirmSignOut=false;render();}
   if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:"Je bent uitgelogd. Je gegevens staan nog op deze telefoon."};render();}

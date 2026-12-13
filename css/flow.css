@@ -43,3 +43,6 @@
 .teepills{display:flex;flex-wrap:wrap;gap:6px}
 .teepills .pill{min-height:34px;font-size:12px}
 .teepills .pill[aria-pressed="true"]{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+/* Keuze na inloggen: welke tas houden (view-account.js syncAskHtml) */
+.syncask{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border-radius:12px;border:2px solid var(--flag,#F0BE2C);background:rgba(240,190,44,.1)}
+.flagline .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer}
