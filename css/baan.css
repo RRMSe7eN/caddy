@@ -48,7 +48,8 @@ body.playing header{flex-wrap:nowrap}
 .pc-btns .btn.ghost{background:transparent;color:var(--pc-ink,var(--flag-ink));border:2px solid var(--pc-ink,var(--flag-ink))}
 .pc-btns .btn:only-child{grid-column:1/-1}
 .pc-btns .btn:disabled{opacity:.45}
-.pmorebtn{position:absolute;right:8px;bottom:calc(var(--peek,120px) - 2px)}
+.ptools{position:absolute;right:8px;bottom:calc(var(--peek,120px) - 2px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3}
+.pmorebtn.open{background:var(--flag);color:var(--flag-ink)}
 .play .map .attr{right:60px}
 .wxchip .gst{color:var(--flag);font-weight:700;margin-top:1px}
 @media (max-width:380px){.pc-top{font-size:13px}.pc-top b{font-size:18px}}
