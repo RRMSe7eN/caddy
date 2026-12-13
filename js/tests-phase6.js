@@ -55,3 +55,8 @@ test("Baan-paneel: drie standen, één of twee stappen per veeg", () => {
   eq(snapAfter(2,300),0,"lange veeg van open naar omlaag");eq(snapAfter(0,-300),2,"lange veeg omhoog");
   eq(snapAfter(1,20),1,"kleine beweging telt niet");eq(snapAfter(0,90),0,"niet verder dan omlaag");
 });
+test("Korte mikaanwijzing voor de gele regel", () => {
+  eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m links","links");
+  eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m rechts","rechts");
+  eq(shortAim("Mik recht op de vlag"),"mik recht","recht");eq(shortAim(""),"","leeg");
+});

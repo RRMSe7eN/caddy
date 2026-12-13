@@ -4,7 +4,8 @@
 "use strict";
 // Club voor de meting: volgt het advies, tenzij je zelf een andere kiest (dat geldt tot de volgende slag of hole)
 function shotSel(clubs){
-  const adv=lastPlan&&lastPlan.marks&&lastPlan.marks[0]?bag.clubs.find(c=>c.name===lastPlan.marks[0].club):null;
+  const tc=live.tap&&live.adv&&live.adv.tap&&live.adv.tap.club; // punt op de kaart getikt? Dan die club
+  const adv=tc?bag.clubs.find(c=>c.name===tc):lastPlan&&lastPlan.marks&&lastPlan.marks[0]?bag.clubs.find(c=>c.name===lastPlan.marks[0].club):null;
   const sel=ui.shotClub&&clubs.some(c=>c.id===ui.shotClub)?ui.shotClub:(adv&&clubs.includes(adv)?adv.id:clubs[clubs.length-1].id);
   live.shotSel=sel;return sel;
 }

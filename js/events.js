@@ -122,7 +122,7 @@ function onViewClick(e){
       if(dist(m.line[0],newTee)<1)delete course.flips[k]; // komt overeen met de automatische richting: geen aanpassing nodig
       saveFixes();syncHoles();live.elevGreen={};live.tap=null;saveCourse();ensureElev();render();}}
   if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
-  if(a==="clearPin"){setPin(ui.hole,null);render();}
+  if(a==="clearPin"){setPin(ui.hole,null);live.placePin=false;live.pinMsg=null;render();}
   if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}

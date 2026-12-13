@@ -40,3 +40,12 @@ function hazardBody(a){
       <b class="num">${r(z.lo)}</b><b class="num">${r(z.hi)}${corr?`<small> · speelt ${r(z.hi*a.k)}</small>`:""}</b>`).join("")}</div>
     <div class="small">Meters ${a.where} langs de speellijn. <b>Tot</b> = waar de hindernis begint, <b>Over</b> = hoe ver je bal moet vliegen.${corr?" \"Speelt\" telt wind en temperatuur mee.":""}</div>`;
 }
+// De gele regel onderin Baan: je advies, of (als je een punt op de kaart tikte) het advies naar dat punt
+function adviceLine(a){
+  if(!a)return"";
+  const t=live.tap&&a.tap,s0=a.steps[0];
+  if(t)return`<div class="pline tapped"><span><b>${t.club?esc(t.club):"–"}</b> · ${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}</span><button type="button" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button></div>`;
+  const pl=/speelt als (\d+) m/.exec(s0.txt||""),aim=a.aim?shortAim(a.aim.txt.head):"";
+  const rest=esc([pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""),aim].filter(Boolean).join(" · "));
+  return`<div class="pline conf-${a.aim?a.aim.conf.lvl:"hoog"}"><span><i class="pe">🎯 </i><b>${esc(s0.club)}</b>${rest?` · ${rest}`:""}</span>${canSpeak()?`<button type="button" data-act="speak" aria-label="Advies voorlezen">🔊</button>`:""}</div>`;
+}

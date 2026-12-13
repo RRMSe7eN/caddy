@@ -25,22 +25,21 @@ function viewBaan(){
       <button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>
     </div>
     ${placeBanner()||distBox(h,g,el)}
-    ${tapChip(adv)}
+
     <div class="pright">${wxChip()}
       <button type="button" class="pbtn sm" data-act="placePin" aria-pressed="${!!live.placePin}">⚑<small>${live.placePin?"Stop":"Vlag"}</small></button>
       <button type="button" class="pbtn sm" data-panel="layers">≡<small>Kaart</small></button>
     </div>
     <div class="psheet${open?" open":snap===0?" low":""}" id="psheet">
-      <button type="button" class="grab" data-act="playSheet" aria-expanded="${open}" aria-label="${open?"Minder tonen":"Meer tonen"}"><i></i></button>
+      <button type="button" class="grab" data-act="playSheet" aria-expanded="${open}" aria-label="${open?"Minder tonen":"Meer tonen: plan, ligging, tips"}"><i></i><small>${open?"▾":"▴"}</small></button>
       ${snap===0?`<div class="pscroll">${playLow(adv)}</div>`:`
       <div class="pscroll">
         ${backHoleHtml()}${suggestLine()}${gpsLine(g)}${noteLine(h)}
-        ${adv?adviceHead(adv):`<div class="small">Geen advies voor deze hole.</div>`}
+        ${adv?(open?adviceHead(adv):adviceLine(adv)):`<div class="small">Geen advies voor deze hole.</div>`}
 
         ${shotCard()}
-        ${open?`<div class="pmore">${live.tap&&adv?tapHtml(adv.tap):""}${adviceMore(adv)}${condLine(el)}${holeToolsRow(h,adv)}
-          ${pinOf(h)&&!live.placePin?`<div class="maptools"><button type="button" class="pill" data-act="clearPin">Vlag weg</button></div>`:""}</div>`
-          :`<button type="button" class="linkbtn pmorebtn" data-act="playSheet">Meer: plan, ligging, tips ▴</button>`}
+        ${open?`<div class="pmore">${live.tap&&adv?adviceLine(adv)+tapHtml(adv.tap):""}${adviceMore(adv)}${holeToolsRow(h,adv)}
+          </div>`:""}
       </div>`}
     </div>
   </div>`;
@@ -56,11 +55,12 @@ function distBox(h,g,el){
 // Rechtsboven: wind (pijl ten opzichte van de hole) en temperatuur; tik = overlay Weer
 function wxChip(){
   const w=live.wx,old=live.wxAt&&Date.now()-live.wxAt>3600000;
-  return`<button type="button" class="pbtn wxchip" data-panel="wx" aria-label="Weer">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${live.wxBusy?"…":"weer"}</small>`}</button>`;
+  const gust=w&&w.gust>=w.spd+8?r(w.gust):null; // flinke windstoten: erbij in de knop
+  return`<button type="button" class="pbtn wxchip" data-panel="wx" aria-label="Weer${gust?`, stoten ${gust} km/u`:""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${live.wxBusy?"…":"weer"}</small>`}</button>`;
 }
 // Melding over de kaart als je iets op de kaart aanwijst (vlag, tee of green)
 function placeBanner(){
-  if(live.placePin)return`<div class="pnote"><b>Tik op de plek van de vlag</b> op de green. Alleen voor deze ronde.${live.pinMsg?`<br>${esc(live.pinMsg)}`:""}</div>`;
+  if(live.placePin)return`<div class="pnote"><b>Tik op de plek van de vlag</b> op de green. Alleen voor deze ronde.${live.pinMsg?`<br>${esc(live.pinMsg)}`:""}${pinOf(curHole())?` <button type="button" class="btn" data-act="clearPin">Vlag weg</button>`:""}</div>`;
   if(live.placeGreen||live.placeTee)return`<div class="pnote"><b>Tik op ${live.placeTee?"de afslagplaats (tee)":"het midden van de green"}</b>. <button type="button" class="btn" data-act="${live.placeTee?"placeTee":"placeGreen"}">Annuleer</button></div>`;
   return"";
 }
@@ -106,9 +106,4 @@ function wxBody(){
 function playLow(adv){
   const s0=adv&&adv.steps&&adv.steps[0];
   return`<button type="button" class="plow" data-snap="1" aria-label="Advies en knoppen tonen"><b>${s0?esc(s0.club):"Advies"}</b><span>${s0?esc(adv.where)+" · ":""}veeg omhoog ▴</span></button>`;
-}
-// Je mikpunt op de kaart: één label boven het paneel (het paneel groeit er niet van). ✕ of tik op de stip = weg.
-function tapChip(adv){
-  const t=live.tap&&adv&&adv.tap;if(!t)return"";
-  return`<div class="ptap"><span><b>${t.club?esc(t.club):"–"}</b> · ${Math.round(t.d)} m${Math.round(t.plays)!==Math.round(t.d)?` <small>(speelt ${Math.round(t.plays)})</small>`:""}${t.short?" · buiten bereik":""}</span><button type="button" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button></div>`;
 }

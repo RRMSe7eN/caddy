@@ -59,7 +59,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-shot.js` | Onderin Baan: Ik sla nu, Hole af en een lopende slagmeting |
 | `js/play-sheet.js` | Baan op één schermhoogte; onderpaneel in drie standen (omlaag, half, open) dat je vinger volgt |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten |
-| `js/view-advice.js` | Advies op Baan: kop (club, afstand, mikpunt) en de rest na omhoog vegen; overlays Waarom en Hindernissen |
+| `js/view-advice.js` | Advies op Baan: de gele regel onderin (club, speelt-als, mikpunt of je eigen punt), het uitgebreide advies na omhoog vegen en het venster Waarom |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
