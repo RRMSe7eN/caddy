@@ -9,7 +9,7 @@ let rq=false;
 // openstaat, of op het scherm "Kies je baan": daar verandert GPS niets en zou het je invoer onderbreken.
 function softRender(){
   gpsPill();
-  if(ui.tab!=="baan"&&ui.tab!=="slag")return;
+  if(ui.tab!=="baan")return;
   if(ui.sheet||(ui.panel&&ui.panel!=="wx"))return; // open overlay niet onder je handen verversen (weer wel: dat wacht op nieuwe gegevens)
   if(typeof mapPtrs!=="undefined"&&mapPtrs.size)return; // niet hertekenen terwijl je de kaart verschuift of knijpt
   if(ui.tab==="baan"&&(!course||ui.chooser))return;
@@ -20,14 +20,14 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.tab===ui.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   const act=document.activeElement,fid=act&&(act.tagName==="INPUT"||act.tagName==="TEXTAREA")&&view.contains(act)?act.id:null;
   const sel=fid&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
-  if(ui.tab==="plan")ui.tab="slag"; // het tabblad Plan is opgegaan in Baan en Slag
+  if(ui.tab==="plan"||ui.tab==="slag")ui.tab="baan"; // Plan en Slag zijn opgegaan in Baan (Zelf rekenen is nu een venster)
   // Uitgeklapte uitleg (details met data-key) open houden als het scherm opnieuw getekend wordt (bijv. bij een GPS-update)
   const ps=view.querySelector(".pscroll"),pst=ps?ps.scrollTop:0; // play-sheet.js: plek in het open paneel bewaren
   const ss=view.querySelector(".sheet"),sst=ss?[ss.classList.contains("panel"),ss.scrollTop]:null; // venster: niet naar boven springen bij een tik
   const openKeys=new Set([...view.querySelectorAll("details[data-key][open]")].map(d=>d.dataset.key));
   // Lukte bewaren niet (opslag vol, store.js)? Dan bovenaan op elk tabblad een duidelijke melding
   const warn=live.storeErr?`<div class="warnnote" role="alert">${esc(live.storeErr)}</div>`:"";
-  view.innerHTML=warn+({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet()+panelHtml();
+  view.innerHTML=warn+({baan:viewBaan,ronde:viewRonde,tas:viewTas,set:viewSettings}[ui.tab]||viewBaan)()+scoreSheet()+panelHtml();
   view.querySelectorAll("details[data-key]").forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
   ui.sheetAnim=false;
   if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");

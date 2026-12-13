@@ -1,6 +1,6 @@
 /* Mijn Caddy - coursedata.js
    Gegevens van de scorekaart die niet op OpenStreetMap staan: par en moeilijkheid (SI) per hole, en course rating
-   en slope per tee. Plus je eigen par-correcties per baan (via "Kaart fout?", view-extra.js).
+   en slope per tee. Plus je eigen par-correcties per baan (via "Hole aanpassen", view-extra.js).
    Volgorde: jouw correctie > bekende scorekaart > kaart (OSM) > schatting op lengte (course.js). */
 "use strict";
 // Bekende scorekaarten. Course rating en slope zijn 18-holeswaarden (handicap.js rekent 9 holes zelf om).

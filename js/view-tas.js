@@ -106,21 +106,7 @@ function viewTas(){
   ${bagAdviceCard()}
   ${measuredCard()}
   ${spreadCard()}
-  ${settingsCard()}`;
-}
-// Instellingen: één kaart met regels die elk een overlay openen (overlay.js), zodat Tas niet eindeloos lang wordt
-function settingsCard(){
-  const row=(p,t,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${t}</span><span class="small">${v} ›</span></button>`;
-  const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0];
-  return`<section class="card settings"><h2>Instellingen</h2>
-    ${row("account",account?"☁ Account":"☁ Inloggen",account?"ingelogd":"niet verplicht")}
-    ${canSpeak()?row("speak","🔊 Voorlezen",ui.speakAuto?"automatisch":"op verzoek"):""}
-    ${row("skin","Uiterlijk",esc(sk.name))}
-    ${saverCard()}
-    ${row("storage","Opgeslagen banen",savedCourses().length)}
-    ${row("backup","Back-up en herstel","tekst voor Notities")}
-    ${row("changelog","Versie "+esc(APP_VERSION),"wat is er nieuw?")}
-  </section>`;
+  `;
 }
 // Inhoud van de overlay "Back-up en herstel"
 function backupBody(){

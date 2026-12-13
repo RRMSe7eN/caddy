@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-16",items:[
+    "Nieuw tabblad Instellingen (account, uiterlijk, voorlezen, opgeslagen banen, back-up). Tas gaat nu alleen over je tas.",
+    "Het tabblad Slag is het venster Zelf rekenen geworden: op Baan bij geen GPS of geen holedata, en in het open paneel.",
+    "Duidelijkere namen: Hole aanpassen, Mijn tee, en het venster Waarom heet zoals de knop.",
+    "Bij Andere baan: Opgeslagen banen beheren."]},
   {v:"2026.12.13-15",items:[
     "Baan: onderin één gele regel met club, hoe ver hij speelt en waar je mikt (of je eigen punt), met de knoppen eronder. Het paneel is half zo hoog.",
     "Dubbele regels weg: weer (staat rechtsboven), de link Meer (de greep doet hetzelfde) en Vlag weg (nu bij de vlagknop).",

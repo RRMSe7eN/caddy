@@ -29,7 +29,7 @@ function speakShortText(h,a,holeNo){
   const s0=a.steps[0],aim=a.aim&&a.aim.txt?" "+plain(a.aim.txt.head)+".":"";
   return`Hole ${holeNo}. ${s0.club}, ${plain(s0.txt)}.${aim}`;
 }
-/* Automatisch voorlezen (Tas › Instellingen › Voorlezen): bij een andere hole en na elke gemeten slag.
+/* Automatisch voorlezen (Instellingen › Voorlezen): bij een andere hole en na elke gemeten slag.
    render() roept dit aan. Alleen als jij net iets aanraakte, want Safari laat spraak pas toe na een tik.
    Bij het rondkijken naar een andere hole (holepick.js, ui.backHole) blijft de app stil. */
 let spokenKey=null;

@@ -8,9 +8,9 @@ const PANELS={
   changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>changelogHtml()}, // changelog.js
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Voor alle holes",title:()=>"Mijn tee",body:()=>teeBody()},
-  holefix:{label:holeLbl,title:()=>"Klopt de kaart niet?",body:()=>holeFixBody(curHole())},
+  holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
   gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
-  why:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
+  why:{label:holeLbl,title:()=>live.adv&&live.adv.steps[0]?`Waarom ${live.adv.why?live.adv.why.club:live.adv.steps[0].club}?`:"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
   layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
@@ -24,6 +24,7 @@ const PANELS={
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-storage.js
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
+  calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
   course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };
 function panelHtml(){

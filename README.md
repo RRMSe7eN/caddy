@@ -67,7 +67,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/round-flow.js` | Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
-| `js/view-slag.js` | Tabblad Slag: zelf rekenen |
+| `js/view-slag.js` | Venster Zelf rekenen: afstand, wind en ligging zelf invullen (zonder GPS of holedata, of op de range) |
 | `js/view-ronde.js` | Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
 | `js/view-history.js` |
 | `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes | Ook: training deze week. |
@@ -80,7 +80,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
-| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |
+| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
+| `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Clubs sorteren door te slepen |

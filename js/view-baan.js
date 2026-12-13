@@ -9,7 +9,7 @@ function viewBaan(){
   const h=curHole();
   const top=`<section class="card coursebar"><div style="min-width:0"><span class="label">Baan</span><b>${esc(course.name)}</b></div>${courseSwitch()}</section>`;
   if(course.picked===false)return top+loopPicker();
-  if(!h)return top+`<section class="card"><h2>Geen holedata</h2><div>Voor deze baan staan nog geen holes op OpenStreetMap. Je kunt wel afstanden zelf invullen bij <b>Slag</b>.</div>${wxBody()}</section>`;
+  if(!h)return top+`<section class="card"><h2>Geen holedata</h2><div>Voor deze baan staan nog geen holes op OpenStreetMap. Je kunt wel zelf rekenen met afstand en wind.</div><button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button>${wxBody()}</section>`;
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
   const adv=holeAdvice(h,g);live.adv=adv; // live.adv: voor de overlays Waarom en Hindernissen
@@ -73,7 +73,7 @@ function suggestLine(){
 function gpsLine(g){
   if(g&&!g.far)return"";
   if(g)return`<div class="small">Je bent ${(g.center/1000).toFixed(1)} km van deze green; afstanden verschijnen op de hole.</div>`;
-  return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden."}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">Hoe?</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">GPS aan</button>`:""}</div>`;
+  return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden."}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">Hoe?</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">GPS aan</button>`:`<button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button>`}</div>`;
 }
 // Geen balkje meer nodig: hole en afstand blijven altijd in beeld (render.js roept dit nog aan)
 function bindMini(){document.body.classList.remove("show-minibar");}

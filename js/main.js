@@ -19,7 +19,7 @@ window.addEventListener("resize",()=>{if(ui.tab==="baan")softRender();});
 async function finishLinkFromUrl(){
   const p=parseOobCode(location.href);if(!p)return;
   window.history.replaceState(null,"",appUrl()); // "history" is in deze app de lijst rondes, daarom window.history
-  ui.tab="tas";
+  ui.tab="set";
   const email=storedLoginEmail();
   if(!email){ui.acctStep="sent";ui.acctLink=location.href;ui.acctMsg={t:"Vul je e-mailadres in en tik op Inloggen."};render();return;}
   ui.acctBusy=true;render();

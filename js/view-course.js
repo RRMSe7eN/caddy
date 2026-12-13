@@ -51,6 +51,7 @@ function chooser(){
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>
     <div id="courseList">${courseListHtml()}</div>
     ${course?`<button class="btn ghost" type="button" data-act="chooserBack">Terug naar ${esc(course.name)}</button>`:""}
+    ${savedCourses().length?`<button type="button" class="linkbtn" data-panel="storage">Opgeslagen banen beheren (${savedCourses().length}) ›</button>`:""}
     <div class="small">Baan- en holegegevens komen van OpenStreetMap. Niet elke baan heeft daar holes ingetekend; dan werkt de app met weer en handmatige afstanden.</div>
   </section>`;
 }

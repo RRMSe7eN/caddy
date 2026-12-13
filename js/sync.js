@@ -105,9 +105,9 @@ function remember(doc){
 }
 function setSync(state,msg){
   live.sync={state,msg:msg||null,at:Date.now()};
-  // Alleen het tabblad Tas toont de status; niet hertekenen als je daar aan het typen bent
+  // Alleen Instellingen (en Tas) tonen de status; niet hertekenen als je daar aan het typen bent
   const a=document.activeElement;
-  if(typeof render==="function"&&ui.tab==="tas"&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render();
+  if(typeof render==="function"&&(ui.tab==="set"||ui.tab==="tas")&&!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))render();
 }
 // Volledig: ophalen (1× lezen), samenvoegen, lokaal toepassen, en alleen schrijven als dat nodig is
 async function fullSync(){

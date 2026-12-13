@@ -13,8 +13,9 @@ function holeToolsRow(h,a){
     ${hz?`<button type="button" class="pill" data-panel="hazards">⚠ Hindernissen ${hz}</button>`:""}
     ${gl?`<button type="button" class="pill" data-panel="green">${esc(gl)}</button>`:""}
     <button type="button" class="pill" data-panel="note">📝 Notitie${n?" ✓":""}</button>
-    <button type="button" class="pill" data-panel="tee">Tee${t?` ${t>0?"+":"−"}${Math.abs(t)} m`:""}</button>
-    <button type="button" class="pill" data-panel="holefix">Kaart fout?${holeChanged(h)?" ✓":""}</button></div>`;
+    <button type="button" class="pill" data-panel="tee">Mijn tee${t?` ${t>0?"+":"−"}${Math.abs(t)} m`:""}</button>
+    <button type="button" class="pill" data-panel="holefix">Hole aanpassen${holeChanged(h)?" ✓":""}</button>
+    <button type="button" class="pill" data-panel="calc">🧮 Zelf rekenen</button></div>`;
 }
 function noteBody(h){
   return`<textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea>

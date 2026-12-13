@@ -1,5 +1,6 @@
 /* Mijn Caddy - view-slag.js
-   Tabblad Slag: zelf rekenen (afstand, wind, ligging), los van GPS of baangegevens. Op de baan staat het advies op Baan.
+   Venster "Zelf rekenen" (overlay.js, paneel calc): afstand, wind en ligging zelf invullen, los van GPS of baangegevens.
+   Voor een baan zonder holedata, zonder GPS of op de driving range. Op de baan staat het advies op Baan. */
 "use strict";
 /* ---------- Slag: zelf rekenen ----------
    Voor als je geen GPS of holedata hebt, of een situatie wilt narekenen. Alles stel je hier zelf in;
@@ -74,7 +75,7 @@ function viewSlag(){
     </div>
     <div class="small">Hoogte: + = green hoger dan jij, − = lager.</div></section>`;
   // Hindernissen (water/bunker) staan automatisch in het advies op Baan
-  // Lopende slag of vraag "ligt je bal hier?" ook op dit tabblad tonen
-  const sc=ui.shot||live.prompt?`<section class="card">${shotCard()}</section>`:"";
-  return sc+top+res+cond;
+
+
+  return top+res+cond;
 }

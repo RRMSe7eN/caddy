@@ -3,7 +3,7 @@
    Hindernissen en de speellijn staan in hazards.js, spreiding in spread.js, hellingen van de green in slope.js. */
 "use strict";
 /* ================= Rekenkern ================= */
-// Wind zoals ingesteld bij Slag ("zelf rekenen"). Op Baan rekent holeAdvice zelf met het live weer.
+// Wind zoals ingesteld bij Zelf rekenen (view-slag.js). Op Baan rekent holeAdvice zelf met het live weer.
 function windVec(){
   const n=(ui.wdx&&ui.wdy)?Math.SQRT1_2:1,kmh=(ui.wdx||ui.wdy)?WINDS[ui.wind].v:0;
   return{head:-ui.wdy*n*kmh,side:ui.wdx*n*kmh,kmh};

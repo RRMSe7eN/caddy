@@ -26,7 +26,7 @@ function storeSet(key,val,important){
   try{storeLS().setItem(key,val);if(important&&live.storeErr){live.storeErr=null;if(typeof softRender==="function")softRender();}return true;}
   catch(e){
     if(storeFree(key)){try{storeLS().setItem(key,val);if(important)live.storeErr=null;return true;}catch(e2){}}
-    if(important){live.storeErr="Je telefoon kon niet alles bewaren: de opslag voor deze app is vol. Verwijder opgeslagen banen bij Tas › Opgeslagen banen, of maak een back-up.";
+    if(important){live.storeErr="Je telefoon kon niet alles bewaren: de opslag voor deze app is vol. Verwijder opgeslagen banen bij Instellingen › Opgeslagen banen, of maak een back-up.";
       if(typeof softRender==="function")softRender();}
     return false;
   }
@@ -34,7 +34,7 @@ function storeSet(key,val,important){
 function storeGet(key,fallback){try{const v=storeLS().getItem(key);return v==null?fallback:JSON.parse(v);}catch(e){return fallback;}}
 function storeDel(key){try{storeLS().removeItem(key);}catch(e){}}
 
-/* Opgeslagen banen: lijst, grootte en verwijderen (Tas › Opgeslagen banen) */
+/* Opgeslagen banen: lijst, grootte en verwijderen (Instellingen › Opgeslagen banen) */
 function savedCourses(){
   return storeKeys().filter(k=>k.startsWith(LS+".c8.")).map(k=>{
     const raw=storeLS().getItem(k)||"";let d=null;try{d=JSON.parse(raw);}catch(e){}
