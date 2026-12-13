@@ -10,7 +10,6 @@ function statsCard(){
   const pct=v=>v==null?"–":Math.round(v)+"%";
   const D=s.dist,tot=s.holes;
   const parts=[["e","Eagle of beter",D.eagle],["b","Birdie",D.birdie],["p","Par",D.par],["o","Bogey",D.bogey],["d","Dubbel of meer",D.double]];
-  const maxAbs=Math.max(1,...s.last.map(x=>Math.abs(x.vs18||0)));
   const fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}-${p[1]}`:d;};
   return`<section class="card"><h2>Statistieken</h2>
     <div class="small">${s.rounds} ronde${s.rounds>1?"s":""} · ${s.holes} holes. Scores omgerekend naar 18 holes, zodat 9 en 18 holes te vergelijken zijn.</div>
@@ -26,17 +25,8 @@ function statsCard(){
     <div class="legend">${parts.map(p=>`<span><i class="${p[0]}"></i>${p[1]} ${Math.round(p[2]/tot*100)}%</span>`).join("")}</div>
     ${Object.keys(s.byPar).length?`<div class="label">Gemiddeld per soort hole</div>
     <div class="breakdown">${Object.entries(s.byPar).map(([p,v])=>`<span>Par ${p} <span class="small">(${v.n}×)</span></span><span>${n1(v.avg)} <span class="small">(${vs(v.vs)})</span></span>`).join("")}</div>`:""}
-    ${(()=>{const e=hcpEstimate(history),pts=history.map(roundStableford).filter(x=>x&&x.played>=9);
-      const avgPts=pts.length?pts.reduce((a,x)=>a+x.total*18/x.played,0)/pts.length:null;
-      return`<div class="label">Handicap</div>
-      ${e.index!=null?`<div>Geschatte handicap: <b>${nlNum(e.index)}</b> <span class="small">(beste ${e.used} van je laatste ${e.n} rondes, volgens WHS)</span></div>`
-        :`<div class="small">Een geschatte handicap verschijnt na 3 complete rondes (9 of 18 holes) met course rating en slope${bag.hcp==null?" en je huidige handicap (nodig voor 9 holes)":""}. Nu: ${e.n}.</div>`}
-      ${avgPts!=null?`<div class="small">Gemiddeld ${n1(avgPts)} Stablefordpunten per 18 holes (${pts.length} ronde${pts.length>1?"s":""}). 36 punten = je speelt precies je handicap.</div>`:""}
-      <div class="small">Een schatting voor jezelf; je officiële handicap komt van de NGF.</div>`;})()}
     ${s.best?`<div class="label">Beste ronde</div><div>${esc(s.best.course)} · ${esc(fmt(s.best.date))}: <b>${s.best.strokes}</b> slagen (${vs(s.best.vs)}) over ${s.best.played} holes</div>`:""}
-    ${s.last.length>=2?`<div class="label">Laatste ${s.last.length} rondes (t.o.v. par, per 18)</div>
-    <div class="trend">${s.last.map(x=>`<span class="${(x.vs18||0)>0?"over":""}" style="height:${Math.max(4,Math.abs(x.vs18||0)/maxAbs*100)}%" title="${esc(fmt(x.date))}: ${vs(x.vs18)}"></span>`).join("")}</div>
-    <div class="small">Lager is beter.${s.trend!=null?` Je laatste 5 rondes zijn gemiddeld <b>${Math.abs(s.trend).toFixed(1).replace(".",",")} slag${Math.abs(s.trend)>=1.05?"en":""} ${s.trend<0?"beter":"slechter"}</b> dan de 5 daarvoor.`:""}</div>`:""}
+    <div class="small">Handicap en trend over tijd: zie Coach hieronder.</div>
   </section>`;
 }
 // Eerdere rondes: datum, baan, score; uitklappen voor de scorekaart; verwijderen met twee keer tikken
@@ -55,5 +45,22 @@ function historyCard(){
           ${sf?`<div class="small">Gespeeld met handicap ${x.hi<0?"+"+nlNum(-x.hi):nlNum(x.hi)}, course rating ${nlNum(x.cr)}, slope ${x.slope}: ${sf.ph} slagen, ${sf.total} Stablefordpunten.</div>`:""}
           <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${armed?"Tik nogmaals om deze ronde te verwijderen":"Verwijder deze ronde"}</button>`:""}
       </div>`;}).join("")}</div>
+  </section>`;
+}
+// Na de laatste hole: samenvatting van de ronde die net is bewaard (stats.js › roundSummary)
+function summaryCard(){
+  if(!ui.summary)return"";
+  const e=history.find(x=>x.id===round.archiveId)||history[0];const s=roundSummary(e);if(!s)return"";
+  const vs=s.vs===0?"Even par":(s.vs>0?"+":"−")+Math.abs(s.vs);
+  const pct=v=>v==null?"–":Math.round(v)+"%";
+  return`<section class="card summary" aria-live="polite"><div class="row" style="justify-content:space-between"><h2>Ronde klaar</h2><button type="button" class="pill" data-act="summaryClose">Sluiten</button></div>
+    <div class="small">${esc(e.course)} · ${esc(e.date)} · ${s.played} van ${s.holes} holes</div>
+    <div class="big"><div><b>${s.strokes}</b><span class="small">slagen</span></div><div><b>${vs}</b><span class="small">t.o.v. par</span></div><div><b>${s.sf!=null?s.sf:"–"}</b><span class="small">Stableford</span></div></div>
+    <ul>
+      <li>Putts: ${s.putts!=null?nlNum(Math.round(s.putts*10)/10)+" per hole":"–"} · Greens in regulation: ${pct(s.gir)} · Fairways: ${pct(s.fw)}</li>
+      <li>Strafslagen: ${s.pen}</li>
+      <li>${s.diff!=null?`Score differential: <b>${nlNum(s.diff)}</b> (een schatting; de officiële handicap berekent je golfclub of de NGF)`:"Geen handicapberekening: vul course rating en slope in op het tabblad Ronde, en speel 9 of 18 holes."}</li>
+      ${s.clubs.length?`<li>Gemeten deze ronde: ${s.clubs.slice(0,6).map(c=>`${esc(c.name)} ${c.avg} m${c.n>1?` (${c.n}×)`:""}`).join(" · ")}</li>`:""}
+    </ul>
   </section>`;
 }

@@ -10,7 +10,7 @@ function loadHistory(){
   try{const d=JSON.parse(localStorage.getItem(LS+".deleted")||"[]");if(Array.isArray(d))deletedRounds=d;}catch(e){deletedRounds=[];}
 }
 function saveHistory(){
-  try{localStorage.setItem(LS+".history",JSON.stringify(history));localStorage.setItem(LS+".deleted",JSON.stringify(deletedRounds));}catch(e){}
+  storeSet(LS+".history",JSON.stringify(history),true);storeSet(LS+".deleted",JSON.stringify(deletedRounds),true);
   if(typeof syncSoon==="function")syncSoon("hist");
 }
 
@@ -52,11 +52,12 @@ function archiveRound(){
   const entry={id:round.archiveId||("r"+Date.now().toString(36)),date:round.started||new Date().toISOString().slice(0,10),
     course:round.course||(course&&course.name)||"Ronde",loop:course&&course.holes&&course.holes[0]?course.holes[0].loop||"":"",
     cr:hr.cr,slope:hr.slope,hi:hr.hi,
-    holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si})),...t};
+    holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si,
+      pen:h.pen||0,shots:(h.shots||[]).map(x=>({c:x.name,d:x.d}))})),...t};
   round.archiveId=entry.id;
   const i=history.findIndex(x=>x.id===entry.id);
   if(i>=0)history[i]=entry;else history.unshift(entry);
-  history=history.slice(0,200);saveHistory();persist();
+  saveHistory();persist(); // rondes worden nooit automatisch weggegooid
   return entry;
 }
 function deleteRound(id){history=history.filter(x=>x.id!==id);deletedRounds=[...deletedRounds.filter(x=>x!==id),id].slice(-500);saveHistory();}

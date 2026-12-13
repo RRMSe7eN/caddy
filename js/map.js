@@ -16,9 +16,10 @@ function mapSvg(h,g){
   const near=f=>f.pts.some(q=>{const v=P(q);return v[0]>x0-80&&v[0]<x0+w+80&&v[1]>y0-80&&v[1]<y0+hh+80;});
   const path=a=>a.map(P).map((v,i)=>(i?"L":"M")+v[0].toFixed(1)+" "+v[1].toFixed(1)).join("");
   const fill={fairway:"var(--map-fair)",green:"var(--map-green)",bunker:"var(--map-sand)",water:"var(--map-water)",tee:"var(--map-tee)",wood:"var(--map-wood)"};
-  const fs=w/20;
-  const photo=ui.mapStyle!=="map";
-  let out=`<svg id="mapsvg" viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${photo?"Luchtfoto":"Kaart"} van hole ${esc(holeName(h))}">
+  // Ingezoomd? Dan een kleiner venster (mapzoom.js); letters en stippen schalen mee met wat je ziet
+  const vb=mapViewBox(x0,y0,w,hh),fs=vb.w/20;
+  const photo=ui.mapStyle!=="map"&&!ui.saver; // besparingsmodus: geen luchtfoto (scheelt data en batterij)
+  let out=`<svg id="mapsvg" viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${photo?"Luchtfoto":"Kaart"} van hole ${esc(holeName(h))}">
     <rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--map-rough)"/>`;
   if(photo){
     // Luchtfoto-tegels (Web Mercator) onder de gedraaide kaart leggen
@@ -76,13 +77,15 @@ function mapSvg(h,g){
   if(h.gfix)out+=`<path d="${path(h.green)}Z" fill="rgba(240,190,44,.18)" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
   out+=`<line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-fs*1.6}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${G[0]} ${G[1]-fs*1.6}l${fs*1.1} ${fs*0.35}l-${fs*1.1} ${fs*0.35}z" fill="var(--flag)"/>`;
   out+=planMarks;
+  // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
+  if(plan)out+=windLayers(P,fs,plan.tapShot||plan.aim);
   const from=showMe?p:tee;
   if(live.tap){
     const A=P(from),B=P(live.tap);
     const d1=dist(from,live.tap),d2=dist(live.tap,pin||gc);
     const lbl=(a,b,t)=>{const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;return`<g><rect x="${mx-fs*1.3}" y="${my-fs*0.7}" width="${fs*2.6}" height="${fs*1.3}" rx="${fs*0.3}" fill="rgba(0,0,0,.7)"/><text x="${mx}" y="${my+fs*0.35}" font-size="${fs}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#fff">${t}</text></g>`;};
     out+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${B[0]}" y1="${B[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-      <circle cx="${B[0]}" cy="${B[1]}" r="${fs*0.4}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${lbl(A,B,r(d1))}${lbl(B,G,r(d2))}`;
+      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${lbl(A,B,r(d1))}${lbl(B,G,r(d2))}`;
   }
   if(showMe){const M=P(p);out+=`<circle cx="${M[0]}" cy="${M[1]}" r="${Math.min(live.pos.acc,60)}" fill="var(--map-me)" opacity=".15"/><circle cx="${M[0]}" cy="${M[1]}" r="${fs*0.45}" fill="var(--map-me)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;}
   out+="</svg>";
@@ -91,12 +94,8 @@ function mapSvg(h,g){
 }
 let mapProj=null;
 function mapTap(ev){
-  const svg=document.getElementById("mapsvg");if(!svg||!mapProj)return;
-  const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
-  const q=pt.matrixTransform(svg.getScreenCTM().inverse());
-  const {c,s,o,kx,ky}=mapProj;const xp=q.x,yp=-q.y;
-  const x=xp*c+yp*s,y=-xp*s+yp*c;
-  const pt2=[o[0]+y/ky,o[1]+x/kx];
+  const svg=document.getElementById("mapsvg");if(!svg||!mapProj||mapJustMoved())return; // na slepen/knijpen geen meting
+  const pt2=mapLatLon(svg,ev.clientX,ev.clientY);
   if(live.placePin){
     const h=curHole();
     if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
@@ -114,7 +113,7 @@ function setTeeFix(h,pt){
   saveFixes();orientHoles(course.allHoles,course.feats);syncHoles();
   live.elevGreen={};live.tap=null;saveCourse();ensureElev();
 }
-function saveFixes(){try{localStorage.setItem(LS+".tfix."+course.type+course.id,JSON.stringify(course.tfix||{}));localStorage.setItem(LS+".gfix."+course.type+course.id,JSON.stringify(course.gfix||{}));localStorage.setItem(LS+".flips."+course.type+course.id,JSON.stringify(course.flips||{}));}catch(e){}}
+function saveFixes(){const id=course.type+course.id;storeSet(LS+".tfix."+id,JSON.stringify(course.tfix||{}),true);storeSet(LS+".gfix."+id,JSON.stringify(course.gfix||{}),true);storeSet(LS+".flips."+id,JSON.stringify(course.flips||{}),true);}
 function setGreenFix(h,pt){
   if(!h||!course.allHoles)return;
   course.gfix=course.gfix||{};const k=h.loop+"|"+h.no;

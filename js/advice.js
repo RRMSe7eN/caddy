@@ -18,9 +18,9 @@ const getTemp=()=>ui.temp;
 const getElev=()=>+ui.elev;
 function playsLike(d){
   const w=windVec();
-  const windPct=w.head>0?w.head*0.006:w.head*0.0035;
-  const tempPct=(20-getTemp())*0.0015;const el=getElev();
-  return{plays:d*(1+windPct+tempPct)+el,wind:d*windPct,temp:d*tempPct,elev:el,drift:w.side*0.003*d};
+  const windPct=lengthPct(w.head,20);
+  const tempPct=(20-getTemp())*WIND.TEMP;const el=getElev();
+  return{plays:d*(1+windPct+tempPct)+el,wind:d*windPct,temp:d*tempPct,elev:el,drift:windDrift(w.side,d)};
 }
 function pickClub(p,lieF){
   const list=playable();if(!list.length)return null;
@@ -64,13 +64,13 @@ function holeAdvice(h,g){
   // Doel: de vlag als je die op de kaart hebt gezet, anders het midden van de green
   const pin=pinOf(h),onHole=g&&!g.far,gc=pin||greenCenter(h),from=onHole?me():h.line[0];
   const tgt=pin?"vlag":"midden green";
-  const d=onHole?(pin?g.pin:g.center):dist(from,gc);
+  const d=onHole?(pin?g.pin:g.center):Math.max(20,dist(from,gc)+teeAdj()); // zonder GPS: vanaf jouw tee (mine.js)
   const b=brg(from,gc);
   let head=0,side=0,spd=0;
-  if(live.wx){const rel=((live.wx.dir+180)-b)*D;spd=live.wx.spd;head=-Math.cos(rel)*spd;side=Math.sin(rel)*spd;}
+  if(live.wx)({head,side,spd}=windParts(live.wx,b));
   const temp=live.wx?live.wx.temp:ui.temp;
   const elev=onHole&&live.elevMe!=null&&live.elevGreen[ui.hole]!=null?live.elevGreen[ui.hole]-live.elevMe:0;
-  const plays=d*(1+(head>0?head*0.006:head*0.0035)+(20-temp)*0.0015)+elev;
+  const plays=d*(1+lengthPct(head,temp))+elev;
   const tot=c=>+c.total||+c.carry;
   const longest=list[list.length-1];
   // Sta je met GPS nog bij de tee (binnen 25 m), dan is het gewoon de afslag: driver mag, geen ligging,
@@ -145,7 +145,7 @@ function holeAdvice(h,g){
   let why=null;
   {const ai=steps.findIndex(s=>s.lbl==="Approach");
    if(ai>=0){
-    const a=steps[ai],windPct=head>0?head*0.006:head*0.0035,tempPct=(20-temp)*0.0015;
+    const a=steps[ai],windPct=lengthPct(head,20),tempPct=(20-temp)*WIND.TEMP;
     const direct=ai===0,el=direct?elev:0;
     const playsA=direct?plays:(a.dist||0);
     const base=direct?d:Math.max(0,playsA/(1+windPct+tempPct));
@@ -184,16 +184,9 @@ function holeAdvice(h,g){
   }
   // Helling van de green (hoogtekaart): waar de bal heen rolt en waar je dus op mikt
   if(steps.some(s=>s.lbl==="Approach")){const ga=greenAdvice(h,g);if(ga&&ga.tips.length>1)tips.push(`Green helt naar ${ga.side}: ${ga.tips[1].charAt(0).toLowerCase()+ga.tips[1].slice(1)}`);}
-  const club=steps[0].club;
-  // Gaat deze club bij jou meestal naar één kant? Dan iets de andere kant op mikken
-  {const c0=list.find(x=>x.name===club),sp=c0?clubSpread(c0):null;
-   if(sp&&sp.n>=SPREAD_USE&&Math.abs(sp.avgOff)>=5)tips.push(`Je ${esc(club)} gaat gemiddeld ${r(Math.abs(sp.avgOff))} m naar ${sp.avgOff>0?"rechts":"links"} (${sp.n} gemeten slagen): mik zoveel meer naar ${sp.avgOff>0?"links":"rechts"}.`);}
   // Plan bewaren voor de kaart: landingspunten langs de speellijn, de laatste slag eindigt in het midden van de green
   {const L=lineLen(path),scale=Math.max(plays,viaPath)>0?L/Math.max(plays,viaPath):1;let cum=0;
    lastPlan={h,from,path,gc,marks:steps.map((s,i)=>{const last=i===steps.length-1;cum=last?L:Math.min(L-20,cum+(s.dist||0)*scale);return{m:cum,club:s.club,lbl:s.lbl,last,no:i+1};})};}
-  const reach=onHole?d:Math.min(plays,tot(list.find(x=>x.name===club)||longest));
-  const drift=side*0.003*reach;
-  if(spd>=3)tips.push(`Wind ${r(spd)} km/u, ${windName({head,side,kmh:spd}).toLowerCase()}${Math.abs(drift)>=3?`: mik ~${r(Math.abs(drift))} m ${drift>0?"links":"rechts"}`:""}.`);
   hz.filter(z=>z.hi>35&&!z.green&&!tips.some(t=>t.includes(`${r(z.lo)}–${r(z.hi)} m`))).slice(0,3).forEach(z=>{const nm=z.t==="water"?"Water":"Bunker";
     if(z.green)return;
     else if(z.side==="voor"&&z.hi-z.lo<=60){
@@ -202,6 +195,9 @@ function holeAdvice(h,g){
       tips.push(`${nm} op je lijn ${r(z.lo)}–${r(z.hi)} m: eroverheen ${hc.over?`met een <b>${esc(hc.over.name)}</b> of langer`:"lukt met geen enkele club"}, ervoor blijven ${hc.under?`met een <b>${esc(hc.under.name)}</b> of korter`:"lukt niet"} (10 m marge).`);}
     else if(z.side==="voor")tips.push(`${nm} langs je lijn van ${r(z.lo)} tot ${r(z.hi)} m ${where}.`);
     else tips.push(`${nm} ${z.side} op ${r(z.lo)}–${r(z.hi)} m ${where}.`);});
+  // Eindadvies: één mikpunt met strategie, wind en je eigen neiging (aim.js); en de slag naar een getikt punt
+  const ctx={from,path,pin,gc,elev,lf,onHole,atTee,steps,hz,plan:lastPlan};
+  const aim=adviceAim(ctx),tap=tapShot(ctx);lastPlan.aim=aim;lastPlan.tapShot=tap;
   // k: hoeveel langer (of korter) de slagen spelen door wind en temperatuur, voor de hindernislijst
-  return{steps,tips:tips.slice(0,5),why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin};
+  return{steps,tips:tips.slice(0,5),why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap};
 }

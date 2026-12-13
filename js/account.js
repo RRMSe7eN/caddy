@@ -4,7 +4,7 @@
 "use strict";
 let account=null; // {email, uid, idToken, refreshToken, exp}
 function loadAccount(){try{const a=JSON.parse(localStorage.getItem(LS+".account")||"null");account=a&&a.uid&&a.refreshToken?a:null;}catch(e){account=null;}}
-function saveAccount(){try{if(account)localStorage.setItem(LS+".account",JSON.stringify(account));else localStorage.removeItem(LS+".account");}catch(e){}}
+function saveAccount(){if(account)storeSet(LS+".account",JSON.stringify(account),true);else storeDel(LS+".account");}
 function storedLoginEmail(){try{return localStorage.getItem(LS+".loginEmail")||"";}catch(e){return"";}}
 
 // Foutcodes van Firebase in gewone taal

@@ -152,11 +152,6 @@ test("Neem over van Baan: meewind en afstand komen goed in Slag", () => {
   near(ui.dist, 120, 2, "afstand"); eq(ui.wdy, 1, "meewind (pijl omhoog)"); eq(ui.wdx, 0, "geen zijwind"); eq(ui.temp, 9, "temperatuur");
   live.wx = null;
 });
-test("Scorevoorstel: 3 gemeten slagen op deze hole + 2 putts = 5", () => {
-  testBag(); const today = new Date().toISOString().slice(0, 10);
-  bag.shots = [1, 2, 3].map(() => ({ club: "t1", name: "x", d: 100, q: "good", hole: 4, date: today })).concat([{ club: "t1", name: "x", d: 100, q: "good", hole: 2, date: today }]);
-  eq(scoreSuggestion(4).score, 5, "score"); eq(scoreSuggestion(7), null, "geen slagen = geen voorstel");
-});
 
 test("Hindernis 100–120 m: eroverheen met 7-ijzer (carry 130), ervoor met SW (totaal 78)", () => {
   testBag(); const hc = hazardClubs(100, 120, 1);

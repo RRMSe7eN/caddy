@@ -10,13 +10,27 @@ function startGps(){
     live.gpsErr=err.code===1?"Locatie geweigerd. Zet het aan via Instellingen › Privacy en beveiliging › Locatievoorzieningen › Safari-websites › Bij gebruik van app, en open de app opnieuw.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
     gpsPill();softRender();
-  },{enableHighAccuracy:true,maximumAge:2000,timeout:25000});
+  },gpsOpts());
   gpsPill();
 }
+// GPS-instellingen: in de besparingsmodus minder vaak en minder precies, behalve tijdens een slag die je meet
+const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,timeout:30000}:{enableHighAccuracy:true,maximumAge:2000,timeout:25000};
+function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
 function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
   live.gpsErr=null;gpsPill();
-  checkTee();ensureElev();ensureWeather();shotWatch();softRender();
+  const before=live.suggest,prompt=live.prompt;
+  checkTee();ensureElev();ensureWeather();shotWatch();
+  // Batterij: het scherm alleen opnieuw tekenen als er voor jou iets verandert (zie needRedraw)
+  if(needRedraw(live.pos,live.drawnPos,Date.now(),ui.saver)||live.suggest!==before||live.prompt!==prompt){live.drawnPos={...live.pos};softRender();}
+}
+// Opnieuw tekenen bij ≥2 m verplaatsing, een duidelijk andere nauwkeurigheid, of na 15 s (zodat "GPS ±x m" klopt)
+function needRedraw(p,last,now,saver){
+  const m=saver?5:2,s=saver?30000:15000; // besparingsmodus: pas bij 5 m of na 30 s
+  if(!last)return true;
+  if(dist([p.lat,p.lon],[last.lat,last.lon])>=m)return true;
+  if(Math.abs(p.acc-last.acc)>=5)return true;
+  return now-last.t>=s;
 }
 function gpsPill(){
   const d=document.getElementById("gpsDot"),t=document.getElementById("gpsTxt");
@@ -38,6 +52,8 @@ async function ensureWeather(force){
     const j=await res.json();const c=j.current;
     live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time};
     live.wxAt=Date.now();live.wxErr=null;
+    // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
+    storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
   }catch(e){live.wxErr="Weer ophalen lukte niet.";}
   live.wxBusy=false;softRender();
 }
@@ -109,3 +125,5 @@ function checkTee(){
   live.suggest=s;
 }
 
+// Bij het openen: het laatst bewaarde weer (hooguit 12 uur oud) tonen tot er nieuw weer is
+(function loadSavedWx(){const s=storeGet(LS+".wx",null);if(s&&s.wx&&Date.now()-s.at<12*3600000&&!live.wx){live.wx=s.wx;live.wxAt=s.at;}})();

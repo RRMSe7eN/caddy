@@ -23,8 +23,8 @@ function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if
       try{localStorage.setItem(LS+".flips."+course.type+course.id,JSON.stringify(course.flips||{}));}catch(e){}
       if(course.v>=3)course.v=8;try{localStorage.setItem(LS+".course",JSON.stringify(course));}catch(e){}}}}catch(e){}}
 // Tijdelijke schermtoestand (bevestigingen, meldingen, open lijsten) wordt niet bewaard
-function saveLocal(){try{const {armed,confirmNew,confirmCourse,chooser,picking,pickQ,swapMsg,flash,brandFor,brandQ,confirmReset,backupOpen,shotMsg,confirmShots,sheet,sheetAnim,histOpen,armedRound,roundMsg,acctLink,acctMsg,acctBusy,confirmSignOut,...keep}=ui;localStorage.setItem(LS,JSON.stringify({bag,round,ui:keep}));}catch(e){}}
-function saveCourse(){try{if(course)localStorage.setItem(LS+".course",JSON.stringify(course));else localStorage.removeItem(LS+".course");}catch(e){}}
+function saveLocal(){try{const {summary,armedForget,armed,confirmNew,confirmCourse,chooser,picking,pickQ,swapMsg,flash,brandFor,brandQ,confirmReset,backupOpen,shotMsg,confirmShots,sheet,sheetAnim,histOpen,armedRound,roundMsg,acctLink,acctMsg,acctBusy,confirmSignOut,...keep}=ui;storeSet(LS,JSON.stringify({bag,round,ui:keep}),true);}catch(e){}}
+function saveCourse(){if(course)storeSet(LS+".course",JSON.stringify(course),true);else storeDel(LS+".course");}
 // Bewaren op dit toestel; is de tas veranderd en ben je ingelogd, dan ook straks naar de cloud (sync.js)
 const persist=()=>{saveLocal();if(typeof syncSoon==="function")syncSoon("bag");};
 

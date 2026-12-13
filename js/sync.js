@@ -27,7 +27,7 @@ function mergeData(local,cloud){
   const gone=new Set(deleted),byId=new Map();
   // Zelfde ronde op beide toestellen: de versie met de meeste gespeelde holes; bij gelijkspel die van dit toestel
   [...(cloud.history||[]),...(local.history||[])].forEach(x=>{if(!x||gone.has(x.id))return;const o=byId.get(x.id);if(!o||(x.played||0)>=(o.played||0))byId.set(x.id,x);});
-  const hist=[...byId.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).slice(0,200);
+  const hist=[...byId.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).slice(0,2000); // geen rondes weggooien bij samenvoegen
   const src=useCloud?cloud:local;
   return{bag:src.bag,example:!!src.example,bagAt:Math.max(local.bagAt||0,cloud.bagAt||0),history:hist,deleted};
 }

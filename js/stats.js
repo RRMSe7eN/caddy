@@ -45,3 +45,15 @@ function roundStats(rounds){
     last:rs.slice(0,10).map(x=>({id:x.id,date:x.date,vs18:per18(x)})).reverse()
   };
 }
+// Samenvatting van één afgeronde ronde (entry uit history): totaal, putts, strafslagen, GIR, fairways, Stableford,
+// score differential (alleen met course rating en slope) en de gemiddelde afstand per club van deze ronde
+function roundSummary(e){
+  if(!e||!Array.isArray(e.holes))return null;
+  const st=roundStats([e]);if(!st)return null;
+  const pen=e.holes.reduce((a,h)=>a+(h.pen||0),0);
+  const sf=roundStableford(e),diff=scoreDiff(e);
+  const by={};e.holes.forEach(h=>(h.shots||[]).forEach(s=>{if(!s.c||!(s.d>=20))return;(by[s.c]=by[s.c]||[]).push(s.d);}));
+  const clubs=Object.keys(by).map(c=>({name:c,n:by[c].length,avg:Math.round(by[c].reduce((a,b)=>a+b,0)/by[c].length)})).sort((a,b)=>b.avg-a.avg);
+  return{strokes:e.strokes,vs:e.vs,played:e.played,holes:e.holes.length,putts:st.puttsPerHole,gir:st.girPct,fw:st.fwPct,pen,
+    sf:sf?sf.total:null,diff,clubs};
+}

@@ -11,6 +11,7 @@ function softRender(){
   gpsPill();
   if(ui.tab!=="baan"&&ui.tab!=="slag")return;
   if(ui.sheet)return;
+  if(typeof mapPtrs!=="undefined"&&mapPtrs.size)return; // niet hertekenen terwijl je de kaart verschuift of knijpt
   if(ui.tab==="baan"&&(!course||ui.chooser))return;
   const a=document.activeElement;if(a&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
   if(rq)return;rq=true;requestAnimationFrame(()=>{rq=false;render();});
@@ -22,7 +23,9 @@ function render(){
   if(ui.tab==="plan")ui.tab="slag"; // het tabblad Plan is opgegaan in Baan en Slag
   // Uitgeklapte uitleg (details met data-key) open houden als het scherm opnieuw getekend wordt (bijv. bij een GPS-update)
   const openKeys=new Set([...view.querySelectorAll("details[data-key][open]")].map(d=>d.dataset.key));
-  view.innerHTML=({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
+  // Lukte bewaren niet (opslag vol, store.js)? Dan bovenaan op elk tabblad een duidelijke melding
+  const warn=live.storeErr?`<div class="warnnote" role="alert">${esc(live.storeErr)}</div>`:"";
+  view.innerHTML=warn+({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
   view.querySelectorAll("details[data-key]").forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
   ui.sheetAnim=false;
   if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");

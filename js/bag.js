@@ -43,18 +43,18 @@ function shotWatch(){
   const recent=live.track.filter(x=>now-x.t<15000);
   if(recent.length>=3&&now-recent[0].t>=9000&&recent.every(x=>dist(x.p,p)<6)){live.prompt=true;live.askedAt=p;}
 }
-// Voorstel voor de score: gemeten slagen van vandaag op deze hole + 2 putts
-function scoreSuggestion(holeIdx){
-  const today=new Date().toISOString().slice(0,10);
-  const n=(bag.shots||[]).filter(s=>s.hole===holeIdx&&s.date===today).length;
-  if(!n)return null;
-  return{score:n+2,hint:`Je hebt ${n} slag${n>1?"en":""} gemeten op deze hole. Met 2 putts is dat ${n+2}; pas aan als het anders was.`};
-}
 function clubStats(c){
   const all=(bag.shots||[]).filter(s=>s.club===c.id&&sameName(s.name,c.name));
-  const good=all.filter(s=>s.q==="good").slice(-10);
-  const avg=good.length?good.reduce((a,s)=>a+s.d,0)/good.length:null;
-  return{n:all.length,good:good.length,bad:all.filter(s=>s.q==="bad").length,avg};
+  const last=all.filter(s=>s.q==="good").slice(-10),t=trimOutliers(last.map(s=>s.d));
+  const avg=t.keep.length?t.keep.reduce((a,d)=>a+d,0)/t.keep.length:null;
+  return{n:all.length,good:t.keep.length,out:t.out.length,bad:all.filter(s=>s.q==="bad").length,avg};
+}
+// Uitschieters (vaak een GPS-fout of een vergeten meting) tellen niet mee: vanaf 5 slagen alles dat meer dan
+// 20% (minstens 15 m) van de middelste waarde (mediaan) afwijkt
+function trimOutliers(ds){
+  if(ds.length<5)return{keep:ds.slice(),out:[]};
+  const s=ds.slice().sort((a,b)=>a-b),med=s.length%2?s[(s.length-1)/2]:(s[s.length/2-1]+s[s.length/2])/2,tol=Math.max(15,med*0.2);
+  return{keep:ds.filter(d=>Math.abs(d-med)<=tol),out:ds.filter(d=>Math.abs(d-med)>tol)};
 }
 function startShot(){
   if(!live.pos||live.pos.acc>30){ui.shotMsg="Nog geen nauwkeurige GPS-positie. Wacht even en probeer opnieuw.";render();return;}
@@ -67,6 +67,7 @@ function startShot(){
   if(h){const path=playPath(h,start,true),pin=pinOf(h);if(pin)path[path.length-1]=pin;
     const tgt=pointAlong(path,Math.max(30,+c.total||+c.carry));if(dist(start,tgt)>20)aim=brg(start,tgt);}
   ui.shot={start,clubId:c.id,name:c.name,hole:ui.hole,t:Date.now(),aim};
+  if(ui.saver&&typeof restartGps==="function")restartGps(); // besparingsmodus: tijdens de slag weer nauwkeurige GPS
   live.prompt=false;live.askedAt=null;live.track=[];ui.shotMsg=null;ui.lastShot=null;persist();render();
 }
 function recordShot(q){
@@ -76,6 +77,8 @@ function recordShot(q){
   const shot={club:s.clubId,name:s.name,d,q,hole:s.hole,date:new Date().toISOString().slice(0,10)};
   if(s.aim!=null&&d>=20)shot.off=r(lateralOff(s.start,end,s.aim));
   bag.shots=(bag.shots||[]).concat([shot]).slice(-500);
+  // Ook in de ronde, bij deze hole: telt mee voor je score (corrigeren kan bij Hole afronden)
+  addRoundShot(s.hole,{t:s.t,club:s.clubId,name:s.name,d,q});
   const side=shot.off==null||Math.abs(shot.off)<3?"":`, ${Math.abs(shot.off)} m ${shot.off>0?"rechts":"links"} van je lijn`;
   let msg=`${s.name}: ${d} m${side}, ${q==="good"?"goede slag":"mislukte slag"} opgeslagen.`;
   // Leren: na 3 goede slagen wordt de totale afstand het gemiddelde van je laatste 10 goede slagen
@@ -84,11 +87,12 @@ function recordShot(q){
     const st=clubStats(c);
     if(st.good>=3&&st.avg){const old=+c.total||+c.carry,ratio=+c.total>0&&+c.carry>0?c.carry/c.total:0.93;
       c.total=r(st.avg);c.carry=r(st.avg*ratio);
-      if(c.total!==old)msg+=` ${c.name} bijgewerkt: totaal ${old} → ${c.total} m (gemiddelde van ${st.good} goede slagen).`;}
+      if(c.total!==old)msg+=` ${c.name} bijgewerkt: totaal ${old} → ${c.total} m (gemiddelde van ${st.good} goede slagen${st.out?`; ${st.out} uitschieter${st.out>1?"s":""} niet meegeteld`:""}).`;}
     else if(c)msg+=` Nog ${3-st.good} goede slag${3-st.good>1?"en":""} met deze club, dan past de app je afstand aan.`;
   }
   ui.lie="fairway"; // nieuwe plek: ligging opnieuw kiezen als die anders is
   ui.lastShot={msg};ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];persist();render();
+  if(ui.saver&&typeof restartGps==="function")restartGps();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */
 function bagAdvice(){

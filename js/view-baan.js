@@ -25,20 +25,24 @@ function viewBaan(){
   // Volgorde zoals je speelt: hole en afstand → advies → slag meten → kaart → details. Bij scrollen blijft bovenaan
   // een balkje met hole, afstand en club staan (minibar, zie bindMini).
   return `${top}
-  <div class="minibar" id="minibar" aria-hidden="true"><span>Hole ${esc(holeNo)} · par ${h.par}</span><b>${main!=null?main+" m":r(h.len)+" m"}</b><span>${s0?esc(s0.club):""}</span></div>
+  <div class="minibar" id="minibar" aria-hidden="true"><span>Hole ${esc(holeNo)} · par ${h.par}</span><b>${main!=null?main+" m":r(holeLen(h))+" m"}</b><span>${s0?esc(s0.club):""}</span></div>
   <section class="card">
     <div class="holehead">
     <div class="holebar"><button type="button" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
-      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><b>${esc(holeNo)}</b><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(h.len)} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
+      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><b>${esc(holeNo)}</b><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
       ${ui.hole>=n-1?`<button type="button" data-act="finishRound" aria-label="Ronde afronden" title="Ronde afronden">✓</button>`:`<button type="button" data-act="nextHole" aria-label="Volgende hole">›</button>`}</div>
     ${sug}
     ${yard}
+    ${noteLine(h)}
     ${el!=null?`<div class="small" style="text-align:center">Green ligt ${Math.abs(el)<1?"op gelijke hoogte":`${Math.abs(r(el))} m ${el>0?"hoger":"lager"}`} dan jij</div>`:""}
     </div>
     ${adviceHtml(adv)}
+    ${adv?tapHtml(adv.tap):""}
     ${shotCard()}
-    <div class="map" id="map">${mapSvg(h,g)}
-      <div class="mapseg" role="group" aria-label="Kaartweergave"><button type="button" data-set="mapStyle" data-val="photo" aria-pressed="${ui.mapStyle!=="map"}">Foto</button><button type="button" data-set="mapStyle" data-val="map" aria-pressed="${ui.mapStyle==="map"}">Kaart</button></div>
+    ${holeDoneBtn()}
+    <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}${windBadge()}
+      <div class="mapzoom" role="group" aria-label="Zoomen"><button type="button" data-act="mapIn" aria-label="Inzoomen">+</button><button type="button" data-act="mapOut" aria-label="Uitzoomen" ${live.mapView?"":"disabled"}>−</button><button type="button" data-act="mapFit" aria-label="Hele hole in beeld" ${live.mapView?"":"disabled"}>⤢</button></div>
+      <div class="mapseg" role="group" aria-label="Kaartweergave"><button type="button" data-set="mapStyle" data-val="photo" aria-pressed="${ui.mapStyle!=="map"&&!ui.saver}" ${ui.saver?"disabled title=\"Uit in de besparingsmodus\"":""}>Foto</button><button type="button" data-set="mapStyle" data-val="map" aria-pressed="${ui.mapStyle==="map"}">Kaart</button></div>
       <span class="attr">${esc(mapAttr)}</span></div>
     ${live.placePin?`<div class="flagline" style="background:var(--flag);color:var(--flag-ink)"><i style="background:var(--flag-ink)"></i><div><b>Tik op de plek van de vlag</b> op de green. Zie je hem op de foto niet, schat dan: voor, midden of achter, links of rechts. Geldt alleen voor deze ronde.${live.pinMsg?`<br>${esc(live.pinMsg)}`:""}</div></div>`
       :live.placeGreen||live.placeTee?`<div class="flagline" style="background:var(--flag);color:var(--flag-ink)"><i style="background:var(--flag-ink)"></i><div><b>Tik op ${live.placeTee?"de afslagplaats (tee)":"het midden van de green"}</b> op de kaart. De app onthoudt de plek voor deze hole en rekent de lengte opnieuw uit.</div></div>`
@@ -48,9 +52,12 @@ function viewBaan(){
       ${pinOf(h)?`<button type="button" class="pill" data-act="clearPin">Vlag weghalen</button>`:""}
       ${live.tap?`<button type="button" class="pill" data-act="clearTap">Meetpunt wissen</button>`:""}
     </div>
+    ${layerPills()}
     ${hazardList(adv)}
     ${greenCard(h,g)}
+    ${noteCard(h)}
     ${holeFixCard(h)}
+    ${teeCard()}
     <button class="btn ghost wide" type="button" data-act="toSlag">Zelf narekenen in Slag →</button>
   </section>
   ${wxCard()}`;
@@ -86,6 +93,7 @@ function adviceHtml(a){
   const why=a.why?`<details class="why" data-key="why"><summary>Waarom ${esc(a.why.club)}${a.why.club!==s0.club?" bij de approach":""}${a.why.diff?` (${a.why.diff>0?"+":"−"}${Math.abs(a.why.diff)} club${Math.abs(a.why.diff)>1?"s":""})`:""}?</summary>${a.why.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:"";
   return`<div class="qa">
     <div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span></div>
+    ${aimHtml(a.aim)}
     ${a.steps.length>1?`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><span><b>${esc(s.club)}</b> <span class="small">${s.lbl}</span></span><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
     ${a.onHole&&!a.atTee?`<div class="qa-opt"><span class="label">Ligging</span>${seg("lie",[["fairway","Fairway"],["rough","L. rough"],["deep","Z. rough"],["bunker","Bunker"]],a.lie)}</div>`:""}
     ${s0.lbl==="Approach"&&!a.pin?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>
@@ -116,14 +124,14 @@ function wxCard(){
   const btn=`<button class="pill" type="button" data-act="refreshWx" ${live.wxBusy?"disabled":""}>${live.wxBusy?"Bezig…":"↻ Ververs"}</button>`;
   if(!w)return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Weer</h2>${btn}</div><div class="small">${live.wxErr?esc(live.wxErr):"Weer wordt opgehaald zodra je locatie of baan bekend is."}</div></section>`;
   const mins=live.wxAt?Math.max(0,Math.round((Date.now()-live.wxAt)/60000)):null;
-  const ago=mins==null?"":mins<1?"zojuist":`${mins} min geleden`;
+  const ago=mins==null?"":mins<1?"zojuist":mins<120?`${mins} min geleden`:`${Math.round(mins/60)} uur geleden`;
   return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Weer nu</h2>${btn}</div>
     <div class="wx">
       <div class="stat"><b>${r(w.temp)}°</b><span>Temperatuur</span></div>
       <div class="stat"><b>${r(w.spd)}</b><span>Wind km/u uit ${COMPASS[Math.round(w.dir/45)%8]}</span></div>
       <div class="stat"><b>${r(w.gust)}</b><span>Windstoten</span></div>
     </div>
-    <div class="small">Meting van ${esc((w.time||"").slice(11,16))} (Open-Meteo werkt elk kwartier bij) · opgehaald ${ago}. Ververst vanzelf als het ouder is dan 10 minuten.${live.wxErr?" "+esc(live.wxErr):""}</div>
+    <div class="small">Meting van ${esc((w.time||"").slice(11,16))} (Open-Meteo werkt elk kwartier bij) · opgehaald ${ago}.${mins>60?` <b>Verouderd:</b> nieuw weer ophalen lukte niet (geen internet?). Het windadvies is daardoor minder zeker.`:""} Ververst vanzelf als het ouder is dan 10 minuten.${live.wxErr?" "+esc(live.wxErr):""}</div>
   </section>`;
 }
 function shotCard(){
@@ -137,7 +145,7 @@ function shotCard(){
   }
   if(s){
     const d=gpsOk?r(dist(s.start,me())):null;
-    return`<div class="shot"><div><span class="label">Slag met ${esc(s.name)} loopt</span><b>${d!=null?d+" m van je slagplek":"wachten op GPS…"}</b>
+    return`<div class="shot"><div><span class="label">Slag ${nextShotNo(ui.hole)} met ${esc(s.name)} loopt</span><b>${d!=null?d+" m van je slagplek":"wachten op GPS…"}</b>
       <span class="small">Loop naar je bal. Als je stilstaat vraagt de app of je bal daar ligt.</span></div>
       <div class="row"><button class="btn" type="button" data-act="shotHere">Mijn bal ligt hier</button><button class="btn ghost" type="button" data-act="shotCancel">Annuleer</button></div></div>`;
   }
@@ -148,7 +156,13 @@ function shotCard(){
   return`<div class="shot">
     ${ui.lastShot?`<div class="small" style="color:var(--ink)">✓ ${esc(ui.lastShot.msg)}</div>`:""}
     <div class="row" style="flex-wrap:nowrap"><select id="shotClub" aria-label="Club voor deze slag">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select>
-      <button class="btn" type="button" data-act="shotStart" ${gpsOk?"":"disabled"} style="white-space:nowrap">Ik sla nu</button></div>
+      <button class="btn" type="button" data-act="shotStart" ${gpsOk?"":"disabled"} style="white-space:nowrap">Ik sla nu · slag ${nextShotNo(ui.hole)}</button></div>
     <div class="small">${gpsOk?"Tik vlak voor je slag. Daarna meet de app hoe ver je bal kwam.":"Zet GPS aan om je slagen te meten."}${ui.shotMsg?" "+esc(ui.shotMsg):""}</div>
   </div>`;
+}
+// Hole afronden: altijd bereikbaar onder "Ik sla nu"; toont de score als je die al hebt ingevuld (aanpassen kan)
+function holeDoneBtn(){
+  const h=round.holes[Math.min(ui.hole,round.holes.length-1)];if(!h||ui.shot)return"";
+  const n=holeShots(ui.hole).length;
+  return`<button class="btn ${h.score!=null?"ghost":""} wide" type="button" data-act="holeDone">${h.score!=null?`✓ Score ${h.score} · aanpassen`:`Hole afronden${n?` · ${n} slag${n>1?"en":""} gemeten`:""}`}</button>`;
 }

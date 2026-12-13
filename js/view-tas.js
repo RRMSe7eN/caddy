@@ -80,7 +80,7 @@ function viewTas(){
   const inBag=bag.clubs.filter(c=>c.inBag!==false),outBag=bag.clubs.filter(c=>c.inBag===false);
   const n=inBag.length;
   const head=`<div class="club head"><span></span><span>Club</span><span>Carry</span><span>Totaal</span><span></span></div>`;
-  return `
+  return `${tasContext()}
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></div>
     ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Vul je eigen clubs en afstanden in, of zet je eigen tas terug via <b>Back-up en herstel</b> onderaan.</div></div>`:""}
@@ -108,6 +108,8 @@ function viewTas(){
   ${spreadCard()}
   ${accountCard()}
   ${skinCard()}
+  <section class="card">${saverCard()}</section>
+  ${storageCard()}
   <details class="card backup" id="backupBox" ${ui.backupOpen?"open":""}>
     <summary><h2>Back-up en herstel</h2><span class="small">Tik om te openen</span></summary>
     <div class="small">Je tas, metingen en merken staan alleen op deze telefoon. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuwe telefoon.</div>

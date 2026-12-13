@@ -135,7 +135,7 @@ async function loadCourse(c){
     const loops=[...new Set(holes.map(h=>h.loop))];
     const quick=!holes.length; // altijd laten kiezen (ook 9 holes: 1× of 2×), behalve als er geen holes zijn
     const data={v:8,bbox:A,type:c.type,id:c.id,name:c.name,center:c.center,allHoles:holes,loops,feats,holes:quick?holes:[],picked:quick};
-    try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch(e){}
+    storeSet(cacheKey,JSON.stringify(data),false);
     applyCourse(data);
   }catch(e){live.loadMsg=null;live.search={err:"Holes ophalen lukte niet (kaartserver druk of geen internet). Probeer het zo nog eens."};render();}
 }

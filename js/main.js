@@ -40,3 +40,7 @@ startGps();
 if(course){ensureWeather(true);refreshFeats();}
 if(location.href.includes("oobCode"))finishLinkFromUrl();
 else autoSync();
+// Offline: de service worker (sw.js) bewaart de app-bestanden, zodat Mijn Caddy ook zonder internet opent.
+// Alleen via https (GitHub Pages; niet op de testcomputer, daar zou hij oude bestanden tonen). Mislukt het, dan werkt de app gewoon online.
+if("serviceWorker" in navigator&&location.protocol==="https:")
+  navigator.serviceWorker.register("sw.js").catch(()=>{});

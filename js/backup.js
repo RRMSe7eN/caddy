@@ -5,7 +5,8 @@
 
 function backupText(){
   return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
-    hcp:bag.hcp!=null?bag.hcp:null,ratings:bag.ratings||{},history});
+    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},
+    mine:typeof collectMine==="function"?collectMine():{},history});
 }
 const numOr=(v,lo,hi)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi,v)):null;
 // Een gemeten slag opschonen (alleen bekende velden, getallen binnen redelijke grenzen)
@@ -30,18 +31,27 @@ function parseBackup(text){
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
     fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
     shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
-    hcp:numOr(d.hcp,-10,54),ratings:cleanRatings(d.ratings)
+    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings)
   };
   let rounds=null;
   if(Array.isArray(d.history)){
-    rounds=d.history.filter(x=>x&&Array.isArray(x.holes)).slice(0,200).map(x=>({
+    rounds=d.history.filter(x=>x&&Array.isArray(x.holes)).slice(0,2000).map(x=>({
       id:String(x.id||("r"+Math.random().toString(36).slice(2))).slice(0,30),date:String(x.date||"").slice(0,10),
       course:String(x.course||"Ronde").slice(0,80),loop:String(x.loop||"").slice(0,40),
       cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),
       holes:x.holes.slice(0,36).map(h=>({no:String(h&&h.no||"").slice(0,4),par:clampInt(h&&h.par,3,6,4),
         score:h&&h.score!=null?clampInt(h.score,1,20,null):null,putts:h&&h.putts!=null?clampInt(h.putts,0,10,null):null,
-        fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null}))
+        fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null,
+        pen:h&&h.pen?clampInt(h.pen,0,10,0):0,shots:h&&Array.isArray(h.shots)?h.shots.slice(0,15).map(x=>({c:String(x&&x.c||"").slice(0,24),d:clampInt(x&&x.d,0,500,0)})):[]}))
     })).map(x=>Object.assign(x,roundTotals(x.holes)));
   }
-  return{bag:newBag,history:rounds};
+  return{bag:newBag,history:rounds,mine:cleanMine(d.mine)};
+}
+// Notities en tee per baan (mine.js): alleen tekst en een getal, met grenzen
+function cleanMine(m){
+  const out={};if(!m||typeof m!=="object")return out;
+  Object.keys(m).slice(0,200).forEach(id=>{const v=m[id]||{},notes={};
+    if(v.notes&&typeof v.notes==="object")Object.keys(v.notes).slice(0,60).forEach(k=>{const t=String(v.notes[k]||"").slice(0,500);if(t.trim())notes[String(k).slice(0,60)]=t;});
+    const tee=clampInt(v.tee,-120,120,0);if(Object.keys(notes).length||tee)out[String(id).slice(0,80)]={notes,tee};});
+  return out;
 }

@@ -16,47 +16,61 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `index.html` | Pagina, beveiligingsregels (Content Security Policy) en de volgorde van de scripts |
 | `icons/` + `manifest.webmanifest` | App-pictogram (iPhone: `apple-touch-icon.png` 180×180) en app-gegevens voor het beginscherm |
 | `css/styles.css` | Alle opmaak, licht en donker thema |
+| `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/state.js` | Toestand van de app en opslag op het toestel |
+| `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
+| `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
 | `js/stats.js` | Statistieken over je bewaarde rondes |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
 | `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
 | `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |
+| `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
+| `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen) |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
 | `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden |
+| `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart |
+| `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
+| `js/map-wind.js` | Windlijnen (wit/oranje/groen), windpijl, lijnen aan/uit en je punt verslepen |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
-| `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen |
+| `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
+| `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: hole, afstanden, advies, hindernislijst, slag meten, weer |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
 | `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |
-| `js/view-history.js` | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
+| `js/view-history.js` |
+| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
+| `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
+| `js/view-extra.js` | Notitie, tee, batterij sparen en het balkje "Nu op de baan" op Tas |
+| `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |
 | `js/events.js` | Alle knoppen en invoer |
 | `js/dragsort.js` | Clubs sorteren door te slepen |
 | `js/main.js` | Opstarten (als laatste geladen) |
-| `tests.html` + `js/tests*.js` | Tests van de rekenkern (basis, functies, gegevens) |
+| `tests.html` + `js/tests*.js` | Tests van de rekenkern (basis, functies, ronde, gegevens) |
+| `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https) |
 
 Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
 
 ## Nieuwe versie uitbrengen
 
-1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`.
+1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven telefoons de oude bewaarde versie gebruiken).
 2. Upload alle bestanden.
 3. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.
 

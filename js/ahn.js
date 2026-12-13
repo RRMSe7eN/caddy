@@ -78,7 +78,7 @@ function slopeCache(){
   if(slopeStoreId!==id){slopeStoreId=id;try{slopeStore=JSON.parse(localStorage.getItem(LS+".slope."+id)||"{}")||{};}catch(e){slopeStore={};}}
   return slopeStore;
 }
-function saveSlopeCache(){try{localStorage.setItem(LS+".slope."+slopeStoreId,JSON.stringify(slopeStore));}catch(e){}}
+function saveSlopeCache(){storeSet(LS+".slope."+slopeStoreId,JSON.stringify(slopeStore),false);}
 // Wat weten we van de green van deze hole? {gs} = hellingen, {busy}, {err}, {na} = niet mogelijk (met reden)
 function greenSlopeState(h){
   if(!h||!h.green||h.green.length<4)return{na:"Deze green staat niet als vlak op de kaart (OpenStreetMap), dus de hellingen zijn niet te berekenen."};

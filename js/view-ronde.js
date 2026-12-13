@@ -8,25 +8,34 @@ function scoreSheet(){
   const h=round.holes[s.from];if(!h)return"";
   const ch=course&&course.holes[s.from];
   const label=ch?(ch.lap===2?(course.startPos||1)+s.from:ch.no):s.from+1;
+  // Totaal = slagen naar de green + putts + strafslagen (holeplay.js). "want" = gekozen totaal, wacht op putts.
+  const score=sheetTotal(s),shown=score!=null?score:s.want;
   const vals=[];for(let v=Math.max(1,h.par-2);v<=h.par+4;v++)vals.push(v);
-  if(s.score!=null&&!vals.includes(s.score))vals.push(s.score);
+  if(shown!=null&&!vals.includes(shown))vals.push(shown);
   // Stand van de ronde als deze score erbij komt
-  let tot=0,par=0,cnt=0;round.holes.forEach((x,i)=>{const sc=i===s.from?s.score:x.score;if(sc!=null){tot+=sc;par+=x.par;cnt++;}});
+  let tot=0,par=0,cnt=0;round.holes.forEach((x,i)=>{const sc=i===s.from?score:x.score;if(sc!=null){tot+=sc;par+=x.par;cnt++;}});
   // Stableford erbij als je handicap, course rating en slope hebt ingevuld
-  const hr=hcpRound();hr.holes[s.from].score=s.score;const sf=roundStableford(hr);
+  const hr=hcpRound();hr.holes[s.from].score=score;const sf=roundStableford(hr);
+  const ms=holeShots(s.from);
+  const step=(k,v,lo)=>`<div class="stepper"><button type="button" data-sheet="${k}" data-val="${Math.max(lo,(v||0)-1)}" aria-label="Minder">−</button><output>${v==null?"–":v}</output><button type="button" data-sheet="${k}" data-val="${(v||0)+1}" aria-label="Meer">+</button></div>`;
+  const shotList=ms.length?`<details class="why" data-key="sheetshots"><summary>${ms.length} gemeten slag${ms.length>1?"en":""}: ${ms.map(x=>esc(x.name)).join(", ")}</summary>
+      <ul class="shotlist">${ms.map((x,n)=>`<li><span>${n+1}. <b>${esc(x.name)}</b> ${x.d} m${x.q==="bad"?" · mislukt":""}</span><button type="button" class="pill" data-delshot="${x.t}" aria-label="Slag ${n+1} weghalen">Weghalen</button></li>`).join("")}</ul>
+      <div class="small">Een GPS-meting is een voorstel. Mist er een slag (bijv. niet gemeten), tel hem dan op bij “Slagen naar de green”.</div></details>`:"";
   const vs=tot-par,stand=cnt?`${vs===0?"Even par":(vs>0?"+":"−")+Math.abs(vs)} na ${cnt} hole${cnt>1?"s":""}${sf?` · ${sf.total} Stablefordpunten`:""}`:"";
   const nextLbl=s.to==null?"Opslaan · ronde afronden":`Opslaan · naar hole ${esc(course&&course.holes[s.to]?(course.holes[s.to].lap===2?(course.startPos||1)+s.to:course.holes[s.to].no):s.to+1)}`;
   return`<div class="sheet-bg" data-act="sheetClose"></div>
   <div class="sheet${ui.sheetAnim?" anim":""}" role="dialog" aria-modal="true" aria-label="Score hole ${esc(label)}">
     <div class="sheet-head"><div><span class="label">Hole ${esc(label)} · par ${h.par}</span><h2>Hoe ging het?</h2></div><button type="button" class="sheet-x" data-act="sheetClose" aria-label="Sluiten">✕</button></div>
-    ${s.hint?`<div class="small">${esc(s.hint)}</div>`:""}
-    <div class="label">Slagen${sf&&sf.strokes[s.from]?` <span class="small">(je krijgt hier ${sf.strokes[s.from]} slag${Math.abs(sf.strokes[s.from])>1?"en":""})</span>`:""}</div>
-    <div class="scoregrid">${vals.sort((a,b)=>a-b).map(v=>{const d=v-h.par;return`<button type="button" data-sheet="score" data-val="${v}" aria-pressed="${s.score===v}" class="${d<0?"under":d>0?"over":"even"}"><b>${v}</b><span>${SCORE_NAMES[d]||("+"+d)}${sf?` · ${stableford(h.par,v,sf.strokes[s.from])}p`:""}</span></button>`;}).join("")}</div>
     <div class="label">Putts</div>
     <div class="seg">${[0,1,2,3,4].map(v=>`<button type="button" data-sheet="putts" data-val="${v}" aria-pressed="${s.putts===v}">${v}</button>`).join("")}</div>
+    <div class="sheetcount"><div><span class="label">Slagen naar de green</span>${step("shots",s.shots,0)}${s.measured?`<span class="small">${s.measured} gemeten</span>`:""}</div>
+      <div><span class="label">Strafslagen</span>${step("pen",s.pen,0)}</div></div>
+    ${shotList}
+    <div class="label">Totaal${sf&&sf.strokes[s.from]?` <span class="small">(je krijgt hier ${sf.strokes[s.from]} slag${Math.abs(sf.strokes[s.from])>1?"en":""})</span>`:""}${s.want!=null&&score==null?` <span class="small">– kies nog je putts</span>`:""}</div>
+    <div class="scoregrid">${vals.sort((a,b)=>a-b).map(v=>{const d=v-h.par;return`<button type="button" data-sheet="score" data-val="${v}" aria-pressed="${shown===v}" class="${d<0?"under":d>0?"over":"even"}"><b>${v}</b><span>${SCORE_NAMES[d]||("+"+d)}${sf?` · ${stableford(h.par,v,sf.strokes[s.from])}p`:""}</span></button>`;}).join("")}</div>
     ${h.par>3?`<div class="label">Afslag</div><div class="seg">${[["left","← Links"],["hit","Fairway"],["right","Rechts →"]].map(([v,t])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${t}</button>`).join("")}</div>`:""}
-    ${stand?`<div class="small" style="text-align:center">${s.score!=null?"Stand: ":""}${stand}</div>`:""}
-    <button class="btn wide" type="button" data-act="sheetSave" ${s.score==null?"disabled":""}>${nextLbl}</button>
+    ${stand?`<div class="small" style="text-align:center">${score!=null?"Stand: ":""}${stand}</div>`:""}
+    <button class="btn wide" type="button" data-act="sheetSave" ${score==null?"disabled":""}>${score!=null?`${score} slagen · `:""}${nextLbl}</button>
     <button class="btn ghost wide" type="button" data-act="sheetSkip">${s.to==null?"Nog niet afronden":"Later invullen"}</button>
   </div>`;
 }
@@ -45,7 +54,7 @@ function viewRonde(){
       <button class="btn ghost" type="button" data-act="newRoundNo">Annuleer</button></div>`
     :`<div class="row">${played?`<button class="btn" type="button" data-act="saveRound" style="flex:1">${saved?"✓ Bewaard · opnieuw bewaren":"Ronde bewaren"}</button>`:""}<button class="btn ghost" type="button" data-act="newRound" style="flex:1">Nieuwe ronde</button></div>
       ${ui.roundMsg?`<div class="small">✓ ${esc(ui.roundMsg)}</div>`:""}`;
-  return `
+  return `${summaryCard()}
   <section class="card">
     <label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>
     <div class="stats">
@@ -62,6 +71,7 @@ function viewRonde(){
     <div class="score-ctl">
       <div class="field"><span class="label">Score</span><div class="mini"><button type="button" data-inc="score:-1" aria-label="Score min">−</button><output class="num">${h.score??"–"}</output><button type="button" data-inc="score:1" aria-label="Score plus">+</button></div></div>
       <div class="field"><span class="label">Putts</span><div class="mini"><button type="button" data-inc="putts:-1" aria-label="Putts min">−</button><output class="num">${h.putts??"–"}</output><button type="button" data-inc="putts:1" aria-label="Putts plus">+</button></div></div>
+      <div class="field"><span class="label">Straf</span><div class="mini"><button type="button" data-inc="pen:-1" aria-label="Strafslag min">−</button><output class="num">${h.pen||0}</output><button type="button" data-inc="pen:1" aria-label="Strafslag plus">+</button></div></div>
     </div>
     ${h.par>3?`<div class="field"><span class="label">Afslag</span>${seg("fw",[["left","← Links"],["hit","Fairway"],["right","Rechts →"]],h.fw)}</div>`:""}
     ${sf?`<div class="small">Je krijgt op deze hole <b>${sf.strokes[hi]} slag${Math.abs(sf.strokes[hi])===1?"":"en"}</b>${h.score!=null?` · <span class="pts">${sf.points[hi]}</span> punt${sf.points[hi]===1?"":"en"}`:` · netto par = ${h.par+sf.strokes[hi]}`}</div>`:""}
@@ -70,6 +80,7 @@ function viewRonde(){
   ${hcpCard(sf)}
   <section class="card">${conf}</section>
   ${statsCard()}
+  ${coachCard()}
   ${historyCard()}`;
 }
 // Handicap, course rating en slope invullen; daarna telt de app Stableford-punten (rekenwerk in handicap.js)
