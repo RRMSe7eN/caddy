@@ -6,6 +6,9 @@ function playClick(t){
   const d=t.dataset;
   if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
   if(holePickClick(t))return true; // holepick.js: hole kiezen en terug
+  if(d.teer!=null){teePick(d.rk,+d.teer);render();return true;} // coursedata.js
+  if(d.parfix){const h=course&&course.holes[+d.pi];if(h){setParFix(h,+d.parfix);if(ui.sheet)ui.sheet.par=+d.parfix;render();}return true;} // coursedata.js
+  if(roundFlowClick(d.act))return true; // round-flow.js
   if(d.act==="playSheet"){playSheet();return true;} // play-sheet.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
   if(d.gpx){gpxShareRound(d.gpx);return true;}

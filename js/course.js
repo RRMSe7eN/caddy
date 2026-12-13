@@ -147,6 +147,7 @@ function applyCourse(data){
   try{course.gfix=JSON.parse(localStorage.getItem(LS+".gfix."+course.type+course.id)||"null")||{};}catch(e){course.gfix={};}
   try{course.tfix=JSON.parse(localStorage.getItem(LS+".tfix."+course.type+course.id)||"null")||{};}catch(e){course.tfix={};}
   if(Object.keys(course.flips).length||Object.keys(course.gfix).length||Object.keys(course.tfix).length)syncHoles();
+  parDataInit(); // coursedata.js: par en SI van de scorekaart, eigen correcties
   if(course.picked)startRound();
   saveCourse();persist();startGps();ensureWeather(true);render();
 }
@@ -176,6 +177,7 @@ function startRound(){
   if(!course.picked){const hs=selectedHoles(),[a,b]=rangeOf(hs.length);course.holes=hs.slice(a-1,b);course.startPos=a;course.picked=true;}
   const n=course.holes.length;
   round=n?newRound(n,course.name,course.holes.map(h=>h.par)):newRound(18,course.name);
+  ratingDefaultFill(); // coursedata.js: course rating en slope van de scorekaart als je die nog niet had
   live.elevGreen={};ui.hole=0;setHole(0);saveCourse();persist();trailReset(); // trail.js: nieuwe route
 }
 const holeName=h=>(h.loop?h.loop+" ":"")+h.no+(h.lap===2?" (2e keer)":"");

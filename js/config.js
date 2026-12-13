@@ -12,13 +12,13 @@ const FB_TOKEN="https://securetoken.googleapis.com/v1/token";
 const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 // Versie van de app: verhoog dit bij elke nieuwe upload, en zet hetzelfde nummer achter ?v= in index.html
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
-const APP_VERSION="2026.12.13-11";
+const APP_VERSION="2026.12.13-12";
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
 const BAG_VERSION="v2";
 const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],
   ["7-ijzer",135,141],["8-ijzer",125,130],["9-ijzer",115,119],["PW",105,108],["GW 52°",90,93],["SW 56°",75,77],["Putter",0,0]];
 const myBag=()=>({clubs:EXAMPLE_BAG.map((c,i)=>({id:"e"+i,name:c[0],carry:c[1],total:c[2],brand:""})),
-  example:true,fav:90,version:BAG_VERSION,orderV:1});
+  example:true,fav:90,version:BAG_VERSION,orderV:1,hcp:28.6}); // hcp: jouw handicap als startwaarde (wijzig bij Ronde)
 const BRANDS=["Titleist","TaylorMade","Callaway","Ping","Cobra","Mizuno","Srixon","Cleveland","Wilson","Honma","PXG","Bridgestone","Benross",
   "Odyssey","Scotty Cameron","Yonex","XXIO","Tour Edge","Ben Hogan","Takomo","Sub70","Miura","Epon","Fourteen","Lynx","MacGregor","Dunlop",
   "Powerbilt","US Kids Golf","Cobra-Puma","Evnroll","Bettinardi","L.A.B. Golf","Wilson Staff","Inesis","Kirkland","Vega","Krank"];

@@ -22,7 +22,7 @@ function viewBaan(){
       <button type="button" class="pbtn" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-panel="course">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
-      ${ui.hole>=n-1&&ui.backHole==null?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Ronde afronden">✓</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>`}
+      <button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>
     </div>
     ${placeBanner()||distBox(h,g,el)}
     <div class="pright">${wxChip()}

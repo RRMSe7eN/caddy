@@ -22,12 +22,13 @@ function shotCard(){
     return`<div class="shot"><div><span class="label">Slag ${nextShotNo(ui.hole)} · ${esc(s.name)}</span><b>${d!=null?d+" m gelopen":"wachten op GPS…"}</b></div>
       <div class="row"><button class="btn" type="button" data-act="shotHere">Bal ligt hier</button><button class="btn ghost" type="button" data-act="shotCancel">Annuleer</button></div></div>`;
   }
-  const h=round.holes[Math.min(ui.hole,round.holes.length-1)];
+  const h=round.holes[Math.min(ui.hole,round.holes.length-1)],last=ui.hole>=round.holes.length-1&&ui.backHole==null;
   const sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
   const msg=ui.lastShot?`✓ ${esc(ui.lastShot.msg)}`:ui.shotMsg?esc(ui.shotMsg):clubs.length&&!gpsOk?"Zet GPS aan om je slagen te meten.":"";
   return`${msg?`<div class="small shotmsg">${msg}</div>`:""}<div class="pbtns">
     ${clubs.length?`<button class="btn" type="button" data-act="shotStart" ${gpsOk?"":"disabled"}>Ik sla nu<small> · ${esc(name)}</small></button>`:""}
-    ${h?`<button class="btn ${h.score!=null?"ghost":"ghost"}" type="button" data-act="holeDone">${h.score!=null?`✓ ${h.score} · wijzig`:"Hole af"}</button>`:""}
+    ${!h?"":last&&h.score!=null?`<button class="btn ghost" type="button" data-act="finishGo">Ronde opslaan</button>`
+      :`<button class="btn ghost" type="button" data-act="holeDone">${h.score!=null?`✓ ${h.score} · wijzig`:last?"Hole af · opslaan":"Hole af"}</button>`}
   </div>`;
 }
 // Andere club voor de meting kiezen (na omhoog vegen)

@@ -48,7 +48,9 @@ view.addEventListener("change",e=>{
   if(el.id==="fav"){bag.fav=clampInt(el.value,30,200,90);persist();render();return;}
   // Handicap (index) en per baan de course rating en slope (Stableford, handicap.js)
   if(el.id==="hcpIdx"){bag.hcp=decNum(el.value,-10,54);persist();render();return;}
-  if(el.id==="cr"||el.id==="slope"){const k=el.dataset.rk||ratingKey(),rt=Object.assign({cr:null,slope:null},(bag.ratings||{})[k]);
+  if(el.id==="cr"||el.id==="slope"){const k=el.dataset.rk||ratingKey(),cd=course?courseData(course.name,((course.holes&&course.holes[0])||(course.allHoles&&course.allHoles[0])||{}).loop):null;
+    const rt=Object.assign({cr:null,slope:null},(bag.ratings||{})[k]||defaultRating(cd));
+    delete rt.t; // zelf getypt: geen tee van de scorekaart meer
     if(el.id==="cr")rt.cr=decNum(el.value,20,90);else{const v=decNum(el.value,55,155);rt.slope=v==null?null:Math.round(v);}
     bag.ratings=Object.assign({},bag.ratings,{[k]:rt});persist();render();return;}
   if(el.id==="shotClub"){ui.shotClub=el.value;persist();return;}

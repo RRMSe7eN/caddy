@@ -61,10 +61,12 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
+| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
+| `js/round-flow.js` | Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
-| `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |
+| `js/view-ronde.js` | Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
 | `js/view-history.js` |
 | `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes | Ook: training deze week. |
 | `js/view-game.js` | Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |

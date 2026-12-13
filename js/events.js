@@ -7,7 +7,7 @@ function goToHole(to){
   const cur=round.holes[Math.min(ui.hole,round.holes.length-1)];
   if(cur&&cur.score==null&&ui.tab!=="ronde"){openSheet(ui.hole,to);return;}
   ui.sheet=null;
-  if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);return;}
+  if(to==null){finishOrAsk();return;} // round-flow.js
   setHole(to);render();window.scrollTo(0,0);
 }
 // Hole afronden: formulier met de gemeten slagen; je vult putts en eventuele strafslagen in (holeplay.js)
@@ -17,8 +17,9 @@ function saveSheet(){
   const s=ui.sheet;if(!s||!sheetApply(s))return;
   persist();
   const to=s.to;ui.sheet=null;
+  if(to==="stay"){render();return;} // vanaf de scorekaart (Ronde): alleen opslaan
   // Laatste hole: ronde afronden, bewaren bij Eerdere rondes en de samenvatting tonen
-  if(to==null){if(archiveRound()){ui.roundMsg="Ronde afgerond en bewaard bij Eerdere rondes.";ui.summary=true;}ui.tab="ronde";render();window.scrollTo(0,0);return;}
+  if(to==null){finishOrAsk();return;} // round-flow.js
   setHole(to);render();window.scrollTo(0,0);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.sheet){ui.sheet=null;render();}});
@@ -55,7 +56,7 @@ function onViewClick(e){
     persist();render();return;
   }
   if(t.dataset.wind){const[x,y]=t.dataset.wind.split(",").map(Number);ui.wdx=x;ui.wdy=y;persist();render();return;}
-  if(t.dataset.hole){setHole(+t.dataset.hole);render();return;}
+  if(t.dataset.hole){openSheet(+t.dataset.hole,"stay");return;} // Ronde: score van een hole bekijken of wijzigen; Baan blijft op je hole
   if(t.dataset.inc){
     const[f,d]=t.dataset.inc.split(":");const h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     // Strafslag erbij/eraf telt ook mee in de score (score = slagen + putts + straf)
@@ -136,11 +137,6 @@ function onViewClick(e){
   if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je begint opnieuw met de voorbeeldtas.";persist();render();window.scrollTo(0,0);}
   if(a==="prevHole"){setHole(ui.hole-1);render();}
   if(a==="nextHole"){goToHole(ui.hole+1);}
-  if(a==="newRound"){ui.confirmNew=true;ui.roundMsg=null;render();}
-  if(a==="newRoundNo"){ui.confirmNew=false;render();}
-  if(a==="newRoundYes"){round=freshRound();ui.confirmNew=false;setHole(0);persist();render();}
-  if(a==="newRoundSave"){archiveRound();round=freshRound();ui.confirmNew=false;ui.roundMsg="Vorige ronde bewaard bij Eerdere rondes.";setHole(0);persist();render();}
-  if(a==="saveRound"){if(archiveRound())ui.roundMsg="Ronde bewaard bij Eerdere rondes. Ga je verder, dan werkt opnieuw bewaren dezelfde ronde bij.";render();}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
     const done=()=>{m.textContent="Gekopieerd";};
     try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";}}

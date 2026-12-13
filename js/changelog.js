@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-12",items:[
+    "Ronde is nu je scorekaart: tik op een score om hem te wijzigen; Baan blijft op je hole.",
+    "Ronde afronden en ronde stoppen (bewaren tot zover of niet), ook meteen vanaf de laatste hole.",
+    "Par en moeilijkheid van de scorekaart van Welderen par 3/4; par wijzigen via Kaart fout? en onthouden per baan.",
+    "Course rating en slope per tee kiezen (geel/rood, heren/dames), standaard Geel · heren."]},
   {v:"2026.12.13-11",items:[
     "Baan: de kaart vult het scherm. Bovenop hole, afstand en wind; onderin club, mikpunt en Ik sla nu. Veeg omhoog voor plan, ligging, tips en de rest.",
     "Strava: de route blijft bij elke bewaarde ronde (de laatste 5), te delen bij Eerdere rondes.",

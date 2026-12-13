@@ -34,3 +34,15 @@ test("Routes per ronde: vervangen bij opnieuw bewaren, nieuwste eerst, hooguit 5
   eq(trailKeep(l,"x",[pt[0]]),l,"route van één punt niet bewaren");
   ok(newRound(9).tid&&newRound(9).tid.length>3,"elke ronde een eigen route-id");
 });
+test("Scorekaart Welderen par 3/4: par en SI, eigen correctie wint", () => {
+  const hs=()=>[1,2,7].map(no=>({no:String(no),loop:"Par 3-baan",par:3,parTagged:false}));
+  const a=applyParData(hs(),"Golfbaan Landgoed Welderen",{});
+  eq(a.map(h=>h.par).join(),"3,4,4","hole 1, 2 en 7");ok(a.every(h=>h.parTagged),"geen vraagteken meer");eq(a[2].hcp,2,"SI hole 7");
+  eq(applyParData(hs(),"Golfbaan Landgoed Welderen",{"Par 3-baan|7":5})[2].par,5,"eigen correctie");
+  eq(applyParData(hs(),"Andere baan",{})[1].parTagged,false,"onbekende baan: schatting blijft");
+  ok(!courseData("Golfbaan Landgoed Welderen","Hoofdbaan"),"18-holesbaan heeft (nog) geen gegevens");
+  const d=defaultRating(courseData("Landgoed Welderen","Par 3-baan"));eq(d.t,"Geel · heren","standaard tee");eq(d.cr,54,"CR");eq(d.slope,71,"slope");
+});
+test("Handicap 28,6 op Welderen par 3/4 geel: 7 slagen over 9 holes", () => {
+  eq(playingHcp(28.6,54,71,29,9),7,"playing handicap");
+});

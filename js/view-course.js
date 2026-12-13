@@ -57,15 +57,17 @@ function chooser(){
 // Vóór de start: handicap (als die nog leeg is) en course rating en slope van wat je gaat spelen.
 // Worden per baan + lussen onthouden (rounds.js ratingKey), dus de volgende keer staat hier niets meer.
 function startHcpHtml(holes){
-  const rk=ratingKey(holes,course.name),rt=(bag.ratings||{})[rk]||{};
-  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`<div class="small">Handicap ${esc(hcpText(bag.hcp))} · CR ${esc(nlNum(rt.cr))} · slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">wijzig</button></div>`;
+  const rk=ratingKey(holes,course.name),cd=courseData(course.name,holes[0]&&holes[0].loop);
+  const saved=(bag.ratings||{})[rk],rt=saved||defaultRating(cd);
+  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`<div class="small">Handicap ${esc(hcpText(bag.hcp))} · ${rt.t?esc(rt.t)+" · ":""}CR ${esc(nlNum(rt.cr))} · slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">wijzig</button></div>`;
   const q=encodeURIComponent(course.name+" course rating slope");
   return`<div class="starthcp"><span class="label">Voor je Stablefordpunten <span class="small">(mag leeg)</span></span>
+    ${cd?teePills(rk,cd,rt):""}
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="24,5"></label>
       <label class="field"><span class="label">CR</span><input id="cr" aria-label="Course rating" data-rk="${esc(rk)}" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="71,2"></label>
       <label class="field"><span class="label">Slope</span><input id="slope" data-rk="${esc(rk)}" type="text" inputmode="numeric" autocomplete="off" value="${esc(rt.slope||"")}" placeholder="128"></label>
     </div>
-    <div class="small">CR (course rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a></div>
+    <div class="small">${cd?`Uit de ${esc(cd.src)}. Kies je tee, of typ zelf.`:`CR (course rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a>`}</div>
   </div>`;
 }

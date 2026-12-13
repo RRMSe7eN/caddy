@@ -31,7 +31,8 @@ function teeBody(){
 // Klopt de hole op de kaart niet (tee of green verkeerd, achterstevoren)? Een knop sluit de overlay, daarna tik je op de kaart.
 function holeFixBody(h){
   const flip=course.flips&&course.flips[h.loop+"|"+h.no];
-  return`<div class="small">Staat de tee of de green verkeerd, of is de hole achterstevoren getekend? Kies wat je wilt aanpassen en tik daarna op de kaart. De app onthoudt het voor deze baan.</div>
+  return`<div class="field"><span class="label">Par${h.parTagged===false?" (geschat)":""}</span>${parSeg(h)}</div>
+    <div class="small">Staat de tee of de green verkeerd, of is de hole achterstevoren getekend? Kies wat je wilt aanpassen en tik daarna op de kaart. De app onthoudt het voor deze baan.</div>
     <div class="maptools">
       <button type="button" class="pill" data-act="placeTee">▢ Tee verplaatsen</button>
       ${h.tfix?`<button type="button" class="pill" data-act="resetTee">Tee terugzetten</button>`:""}
@@ -44,4 +45,9 @@ function holeFixBody(h){
 function saverCard(){
   return`<div class="saver"><div><b>Batterij sparen</b><div class="small">Minder GPS, geen luchtfoto</div></div>
     <button type="button" class="pill" data-saver="1" aria-pressed="${!!ui.saver}">${ui.saver?"Aan":"Uit"}</button></div>`;
+}
+// Par kiezen voor een hole van de baan (coursedata.js setParFix); i = index in course.holes
+function parSeg(h,i){
+  const idx=i!=null?i:ui.hole;
+  return`<div class="seg" role="group">${[3,4,5].map(v=>`<button type="button" data-parfix="${v}" data-pi="${idx}" aria-pressed="${h.par===v}">Par ${v}</button>`).join("")}</div>`;
 }
