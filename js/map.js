@@ -10,9 +10,12 @@ function mapSvg(h,g){
   const p=me();const showMe=g&&!g.far;
   const pts=[...h.line,...(h.green||[]),...(showMe?[p]:[])].map(P);
   let x0=Math.min(...pts.map(q=>q[0]))-30,x1=Math.max(...pts.map(q=>q[0]))+30,y0=Math.min(...pts.map(q=>q[1]))-30,y1=Math.max(...pts.map(q=>q[1]))+30;
-  const box=document.getElementById("map");const ar=box?box.clientWidth/box.clientHeight:0.65;
+  // Randen (play-sheet.js): bovenin hole en afstand, onderin het paneel. De hole past in het stuk daartussen.
+  const box=document.getElementById("map"),it=box?+box.dataset.it||0:0,ib=box?+box.dataset.ib||0:0;
+  const vis=box?Math.max(120,box.clientHeight-it-ib):0,ar=box&&vis?box.clientWidth/vis:0.65;
   let w=x1-x0,hh=y1-y0;
   if(w/hh<ar){const nw=hh*ar;x0-=(nw-w)/2;w=nw;}else{const nh=w/ar;y0-=(nh-hh)/2;hh=nh;}
+  if(box&&vis&&(it||ib)){const k=hh/vis;y0-=it*k;hh+=(it+ib)*k;}
   const near=f=>f.pts.some(q=>{const v=P(q);return v[0]>x0-80&&v[0]<x0+w+80&&v[1]>y0-80&&v[1]<y0+hh+80;});
   const path=a=>a.map(P).map((v,i)=>(i?"L":"M")+v[0].toFixed(1)+" "+v[1].toFixed(1)).join("");
   const fill={fairway:"var(--map-fair)",green:"var(--map-green)",bunker:"var(--map-sand)",water:"var(--map-water)",tee:"var(--map-tee)",wood:"var(--map-wood)"};

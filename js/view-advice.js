@@ -1,21 +1,24 @@
 /* Mijn Caddy - view-advice.js
-   Het adviesblok op Baan en de uitleg erbij. Op de baan kijk je kort: club, afstand en mikpunt staan groot,
-   met hooguit één belangrijke tip. Waarom, alle tips en de hindernissen openen als overlay (overlay.js).
+   Het advies op Baan en de uitleg erbij. Onderin Baan staat altijd de kop (club, afstand, mikpunt: adviceHead);
+   na omhoog vegen de rest (adviceMore). Waarom, alle tips en de hindernissen openen als overlay (overlay.js).
    Rekenwerk in advice.js (holeAdvice); dit bestand maakt er alleen HTML van. */
 "use strict";
-// Het adviesblok. a = holeAdvice(); viewBaan bewaart het in live.adv voor de overlays.
-function adviceHtml(a){
+// Kop van het advies (altijd zichtbaar onderin Baan): club groot, hoe ver hij speelt, mikpunt. a = holeAdvice().
+function adviceHead(a){
+  if(!a)return"";
+  const s0=a.steps[0];
+  return`<div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="Advies voorlezen">🔊</button>`:""}</div>
+    ${aimLine(a.aim)}`;
+}
+// De rest (na omhoog vegen): plan, ligging, vlag, eerste tip en de link naar Waarom
+function adviceMore(a){
   if(!a)return"";
   const s0=a.steps[0],more=a.tips.length>1||a.why||a.aim;
-  return`<div class="qa">
-    <div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="Advies voorlezen">🔊</button>`:""}</div>
-    ${aimLine(a.aim)}
-    ${a.steps.length>1?`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(s.club)}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
+  return`${a.steps.length>1?`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(s.club)}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
     ${a.onHole&&!a.atTee?`<div class="qa-opt">${seg("lie",lieOpts(["fairway","rough","deep","bunker"]),a.lie)}</div>`:""}
     ${s0.lbl==="Approach"&&!a.pin?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>`:""}
     ${a.tips.length?`<div class="tip1">${a.tips[0]}</div>`:""}
-    ${more?`<button type="button" class="linkbtn more" data-panel="why">Waarom ${esc(a.why?a.why.club:s0.club)}?${a.tips.length>1?` · nog ${a.tips.length-1} tip${a.tips.length>2?"s":""}`:""} ›</button>`:""}
-  </div>`;
+    ${more?`<button type="button" class="linkbtn more" data-panel="why">Waarom ${esc(a.why?a.why.club:s0.club)}?${a.tips.length>1?` · nog ${a.tips.length-1} tip${a.tips.length>2?"s":""}`:""} ›</button>`:""}`;
 }
 // Overlay "Waarom": clubkeuze, mikpunt en alle tips
 function whyBody(a){

@@ -26,3 +26,11 @@ test("Voorlezen kort: hole, club, afstand en mikpunt", () => {
   eq(speakShortText({par:4},a,2),"Hole 2. Hybride 4, speelt als 157 m. Mik ongeveer 1 m rechts van het midden.","korte zin");
   eq(speakShortText({par:4},{steps:[]},2),"","zonder advies niets");
 });
+test("Routes per ronde: vervangen bij opnieuw bewaren, nieuwste eerst, hooguit 5", () => {
+  const pt=[[52,5,0],[52.001,5,60000]];let l=[];
+  for(let i=1;i<=6;i++)l=trailKeep(l,"r"+i,pt);
+  eq(l.length,TRAIL_KEEP,"maximaal 5");eq(l[0].id,"r6","nieuwste eerst");ok(!l.some(x=>x.id==="r1"),"oudste weg");
+  l=trailKeep(l,"r4",pt.concat([[52.002,5,120000]]));eq(l.length,5,"geen dubbele");eq(l[0].id,"r4","bijgewerkt");eq(l[0].pts.length,3,"nieuwe route");
+  eq(trailKeep(l,"x",[pt[0]]),l,"route van één punt niet bewaren");
+  ok(newRound(9).tid&&newRound(9).tid.length>3,"elke ronde een eigen route-id");
+});

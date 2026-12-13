@@ -1,0 +1,47 @@
+/* Mijn Caddy - baan.css
+   Baan tijdens een ronde: kaart vol beeld met knoppen erop en een onderpaneel (view-baan.js, play-sheet.js). */
+body.playing{padding-bottom:0;overflow:hidden}
+.play{position:relative;margin:0 calc(-1*max(16px,env(safe-area-inset-right,0px))) 0 calc(-1*max(16px,env(safe-area-inset-left,0px)));height:70vh;overflow:hidden;background:var(--map-rough)}
+.play .map{position:absolute;inset:0;height:auto;border-radius:0}
+.play .map .attr{bottom:auto;top:auto;right:6px;bottom:calc(var(--peek,200px) + 4px)}
+.play .mapzoom{bottom:calc(var(--peek,200px) + 10px)}
+.ptop{position:absolute;top:8px;left:8px;right:8px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;pointer-events:none}
+.ptop>*{pointer-events:auto}
+.pbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;min-height:44px;border-radius:12px;border:0;background:rgba(12,20,15,.78);color:#fff;font-size:22px;line-height:1}
+.pbtn:disabled{opacity:.35}
+.pbtn small{font-size:10px;font-weight:600;opacity:.85;margin-top:2px}
+.pbtn.sm{font-size:17px;padding:4px 0}
+.pbtn[aria-pressed="true"]{background:var(--flag);color:var(--flag-ink)}
+.pmid{justify-self:center;display:flex;flex-direction:column;align-items:center;background:rgba(12,20,15,.78);border-radius:12px;padding:4px 12px;color:#fff;max-width:100%}
+.pmid .holepick{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.05;background:none;border:0;color:#fff;padding:0;white-space:nowrap}
+.pmid .holepick small{font-size:12px;margin-left:3px;opacity:.7}
+.plbl{background:none;border:0;color:rgba(255,255,255,.75);font-size:11px;font-weight:600;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pdist{position:absolute;top:64px;left:8px;display:flex;flex-direction:column;background:rgba(12,20,15,.78);color:#fff;border-radius:12px;padding:6px 12px 8px;pointer-events:none}
+.pdist b{font-family:var(--display);font-size:52px;font-weight:700;line-height:1;color:#7CF29A;font-variant-numeric:tabular-nums}
+.pdist span{font-size:11px;opacity:.85;white-space:nowrap}
+.pdist.off b{font-size:30px;color:#fff}
+.pnote{position:absolute;top:64px;left:8px;right:60px;background:var(--flag);color:var(--flag-ink);border-radius:12px;padding:8px 10px;font-size:13px}
+.pnote .btn{min-height:32px;padding:4px 10px;margin-top:4px}
+.pright{position:absolute;top:64px;right:8px;display:flex;flex-direction:column;gap:6px}
+.wxchip{padding:4px 0}
+.wxchip .windbadge{position:static;padding:0;background:none;font-size:14px;flex-direction:column;gap:0}
+.wxchip .windbadge span{display:none}
+.psheet{position:absolute;left:0;right:0;bottom:0;max-height:78%;display:flex;flex-direction:column;background:var(--surface);border-radius:18px 18px 0 0;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.psheet .grab{display:block;width:100%;height:20px;background:none;border:0;padding:0}
+.psheet .grab i{display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 0}
+.pscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 14px 12px;display:flex;flex-direction:column;gap:8px}
+.psheet .qa-top b{font-size:28px}
+.psheet .aimline{margin:0}
+.pbtns{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:8px}
+.pbtns .btn{min-height:46px;padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbtns .btn:only-child{grid-column:1/-1}
+.pbtns small{font-weight:500;opacity:.8}
+.shotmsg{margin-bottom:-2px}
+.pmorebtn{align-self:center;font-size:12px;color:var(--muted);text-decoration:none;padding:2px 8px}
+.pmore{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.pmore .holetools{margin:0}
+.shotclub select{width:100%}
+/* Kleine schermen (iPhone SE en mini): kop op één regel, minder knoppen over de kaart */
+body.playing header{flex-wrap:nowrap}
+@media (max-width:380px){body.playing h1{font-size:22px}body.playing header .pill{font-size:11px;padding:4px 8px}}
+@media (max-height:700px){.play .mapzoom{display:none}.pdist b{font-size:40px}.pdist{top:60px;padding:4px 10px 6px}.pright{top:60px;gap:4px}.pbtn.sm{min-height:40px}.psheet .qa-top b{font-size:24px}}

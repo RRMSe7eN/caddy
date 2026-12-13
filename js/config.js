@@ -12,7 +12,7 @@ const FB_TOKEN="https://securetoken.googleapis.com/v1/token";
 const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 // Versie van de app: verhoog dit bij elke nieuwe upload, en zet hetzelfde nummer achter ?v= in index.html
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
-const APP_VERSION="2026.12.13-10";
+const APP_VERSION="2026.12.13-11";
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
 const BAG_VERSION="v2";
 const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],
@@ -22,7 +22,7 @@ const myBag=()=>({clubs:EXAMPLE_BAG.map((c,i)=>({id:"e"+i,name:c[0],carry:c[1],t
 const BRANDS=["Titleist","TaylorMade","Callaway","Ping","Cobra","Mizuno","Srixon","Cleveland","Wilson","Honma","PXG","Bridgestone","Benross",
   "Odyssey","Scotty Cameron","Yonex","XXIO","Tour Edge","Ben Hogan","Takomo","Sub70","Miura","Epon","Fourteen","Lynx","MacGregor","Dunlop",
   "Powerbilt","US Kids Golf","Cobra-Puma","Evnroll","Bettinardi","L.A.B. Golf","Wilson Staff","Inesis","Kirkland","Vega","Krank"];
-const newRound=(n,course,pars)=>({course:course||"",started:new Date().toISOString().slice(0,10),
+const newRound=(n,course,pars)=>({course:course||"",started:new Date().toISOString().slice(0,10),tid:Date.now().toString(36), // tid: route-id (trail.js)
   holes:Array.from({length:n||18},(_,i)=>({par:pars?pars[i]:4,score:null,putts:null,fw:null}))});
 const WINDS=[{k:"Licht",v:10,b:"2–3 Bft"},{k:"Matig",v:20,b:"4 Bft"},{k:"Stevig",v:30,b:"5 Bft"},{k:"Hard",v:45,b:"6+ Bft"}];
 // n = volledige naam, s = korte naam op de knoppen (past op één regel), f = hoeveel van je normale afstand

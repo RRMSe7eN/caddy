@@ -13,7 +13,7 @@ const PANELS={
   why:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
-  layers:{label:()=>"Kaart",title:()=>"Lijnen op de kaart",body:()=>layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
+  layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
   wx:{label:()=>"Weer",title:()=>"Weer nu",body:()=>wxBody()},                                  // view-baan.js
   game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js

@@ -18,6 +18,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/styles.css` | Alle opmaak, licht en donker thema |
 | `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
+| `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
@@ -53,12 +54,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan voor op de baan: hole, afstand, weerregel, advies, slag meten, kaart. De rest opent als overlay |
-| `js/view-advice.js` | Compact adviesblok en de overlays Waarom en Hindernissen |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en wind, onderin een paneel met club, mikpunt en Ik sla nu (omhoog vegen voor meer) |
+| `js/view-shot.js` | Onderin Baan: Ik sla nu, Hole af en een lopende slagmeting |
+| `js/play-sheet.js` | Schermhoogte van Baan, het onderpaneel omhoog/omlaag vegen, en de randen waarbinnen de kaart de hole past |
+| `js/view-advice.js` | Advies op Baan: kop (club, afstand, mikpunt) en de rest na omhoog vegen; overlays Waarom en Hindernissen |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
-| `js/trail.js` | Je looproute tijdens een ronde (alleen op deze telefoon) en het GPX-bestand voor Strava |
+| `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
 | `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |

@@ -6,7 +6,9 @@ function playClick(t){
   const d=t.dataset;
   if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
   if(holePickClick(t))return true; // holepick.js: hole kiezen en terug
+  if(d.act==="playSheet"){playSheet();return true;} // play-sheet.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
+  if(d.gpx){gpxShareRound(d.gpx);return true;}
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
   if(d.act==="speak"){const h=curHole();speakNow(speakText(h,holeAdvice(h,gpsInfo()),holeNoOf(ui.hole)));return true;} // speak.js
   if(d.layer){const cur=ui.mapLayers==null?"tfas":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}

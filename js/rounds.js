@@ -58,6 +58,7 @@ function archiveRound(){
     holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si,
       pen:h.pen||0,shots:(h.shots||[]).map(x=>({c:x.name,d:x.d}))})),...t};
   round.archiveId=entry.id;
+  if(typeof trailArchive==="function")trailArchive(entry.id); // trail.js: route bewaren voor Strava
   const i=history.findIndex(x=>x.id===entry.id);
   if(i>=0)history[i]=entry;else history.unshift(entry);
   saveHistory();persist(); // rondes worden nooit automatisch weggegooid

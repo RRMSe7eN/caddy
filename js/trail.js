@@ -31,7 +31,7 @@ ${pts.map(p=>`<trkpt lat="${p[0]}" lon="${p[1]}"><time>${t(p[2])}</time></trkpt>
 }
 /* Opslag: één route, met de ronde waar hij bij hoort */
 let trailMem=null,trailSaved=0;
-const trailRoundId=()=>(round.started||"")+"|"+(round.course||"");
+const trailRoundId=()=>round.tid||(round.started||"")+"|"+(round.course||""); // elke nieuwe ronde: nieuwe route
 function trailPts(){
   if(!trailMem){try{trailMem=JSON.parse(localStorage.getItem(LS+".trail")||"null");}catch(e){trailMem=null;}}
   if(!trailMem||trailMem.id!==trailRoundId())trailMem={id:trailRoundId(),pts:[]};
@@ -47,3 +47,10 @@ function trailAdd(pos){
   if(Date.now()-trailSaved>TRAIL.SAVE_MS)trailSave();
 }
 function trailReset(){trailMem={id:trailRoundId(),pts:[]};trailSave();}
+/* Routes van bewaarde rondes (Eerdere rondes › Strava). Alleen de laatste TRAIL_KEEP, want de opslag van de telefoon is beperkt. */
+const TRAIL_KEEP=5;
+function trailStore(){try{const s=JSON.parse(localStorage.getItem(LS+".trails")||"[]");return Array.isArray(s)?s:[];}catch(e){return[];}}
+// Nieuwe lijst: deze route bij ronde id (vervangt een oudere versie), nieuwste eerst, hooguit TRAIL_KEEP
+function trailKeep(list,id,pts){return pts.length<2?list:[{id,pts}].concat(list.filter(x=>x.id!==id)).slice(0,TRAIL_KEEP);}
+function trailArchive(id){const pts=trailPts();if(pts.length<2)return;storeSet(LS+".trails",JSON.stringify(trailKeep(trailStore(),id,pts)),false);}
+const trailOf=id=>{const x=trailStore().find(t=>t.id===id);return x?x.pts:null;};

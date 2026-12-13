@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-11",items:[
+    "Baan: de kaart vult het scherm. Bovenop hole, afstand en wind; onderin club, mikpunt en Ik sla nu. Veeg omhoog voor plan, ligging, tips en de rest.",
+    "Strava: de route blijft bij elke bewaarde ronde (de laatste 5), te delen bij Eerdere rondes.",
+    "Een nieuwe ronde begint altijd met een nieuwe route."]},
   {v:"2026.12.13-10",items:[
     "Voorlezen automatisch bij elke hole en na elke slag, ook kort. Handig met Ray-Ban Meta of oortjes (Tas › Instellingen › Voorlezen).",
     "Je looproute als GPX-bestand voor Strava (Ronde › Strava)."]},

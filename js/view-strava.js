@@ -19,12 +19,17 @@ function stravaBody(){
       <div class="stat"><b>${u?u+"u"+String(m).padStart(2,"0"):m+" min"}</b><span>onderweg</span></div></div>
     <button class="btn wide" type="button" data-act="gpxShare">Deel route (GPX)</button>
     <ol class="steps small"><li>Bewaar het bestand in Bestanden.</li><li>Ga op strava.com naar <b>Uploaden › Bestand</b> en kies het.</li><li>Zet de sport op <b>Golf</b> als Strava dat niet al doet.</li></ol>
-    <div class="small" id="gpxMsg" aria-live="polite"></div>`;
+    <div class="small" id="gpxMsg" aria-live="polite">Na het afronden kun je de route ook later nog delen bij Eerdere rondes (de laatste ${TRAIL_KEEP}).</div>`;
 }
-// Delen via het deelmenu van de iPhone; lukt dat niet, dan gewoon downloaden
-async function gpxShare(){
-  const name=`Golf ${round.course||""}`.trim(),txt=gpxText(trailPts(),name,stravaDesc());
-  const fn=`golf-${round.started||"ronde"}.gpx`,msg=document.getElementById("gpxMsg");
+// Bewaarde ronde (Eerdere rondes): naam en beschrijving uit de geschiedenis
+function gpxShareRound(id){
+  const x=history.find(h=>h.id===id),pts=trailOf(id);if(!x||!pts)return;
+  gpxShare(pts,`Golf ${x.course}`,`${x.played} holes, ${x.strokes} slagen (${x.vs>0?"+":""}${x.vs}) · Mijn Caddy`,x.date);
+}
+// Delen via het deelmenu van de iPhone; lukt dat niet, dan gewoon downloaden. Zonder pts: de lopende ronde.
+async function gpxShare(pts,name,desc,date){
+  if(!pts){pts=trailPts();name=`Golf ${round.course||""}`.trim();desc=stravaDesc();date=round.started;}
+  const txt=gpxText(pts,name,desc),fn=`golf-${date||"ronde"}.gpx`,msg=document.getElementById("gpxMsg");
   const file=typeof File==="function"?new File([txt],fn,{type:"application/gpx+xml"}):null;
   try{
     if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}
