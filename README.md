@@ -40,8 +40,10 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
+| `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
 | `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden |
+| `js/dogleg.js` | Holes met een bocht: herkent de bocht en bomen op de rechte lijn, zodat het advies naar de bocht speelt |
 | `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart |
 | `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
@@ -61,7 +63,10 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
 | `js/view-extra.js` | Notitie, tee en batterij sparen |
+| `js/holepick.js` | Hole kiezen via het holenummer en terug naar de hole waar je bent |
+| `js/speak.js` | Advies voorlezen (🔊) met de spraak van de iPhone |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
+| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |

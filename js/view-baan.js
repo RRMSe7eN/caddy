@@ -29,8 +29,9 @@ function viewBaan(){
   <section class="card">
     <div class="holehead">
     <div class="holebar"><button type="button" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
-      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><b>${esc(holeNo)}</b><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
-      ${ui.hole>=n-1?`<button type="button" data-act="finishRound" aria-label="Ronde afronden" title="Ronde afronden">✓</button>`:`<button type="button" data-act="nextHole" aria-label="Volgende hole">›</button>`}</div>
+      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><button type="button" class="holepick" data-act="pickHoles" aria-expanded="${!!ui.pickHoles}" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">${esc(holeNo)}<small>▾</small></button><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
+      ${ui.hole>=n-1&&ui.backHole==null?`<button type="button" data-act="finishRound" aria-label="Ronde afronden" title="Ronde afronden">✓</button>`:`<button type="button" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>`}</div>
+    ${holePickHtml()}${backHoleHtml()}
     ${sug}
     ${yard}
     ${noteLine(h)}
@@ -92,7 +93,7 @@ function adviceHtml(a){
   const s0=a.steps[0];
   const why=a.why?`<details class="why" data-key="why"><summary>Waarom ${esc(a.why.club)}${a.why.club!==s0.club?" bij de approach":""}${a.why.diff?` (${a.why.diff>0?"+":"−"}${Math.abs(a.why.diff)} club${Math.abs(a.why.diff)>1?"s":""})`:""}?</summary>${a.why.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:"";
   return`<div class="qa">
-    <div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span></div>
+    <div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="Advies voorlezen">🔊</button>`:""}</div>
     ${aimHtml(a.aim)}
     ${a.steps.length>1?`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><span><b>${esc(s.club)}</b> <span class="small">${s.lbl}</span></span><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
     ${a.onHole&&!a.atTee?`<div class="qa-opt"><span class="label">Ligging</span>${seg("lie",[["fairway","Fairway"],["rough","L. rough"],["deep","Z. rough"],["bunker","Bunker"]],a.lie)}</div>`:""}

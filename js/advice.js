@@ -90,7 +90,9 @@ function holeAdvice(h,g){
   if(onHole&&lie==="deep")tips.push("Zware rough: het gras grijpt de club. Kies een club met loft (7-ijzer of korter) en speel terug naar de fairway.");
   else if(onHole&&lie==="bunker")tips.push("Fairwaybunker: geen houten of hybride. Sta stevig, bal iets naar achteren en raak eerst de bal.");
   else if(onHole&&lie==="rough")tips.push("Lichte rough: de bal kan 'flieren' (minder spin, meer uitrol). Mik iets korter.");
-  if(plays<=longest.carry+5||h.par===3){
+  // Dogleg (dogleg.js): buigt de hole om bomen heen, dan niet recht naar de green maar eerst naar de bocht
+  const dl=doglegToFollow(path,gc,course&&course.feats);
+  if((plays<=longest.carry+5||h.par===3)&&!dl){
     const p=pickClub(plays,lf);
     steps.push({lbl:"Approach",club:p.club.name,txt:`speelt als ${r(plays)} m · ${tgt}`});
     if(p.short)tips.push("Buiten bereik: leg op naar je favoriete afstand.");
@@ -100,7 +102,10 @@ function holeAdvice(h,g){
     // Uit zware rough alleen clubs met loft (7-ijzer en korter); uit een fairwaybunker geen houten of hybrides
     if(lie==="deep"){const k7=CATALOG.findIndex(x=>x.name==="7-ijzer");const lofted=pool.filter(c=>!/driver|hout|hybride/i.test(c.name)&&clubRank(c)>=k7);if(lofted.length)pool=lofted;}
     else if(lie==="bunker"){const irons=pool.filter(c=>!/driver|hout|hybride/i.test(c.name));if(irons.length)pool=irons;}
-    let c=pool[pool.length-1];const first=c;
+    let c=pool[pool.length-1];
+    if(dl){const cap=dl.cornerM*(plays/Math.max(d,1))+10,fit=pool.filter(x=>t1(x)<=cap);if(fit.length)c=fit[fit.length-1];
+      tips.push(`Dogleg naar ${dl.side}: de hole buigt ${dl.trees?"om de bomen heen":"flink af"}. Speel eerst naar de bocht (±${r(dl.cornerM)} m), niet recht op de green.`);}
+    const first=c;
     // Hindernis op landingsafstand (±10 m): op je lijn, of water binnen 15 m naast je lijn
     const inZone=x=>hz.find(z=>!z.green&&z.lo-10<t1(x)&&z.hi+10>t1(x)&&(z.side==="voor"||(z.t==="water"&&z.close<15)));
     let blocker=null;

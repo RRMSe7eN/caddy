@@ -1,6 +1,6 @@
 /* Mijn Caddy - view-green.js
    De green van dichtbij met hellingen (rekenwerk in slope.js, ophalen in ahn.js): kleuren = hoog/laag,
-   pijltjes = waar de bal heen rolt. Gedraaid zoals jij naar de green kijkt (jij staat onderaan). */
+   pijltjes = waar de bal heen rolt. Plus puttadvies (putt.js). Gedraaid zoals jij naar de green kijkt (jij staat onderaan). */
 "use strict";
 function greenCard(h,g){
   const st=greenSlopeState(h);
@@ -14,6 +14,7 @@ function greenCard(h,g){
     <div class="legend"><span><i style="background:hsl(205 55% 32%)"></i>laag</span><span><i style="background:hsl(55 60% 60%)"></i>hoog</span><span>➝ bal rolt naar</span>${pin?`<span>⚑ vlag</span>`:""}</div>
     <div class="small">Hoogteverschil op de green ±${String(Math.round(gs.rise*100))} cm. ${pin?"":"Plaats de vlag op de kaart voor de helling bij de vlag. "}Je kijkt vanaf ${g&&!g.far?"jouw plek":"de fairway"} naar de green.</div>
     <ul class="tips">${tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
+    ${puttHtml(h,g,gs)}
     <div class="small">Bron: hoogtekaart AHN (PDOK), gemeten in 2020–2022. Is de green sindsdien veranderd, dan klopt dit niet meer.</div>
   </details>`;
 }
@@ -37,4 +38,14 @@ function greenSvg(h,gs,v,pin){
       <g stroke="#fff" stroke-width="0.32" stroke-linecap="round">${arrows}</g>${pinMark}</g>
     <text x="0" y="${(R-0.8).toFixed(1)}" font-size="${(R*0.09).toFixed(2)}" text-anchor="middle" fill="var(--ink)" font-family="Inter,system-ui,sans-serif">▲ jij speelt van hier</text>
   </svg>`;
+}
+// Puttadvies (putt.js): vanaf jouw plek (GPS, op of vlak bij de green) of vanaf het punt dat je op de kaart tikte
+function puttHtml(h,g,gs){
+  const gc=greenCenter(h),pin=pinOf(h),near=p=>p&&dist(p,gc)<=30;
+  const ball=g&&!g.far&&near(me())?me():near(live.tap)?live.tap:null;
+  if(!ball)return`<div class="putt small"><b>Puttadvies:</b> sta je op de green, dan rekent de app je putt uit. Of tik op de kaart waar je bal op de green ligt.</div>`;
+  const p=puttRead(gs,wgsToRd(ball),wgsToRd(pin||gc));
+  if(!p)return"";
+  return`<div class="putt"><b>Puttadvies</b> <span class="small">(${ball===live.tap?"vanaf je getikte punt":"vanaf jouw plek"} naar ${pin?"de vlag":"het midden van de green"})</span>
+    <div>${puttText(p)}</div><div class="small">Vuistregel voor een gemiddeld snelle green, uit de hoogtekaart. Lees de green ook zelf.</div></div>`;
 }
