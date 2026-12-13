@@ -29,6 +29,7 @@ function render(){
   view.querySelectorAll("details[data-key]").forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
   ui.sheetAnim=false;
   if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");
+  if(typeof speakAuto==="function")speakAuto(live.inTap); // speak.js
   lockScroll(!!ui.sheet||!!ui.panel);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }

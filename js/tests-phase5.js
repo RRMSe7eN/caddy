@@ -40,3 +40,9 @@ test("Tasadvies en advies per hole zijn het eens bij een dogleg", () => {
   ok(tee1,"tasadvies noemt een afslagclub op hole 1");eq(tee1.c.name,a.steps[0].club,"dezelfde club als het advies");
   ok(!/driver/i.test(tee1.c.name),"geen driver over de bomen");
 });
+test("Course rating en slope: vóór de start dezelfde sleutel als tijdens de ronde",()=>{
+  const hs=[{loop:"Par 3-baan",no:1},{loop:"Par 3-baan",no:2}];
+  eq(ratingKey(hs,"Landgoed Welderen"),"landgoed welderen|Par 3-baan","naam en lus");
+  eq(ratingKey(hs.concat([{loop:"Rood",no:1}]),"X"),"x|Par 3-baan+Rood","twee lussen");
+  eq(hcpText(-2.4),"+2,4","plus-handicap");eq(hcpText(24.5),"24,5","gewone handicap");eq(hcpText(null),"","leeg");
+});

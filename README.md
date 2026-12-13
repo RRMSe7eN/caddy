@@ -57,7 +57,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-advice.js` | Compact adviesblok en de overlays Waarom en Hindernissen |
 | `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
-| `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
+| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
+| `js/trail.js` | Je looproute tijdens een ronde (alleen op deze telefoon) en het GPX-bestand voor Strava |
+| `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
 | `js/view-ronde.js` | Tabblad Ronde: scorekaart, score-overlay, Stableford |
 | `js/view-history.js` |
@@ -68,7 +70,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
 | `js/view-extra.js` | Knoppenrij onder de kaart en de inhoud van notitie, tee en kaart corrigeren; batterij sparen |
 | `js/holepick.js` | Hole kiezen via het holenummer en terug naar de hole waar je bent |
-| `js/speak.js` | Advies voorlezen (🔊) met de spraak van de iPhone |
+| `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, back-up |

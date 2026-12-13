@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-10",items:[
+    "Voorlezen automatisch bij elke hole en na elke slag, ook kort. Handig met Ray-Ban Meta of oortjes (Tas › Instellingen › Voorlezen).",
+    "Je looproute als GPX-bestand voor Strava (Ronde › Strava)."]},
+  {v:"2026.12.13-9",items:[
+    "Bij Start ronde: vul je handicap, course rating en slope in als die nog ontbreken. De app onthoudt ze per baan en lus."]},
   {v:"2026.12.13-8",items:[
     "Baan opnieuw ingedeeld voor op de baan: hole, afstand, club en mikpunt bovenaan; uitleg, hindernissen, green, notitie en tee via knoppen.",
     "Weer als één regel onder de afstand (tik voor details) in plaats van een eigen blok.",

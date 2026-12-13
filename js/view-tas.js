@@ -114,6 +114,7 @@ function settingsCard(){
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0];
   return`<section class="card settings"><h2>Instellingen</h2>
     ${row("account",account?"☁ Account":"☁ Inloggen",account?"ingelogd":"niet verplicht")}
+    ${canSpeak()?row("speak","🔊 Voorlezen",ui.speakAuto?"automatisch":"op verzoek"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
     ${saverCard()}
     ${row("storage","Opgeslagen banen",savedCourses().length)}

@@ -21,7 +21,7 @@ function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
   live.gpsErr=null;gpsPill();
   const before=live.suggest,prompt=live.prompt;
-  checkTee();ensureElev();ensureWeather();shotWatch();
+  checkTee();ensureElev();ensureWeather();shotWatch();trailAdd(live.pos); // trail.js: route voor Strava
   // Batterij: het scherm alleen opnieuw tekenen als er voor jou iets verandert (zie needRedraw)
   if(needRedraw(live.pos,live.drawnPos,Date.now(),ui.saver)||live.suggest!==before||live.prompt!==prompt){live.drawnPos={...live.pos};softRender();}
 }

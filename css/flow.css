@@ -23,3 +23,7 @@
 .shot>div.row{flex-direction:row;align-items:stretch;gap:8px}
 .shot select{min-width:0}
 .shot .btn{flex:none}
+/* Vóór de start: handicap, course rating en slope */
+.starthcp{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.starthcp .hcpgrid{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.starthcp a.ext{color:var(--green);font-weight:600;white-space:nowrap}

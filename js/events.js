@@ -26,7 +26,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ui.sheet){ui.sheet=
 setInterval(()=>{if(ui.shot&&live.pos&&!live.prompt){shotWatch();if(live.prompt)render();else softRender();}},4000);
 /* ================= Interactie ================= */
 document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;ui.tab=b.dataset.tab;ui.armed=null;ui.picking=null;ui.pickQ="";ui.swapMsg=null;persist();render();window.scrollTo(0,0);});
-view.addEventListener("click",e=>{
+view.addEventListener("click",e=>{live.inTap=true;try{onViewClick(e);}finally{live.inTap=false;}});
+function onViewClick(e){
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
   if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;render();return;}
@@ -79,7 +80,8 @@ view.addEventListener("click",e=>{
   if(a==="chooser"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="chooser";else{ui.chooser=true;live.search=null;}render();}
   if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else pickLoops();render();}
   if(a==="chooserYes"){if(ui.confirmCourse==="loops")pickLoops();else{ui.chooser=true;live.search=null;}ui.confirmCourse=false;render();}
-  if(a==="startLoops"&&selectedHoles().length){startRound();render();window.scrollTo(0,0);}
+  if(a==="startHcpEdit"){ui.startHcpEdit=true;render();return;}
+  if(a==="startLoops"&&selectedHoles().length){ui.startHcpEdit=false;startRound();render();window.scrollTo(0,0);}
   if(a==="chooserNo"){ui.confirmCourse=false;render();}
   if(a==="chooserBack"){ui.chooser=false;render();}
   if(a==="takeSuggest"&&live.suggest!=null){goToHole(live.suggest);}
@@ -149,4 +151,4 @@ view.addEventListener("click",e=>{
       if(res.mine)restoreMine(res.mine);
       persist();render();document.getElementById("bkMsg").textContent="Tas hersteld";}
     catch(err){m.textContent="Deze tekst is geen geldige back-up.";}}
-});
+}

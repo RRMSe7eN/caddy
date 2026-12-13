@@ -17,6 +17,8 @@ const PANELS={
   wx:{label:()=>"Weer",title:()=>"Weer nu",body:()=>wxBody()},                                  // view-baan.js
   game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
+  speak:{label:()=>"Instellingen",title:()=>"Voorlezen",body:()=>speakBody()},               // speak.js
+  strava:{label:()=>"Deze ronde",title:()=>"Naar Strava",body:()=>stravaBody()},           // view-strava.js
   account:{label:()=>"Instellingen",title:()=>account?"Account":"Inloggen",body:()=>accountCard()},  // view-account.js
   skin:{label:()=>"Instellingen",title:()=>"Uiterlijk",body:()=>skinCard()},
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-storage.js

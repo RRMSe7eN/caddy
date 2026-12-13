@@ -31,6 +31,7 @@ function loopPicker(){
         <div class="small">Bijvoorbeeld hole 1 t/m 10 of 11 t/m 18 als je baan zo in tweeën is gedeeld. De app onthoudt je keuze.</div>`:""}`:""}
     ${primN&&primN<=9&&second===prim?`<div class="small">Deze lus heeft ${primN} holes. Voor 18 holes loop je hem twee keer: hole 10 t/m 18 zijn de holes 1 t/m 9 opnieuw.</div>`:""}
     ${k?`<div class="small">Je speelt ${k} hole${k>1?"s":""}: ${esc(lbl(a-1))}${k>1?` t/m ${esc(lbl(b-1))}`:""}.</div>`:""}
+    ${k?startHcpHtml(hs.slice(a-1,b)):""}
     <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>Start ronde${k?` (${k} holes)`:""}</button>
   </section>`;
 }
@@ -52,4 +53,19 @@ function chooser(){
     ${course?`<button class="btn ghost" type="button" data-act="chooserBack">Terug naar ${esc(course.name)}</button>`:""}
     <div class="small">Baan- en holegegevens komen van OpenStreetMap. Niet elke baan heeft daar holes ingetekend; dan werkt de app met weer en handmatige afstanden.</div>
   </section>`;
+}
+// Vóór de start: handicap (als die nog leeg is) en course rating en slope van wat je gaat spelen.
+// Worden per baan + lussen onthouden (rounds.js ratingKey), dus de volgende keer staat hier niets meer.
+function startHcpHtml(holes){
+  const rk=ratingKey(holes,course.name),rt=(bag.ratings||{})[rk]||{};
+  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`<div class="small">Handicap ${esc(hcpText(bag.hcp))} · CR ${esc(nlNum(rt.cr))} · slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">wijzig</button></div>`;
+  const q=encodeURIComponent(course.name+" course rating slope");
+  return`<div class="starthcp"><span class="label">Voor je Stablefordpunten <span class="small">(mag leeg)</span></span>
+    <div class="hcpgrid">
+      <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="24,5"></label>
+      <label class="field"><span class="label">CR</span><input id="cr" aria-label="Course rating" data-rk="${esc(rk)}" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="71,2"></label>
+      <label class="field"><span class="label">Slope</span><input id="slope" data-rk="${esc(rk)}" type="text" inputmode="numeric" autocomplete="off" value="${esc(rt.slope||"")}" placeholder="128"></label>
+    </div>
+    <div class="small">CR (course rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a></div>
+  </div>`;
 }

@@ -90,7 +90,7 @@ function hcpBody(sf){
   const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de course rating":null,!rt.slope?"de slope":null].filter(Boolean);
   return`
     <div class="hcpgrid">
-      <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(bag.hcp!=null?(bag.hcp<0?"+"+nlNum(-bag.hcp):nlNum(bag.hcp)):"")}" placeholder="bijv. 24,5"></label>
+      <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="bijv. 24,5"></label>
       <label class="field"><span class="label">Course rating</span><input id="cr" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="bijv. 71,2"></label>
       <label class="field"><span class="label">Slope</span><input id="slope" type="text" inputmode="numeric" autocomplete="off" value="${esc(rt.slope||"")}" placeholder="bijv. 128"></label>
     </div>
@@ -110,6 +110,7 @@ function roundSetupRow(sf){
     <div class="holetools" style="margin:0">
       <button type="button" class="pill" data-panel="game">Spelvorm: ${mode?esc(GAME_MODES[mode]):"geen"} ›</button>
       <button type="button" class="pill" data-panel="hcp">${sf?`Stableford: ${sf.played?sf.total+" pt":sf.ph+" slagen"}`:"Handicap en slope"} ›</button>
+      <button type="button" class="pill" data-panel="strava">Strava ›</button>
     </div>
     ${mode?gameSummary():""}
   </section>`;

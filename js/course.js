@@ -176,7 +176,7 @@ function startRound(){
   if(!course.picked){const hs=selectedHoles(),[a,b]=rangeOf(hs.length);course.holes=hs.slice(a-1,b);course.startPos=a;course.picked=true;}
   const n=course.holes.length;
   round=n?newRound(n,course.name,course.holes.map(h=>h.par)):newRound(18,course.name);
-  live.elevGreen={};ui.hole=0;setHole(0);saveCourse();persist();
+  live.elevGreen={};ui.hole=0;setHole(0);saveCourse();persist();trailReset(); // trail.js: nieuwe route
 }
 const holeName=h=>(h.loop?h.loop+" ":"")+h.no+(h.lap===2?" (2e keer)":"");
 

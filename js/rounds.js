@@ -30,10 +30,13 @@ function holeLabel(i){
 }
 /* ---------- Handicap en Stableford (rekenwerk in handicap.js) ---------- */
 // Course rating en slope worden per baan + lussen onthouden in de tas (bag.ratings), zodat ze ook naar je andere toestellen gaan
-function ratingKey(){
-  const loops=course&&course.holes?[...new Set(course.holes.map(h=>h.loop).filter(Boolean))].join("+"):"";
-  return String(round.course||(course&&course.name)||"").trim().toLowerCase().slice(0,80)+"|"+loops.slice(0,38);
+function ratingKey(hs,name){
+  hs=hs||(course&&course.holes);
+  const loops=hs?[...new Set(hs.map(h=>h.loop).filter(Boolean))].join("+"):"";
+  return String(name||round.course||(course&&course.name)||"").trim().toLowerCase().slice(0,80)+"|"+loops.slice(0,38);
 }
+// Handicap als tekst: een plus-handicap (onder 0) als "+2,4"
+const hcpText=v=>v==null?"":v<0?"+"+nlNum(-v):nlNum(v);
 const roundRating=()=>(bag.ratings||{})[ratingKey()]||{};
 // Moeilijkheid per hole van de huidige ronde (uit de baan als die past, anders op volgorde)
 function currentSi(){
