@@ -52,3 +52,8 @@ body.playing header{flex-wrap:nowrap}
 .play .map .attr{right:60px}
 .wxchip .gst{color:var(--flag);font-weight:700;margin-top:1px}
 @media (max-width:380px){.pc-top{font-size:13px}.pc-top b{font-size:18px}}
+/* Eén regel: club, advies en "Ik sla nu" (de tekst mag op twee regels als het smal is) */
+.pc-top>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-go{min-height:44px;padding:6px 12px;border-radius:12px;background:var(--flag-ink);color:var(--flag);border:0;font-weight:700;white-space:nowrap;flex-shrink:0}
+.pc-go:disabled{opacity:.45}
+.pcard{padding:6px}

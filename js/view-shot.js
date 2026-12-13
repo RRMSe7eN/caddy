@@ -25,29 +25,25 @@ function playCard(adv){
   }
   const clubs=shotClubs(),sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
   const msg=ui.lastShot?`✓ ${esc(ui.lastShot.msg)}`:ui.shotMsg?esc(ui.shotMsg):"";
-  return`<div class="pcard">${playTop(adv,clubs,sel,name)}${msg?`<div class="pc-msg">${msg}</div>`:""}
-    <div class="pc-btns">${clubs.length?`<button class="btn" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>Ik sla nu</button>`:""}${holeDoneBtn()}</div></div>`;
+  const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>Ik sla nu</button>`:"";
+  return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}${msg?`<div class="pc-msg">${msg}</div>`:""}</div>`;
 }
-// Bovenste regel: club (tik = kiezen) met het advies erachter, of het advies naar je punt op de kaart
-function playTop(a,clubs,sel,name){
+// Eén regel: club (tik = kiezen), het advies erachter (of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
+function playTop(a,clubs,sel,name,go){
   const pick=clubs.length?`<label class="clubpick"><b>${esc(name)}</b> ▾<select id="shotClub" aria-label="Club kiezen">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:"";
-  if(!a)return`<div class="pc-top">${pick}<span>Geen advies voor deze hole</span></div>`;
+  if(!a)return`<div class="pc-top">${pick}<span>Geen advies voor deze hole</span>${go}</div>`;
   const t=live.tap&&a.tap,s0=a.steps[0],advClub=t?t.club:s0.club;
   const other=name&&advClub&&name!==advClub?` · advies ${esc(advClub)}`:"";
   let txt;
   if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
   else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),aim=a.aim?shortAim(a.aim.txt.head):"";
     txt=esc([pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""),aim].filter(Boolean).join(" · "));}
-  return`<div class="pc-top${t?" tapped":""}">${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}</div>`;
+  return`<div class="pc-top${t?" tapped":""}">${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;
 }
-function holeDoneBtn(){
-  const h=round.holes[Math.min(ui.hole,round.holes.length-1)],last=ui.hole>=round.holes.length-1&&ui.backHole==null;
-  if(!h)return"";
-  if(last&&h.score!=null)return`<button class="btn ghost" type="button" data-act="finishGo">Ronde opslaan</button>`;
-  return`<button class="btn ghost" type="button" data-act="holeDone">${h.score!=null?`✓ ${h.score} · wijzig`:last?"Hole af · opslaan":"Hole af"}</button>`;
-}
-// Venster "Meer" (⋯ rechtsonder op de kaart): het hele advies, ligging, vlag, tips en de hulpmiddelen van de hole
+// Venster "Meer" (⋯ rechtsonder op de kaart): wat niet al in de gele kaart staat
 function moreBody(){
-  const a=live.adv,h=curHole();
-  return`${a?adviceHead(a):`<div class="small">Geen advies voor deze hole.</div>`}${live.tap&&a&&a.tap?tapHtml(a.tap):""}${a?adviceMore(a):""}${h?holeToolsRow(h,a):""}`;
+  const a=live.adv,h=curHole(),g=gpsInfo();
+  const far=g&&g.far?`<div class="small">Je bent ${(g.center/1000).toFixed(1)} km van deze green; live afstanden verschijnen zodra je op de hole staat.</div>`:"";
+  const speak=a&&canSpeak()?`<button type="button" class="pill speak" data-act="speak">🔊 Advies voorlezen</button>`:"";
+  return`${far}${speak}${live.tap&&a&&a.tap?`<h3>Naar je punt op de kaart</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">Geen advies voor deze hole.</div>`}${h?holeToolsRow(h,a):""}`;
 }

@@ -25,7 +25,7 @@ function whyBody(a){
   if(!a)return`<div class="small">Geen advies voor deze hole.</div>`;
   const s0=a.steps[0],w=a.why;
   return`${w?`<h3>Waarom ${esc(w.club)}${w.club!==s0.club?" bij de approach":""}${w.diff?` (${w.diff>0?"+":"−"}${Math.abs(w.diff)} club${Math.abs(w.diff)>1?"s":""})`:""}</h3>${w.lines.map(l=>`<p>${l}</p>`).join("")}`:""}
-    ${a.aim?`<h3>Het mikpunt</h3>${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}`:""}
+    ${a.aim?`<h3>Het mikpunt</h3>${aimLine(a.aim)}${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}`:""}
     ${a.tips.length?`<h3>Tips</h3><ul class="tips">${a.tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}
     <p class="small">${a.onHole?`Live vanaf jouw plek: ${r(a.d)} m tot ${a.pin?"de vlag":"het midden van de green"}.`:"Gerekend vanaf de tee. Sta je met GPS op de hole, dan rekent het advies vanaf jouw plek."}</p>`;
 }

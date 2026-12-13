@@ -56,7 +56,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en wind, onderin een paneel met club, mikpunt en Ik sla nu (omhoog vegen voor meer) |
-| `js/view-shot.js` | De gele kaart onderin Baan: advies, club kiezen, Ik sla nu, Bal ligt hier, Hole af; inhoud van het venster Meer |
+| `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/play-sheet.js` | Baan op één schermhoogte; kaart past tussen de knoppen bovenin en de gele kaart onderin |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten |
 | `js/view-advice.js` | Advies op Baan: het uitgebreide advies (venster Meer) en het venster Waarom |

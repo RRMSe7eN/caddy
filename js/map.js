@@ -56,15 +56,19 @@ function mapSvg(h,g){
   let planMarks="";
   if(plan){
     let prev=P(plan.from);
+    // Punt op de kaart getikt? Dan het advies dun en grijs, zonder clubs. Zelf een club gekozen? Dan die club bij slag 1.
+    const dim=!!live.tap,own=!dim&&ui.shotClub?bag.clubs.find(c=>c.id===ui.shotClub):null;
     plan.marks.forEach(mk=>{
-      const Q=P(mk.last?plan.gc:pointAlong(plan.path,mk.m));
-      const appr=mk.lbl==="Approach";
-      out+=`<line x1="${prev[0].toFixed(1)}" y1="${prev[1].toFixed(1)}" x2="${Q[0].toFixed(1)}" y2="${Q[1].toFixed(1)}" stroke="${appr?"var(--flag)":"#fff"}" stroke-width="${appr?3:2.5}" ${appr?'stroke-dasharray="6 4"':""} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      const mine=own&&mk.no===1&&own.name!==mk.club?own:null;
+      const Q=P(mk.last?plan.gc:pointAlong(plan.path,mine?(+mine.total||+mine.carry||mk.m):mk.m));
+      const appr=mk.lbl==="Approach"&&!dim;
+      out+=`<line x1="${prev[0].toFixed(1)}" y1="${prev[1].toFixed(1)}" x2="${Q[0].toFixed(1)}" y2="${Q[1].toFixed(1)}" stroke="${dim?"rgba(255,255,255,.4)":appr?"var(--flag)":"#fff"}" stroke-width="${dim?1.5:appr?3:2.5}" ${appr?'stroke-dasharray="6 4"':""} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      if(dim){prev=Q;return;} // grijs: geen stippen en clubnamen
       if(!mk.last){
         planMarks+=`<circle cx="${Q[0].toFixed(1)}" cy="${Q[1].toFixed(1)}" r="${(fs*0.32).toFixed(1)}" fill="var(--green)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
       }
       // Label met de club die je vanaf dit punt slaat (bij het vertrekpunt van de slag)
-      const lx=prev[0]+fs*0.7,ly=prev[1]-fs*0.9,txt=`${mk.no} ${mk.club}`,tw=fs*(txt.length*0.36+0.6);
+      const lx=prev[0]+fs*0.7,ly=prev[1]-fs*0.9,txt=`${mk.no} ${mine?mine.name:mk.club}`,tw=fs*(txt.length*0.36+0.6);
       planMarks+=`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="${appr?"var(--flag)":"rgba(0,0,0,.72)"}"/>
         <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="${appr?"#1B1A0F":"#fff"}">${esc(txt)}</text></g>`;
       prev=Q;
@@ -106,7 +110,7 @@ function mapTap(ev){
   }
   if(live.placeGreen){setGreenFix(curHole(),pt2);live.placeGreen=false;render();return;}
   if(live.placeTee){setTeeFix(curHole(),pt2);live.placeTee=false;render();return;}
-  live.tap=pt2;render();
+  live.tap=pt2;ui.shotClub=null;render(); // nieuw punt: de club volgt weer het advies (naar dit punt)
 }
 // Green zelf neerzetten: onthouden per baan en hole
 function setTeeFix(h,pt){

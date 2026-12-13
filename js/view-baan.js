@@ -22,7 +22,7 @@ function viewBaan(){
       <button type="button" class="pbtn" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-panel="course">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
-      <button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>
+      ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
     </div>
     ${placeBanner()||distBox(h,g,el)}
     <div class="pright">${wxChip()}
@@ -64,7 +64,7 @@ function suggestLine(){
 // Zonder GPS of ver van de hole: één regel, met de knop om GPS aan te zetten
 function gpsLine(g){
   if(g&&!g.far)return"";
-  if(g)return`<div class="small">Je bent ${(g.center/1000).toFixed(1)} km van deze green; afstanden verschijnen op de hole.</div>`;
+  if(g)return""; // ver van de hole: staat in het venster Meer (view-shot.js moreBody)
   return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden."}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">Hoe?</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">GPS aan</button>`:`<button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button>`}</div>`;
 }
 // Geen balkje meer nodig: hole en afstand blijven altijd in beeld (render.js roept dit nog aan)
