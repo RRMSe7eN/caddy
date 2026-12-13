@@ -17,7 +17,7 @@ function viewBaan(){
   if(g&&!g.far)yard=`<div class="yard"><div><span class="label">Voor</span><b>${r(g.front)}</b></div><div class="c"><span class="label">${g.pin!=null?"⚑ Vlag":"Midden green"}</span><b>${r(g.pin!=null?g.pin:g.center)}</b></div><div><span class="label">Achter</span><b>${r(g.back)}</b></div></div>
     ${g.pin!=null?`<div class="small" style="text-align:center">Midden green ${r(g.center)} m · de vlag staat ${r(Math.abs(g.pin-g.center))} m ${g.pin<g.center-1?"voor":g.pin>g.center+1?"achter":"naast"} het midden</div>`:""}`;
   else if(g)yard=`<div class="flagline soft"><i></i><div>Je bent ${(g.center/1000).toFixed(1)} km van deze green. Afstanden verschijnen zodra je op de hole staat.</div></div>`;
-  else yard=`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden tot de green."}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps" style="min-height:36px;padding:6px 12px">GPS aan</button>`:""}</div>`;
+  else yard=`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden tot de green."}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">Hoe zet ik dit aan?</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps" style="min-height:36px;padding:6px 12px">GPS aan</button>`:""}</div>`;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&g&&!g.far?live.elevGreen[ui.hole]-live.elevMe:null;
   const adv=holeAdvice(h,g);
   const s0=adv&&adv.steps[0],main=g&&!g.far?r(g.pin!=null?g.pin:g.center):null;
@@ -29,9 +29,9 @@ function viewBaan(){
   <section class="card">
     <div class="holehead">
     <div class="holebar"><button type="button" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
-      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><button type="button" class="holepick" data-act="pickHoles" aria-expanded="${!!ui.pickHoles}" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">${esc(holeNo)}<small>▾</small></button><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
+      <div class="mid"><span class="label">${h.loop?esc(h.loop)+" · ":""}Hole${h.lap===2?` ${esc(h.no)} · 2e keer`:""}</span><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">${esc(holeNo)}<small>▾</small></button><span class="small">Par ${h.par}${h.parTagged===false?" (geschat)":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}</span></div>
       ${ui.hole>=n-1&&ui.backHole==null?`<button type="button" data-act="finishRound" aria-label="Ronde afronden" title="Ronde afronden">✓</button>`:`<button type="button" data-act="nextHole" aria-label="Volgende hole" ${ui.hole>=n-1?"disabled":""}>›</button>`}</div>
-    ${holePickHtml()}${backHoleHtml()}
+    ${backHoleHtml()}
     ${sug}
     ${yard}
     ${noteLine(h)}
@@ -46,7 +46,7 @@ function viewBaan(){
       <div class="mapseg" role="group" aria-label="Kaartweergave"><button type="button" data-set="mapStyle" data-val="photo" aria-pressed="${ui.mapStyle!=="map"&&!ui.saver}" ${ui.saver?"disabled title=\"Uit in de besparingsmodus\"":""}>Foto</button><button type="button" data-set="mapStyle" data-val="map" aria-pressed="${ui.mapStyle==="map"}">Kaart</button></div>
       <span class="attr">${esc(mapAttr)}</span></div>
     ${live.placePin?`<div class="flagline" style="background:var(--flag);color:var(--flag-ink)"><i style="background:var(--flag-ink)"></i><div><b>Tik op de plek van de vlag</b> op de green. Zie je hem op de foto niet, schat dan: voor, midden of achter, links of rechts. Geldt alleen voor deze ronde.${live.pinMsg?`<br>${esc(live.pinMsg)}`:""}</div></div>`
-      :live.placeGreen||live.placeTee?`<div class="flagline" style="background:var(--flag);color:var(--flag-ink)"><i style="background:var(--flag-ink)"></i><div><b>Tik op ${live.placeTee?"de afslagplaats (tee)":"het midden van de green"}</b> op de kaart. De app onthoudt de plek voor deze hole en rekent de lengte opnieuw uit.</div></div>`
+      :live.placeGreen||live.placeTee?`<div class="flagline" style="background:var(--flag);color:var(--flag-ink)"><i style="background:var(--flag-ink)"></i><div><b>Tik op ${live.placeTee?"de afslagplaats (tee)":"het midden van de green"}</b> op de kaart. De app onthoudt de plek voor deze hole en rekent de lengte opnieuw uit.</div><button type="button" class="btn" data-act="${live.placeTee?"placeTee":"placeGreen"}" style="min-height:36px;padding:6px 12px">Annuleer</button></div>`
       :`<div class="small" style="text-align:center;margin-top:-6px">${live.tap?"Tik nogmaals om het meetpunt te verplaatsen":"Tik op de kaart om een afstand te meten"}</div>`}
     <div class="maptools">
       <button type="button" class="pill" data-act="placePin" aria-pressed="${!!live.placePin}">${live.placePin?"Annuleer":pinOf(h)?"⚑ Vlag verplaatsen":"⚑ Vlag plaatsen"}</button>
@@ -56,27 +56,10 @@ function viewBaan(){
     ${layerPills()}
     ${hazardList(adv)}
     ${greenCard(h,g)}
-    ${noteCard(h)}
-    ${holeFixCard(h)}
-    ${teeCard()}
+    ${holeToolsRow(h)}
     <button class="btn ghost wide" type="button" data-act="toSlag">Zelf narekenen in Slag →</button>
   </section>
   ${wxCard()}`;
-}
-// Klopt de hole op de kaart niet (tee of green verkeerd, achterstevoren)? Dan hier aanpassen. Ingeklapt: zelden nodig.
-function holeFixCard(h){
-  const changed=h.tfix||h.gfix||(course.flips&&course.flips[h.loop+"|"+h.no]);
-  const busy=live.placeTee||live.placeGreen;
-  return`<details class="why" data-key="holefix"${busy?" open":""}><summary>Klopt deze hole op de kaart niet?${changed?" (aangepast)":""}</summary>
-    <div class="small">Staat de tee of de green verkeerd, of is de hole achterstevoren getekend? Pas het hier aan en tik daarna op de kaart; de app onthoudt het voor deze baan.</div>
-    <div class="maptools">
-      <button type="button" class="pill" data-act="placeTee" aria-pressed="${!!live.placeTee}">${live.placeTee?"Annuleer":"▢ Tee verplaatsen"}</button>
-      ${h.tfix?`<button type="button" class="pill" data-act="resetTee">Tee terugzetten</button>`:""}
-      <button type="button" class="pill" data-act="placeGreen" aria-pressed="${!!live.placeGreen}">${live.placeGreen?"Annuleer":"◎ Green verplaatsen"}</button>
-      ${h.gfix?`<button type="button" class="pill" data-act="resetGreen">Green terugzetten</button>`:""}
-      <button type="button" class="pill" data-act="flipHole">⇅ Tee/green omdraaien${course.flips&&course.flips[h.loop+"|"+h.no]?" (aangepast)":""}</button>
-    </div>
-  </details>`;
 }
 // Balkje bovenaan tonen zodra hole en afstand uit beeld zijn gescrold (wordt na elke render opnieuw gekoppeld)
 let miniObs=null;
@@ -86,38 +69,6 @@ function bindMini(){
   if(!head||!("IntersectionObserver" in window)){document.body.classList.remove("show-minibar");return;}
   miniObs=new IntersectionObserver(([e])=>document.body.classList.toggle("show-minibar",!e.isIntersecting&&e.boundingClientRect.top<0));
   miniObs.observe(head);
-}
-// Het adviesblok: eerste slag, slagenplan, ligging/vlag kiezen, "Waarom …?" en tips (gegevens uit holeAdvice)
-function adviceHtml(a){
-  if(!a)return"";
-  const s0=a.steps[0];
-  const why=a.why?`<details class="why" data-key="why"><summary>Waarom ${esc(a.why.club)}${a.why.club!==s0.club?" bij de approach":""}${a.why.diff?` (${a.why.diff>0?"+":"−"}${Math.abs(a.why.diff)} club${Math.abs(a.why.diff)>1?"s":""})`:""}?</summary>${a.why.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:"";
-  return`<div class="qa">
-    <div class="qa-top"><span class="label">${s0.lbl} ${a.where}</span><b>${esc(s0.club)}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="Advies voorlezen">🔊</button>`:""}</div>
-    ${aimHtml(a.aim)}
-    ${a.steps.length>1?`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><span><b>${esc(s.club)}</b> <span class="small">${s.lbl}</span></span><span class="small">${s.txt}</span></li>`).join("")}</ol>`:""}
-    ${a.onHole&&!a.atTee?`<div class="qa-opt"><span class="label">Ligging</span>${seg("lie",[["fairway","Fairway"],["rough","L. rough"],["deep","Z. rough"],["bunker","Bunker"]],a.lie)}</div>`:""}
-    ${s0.lbl==="Approach"&&!a.pin?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>
-      <div class="small">Precies weten? Tik onder de kaart op <b>⚑ Vlag plaatsen</b>.</div>`:""}
-    ${why}
-    <div class="qa-gps">${a.onHole?`📍 Live vanaf jouw plek: ${r(a.d)} m tot ${a.pin?"de vlag":"het midden van de green"}. Past zich aan terwijl je loopt.`:live.pos?"Ben je op deze hole, dan rekent het advies vanaf jouw GPS-positie.":"Zet GPS aan, dan rekent het advies na je afslag vanaf jouw plek."}</div>
-    ${a.tips.length?`<ul class="tips">${a.tips.slice(0,2).map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}
-    ${a.tips.length>2?`<details class="why" data-key="moretips"><summary>Meer tips (${a.tips.length-2})</summary><ul class="tips">${a.tips.slice(2).map(t=>`<li><span>${t}</span></li>`).join("")}</ul></details>`:""}
-  </div>`;
-}
-// Hindernissen op deze hole met afstanden vanaf jou (of de tee): tot waar je kunt slaan en hoe ver je moet om eroverheen te
-// komen. "Speelt als" telt wind en temperatuur mee. Uitklapbaar, zodat het scherm rustig blijft.
-function hazardList(a){
-  if(!a||!a.hz.length)return"";
-  const rows=a.hz.filter(z=>z.hi>0).slice(0,8);
-  if(!rows.length)return"";
-  const corr=Math.abs(a.k-1)>=0.02;
-  return`<details class="why hzlist" data-key="hazards"><summary>Hindernissen op deze hole (${rows.length})</summary>
-    <div class="hzgrid"><span class="label">Wat</span><span class="label">Tot</span><span class="label">Over</span>
-    ${rows.map(z=>`<span>${z.t==="water"?"💧 Water":"⛱ Bunker"} <span class="small">${z.green?"bij de green":z.side==="voor"?"op je lijn":z.side}</span></span>
-      <b class="num">${r(z.lo)}</b><b class="num">${r(z.hi)}${corr?`<small> · speelt ${r(z.hi*a.k)}</small>`:""}</b>`).join("")}</div>
-    <div class="small">Meters ${a.where} langs de speellijn. <b>Tot</b> = waar de hindernis begint, <b>Over</b> = hoe ver je bal moet vliegen om eroverheen te zijn.${corr?" \"Speelt\" telt wind en temperatuur mee.":""}</div>
-  </details>`;
 }
 // Weer: wordt automatisch ververst (bij openen en als het ouder is dan 10 minuten); met de knop kan het meteen
 function wxCard(){

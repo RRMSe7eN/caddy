@@ -59,13 +59,14 @@ function viewSlag(){
       <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>
     </section>`;
   const arrows=[[-1,1,"↖"],[0,1,"↑"],[1,1,"↗"],[-1,0,"←"],[0,0,""],[1,0,"→"],[-1,-1,"↙"],[0,-1,"↓"],[1,-1,"↘"]];
-  const lie=`<div class="field"><span class="label">Ligging</span>${seg("lie",Object.entries(LIES).map(([k,v])=>[k,v.n.replace("Lichte ","L. ").replace("Zware ","Z. ")]),ui.lie)}</div>`;
+  const lie=`<div class="field"><span class="label">Ligging</span>${seg("lie",lieOpts(Object.keys(LIES)),ui.lie)}</div>`;
   const cond=`<section class="card"><h2>Omstandigheden</h2>${lie}
     <div class="field"><span class="label">Wind · pijl = richting waarin de wind waait, boven = naar de vlag</span>
       <div class="wind">
         <div class="compass" role="group" aria-label="Windrichting">${arrows.map(([x,y,a])=>`<button type="button" data-wind="${x},${y}" aria-pressed="${ui.wdx===x&&ui.wdy===y}" ${a?`aria-label="Wind ${a}"`:""} class="${a?"":"c"}">${a||"geen"}</button>`).join("")}</div>
-        <div class="wind-side"><div class="wind-desc">${windName()}</div>${seg("wind",WINDS.map((w,i)=>[i,w.k]),ui.wind)}<div class="small">${WINDS[ui.wind].b} · ±${WINDS[ui.wind].v} km/u${live.wx?` · nu gemeten: ${r(live.wx.spd)} km/u uit ${COMPASS[Math.round(live.wx.dir/45)%8]}`:""}</div></div>
+        <div class="wind-side"><div class="wind-desc">${windName()}</div><div class="small">${WINDS[ui.wind].b} · ±${WINDS[ui.wind].v} km/u${live.wx?` · nu gemeten: ${r(live.wx.spd)} km/u uit ${COMPASS[Math.round(live.wx.dir/45)%8]}`:""}</div></div>
       </div>
+      ${seg("wind",WINDS.map((w,i)=>[i,w.k]),ui.wind)}
     </div>
     <div class="row">
       <label class="field"><span class="label">Hoogteverschil (m)</span><input id="elev" type="text" inputmode="numeric" value="${ui.elev}"></label>

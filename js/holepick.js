@@ -1,5 +1,5 @@
 /* Mijn Caddy - holepick.js
-   Een andere hole bekijken. Tik op het holenummer op Baan: er klapt een raster met alle holes open.
+   Een andere hole bekijken. Tik op het holenummer op Baan: er schuift een overlay met alle holes omhoog (overlay.js).
    Kies je er een, dan onthoudt de app de hole waar je was (ui.backHole). Zolang je kijkt, staat er een balk
    "Je bekijkt hole 12 · Terug naar hole 7"; de pijlen bladeren dan alleen (zonder om je score te vragen).
    Kom je zelf weer op die hole, of neem je de GPS-suggestie over, dan verdwijnt de balk. */
@@ -8,7 +8,6 @@ function holeNoOf(i){const h=course&&course.holes[i];return h?(h.lap===2?(course
 function holeCount(){return course&&course.holes.length?course.holes.length:round.holes.length;}
 // Het raster met holes (open na een tik op het nummer)
 function holePickHtml(){
-  if(!ui.pickHoles)return"";
   const home=ui.backHole!=null?ui.backHole:ui.hole;
   const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
     return`<button type="button" data-pick="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
@@ -24,11 +23,11 @@ function backHoleHtml(){
 // Klikken: true = afgehandeld
 function holePickClick(t){
   const d=t.dataset;
-  if(d.act==="pickHoles"){ui.pickHoles=!ui.pickHoles;render();return true;}
+  if(d.act==="pickHoles"){openPanel("holes");return true;}
   if(d.pick!=null){const i=+d.pick;
     if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;
-    ui.pickHoles=false;setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;}
-  if(d.act==="backHole"){const b=ui.backHole;ui.backHole=null;ui.pickHoles=false;if(b!=null)setHole(b);persist();render();window.scrollTo(0,0);return true;}
+    ui.panel=null;setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;}
+  if(d.act==="backHole"){const b=ui.backHole;ui.backHole=null;if(b!=null)setHole(b);persist();render();window.scrollTo(0,0);return true;}
   // Tijdens het kijken bladeren de pijlen alleen
   if(ui.backHole!=null&&(d.act==="prevHole"||d.act==="nextHole")){
     setHole(ui.hole+(d.act==="nextHole"?1:-1));if(ui.hole===ui.backHole)ui.backHole=null;persist();render();return true;}

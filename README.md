@@ -47,11 +47,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart |
 | `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
+| `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen |
 | `js/map-wind.js` | Windlijnen (wit/oranje/groen), windpijl, lijnen aan/uit en je punt verslepen |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: hole, afstanden, advies, hindernislijst, slag meten, weer |
+| `js/view-baan.js` | Tabblad Baan: hole, afstanden, kaart, slag meten, weer |
+| `js/view-advice.js` | Het adviesblok en de hindernislijst op Baan (HTML bij advice.js) |
+| `js/overlay.js` | Overlays (hole kiezen, versiegeschiedenis, notitie, tee, kaart corrigeren, GPS-uitleg): nieuw paneel = één regel in PANELS |
 | `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes) |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen |
 | `js/view-slag.js` | Tabblad Slag: zelf rekenen |
@@ -62,7 +65,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-storage.js` | Kaart Opgeslagen banen op Tas |
-| `js/view-extra.js` | Notitie, tee en batterij sparen |
+| `js/view-extra.js` | Knoppenrij onder de kaart en de inhoud van notitie, tee en kaart corrigeren; batterij sparen |
 | `js/holepick.js` | Hole kiezen via het holenummer en terug naar de hole waar je bent |
 | `js/speak.js` | Advies voorlezen (🔊) met de spraak van de iPhone |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |

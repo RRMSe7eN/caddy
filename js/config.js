@@ -12,7 +12,7 @@ const FB_TOKEN="https://securetoken.googleapis.com/v1/token";
 const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 // Versie van de app: verhoog dit bij elke nieuwe upload, en zet hetzelfde nummer achter ?v= in index.html
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
-const APP_VERSION="2026.12.13-6";
+const APP_VERSION="2026.12.13-7";
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
 const BAG_VERSION="v2";
 const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],
@@ -25,7 +25,9 @@ const BRANDS=["Titleist","TaylorMade","Callaway","Ping","Cobra","Mizuno","Srixon
 const newRound=(n,course,pars)=>({course:course||"",started:new Date().toISOString().slice(0,10),
   holes:Array.from({length:n||18},(_,i)=>({par:pars?pars[i]:4,score:null,putts:null,fw:null}))});
 const WINDS=[{k:"Licht",v:10,b:"2–3 Bft"},{k:"Matig",v:20,b:"4 Bft"},{k:"Stevig",v:30,b:"5 Bft"},{k:"Hard",v:45,b:"6+ Bft"}];
-const LIES={tee:{n:"Afslag",f:1},fairway:{n:"Fairway",f:1},rough:{n:"Lichte rough",f:.95},deep:{n:"Zware rough",f:.85},bunker:{n:"Fw-bunker",f:.9}};
+// n = volledige naam, s = korte naam op de knoppen (past op één regel), f = hoeveel van je normale afstand
+const LIES={tee:{n:"Afslag",s:"Tee",f:1},fairway:{n:"Fairway",s:"Fairway",f:1},rough:{n:"Lichte rough",s:"Rough",f:.95},deep:{n:"Zware rough",s:"Diep",f:.85},bunker:{n:"Fairwaybunker",s:"Bunker",f:.9}};
+const lieOpts=keys=>keys.map(k=>[k,LIES[k].s]); // voor seg("lie",…)
 const COMPASS=["N","NO","O","ZO","Z","ZW","W","NW"];
 
 const CATALOG=[["Driver",200,220,"hout 1 wood"],["3-hout",180,195,"houten 3 wood fairway"],["4-hout",172,185,"houten 4 wood fairway"],["5-hout",168,180,"houten 5 wood fairway"],

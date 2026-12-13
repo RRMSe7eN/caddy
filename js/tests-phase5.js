@@ -28,3 +28,15 @@ test("Voorlezen: leesbare tekst zonder HTML of tekens", () => {
 test("Versiegeschiedenis: huidige versie staat bovenaan", () => {
   eq(CHANGELOG[0].v,APP_VERSION,"bij elke nieuwe versie een regel in changelog.js");ok(CHANGELOG.every(c=>c.items.length),"elke versie heeft punten");
 });
+test("Tasadvies en advies per hole zijn het eens bij een dogleg", () => {
+  testBag(); neutral();
+  const tee=[52,5.9],c=offs(tee,150,0),g=offs(c,60,90),mid=offs(tee,dist(tee,g)/2,brg(tee,g));
+  const sq=(p,m)=>[offs(p,m,0),offs(p,m,90),offs(p,m,180),offs(p,m,270)];
+  const h={loop:"Lus",no:"1",par:3,len:210,line:[tee,c,g],green:sq(g,8)};
+  course={name:"Dogleg",loops:["Lus"],allHoles:[h],holes:[h],feats:[{t:"wood",pts:sq(mid,15)}],picked:true};
+  const a=holeAdvice(h,null),b=bagAdvice();
+  ok(a.steps.length>=2,"per hole: eerst naar de bocht");
+  const tee1=b.take.find(x=>/afslag op hole 1\b/.test(x.why));
+  ok(tee1,"tasadvies noemt een afslagclub op hole 1");eq(tee1.c.name,a.steps[0].club,"dezelfde club als het advies");
+  ok(!/driver/i.test(tee1.c.name),"geen driver over de bomen");
+});

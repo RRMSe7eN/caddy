@@ -1,8 +1,13 @@
 /* Mijn Caddy - changelog.js
-   Versiegeschiedenis: tik op "versie …" onderaan Tas. Nieuwste bovenaan.
+   Versiegeschiedenis: tik op "versie …" onderaan Tas (opent als overlay, overlay.js). Nieuwste bovenaan.
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.13-7",items:[
+    "Tasadvies volgt nu ook de dogleg: dezelfde club naar de bocht als het advies op Baan.",
+    "Hole kiezen, versiegeschiedenis, notitie, tee en kaart corrigeren openen als overlay: Baan is korter en rustiger.",
+    "Clubnamen en knoppen niet meer over twee regels of buiten beeld (ook op kleine iPhones).",
+    "Locatie uit? Een korte melding met een uitleg-knop in plaats van een lap tekst."]},
   {v:"2026.12.13-6",items:[
     "Holes met een bocht (dogleg): het advies volgt de route van de hole en legt op naar de bocht, in plaats van recht over bomen te slaan.",
     "Tik op het holenummer om een andere hole te bekijken; met één knop terug naar de hole waar je bent.",
@@ -32,6 +37,6 @@ const CHANGELOG=[
     "Skins (uiterlijk) en een opgeruimde indeling voor tijdens het spel."]}
 ];
 function changelogHtml(){
-  return`<details class="why" data-key="changelog"><summary>Mijn Caddy · versie ${esc(APP_VERSION)} · wat is er nieuw?</summary>
-    ${CHANGELOG.map(c=>`<div class="label">${esc(c.v)}${c.v===APP_VERSION?" (deze versie)":""}</div><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`).join("")}</details>`;
+  return`<div class="changelog">
+    ${CHANGELOG.map(c=>`<h3>${esc(c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`).join("")}</div>`;
 }

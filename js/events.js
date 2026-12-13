@@ -29,7 +29,7 @@ document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target
 view.addEventListener("click",e=>{
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
-  if(e.target.classList.contains("sheet-bg")){ui.sheet=null;render();return;}
+  if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;render();return;}
   const t=e.target.closest("button");if(!t||t.disabled)return;
   if(playClick(t))return; // fase 2: play-actions.js
   if(t.dataset.hist){ui.histOpen=ui.histOpen===t.dataset.hist?null:t.dataset.hist;ui.armedRound=null;render();return;}

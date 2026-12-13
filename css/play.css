@@ -78,3 +78,18 @@
 .putt div{margin-top:4px}
 .qa-top{position:relative;padding-right:46px}
 .qa-top .speak{position:absolute;top:0;right:0;font-size:18px;padding:6px 10px}
+/* Clubnamen en korte labels nooit over twee regels (een koppelteken zoals in 9-ijzer is anders een afbreekpunt) */
+.breakdown b,.plan b,.qa-top b,.shotlist b,.minibar b,.club-name,.gplayer,.holepickgrid button,.verlink u{white-space:nowrap}
+/* Versie onderaan Tas: een rustige regel die de overlay opent */
+.verlink{display:block;width:100%;text-align:center;color:var(--muted);font-size:13px;padding:14px 8px;background:none;border:0}
+.changelog h3{margin:14px 0 4px;font-size:15px}.changelog h3:first-child{margin-top:0}
+.changelog h3 small{font-size:11px;color:var(--green);text-transform:uppercase;letter-spacing:.04em;margin-left:6px}
+.sheet.panel{max-height:80vh}
+/* Smalle iPhones: het pijltje in de clubknop weg, zodat de clubnaam heel blijft */
+@media (max-width:360px){.pick i{display:none}.club input.n{font-size:17px}}
+/* Rij knoppen onder de kaart (notitie, tee, kaart corrigeren) en kleine tekstknoppen */
+.holetools{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.linkbtn{background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;font-weight:600}
+.teenow{font-size:15px;margin-bottom:8px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.sheet.panel textarea{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit}

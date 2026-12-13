@@ -7,7 +7,8 @@ function startGps(){
   if(live.watch!=null)return;
   live.gpsErr=null;
   live.watch=navigator.geolocation.watchPosition(onPos,err=>{
-    live.gpsErr=err.code===1?"Locatie geweigerd. Zet het aan via Instellingen › Privacy en beveiliging › Locatievoorzieningen › Safari-websites › Bij gebruik van app, en open de app opnieuw.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
+    live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
+    live.gpsDenied=err.code===1;
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
     gpsPill();softRender();
   },gpsOpts());

@@ -119,5 +119,5 @@ function viewTas(){
     <textarea id="backup" spellcheck="false">${esc(backupText())}</textarea>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   </details>
-  <section class="card">${changelogHtml()}</section>`;
+  <button type="button" class="verlink" data-panel="changelog">Mijn Caddy · versie ${esc(APP_VERSION)} · <u>wat is er nieuw?</u></button>`;
 }

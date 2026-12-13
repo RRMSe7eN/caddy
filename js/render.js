@@ -10,7 +10,7 @@ let rq=false;
 function softRender(){
   gpsPill();
   if(ui.tab!=="baan"&&ui.tab!=="slag")return;
-  if(ui.sheet)return;
+  if(ui.sheet||ui.panel)return;
   if(typeof mapPtrs!=="undefined"&&mapPtrs.size)return; // niet hertekenen terwijl je de kaart verschuift of knijpt
   if(ui.tab==="baan"&&(!course||ui.chooser))return;
   const a=document.activeElement;if(a&&view.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;
@@ -25,11 +25,11 @@ function render(){
   const openKeys=new Set([...view.querySelectorAll("details[data-key][open]")].map(d=>d.dataset.key));
   // Lukte bewaren niet (opslag vol, store.js)? Dan bovenaan op elk tabblad een duidelijke melding
   const warn=live.storeErr?`<div class="warnnote" role="alert">${esc(live.storeErr)}</div>`:"";
-  view.innerHTML=warn+({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet();
+  view.innerHTML=warn+({baan:viewBaan,slag:viewSlag,ronde:viewRonde,tas:viewTas}[ui.tab]||viewBaan)()+scoreSheet()+panelHtml();
   view.querySelectorAll("details[data-key]").forEach(d=>{if(openKeys.has(d.dataset.key))d.open=true;});
   ui.sheetAnim=false;
   if(ui.tab==="baan")bindMini();else document.body.classList.remove("show-minibar");
-  lockScroll(!!ui.sheet);
+  lockScroll(!!ui.sheet||!!ui.panel);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }
 // Achtergrond vastzetten zolang de score-overlay openstaat (iPhone: overflow:hidden alleen is niet genoeg)

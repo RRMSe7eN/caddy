@@ -43,3 +43,9 @@ function doglegToFollow(path,target,feats){
   const trees=treesBetween(path[0],target,feats);
   return trees||Math.abs(dl.dev)>=DOGLEG_BIG?Object.assign(dl,{trees}):null;
 }
+// De langste club die niet voorbij de bocht vliegt (marge 10 m). Gedeeld door het advies per hole (advice.js)
+// en het tasadvies (bag.js), zodat die twee altijd hetzelfde zeggen. lenOf = afstand van een club (met correcties).
+function cornerClub(pool,dl,lenOf,k){
+  const cap=dl.cornerM*(k||1)+10,fit=pool.filter(x=>lenOf(x)<=cap);
+  return fit.length?fit[fit.length-1]:pool[0];
+}
