@@ -1,0 +1,35 @@
+/* Mijn Caddy - view-settings.js
+   Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up en versie.
+   Elke regel opent een venster (overlay.js); de inhoud staat in de bestanden die daar genoemd worden. */
+"use strict";
+function viewSettings(){return settingsCard();}
+// Eén kaart met regels; elke regel opent een venster (overlay.js)
+function settingsCard(){
+  const row=(p,t,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${t}</span><span class="small">${v} ›</span></button>`;
+  const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0];
+  return`<section class="card settings"><h2>Instellingen</h2>
+    ${row("account",account?"☁ Account":"☁ Inloggen",account?"ingelogd":"niet verplicht")}
+    ${canSpeak()?row("speak","🔊 Voorlezen",ui.speakAuto?"automatisch":"op verzoek"):""}
+    ${row("skin","Uiterlijk",esc(sk.name))}
+    ${row("pins","Knoppen op de kaart",pinsNow().length?pinsNow().length+" vast":"alles onder Meer")}
+    ${saverCard()}
+    ${row("storage","Opgeslagen banen",savedCourses().length)}
+    ${row("backup","Back-up en herstel","tekst voor Notities")}
+    ${row("changelog","Versie "+esc(APP_VERSION),"wat is er nieuw?")}
+  </section>`;
+}
+
+/* ===== Voorheen view-storage.js (samengevoegd zodat de upload onder 100 bestanden blijft) ===== */
+/* Mijn Caddy - view-storage.js
+   Kaart "Opgeslagen banen" op Tas: welke banen staan op deze telefoon (offline te gebruiken), hoeveel ruimte,
+   en verwijderen. Rondes, je tas en je eigen tee/green-aanpassingen blijven altijd bewaard (store.js). */
+function storageCard(){
+  const list=savedCourses();
+  const rows=list.length?list.map(c=>`<li><div><b>${esc(c.name)}</b><span class="small">${c.holes} holes · ±${c.kb} kB${c.current?" · nu in gebruik":""}</span></div>
+      ${c.current?"":`<button type="button" class="pill" data-forget="${esc(c.id)}">Verwijderen</button>`}</li>`).join("")
+    :`<li><span class="small">Nog geen banen opgeslagen.</span></li>`;
+  return`<section class="card"><h2>Opgeslagen banen</h2>
+    <div class="small">Een baan die je hebt geopend staat op je telefoon, zodat je hem zonder internet kunt spelen. Verwijderen maakt ruimte vrij; je rondes, je tas en je eigen tee/green-aanpassingen blijven bewaard. Totaal in gebruik: ±${storeKb()} kB.</div>
+    <ul class="courses">${rows}</ul>
+  </section>`;
+}

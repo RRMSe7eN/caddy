@@ -1,0 +1,55 @@
+/* Mijn Caddy - coursedata.js
+   Gegevens van de scorekaart die niet op OpenStreetMap staan: par en moeilijkheid (SI) per hole, en course rating
+   en slope per tee. Plus je eigen par-correcties per baan (via "Hole aanpassen", view-extra.js).
+   Volgorde: jouw correctie > bekende scorekaart > kaart (OSM) > schatting op lengte (course.js). */
+"use strict";
+// Bekende scorekaarten. Course rating en slope zijn 18-holeswaarden (handicap.js rekent 9 holes zelf om).
+const COURSE_DATA=[
+  {name:/welderen/i,loop:/par ?3/i,src:"scorekaart Welderen (2017)",
+   par:[3,4,3,3,3,3,4,3,3],si:[9,4,6,7,8,1,2,3,5],
+   tees:[{t:"Geel · heren",cr:54,slope:71},{t:"Geel · dames",cr:56.7,slope:86},{t:"Rood · heren",cr:53.5,slope:70},{t:"Rood · dames",cr:56.1,slope:85}]}
+];
+function courseData(name,loop){return COURSE_DATA.find(d=>d.name.test(name||"")&&d.loop.test(loop||""))||null;}
+const parKey=h=>(h.loop||"")+"|"+h.no;
+// Par en SI van holes bijwerken. Hole zonder bekende par houdt de schatting (parTagged false = "Par 4?").
+function applyParData(holes,name,fixes){
+  (holes||[]).forEach(h=>{
+    const d=courseData(name,h.loop),i=parseInt(h.no,10)-1;
+    if(d&&d.par[i]){h.par=d.par[i];h.parTagged=true;if(d.si&&d.si[i])h.hcp=d.si[i];}
+    const f=fixes&&fixes[parKey(h)];
+    if(f>=3&&f<=6){h.par=f;h.parTagged=true;}
+  });
+  return holes;
+}
+/* Opslag van je eigen correcties, per baan (zoals tee/green verplaatsen) */
+const parFixKey=()=>LS+".parfix."+course.type+course.id;
+function parFixes(){try{return JSON.parse(localStorage.getItem(parFixKey())||"{}")||{};}catch(e){return{};}}
+// Bij het laden van een baan en na een correctie: kaart, holes van de ronde en de par in je scorekaart gelijk trekken
+function parDataInit(){
+  if(!course||!course.allHoles)return;
+  const fx=parFixes();
+  applyParData(course.allHoles,course.name,fx);applyParData(course.holes,course.name,fx);
+  if(course.holes&&round.holes.length===course.holes.length&&(!round.course||round.course===course.name))
+    course.holes.forEach((h,i)=>{round.holes[i].par=h.par;});
+}
+// Par van een hole corrigeren (geldt voor deze baan, ook volgende rondes)
+function setParFix(h,v){
+  const fx=parFixes();fx[parKey(h)]=v;storeSet(parFixKey(),JSON.stringify(fx),true);
+  parDataInit();saveCourse();persist();
+}
+// Course rating en slope: eerste tee van de scorekaart als standaard (Geel · heren), tot je zelf iets anders kiest
+const defaultRating=cd=>{if(!cd||!cd.tees)return{};const col=typeof teeColNow==="function"&&course?teeColNow():"",x=cd.tees.find(t=>t.t.toLowerCase().startsWith(col))||(col&&(bag.teeCols||{})[teeKey()]?null:cd.tees[0]);return x?{t:x.t,cr:x.cr,slope:x.slope}:{};};
+function ratingDefaultFill(){
+  if(!course||!course.holes||!course.holes.length)return;
+  const cd=courseData(course.name,course.holes[0].loop),k=ratingKey();
+  if(cd&&!(bag.ratings||{})[k])bag.ratings=Object.assign({},bag.ratings,{[k]:defaultRating(cd)});
+}
+// Knoppen per tee (alleen als de scorekaart bekend is); rk = ratingKey van wat je speelt
+function teePills(rk,cd,rt){
+  const col=teeColNow(),list=cd.tees.map((x,i)=>[x,i]).filter(([x])=>x.t.toLowerCase().startsWith(col));if(list.length<2)return""; // één rij: die is al gekozen
+  return`<div class="teepills">${list.map(([x,i])=>`<button type="button" class="pill" data-teer="${i}" data-rk="${esc(rk)}" aria-pressed="${rt.t===x.t}">${esc(x.t)} <span class="small">${nlNum(x.cr)} / ${x.slope}</span></button>`).join("")}</div>`;
+}
+function teePick(rk,i){
+  const cd=courseData(course.name,(course.holes[0]||course.allHoles[0]||{}).loop),x=cd&&cd.tees[i];if(!x)return;
+  bag.ratings=Object.assign({},bag.ratings,{[rk]:{t:x.t,cr:x.cr,slope:x.slope}});persist();
+}

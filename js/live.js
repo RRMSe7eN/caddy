@@ -1,0 +1,135 @@
+/* Mijn Caddy - live.js
+   Live: GPS, weer, hoogte en afstanden tot de green. */
+"use strict";
+/* ================= Live: GPS ================= */
+function startGps(){
+  if(!("geolocation" in navigator)){live.gpsErr="Deze browser heeft geen GPS.";render();return;}
+  if(live.watch!=null)return;
+  live.gpsErr=null;
+  live.watch=navigator.geolocation.watchPosition(onPos,err=>{
+    live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
+    live.gpsDenied=err.code===1;
+    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast("GPS kwijt",{kind:"warn",sub:"Afstanden kunnen oud zijn"});}
+    if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
+    gpsPill();softRender();
+  },gpsOpts());
+  gpsPill();
+}
+// GPS-instellingen: in de besparingsmodus minder vaak en minder precies, behalve tijdens een slag die je meet
+const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,timeout:30000}:{enableHighAccuracy:true,maximumAge:2000,timeout:25000};
+function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
+function onPos(p){
+  live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
+  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast("GPS terug",{kind:"ok"});}
+  live.gpsErr=null;gpsPill();
+  const before=live.suggest,prompt=live.prompt;
+  checkTee();ensureElev();ensureWeather();shotWatch();trailAdd(live.pos); // trail.js: route voor Strava
+  // Batterij: het scherm alleen opnieuw tekenen als er voor jou iets verandert (zie needRedraw)
+  if(needRedraw(live.pos,live.drawnPos,Date.now(),ui.saver)||live.suggest!==before||live.prompt!==prompt){live.drawnPos={...live.pos};softRender();}
+}
+// Opnieuw tekenen bij ≥2 m verplaatsing, een duidelijk andere nauwkeurigheid, of na 15 s (zodat "GPS ±x m" klopt)
+function needRedraw(p,last,now,saver){
+  const m=saver?5:2,s=saver?30000:15000; // besparingsmodus: pas bij 5 m of na 30 s
+  if(!last)return true;
+  if(dist([p.lat,p.lon],[last.lat,last.lon])>=m)return true;
+  if(Math.abs(p.acc-last.acc)>=5)return true;
+  return now-last.t>=s;
+}
+function gpsPill(){
+  const d=document.getElementById("gpsDot"),t=document.getElementById("gpsTxt");
+  if(live.pos&&Date.now()-live.pos.t<60000){d.className="dot ok";t.textContent="GPS ±"+r(live.pos.acc)+" m";}
+  else if(live.gpsErr){d.className="dot bad";t.textContent="GPS fout";}
+  else if(live.watch!=null){d.className="dot";t.textContent="GPS zoeken…";}
+  else{d.className="dot";t.textContent="GPS uit";}
+}
+const me=()=>live.pos?[live.pos.lat,live.pos.lon]:null;
+
+/* ================= Live: weer & hoogte (Open-Meteo) ================= */
+async function ensureWeather(force){
+  const at=me()||(course&&course.center);
+  if(!at)return"none";
+  if(live.wxBusy||(!force&&Date.now()-live.wxAt<10*60000))return"skip";
+  const before=live.wx&&live.wx.time;let out="new";
+  live.wxBusy=true;softRender();
+  try{
+    const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`);
+    const j=await res.json();const c=j.current;
+    live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time};
+    live.wxAt=Date.now();live.wxErr=null;
+    // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
+    storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
+    if(before&&before===c.time)out="same"; // het weerbureau meet eens per kwartier
+  }catch(e){live.wxErr="Weer ophalen lukte niet.";out="err";}
+  live.wxBusy=false;live.wxFlash=Date.now();softRender(); // wxFlash: knopje licht even op (view-baan.js wxChip)
+  return out;
+}
+// Hoogteverschil jij ↔ green. In Nederland uit de hoogtekaart AHN (op centimeters nauwkeurig, ahn.js), anders of als dat
+// niet lukt uit Open-Meteo (vakken van ±90 m, grover). Beide hoogtes komen altijd uit dezelfde bron, anders klopt het verschil niet.
+async function ensureElev(){
+  ensureSlope();
+  const h=curHole(),p=me();
+  if(!h||!p||live.elevBusy)return;
+  const gc=greenCenter(h);
+  const useAhn=inNL(p)&&inNL(gc)&&typeof DecompressionStream!=="undefined"&&!(live.ahnDown&&Date.now()-live.ahnDown<300000);
+  const src=useAhn?"ahn":"meteo";
+  if(live.elevSrc!==src){live.elevGreen={};live.elevMeAt=null;}
+  const needG=live.elevGreen[ui.hole]==null;
+  const needMe=!live.elevMeAt||dist(live.elevMeAt.pt,p)>20&&Date.now()-live.elevMeAt.t>15000;
+  if(!needG&&!needMe)return;
+  live.elevBusy=true;
+  const hole=ui.hole;
+  try{
+    if(useAhn){
+      const gs=slopeCache()[slopeKey(h)];
+      const[em,eg]=await Promise.all([needMe?ahnHeight(p):live.elevMe,needG?(gs&&gs.z!=null?gs.z:ahnHeight(gc)):live.elevGreen[hole]]);
+      if(em==null||eg==null)throw new Error("geen meting");
+      live.elevMe=em;live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=eg;live.elevSrc="ahn";
+    }else{
+      const res=await fetch(`${METEO}elevation?latitude=${p[0].toFixed(5)},${gc[0].toFixed(5)}&longitude=${p[1].toFixed(5)},${gc[1].toFixed(5)}`);
+      const j=await res.json();
+      if(Array.isArray(j.elevation)){live.elevMe=j.elevation[0];live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=j.elevation[1];live.elevSrc="meteo";}
+    }
+  }catch(e){if(useAhn)live.ahnDown=Date.now();} // hoogtekaart lukt even niet: 5 minuten Open-Meteo gebruiken
+  live.elevBusy=false;softRender();
+}
+
+/* ================= Hole & GPS-afstanden ================= */
+const curHole=()=>course&&course.holes.length?course.holes[Math.min(ui.hole,course.holes.length-1)]:null;
+const greenCenter=h=>h.gfix?h.gfix:h.green?centroid(h.green):h.line[h.line.length-1];
+// Vlag van vandaag: per hole van deze ronde (round.pins[holenummer in de ronde]). Vlaggen staan elke dag ergens anders,
+// daarom hoort de plek bij de ronde en niet bij de baan. Een nieuwe ronde begint zonder vlaggen.
+const PIN_MAX=60; // verder dan dit van het midden van de green kan de vlag niet staan
+const pinAt=i=>round.pins&&round.pins[i]||null;
+const pinOf=h=>{const i=course&&course.holes?course.holes.indexOf(h):-1;return i>=0?pinAt(i):null;};
+function setPin(i,pt){
+  round.pins=round.pins||{};
+  if(pt)round.pins[i]=[rd6(pt[0]),rd6(pt[1])];else delete round.pins[i];
+  persist();
+}
+function setHole(i){
+  const n=course&&course.holes.length?course.holes.length:round.holes.length;
+  ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;live.placePin=false;live.pinMsg=null;
+  ui.lie="fairway";ui.pin="mid";ui.shotClub=null; // nieuwe hole: ligging, vlag en club weer volgens het advies
+  const h=curHole();if(h){ui.planLen=r(h.len);ui.planPar=Math.min(5,Math.max(3,h.par));}
+  persist();ensureElev();
+}
+function gpsInfo(){
+  const h=curHole(),p=me();if(!h||!p)return null;
+  const c=greenCenter(h),dc=dist(p,c),bc=brg(p,c);
+  let front=dc,back=dc;
+  if(h.green){front=Infinity;back=-Infinity;h.green.forEach(v=>{const a=dist(p,v)*Math.cos((brg(p,v)-bc)*D);if(a<front)front=a;if(a>back)back=a;});}
+  const pin=pinOf(h);
+  return{center:dc,front:Math.max(0,front),back,bearing:bc,far:dc>650,pin:pin?dist(p,pin):null};
+}
+function checkTee(){
+  if(!course)return;const p=me();if(!p)return;
+  const cur=curHole();
+  if(cur&&dist(p,greenCenter(cur))<40){live.suggest=null;return;}
+  // Bij twee keer rond: voorkeur voor de eerstvolgende hole met deze tee
+  const cand=course.holes.map((h,i)=>i).filter(i=>i!==ui.hole&&dist(p,course.holes[i].line[0])<30);
+  let s=cand.find(i=>i>ui.hole);if(s==null)s=cand.length?cand[0]:null;
+  live.suggest=s;
+}
+
+// Bij het openen: het laatst bewaarde weer (hooguit 12 uur oud) tonen tot er nieuw weer is
+(function loadSavedWx(){const s=storeGet(LS+".wx",null);if(s&&s.wx&&Date.now()-s.at<12*3600000&&!live.wx){live.wx=s.wx;live.wxAt=s.at;}})();

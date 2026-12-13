@@ -1,0 +1,114 @@
+/* Mijn Caddy - tests-phase6.js
+   Tests voor de route naar Strava (trail.js) en kort voorlezen (speak.js). */
+"use strict";
+test("Route: alleen goede GPS-punten, om de paar meter, met tijd", () => {
+  let p=[];const t0=Date.UTC(2026,11,13,9,0,0);
+  p=trailNext(p,[52.0,5.0],5,t0);eq(p.length,1,"eerste punt");
+  p=trailNext(p,[52.00002,5.0],5,t0+5000);eq(p.length,1,"2 m verder: overslaan");
+  p=trailNext(p,[52.001,5.0],50,t0+9000);eq(p.length,1,"slechte GPS (±50 m): overslaan");
+  p=trailNext(p,[52.001,5.0],5,t0+60000);eq(p.length,2,"110 m verder: erbij");
+  p=trailNext(p,[52.001,5.0],5,t0+60000+TRAIL.EVERY_MS);eq(p.length,3,"stilstaan: na 2 minuten toch een punt");
+  const st=trailStats(p);near(st.km,0.111,0.002,"afstand in km");eq(st.min,3,"duur in minuten");
+});
+test("Route: te veel punten wordt dunner, eerste en laatste blijven", () => {
+  let p=[];for(let i=0;i<TRAIL.MAX_PTS;i++)p.push([52+i*1e-4,5,i*1000]);
+  const q=trailNext(p,[53,5],5,TRAIL.MAX_PTS*1000);
+  ok(q.length<=TRAIL.MAX_PTS/2+2,"ongeveer de helft");eq(q[0][2],0,"begin blijft");eq(q[q.length-1][0],53,"nieuwste punt blijft");
+});
+test("GPX: geldig voor Strava, met tijden en veilige tekst", () => {
+  const g=gpxText([[52,5,Date.UTC(2026,11,13,9)],[52.001,5,Date.UTC(2026,11,13,9,5)]],"Golf <Test> & co","9 holes");
+  ok(g.startsWith('<?xml version="1.0"'),"xml-kop");ok(/<gpx version="1.1"/.test(g),"gpx 1.1");
+  eq((g.match(/<trkpt /g)||[]).length,2,"twee punten");ok(g.includes("<time>2026-12-13T09:05:00.000Z</time>"),"tijd in UTC");
+  ok(g.includes("Golf &lt;Test&gt; &amp; co")&&!g.includes("<Test>"),"naam ontsnapt");ok(g.includes("<type>golf</type>"),"sport golf");
+});
+test("Voorlezen kort: hole, club, afstand en mikpunt", () => {
+  const a={steps:[{lbl:"Approach",club:"Hybride 4",txt:"speelt als 157 m"}],aim:{txt:{head:"Mik ±1 m rechts van het midden"}},where:"vanaf jouw plek",tips:[]};
+  eq(speakShortText({par:4},a,2),"Hole 2. Hybride 4, speelt als 157 m. Mik ongeveer 1 m rechts van het midden.","korte zin");
+  eq(speakShortText({par:4},{steps:[]},2),"","zonder advies niets");
+});
+test("Routes per ronde: vervangen bij opnieuw bewaren, nieuwste eerst, hooguit 5", () => {
+  const pt=[[52,5,0],[52.001,5,60000]];let l=[];
+  for(let i=1;i<=6;i++)l=trailKeep(l,"r"+i,pt);
+  eq(l.length,TRAIL_KEEP,"maximaal 5");eq(l[0].id,"r6","nieuwste eerst");ok(!l.some(x=>x.id==="r1"),"oudste weg");
+  l=trailKeep(l,"r4",pt.concat([[52.002,5,120000]]));eq(l.length,5,"geen dubbele");eq(l[0].id,"r4","bijgewerkt");eq(l[0].pts.length,3,"nieuwe route");
+  eq(trailKeep(l,"x",[pt[0]]),l,"route van één punt niet bewaren");
+  ok(newRound(9).tid&&newRound(9).tid.length>3,"elke ronde een eigen route-id");
+});
+test("Scorekaart Welderen par 3/4: par en SI, eigen correctie wint", () => {
+  const hs=()=>[1,2,7].map(no=>({no:String(no),loop:"Par 3-baan",par:3,parTagged:false}));
+  const a=applyParData(hs(),"Golfbaan Landgoed Welderen",{});
+  eq(a.map(h=>h.par).join(),"3,4,4","hole 1, 2 en 7");ok(a.every(h=>h.parTagged),"geen vraagteken meer");eq(a[2].hcp,2,"SI hole 7");
+  eq(applyParData(hs(),"Golfbaan Landgoed Welderen",{"Par 3-baan|7":5})[2].par,5,"eigen correctie");
+  eq(applyParData(hs(),"Andere baan",{})[1].parTagged,false,"onbekende baan: schatting blijft");
+  ok(!courseData("Golfbaan Landgoed Welderen","Hoofdbaan"),"18-holesbaan heeft (nog) geen gegevens");
+  const d=defaultRating(courseData("Landgoed Welderen","Par 3-baan"));eq(d.t,"Geel · heren","standaard tee");eq(d.cr,54,"CR");eq(d.slope,71,"slope");
+});
+test("Handicap 28,6 op Welderen par 3/4 geel: 7 slagen over 9 holes", () => {
+  eq(playingHcp(28.6,54,71,29,9),7,"playing handicap");
+});
+test("Vegen: venster dicht bij genoeg afstand of een snelle veeg", () => {
+  ok(swipeCloses(120,600),"ver genoeg");ok(swipeCloses(40,50),"snelle korte veeg");
+  ok(!swipeCloses(40,400),"langzaam en kort: blijft open");ok(!swipeCloses(20,10),"te kort");
+});
+test("Korte mikaanwijzing voor de gele regel", () => {
+  eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m links","links");
+  eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m rechts","rechts");
+  eq(shortAim("Mik recht op de vlag"),"mik recht","recht");eq(shortAim(""),"","leeg");
+});
+test("Weer verversen: korte, duidelijke melding", () => {
+  const wx={spd:14,gust:24,time:"2026-12-13T10:15"};
+  eq(wxToastText("new",wx,0).sub,"Wind 14 km/u, stoten 24","nieuw");eq(wxToastText("new",wx,0).kind,"ok","groen vinkje");
+  eq(wxToastText("same",wx,3).sub,"Laatste meting 10:15","zelfde meting");
+  eq(wxToastText("recent",wx,1.2).sub,"1 min geleden","te snel");
+  eq(wxToastText("err",wx,25).msg,"Geen verbinding","geen internet");
+  ["new","same","recent","err",""].forEach(o=>ok(wxToastText(o,wx,3).msg.length<=24,"kop past op één regel: "+o));
+});
+test("Waar sta je: tee, green, bunker, fairway, rough", () => {
+  const sq=(a,b,s)=>[[a,b],[a+s,b],[a+s,b+s],[a,b+s]];
+  const h={line:[[52,5],[52.002,5]],green:sq(52.0019,4.9999,0.0002)};
+  const feats=[{t:"fairway",pts:sq(52.0005,4.9995,0.001)},{t:"bunker",pts:sq(52.0008,4.9998,0.0001)}];
+  eq(zoneOf([52,5],h,feats),"tee","op de tee");eq(zoneOf([52.002,5],h,feats),"green","op de green");
+  eq(zoneOf([52.00085,4.99985],h,feats),"bunker","bunker gaat voor fairway");eq(zoneOf([52.0007,5],h,feats),"fairway","fairway");
+  eq(zoneOf([52.0007,5.003],h,feats),"rough","naast de fairway");eq(zoneOf([52.0007,5.003],h,[]),"baan","geen fairways op de kaart");
+  eq(zoneOf(null,h,feats),"tee","zonder GPS: vanaf de tee");
+});
+test("Tik op een club in de clublijst wordt geen hole-wissel", () => {
+  const b=document.createElement("button");b.dataset.pick="LW 60°";
+  eq(holePickClick(b),false,"data-pick is van de clublijst");
+  eq(nameKey("LW 60"),nameKey("LW 60°"),"LW 60 = LW 60°");
+});
+test("Hindernissen in gewone zinnen", () => {
+  const w=hazardText({t:"water",side:"voor",lo:45,hi:215,green:false},1.1,{over:{name:"Driver"},under:{name:"9-ijzer"}});
+  eq(w.title,"💧 Water op je lijn","titel");eq(w.dist,"Begint op 45 m · over na 215 m (speelt 237 m)","afstanden apart, niet aan elkaar");
+  eq(w.tips,"Erover: Driver · Ervoor blijven: 9-ijzer","clubs");
+  const b=hazardText({t:"bunker",side:"rechts",lo:10,hi:14,green:false},1,{});
+  eq(b.title,"⛱ Bunker rechts van je lijn","zijkant");eq(b.dist,"Van 10 tot 14 m","geen 1014");eq(b.tips,"","geen club bekend");
+});
+test("Eigen club kiezen: de lijn wordt korter of langer", () => {
+  testBag();
+  const sw=bag.clubs.find(c=>/SW|sand/i.test(c.name))||bag.clubs[bag.clubs.length-2];
+  const drv=bag.clubs.find(c=>/driver/i.test(c.name))||bag.clubs[0];
+  const a=ownPlan(375,sw),b=ownPlan(375,drv);
+  ok(a.first.m<b.first.m,"wedge korter dan driver");
+  ok(a.next&&a.next.left>b.next.left,"na de wedge blijft er meer over");
+  const c=ownPlan(150,drv);eq(c.next,null,"driver op 150 m: geen tweede slag");ok(c.first.over>10,"en hij meldt te ver");
+  eq(ownPlan(300,{name:"X",carry:0,total:0}),null,"club zonder afstand: gewoon het advies");
+});
+test("Nieuwe versie herkennen", () => {
+  ok(versionNewer("2026.12.13-23","2026.12.13-22"),"volgnummer hoger");ok(versionNewer("2026.12.14-1","2026.12.13-22"),"latere datum");
+  ok(!versionNewer("2026.12.13-22","2026.12.13-22"),"zelfde versie");ok(!versionNewer("2026.12.13-9","2026.12.13-22"),"9 is lager dan 22, niet als tekst vergelijken");
+});
+test("Knoppen op de kaart: vastgezet of onder Meer", () => {
+  const vis=[{id:"tee"},{id:"note"},{id:"calc"}];
+  const s=toolSplit(["note"],vis);eq(s.pinned.map(t=>t.id).join(),"note","vast");eq(s.rest.map(t=>t.id).join(),"tee,calc","onder Meer");
+  eq(toolSplit(["green"],vis).pinned.length,0,"vastgezette knop die er nu niet is (geen green) verschijnt niet");
+});
+test("Laadscherm: procent en resttijd", () => {
+  eq(bootStats(0,0,0,0).pct,0,"nog niets bekend");eq(bootStats(10,10,10,2000).pct,100,"alles binnen en uitgevoerd");
+  eq(bootStats(10,5,0,1000).pct,40,"helft binnen = 40% (binnenhalen telt 80%)");eq(bootStats(10,5,0,1000).eta,2,"40% in 1 s: nog ±2 s");
+  eq(bootStats(10,0,0,100).eta,null,"te vroeg voor een schatting");
+});
+test("Baan ophalen: balk loopt per stap op en blijft onder 100%", () => {
+  eq(loadPct(1,0),0,"begin");ok(loadPct(1,10)<50,"stap 1 blijft onder de helft");ok(loadPct(2,0)>=50,"stap 2 begint op de helft");
+  ok(loadPct(2,600)<=97,"nooit 100% zolang het nog bezig is");ok(loadPct(1,20)>loadPct(1,5),"loopt op met de tijd");
+});
