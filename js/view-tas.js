@@ -21,7 +21,7 @@ function pickerHtml(){
     ${cur?`<div class="label">Merk van ${esc(cur.name)}${cur.brand?` · nu ${esc(cur.brand)}`:""}</div><div class="chips" id="brandChips">${brandChips(cur)}</div>`:""}
     <div class="label">${cur?`${esc(cur.name)} wisselen voor`:"Tik op een club om toe te voegen"}</div>
     <div class="picklist" id="pickList" role="listbox">${pickOptions()}</div>
-    <div class="row">${cur?`<button class="btn ${ui.armed===cur.id?"warn":"ghost"}" type="button" data-del="${esc(cur.id)}">${ui.armed===cur.id?"Tik nogmaals om te verwijderen":"Verwijder club"}</button>`:""}<button class="btn ghost" type="button" data-act="pickCancel" style="flex:1">Sluiten</button></div>
+    <div class="row">${cur?`<button class="btn ${ui.armed===cur.id?"warn":"ghost"}" type="button" data-del="${esc(cur.id)}">${ui.armed===cur.id?"Tik nogmaals om te verwijderen":"Club verwijderen"}</button>`:""}<button class="btn ghost" type="button" data-act="pickCancel" style="flex:1">Klaar</button></div>
   </div>`;
 }
 function overviewHtml(){
@@ -71,7 +71,7 @@ function viewTas(){
   return `
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>In mijn tas</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="pill" type="button" data-panel="overview" aria-label="Afstanden in beeld">📊</button><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${n}/14 clubs</span></span></div>
-    ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Gebruik je Mijn Caddy al op een ander apparaat? ${account?"Je tas komt zo uit de cloud.":`<button type="button" class="linkbtn" data-panel="account">Log in</button> om je tas, metingen en rondes op te halen.`} Of vul je eigen clubs in, of zet een back-up terug onderaan.</div></div>`:""}
+    ${bag.example?`<div class="flagline soft"><i></i><div>Dit is een <b>voorbeeldtas</b>. Gebruik je Mijn Caddy al op een ander apparaat? ${account?"Je tas komt zo uit de cloud.":`<button type="button" class="linkbtn" data-panel="account">Inloggen</button> om je tas, metingen en rondes op te halen.`} Of vul je eigen clubs in, of zet een back-up terug onderaan.</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(ui.swapMsg)}</div></div>`:""}
     ${n>14?`<div class="warnnote">Je hebt meer dan 14 clubs in je tas: in een wedstrijd is dat niet toegestaan. Haal er een uit met de pijl.</div>`:""}
     <div class="bag" data-section="in">
@@ -88,7 +88,7 @@ function viewTas(){
     <div class="bag" data-section="out">
       ${outBag.length?head+outBag.map(clubRow).join(""):`<div class="empty">Clubs die je hebt maar vandaag niet meeneemt. Sleep ze hierheen of tik op de pijl omlaag bij een club.</div>`}
     </div>
-    ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Reserveclub toevoegen</button>`}
+    ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Reserve toevoegen</button>`}
   </section>
 
   ${bagAdviceCard()}
@@ -100,10 +100,10 @@ function viewTas(){
 function backupBody(){
   return`
     <div class="small">Zonder inloggen staan je tas, metingen en merken alleen op dit apparaat. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuw apparaat.</div>
-    ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleer</button></div>`
+    ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleren</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
     <textarea id="backup" spellcheck="false">${esc(backupText())}</textarea>
-    <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopieer</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
+    <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopiëren</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   `;
 }

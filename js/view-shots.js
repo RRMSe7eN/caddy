@@ -10,7 +10,7 @@ function measuredCard(){
     ${rows.length?`<div class="breakdown" style="grid-template-columns:1fr auto auto;gap:6px 12px">
       ${rows.map(({c,st})=>`<span>${esc(c.name)}</span><span class="small">${st.good} goed · ${st.bad} mislukt</span><span>${st.avg?r(st.avg)+" m":"–"}</span>`).join("")}</div>
       <div class="small">Gemiddelde totale afstand van je laatste 10 goede slagen. Mislukte slagen tellen niet mee. ${bag.autoLearn!==false?"Na 3 goede slagen past de app de afstand van die club automatisch aan.":"Automatisch bijwerken staat uit."}</div>
-      <button class="btn ghost" type="button" data-act="clearShots">${ui.confirmShots?"Tik nogmaals: alle metingen wissen":"Metingen wissen"}</button>`
+      <button class="btn ghost" type="button" data-act="clearShots">${ui.confirmShots?"Tik nogmaals om te verwijderen":"Alle metingen verwijderen"}</button>`
     :""}
   </section>`;
 }

@@ -25,7 +25,6 @@ const PANELS={
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
   more:{label:holeLbl,title:()=>"Uitleg advies",body:()=>moreBody()},
-  pins:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>pinsBody()},             // map-tools.js                   // view-shot.js
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
   course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };
@@ -44,7 +43,7 @@ function gpsHelpBody(){
   return`<ol class="steps"><li>Open <b>Instellingen</b> op je iPhone.</li><li>Ga naar <b>Privacy en beveiliging › Locatievoorzieningen</b>.</li>
     <li>Zet Locatievoorzieningen aan en kies <b>Safari-websites</b>.</li><li>Kies <b>Bij gebruik van app</b> en zet <b>Nauwkeurige locatie</b> aan.</li>
     <li>Open Mijn Caddy opnieuw en tik op <b>GPS aan</b>.</li></ol>
-    <button type="button" class="btn" data-act="panelClose">Begrepen</button>`;
+    <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 // Vanuit een venster een ander venster openen: het vorige onthouden, zodat ‹ Terug ernaar teruggaat (✕ sluit alles)

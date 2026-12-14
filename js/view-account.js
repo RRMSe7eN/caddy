@@ -13,7 +13,7 @@ function accountCard(){
       <div class="small${s.state==="err"?" errtxt":""}" aria-live="polite">${status}</div>
       ${syncAskHtml()}${syncInfoHtml()}
       <div class="small">In de cloud: je tas en metingen, rondes, handicapdoel, notities en tee per baan, je hole-correcties en de banen die je gespeeld hebt. Log op een ander apparaat in met hetzelfde e-mailadres, dan heb je ze daar ook. Per onderdeel wint de nieuwste wijziging, dus een wijziging op het ene apparaat maakt de rest niet kapot.</div>
-      ${ui.confirmSignOut?`<div class="confirm"><span>Uitloggen? Je gegevens blijven op dit apparaat staan, maar worden niet meer gesynchroniseerd.</span><button class="btn warn" type="button" data-act="signOutYes">Uitloggen</button><button class="btn ghost" type="button" data-act="signOutNo">Annuleer</button></div>`
+      ${ui.confirmSignOut?`<div class="confirm"><span>Uitloggen? Je gegevens blijven op dit apparaat staan, maar worden niet meer gesynchroniseerd.</span><button class="btn warn" type="button" data-act="signOutYes">Uitloggen</button><button class="btn ghost" type="button" data-act="signOutNo">Annuleren</button></div>`
         :`<div class="row"><button class="btn ghost" type="button" data-act="syncNow" ${s.state==="busy"?"disabled":""} style="flex:1">↻ Nu synchroniseren</button><button class="btn ghost" type="button" data-act="signOut">Uitloggen</button></div>`}
     </section>`;
   }
@@ -37,7 +37,7 @@ function accountCard(){
     <div class="small">Log in met je e-mailadres om je tas, metingen en rondes in de cloud te bewaren en op meer apparaten te gebruiken. Zonder inloggen werkt alles gewoon; je gegevens staan dan alleen op dit apparaat.</div>
     ${msg}
     ${emailField}
-    <button class="btn wide" type="button" data-act="sendLink" ${busy?"disabled":""}>${busy?"Bezig…":"Stuur inloglink"}</button>
+    <button class="btn wide" type="button" data-act="sendLink" ${busy?"disabled":""}>${busy?"Bezig…":"Inloglink sturen"}</button>
     <div class="small">Je krijgt een mail met een link. Geen wachtwoord nodig.</div>
   </section>`;
 }

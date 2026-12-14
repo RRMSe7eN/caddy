@@ -82,6 +82,6 @@ TEST_INFO["Puttadvies kort: hoe hard en waar mikken in twee regels"]="Het puttad
 TEST_INFO["Waarom deze club in één regel"]="Bij Uitleg advies staat de reden voor je club in één korte regel; de volledige uitleg klap je uit.";
 Object.assign(TEST_INFO,{
 "Green stap voor stap: eerst bal, dan vlag, dan alleen slepen":"Op de green zegt de app wat je volgende tik doet; als bal en vlag er staan, verplaats je ze alleen nog door te slepen.",
-"Knoppen op de kaart: eigen volgorde met ↑↓":"Je bepaalt zelf de volgorde van de vaste knoppen; de kaart toont ze in die volgorde.",
+"Knoppen op de kaart: standaard, overgenomen van vroeger, hooguit 4":"Nieuwe gebruikers zien Vlag, Green en Hindernissen op de kaart; wie al knoppen had gekozen houdt die, plus Vlag en Kaart die eerst altijd rechtsboven stonden.",
 "Luchtfoto: alleen hindernissen bij deze hole":"Op de luchtfoto worden alleen water en bunkers van de hole die je speelt omlijnd, niet die van holes ernaast.",
 });

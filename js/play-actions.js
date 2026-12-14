@@ -7,9 +7,9 @@ function playClick(t){
   if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
   if(holePickClick(t))return true; // holeplay.js: hole kiezen en terug
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
-  if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
-  if(d.pin){pinToggle(d.pin);render();return true;}
-  if(d.pinmove){pinMove(d.pinmove,+d.dir);render();return true;} // map-tools.js: volgorde van de vaste knoppen
+  if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;live.toolsEdit=false;render();return true;} // map-tools.js
+  if(d.act==="toolsEdit"){live.toolsEdit=!live.toolsEdit;render();return true;}
+  if(d.pintool){pinToggle(d.pintool);render();return true;} // map-tools.js: Aanpassen (+/−)
   if(d.teecol){teeColPick(d.teecol,d.rk);toast(`Tee ${teeColor(d.teecol).name}`,{kind:"ok"});render();return true;} // tee-color.js
   if(d.teer!=null){teePick(d.rk,+d.teer);render();return true;} // coursedata.js
   if(d.parfix){const h=course&&course.holes[+d.pi];if(h){setParFix(h,+d.parfix);if(ui.sheet)ui.sheet.par=+d.parfix;render();}return true;} // coursedata.js

@@ -17,7 +17,7 @@ function stravaBody(){
   return`<div class="stats" style="grid-template-columns:repeat(2,1fr)">
       <div class="stat"><b>${km}</b><span>km gelopen</span></div>
       <div class="stat"><b>${u?u+"u"+String(m).padStart(2,"0"):m+" min"}</b><span>onderweg</span></div></div>
-    <button class="btn wide" type="button" data-act="gpxShare">Deel route (GPX)</button>
+    <button class="btn wide" type="button" data-act="gpxShare">Route delen (GPX)</button>
     <ol class="steps small"><li>Bewaar het bestand in Bestanden.</li><li>Ga op strava.com naar <b>Uploaden › Bestand</b> en kies het.</li><li>Zet de sport op <b>Golf</b> als Strava dat niet al doet.</li></ol>
     <div class="small" id="gpxMsg" aria-live="polite">Na het afronden kun je de route ook later nog delen bij Eerdere rondes (de laatste ${TRAIL_KEEP}).</div>`;
 }

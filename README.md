@@ -62,7 +62,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/plan-draw.js` | Het slagenplan op de kaart; met je eigen club een eigen lijn (korter of langer) en de approach-club; label van slag 1 in je tee-kleur |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; linksboven de afstand (alleen met GPS) en het weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
@@ -82,13 +82,13 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
-| `js/map-tools.js` | Knoppen rechtsonder op de kaart: Meer klapt open tot een rijtje, Minder klapt dicht; tot 3 knoppen vastzetten (Instellingen › Knoppen op de kaart); vaste knoppen in eigen volgorde (↑↓) |
+| `js/map-tools.js` | Knoppen rechtsonder op de kaart met eigen lijn-iconen: hooguit 4 vast, de rest onder ⋯ Meer; ⚙ Aanpassen zet knoppen met +/− op de kaart of onder Meer (ook Vlag en Kaart) |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
 | `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
-| `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Clubs sorteren door te slepen |

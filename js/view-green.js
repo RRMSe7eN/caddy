@@ -100,7 +100,7 @@ const gDragEnd=e=>{
   render();
 };
 document.addEventListener("pointerup",gDragEnd);document.addEventListener("pointercancel",gDragEnd);
-// Alles van deze green wissen (bal en vlag), met Terug
+// Alles van deze green wissen (bal en vlag), met Herstel
 function greenReset(){
   const hi=ui.hole,pin=pinOf(curHole()),ball=live.greenBall;
   setPin(hi,null);live.greenBall=null;live.greenPinMode=false;render();

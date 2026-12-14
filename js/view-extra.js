@@ -27,7 +27,7 @@ function holeFixBody(h){
   // Per onderdeel één rij: wat het is, of het aangepast is, en de knoppen. Verplaatsen sluit het venster; daarna tik je op de kaart.
   const row=(ic,name,state,btns)=>`<div class="fixrow"><span class="fixic" aria-hidden="true">${ic}</span><div class="fixtxt"><b>${name}</b><span class="small">${state}</span></div><div class="fixbtns">${btns}</div></div>`;
   const b=(act,l,ghost)=>`<button type="button" class="pill${ghost?" ghost":""}" data-act="${act}">${l}</button>`;
-  return`<div class="fixrow"><span class="fixic" aria-hidden="true">⛳</span><div class="fixtxt"><b>Par</b><span class="small">${h.parTagged===false?"Geschat uit de lengte":"Van de kaart"}</span></div><div class="seg mini" role="group" aria-label="Par">${[3,4,5].map(v=>`<button type="button" data-parfix="${v}" data-pi="${ui.hole}" aria-pressed="${h.par===v}" aria-label="Par ${v}">${v}</button>`).join("")}</div></div>
+  return`<div class="fixrow"><span class="fixic" aria-hidden="true"><b>P</b></span><div class="fixtxt"><b>Par</b><span class="small">${h.parTagged===false?"Geschat uit de lengte":"Van de kaart"}</span></div><div class="seg mini" role="group" aria-label="Par">${[3,4,5].map(v=>`<button type="button" data-parfix="${v}" data-pi="${ui.hole}" aria-pressed="${h.par===v}" aria-label="Par ${v}">${v}</button>`).join("")}</div></div>
     ${row("▢","Tee",h.tfix?"Door jou verplaatst":"Zoals op de kaart",b("placeTee","Verplaatsen")+(h.tfix?b("resetTee","Terugzetten",1):""))}
     ${row("◎","Green",h.gfix?"Door jou verplaatst":"Zoals op de kaart",b("placeGreen","Verplaatsen")+(h.gfix?b("resetGreen","Terugzetten",1):""))}
     ${row("⇅","Richting",flip?"Omgedraaid":"Tee en green zoals getekend",b("flipHole",flip?"Terugdraaien":"Omdraaien"))}

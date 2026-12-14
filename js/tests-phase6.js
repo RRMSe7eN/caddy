@@ -143,9 +143,12 @@ test("Green stap voor stap: eerst bal, dan vlag, dan alleen slepen", () => {
   eq(greenStep(false, false), "ball", "niets: bal"); eq(greenStep(true, false), "pin", "bal staat: vlag"); eq(greenStep(true, true), "drag", "allebei: slepen");
   eq(greenStep(false, true), "ball", "alleen vlag: nog de bal");
 });
-test("Knoppen op de kaart: eigen volgorde met ↑↓", () => {
-  eq(pinOrder(["green", "note", "calc"], "calc", -1).join(), "green,calc,note", "omhoog"); eq(pinOrder(["green", "note"], "green", -1).join(), "green,note", "bovenste kan niet hoger");
-  eq(toolSplit(["calc", "green"], [{ id: "green" }, { id: "note" }, { id: "calc" }]).pinned.map(t => t.id).join(), "calc,green", "kaart volgt jouw volgorde");
+test("Knoppen op de kaart: standaard, overgenomen van vroeger, hooguit 4", () => {
+  eq(pinsFrom(undefined).join(), "pin,green,hazards", "nog nooit gekozen: Vlag, Green, Hindernissen");
+  eq(pinsFrom(["calc"]).join(), "pin,layers,calc", "van vóór -34: Vlag en Kaart erbij");
+  eq(pinsFrom(["calc", "green"], 2).join(), "calc,green", "eigen keuze en volgorde blijft");
+  eq(pinsFrom(["a", "pin", "pin", "green", "calc", "note", "layers"], 2).join(), "pin,green,calc,note", "onbekend en dubbel eruit, hooguit 4");
+  eq(pinsFrom([], 2).length, 0, "alles onder Meer kan ook");
 });
 test("Luchtfoto: alleen hindernissen bij deze hole", () => {
   const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * Math.PI / 180))], sq = (x, y, r) => [P(x - r, y - r), P(x + r, y - r), P(x + r, y + r), P(x - r, y + r)];

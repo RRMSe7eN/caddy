@@ -2,7 +2,7 @@
    Baan kiezen: zoeken op naam, banen in de buurt, en welke lus/holes je speelt. */
 "use strict";
 function courseSwitch(){
-  if(ui.confirmCourse)return`<div class="confirm" style="width:100%"><span>Je ronde heeft scores. Ronde stoppen en ${ui.confirmCourse==="loops"?"andere lussen":"een andere baan"} kiezen?</span><button class="btn warn" type="button" data-act="chooserYes">Ja</button><button class="btn ghost" type="button" data-act="chooserNo">Nee</button></div>`;
+  if(ui.confirmCourse)return`<div class="confirm" style="width:100%"><span>Je ronde heeft scores. Ronde stoppen en ${ui.confirmCourse==="loops"?"andere lussen":"een andere baan"} kiezen?</span><button class="btn warn" type="button" data-act="chooserYes">Stoppen en kiezen</button><button class="btn ghost" type="button" data-act="chooserNo">Annuleren</button></div>`;
   return`<div class="row">${course.allHoles&&(course.loops.length>1||course.allHoles.length>1)&&course.picked?`<button class="btn ghost" type="button" data-act="loops" style="min-height:38px;padding:6px 12px">Holes kiezen</button>`:""}<button class="btn ghost" type="button" data-act="chooser" style="min-height:38px;padding:6px 12px">Andere baan</button></div>`;
 }
 // Volle 9-holes lussen (geen par 3-baan) die je achter elkaar kunt spelen, zoals bij banen met 27 holes
@@ -32,7 +32,7 @@ function loopPicker(){
     ${primN&&primN<=9&&second===prim?`<div class="small">Deze lus heeft ${primN} holes. Voor 18 holes loop je hem twee keer: hole 10 t/m 18 zijn de holes 1 t/m 9 opnieuw.</div>`:""}
     ${k?`<div class="small">Je speelt ${k} hole${k>1?"s":""}: ${esc(lbl(a-1))}${k>1?` t/m ${esc(lbl(b-1))}`:""}.</div>`:""}
     ${k?startHcpHtml(hs.slice(a-1,b)):""}
-    <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>Start ronde${k?` (${k} holes)`:""}</button>
+    <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>Ronde starten${k?` (${k} holes)`:""}</button>
   </section>`;
 }
 function courseListHtml(){
@@ -46,7 +46,7 @@ function courseListHtml(){
 function chooser(){
   return`<section class="card">
     <h2>Kies je baan</h2>
-    ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Log in</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
+    ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Inloggen</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
     <label class="field"><span class="label">Zoek op naam of plaats</span>
       <input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"></label>
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>

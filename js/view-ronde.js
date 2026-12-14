@@ -19,7 +19,7 @@ function scoreSheet(){
   const ms=holeShots(s.from);
   const step=(k,v,lo)=>`<div class="stepper"><button type="button" data-sheet="${k}" data-val="${Math.max(lo,(v||0)-1)}" aria-label="Minder">−</button><output>${v==null?"–":v}</output><button type="button" data-sheet="${k}" data-val="${(v||0)+1}" aria-label="Meer">+</button></div>`;
   const shotList=ms.length?`<details class="why" data-key="sheetshots"><summary>${ms.length} gemeten slag${ms.length>1?"en":""}: ${ms.map(x=>esc(x.name)).join(", ")}</summary>
-      <ul class="shotlist">${ms.map((x,n)=>`<li><span>${n+1}. <b>${esc(x.name)}</b> ${x.d} m${x.q==="bad"?" · mislukt":""}</span><button type="button" class="pill" data-delshot="${x.t}" aria-label="Slag ${n+1} weghalen">Weghalen</button></li>`).join("")}</ul>
+      <ul class="shotlist">${ms.map((x,n)=>`<li><span>${n+1}. <b>${esc(x.name)}</b> ${x.d} m${x.q==="bad"?" · mislukt":""}</span><button type="button" class="pill" data-delshot="${x.t}" aria-label="Slag ${n+1} verwijderen">Verwijderen</button></li>`).join("")}</ul>
       <div class="small">Een GPS-meting is een voorstel. Mist er een slag (bijv. niet gemeten), tel hem dan op bij “Slagen naar de green”.</div></details>`:"";
   const vs=tot-par,stand=cnt?`${vs===0?"Even par":(vs>0?"+":"−")+Math.abs(vs)} na ${cnt} hole${cnt>1?"s":""}${sf?` · ${sf.total} Stablefordpunten`:""}`:"";
   const nextLbl=s.to==="stay"?"Opslaan":s.to==null?"Opslaan · ronde afronden":`Opslaan · naar hole ${esc(course&&course.holes[s.to]?(course.holes[s.to].lap===2?(course.startPos||1)+s.to:course.holes[s.to].no):s.to+1)}`;
@@ -34,7 +34,7 @@ function scoreSheet(){
     ${shotList}
     <div class="label">Totaal${sf&&sf.strokes[s.from]?` <span class="small">(je krijgt hier ${sf.strokes[s.from]} slag${Math.abs(sf.strokes[s.from])>1?"en":""})</span>`:""}${s.want!=null&&score==null?` <span class="small">– kies nog je putts</span>`:""}</div>
     <div class="scoregrid">${vals.sort((a,b)=>a-b).map(v=>{const d=v-h.par;return`<button type="button" data-sheet="score" data-val="${v}" aria-pressed="${shown===v}" class="${d<0?"under":d>0?"over":"even"}"><b>${v}</b><span>${SCORE_NAMES[d]||("+"+d)}${sf?` · ${stableford(h.par,v,sf.strokes[s.from])}p`:""}</span></button>`;}).join("")}</div>
-    ${h.par>3?`<div class="label">Afslag</div><div class="seg">${[["left","← Links"],["hit","Fairway"],["right","Rechts →"]].map(([v,t])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${t}</button>`).join("")}</div>`:""}
+    ${h.par>3?`<div class="label">Fairway geraakt?</div><div class="seg">${[["left","← Links"],["hit","Fairway"],["right","Rechts →"]].map(([v,t])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${t}</button>`).join("")}</div>`:""}
     ${gameHoleHtml(s.from)}
     ${stand?`<div class="small" style="text-align:center">${score!=null?"Stand: ":""}${stand}</div>`:""}
     <button class="btn wide" type="button" data-act="sheetSave" ${score==null?"disabled":""}>${score!=null?`${score} slagen · `:""}${nextLbl}</button>
@@ -78,7 +78,7 @@ function scoreCardHtml(H,sf){
       <span class="lb">Par</span>${idx.map(i=>`<span>${H[i].par}</span>`).join("")}<span class="tt">${sum(idx.map(i=>H[i].par))}</span>
       <span class="lb">Score</span>${idx.map(i=>{const x=H[i],d=x.score!=null?x.score-x.par:null;
         return`<button type="button" data-hole="${i}" class="${d==null?"":d<0?"u":d>0?"o":"e"}${i===cur?" cur":""}" aria-label="Score hole ${esc(holeLabel(i))}">${x.score??"·"}</button>`;}).join("")}<span class="tt">${done.length?sum(done.map(i=>H[i].score)):"–"}</span>
-      ${sf?`<span class="lb">Pnt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
+      ${sf?`<span class="lb">pt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
     </div>`;
   }
   return out;

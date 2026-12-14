@@ -74,7 +74,7 @@ function viewSlag(){
     </div>
     <div class="row">
       <label class="field"><span class="label">Hoogte (m)</span><input id="elev" type="text" inputmode="numeric" value="${ui.elev}"></label>
-      <label class="field"><span class="label">Temp. (°C)</span><input id="temp" type="text" inputmode="numeric" value="${ui.temp}"></label>
+      <label class="field"><span class="label">Temperatuur (°C)</span><input id="temp" type="text" inputmode="numeric" value="${ui.temp}"></label>
     </div>
     <div class="small">Hoogte: + = green hoger dan jij, − = lager.</div></details>`;
   // Hindernissen (water/bunker) staan automatisch in het advies op Baan

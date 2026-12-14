@@ -101,7 +101,7 @@ function onViewClick(e){
   if(a==="mapOut"){mapZoomStep(1/1.6);render();}
   if(a==="mapFit"){live.mapView=null;render();}
   if(a==="summaryClose"){ui.summary=false;render();}
-  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt weg",{undo:()=>{live.tap=was;render();}});}
+  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt verwijderd",{undo:()=>{live.tap=was;render();}});}
   if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
   if(a==="wxTap"){wxTap();} // live.js (weer verversen)
   // Account (inloggen met e-maillink) en synchroniseren
@@ -133,7 +133,7 @@ function onViewClick(e){
   if(a==="greenBallMode"){live.greenPinMode=false;render();return;} // … of de bal
   if(a==="greenReset"){greenReset();return;} // bal en vlag wissen
   if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
-  if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast("Vlag weg",{undo:()=>{setPin(hi,was);render();}});}
+  if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast("Vlag verwijderd",{undo:()=>{setPin(hi,was);render();}});}
   if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}
@@ -151,7 +151,7 @@ function onViewClick(e){
   if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
     const done=()=>{m.textContent="Gekopieerd";toast("Gekopieerd",{kind:"ok",sub:"Plak het in Notities"});};
-    try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopieer";}}
+    try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopiëren";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopiëren";}}
   if(a==="restore"){const m=document.getElementById("bkMsg");
     try{const res=parseBackup(document.getElementById("backup").value);
       bag=res.bag;sortBag();

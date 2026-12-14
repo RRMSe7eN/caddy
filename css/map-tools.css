@@ -1,15 +1,5 @@
 /* Mijn Caddy - map-tools.css: knoppen rechtsonder op de kaart (map-tools.js) */
-/* Open: weer, Vlag en Kaart rechtsboven even weg, zodat het rijtje er niet overheen valt */
-.play:has(.pmorebtn.open) .pright{visibility:hidden}
-.ptoollist{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-height:calc(100dvh - var(--peek,120px) - 200px);overflow-y:auto;animation:ptin .18s ease-out}
-@keyframes ptin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.ptool{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:12px;border:0;background:rgba(12,20,15,.85);color:#fff;font-size:14px;font-weight:600;white-space:nowrap}
-.ptool>span{font-size:17px;width:20px;text-align:center}
-.ptool em,.ptools .pbtn em{font-style:normal;color:var(--flag)}
-.teeic{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--tc);border:2px solid #fff;box-sizing:border-box}
-.pbtn .teeic{width:20px;height:20px}
-.pinlist{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-@media (prefers-reduced-motion:reduce){.ptoollist{animation:none}}
+
 /* Rondje in de kaart onderin op de tee: tik = andere tee (view-shot.js) */
 .pc-tee{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tc);border:2px solid var(--pc-ink,#1B1A0F);padding:0;box-shadow:0 0 0 2px rgba(255,255,255,.5)}
 /* Baan ophalen: voortgangsbalk (view-baan.js loadCard) */
@@ -43,21 +33,28 @@
 .condfold .field{margin-top:12px}
 .calcfold{border-top-color:rgba(0,0,0,.15)}
 .calcfold summary::after{color:inherit}
-/* Knoppen op de kaart (map-tools.js pinsBody): vast = groen met vinkje, de rest onder Meer */
-.pinlist{flex-direction:column;flex-wrap:nowrap}
-.pincount{font-size:13px;color:var(--muted)}
 .gtools{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
 .greensvg [data-mk]{cursor:grab;touch-action:none}
-.pinrow{display:flex;align-items:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding-right:6px}
-.pinrow.on{background:rgba(60,152,98,.18);border-color:var(--green)}
-.pintog{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:none;border:0;color:var(--ink);text-align:left;font-size:14px;font-weight:600}
-.pintog:disabled{opacity:.45}
-.pintog .pinic{width:28px;text-align:center;font-size:17px}
-.pintog .pinname{flex:1}
-.pintog .pinstate{font-size:12px;font-weight:600;color:var(--muted);padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
-.pinrow.on .pinstate{background:var(--green);color:var(--green-ink);border-color:var(--green)}
-.pinmv{display:flex;gap:4px}
-.pinmv .pill{min-width:34px;min-height:34px;justify-content:center;font-size:15px;color:var(--ink)}
-.pinmv .pill:disabled{opacity:.3}
 .ghint{flex:1;min-width:0;font-size:14px}
 .ghint b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:var(--flag);color:var(--flag-ink);font-size:12px}
+/* Kaartknoppen (map-tools.js): lijn-iconen, bolletje op de hoek, Meer open = zelfde knoppen in één kolom */
+.ico{width:22px;height:22px;display:block}
+.pbtn.sm{min-width:52px}
+.pbtn.tool{position:relative}
+.pbadge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--flag);color:var(--flag-ink);font:700 11px/18px var(--body,system-ui);font-style:normal;text-align:center;box-shadow:0 0 0 2px rgba(12,20,15,.9)}
+.ptoollist{display:grid;grid-template-columns:repeat(2,52px);direction:rtl;gap:8px 6px;overflow-y:auto;min-height:0;padding:6px;margin:-6px;animation:ptin .18s ease-out}
+.ptoollist>*{direction:ltr}
+@keyframes ptin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pbottom{display:flex;gap:6px}
+.pbtn.sm.on{background:var(--green);color:var(--green-ink)}
+.pedit{position:absolute;top:-5px;left:-5px;width:20px;height:20px;border-radius:50%;font:700 15px/19px system-ui;font-style:normal;text-align:center;box-shadow:0 0 0 2px rgba(12,20,15,.9)}
+.pedit.add{background:var(--green);color:var(--green-ink)}
+.pedit.rm{background:#E5484D;color:#fff}
+.pbtn.editing{animation:pwig .9s ease-in-out infinite alternate}
+@keyframes pwig{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+.pedithint{background:rgba(12,20,15,.88);color:#fff;font-size:12px;border-radius:10px;padding:6px 10px;text-align:right;white-space:nowrap}
+/* Linksboven: afstand (met GPS) en daaronder het weer */
+.pleft{position:absolute;top:64px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
+.pleft .pdist{pointer-events:none}
+.madeby{text-align:center;font-size:11px;color:var(--muted);padding:14px 0 2px;letter-spacing:.02em}
+@media (prefers-reduced-motion:reduce){.ptoollist{animation:none}.pbtn.editing{animation:none}}

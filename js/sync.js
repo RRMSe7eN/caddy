@@ -3,7 +3,7 @@
    Op dit apparaat blijft alles bewaard, dus zonder internet werkt de app gewoon; daarna wordt alles gelijkgezet.
    Samenvoegen per onderdeel (sync-items.js): per club, meting, instelling en baan wint de nieuwste wijziging.
    Rondes: van beide kanten blijven bewaard, verwijderde blijven weg. Gespeelde banen zelf: sync-courses.js.
-   Vangnet: wordt je tas door de cloud veranderd, dan bewaart de app de vorige versie (melding met Terug). */
+   Vangnet: wordt je tas door de cloud veranderd, dan bewaart de app de vorige versie (melding met Herstel). */
 "use strict";
 let syncMeta={bagAt:0,histHash:"",last:0,dirty:false};
 let syncTimer=null,syncBusy=false,syncAgain=false,applying=false;
@@ -104,7 +104,7 @@ function applyData(m){
     syncMeta.stamps={st,del:m.del};syncMeta.bagAt=m.bagAt;syncMeta.histHash=histHashNow();saveSyncMeta();
   }finally{applying=false;}
   const n=itemDiff(before,itemsNow());
-  // Vangnet: tas veranderd door de cloud? Vorige versie bewaren, met Terug in de melding
+  // Vangnet: tas veranderd door de cloud? Vorige versie bewaren, met Herstel in de melding
   if(n.club||n.shot){storeSet(LS+".prevBag",JSON.stringify({at:Date.now(),text:oldBag}),true);
     toast("Tas bijgewerkt uit de cloud",{kind:"info",sub:syncCountText(n),undo:undoCloudBag});}
   return n;

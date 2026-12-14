@@ -3,6 +3,16 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-35",items:[
+    "Overal dezelfde woorden: Opslaan, Verwijderen, Annuleren, Klaar en Inloggen; knoppen als hele werkwoorden (Ronde starten, Kopiëren).",
+    "Meldingen: de knop om iets terug te draaien heet nu Herstel (‹ Terug is alleen nog het vorige venster).",
+    "Scorekaart: Afslag heet nu Fairway geraakt?; punten als pt; Temperatuur voluit; datum overal dag-maand-jaar.",
+    "Hole aanpassen: bij Par staat nu een P in plaats van het golfvlaggetje (dat hoort bij de green)."]},
+  {v:"2026.12.14-34",items:[
+    "Kaartknoppen met eigen, rustige iconen; het aantal hindernissen staat als bolletje op de hoek.",
+    "⋯ Meer toont dezelfde ronde knoppen. Met ⚙ Aanpassen zet je een knop op de kaart (+) of onder Meer (−), hooguit 4. Ook Vlag en Kaart kun je zo kiezen.",
+    "Het weer staat nu linksboven. Het afstandsvak verschijnt alleen met GPS op de hole (zonder GPS stond de lengte er dubbel).",
+    "Instellingen: Knoppen op de kaart is verhuisd naar ⚙ Aanpassen onder Meer; onderaan staat wie de app maakte."]},
   {v:"2026.12.14-33",items:[
     "De green zonder Bal/Vlag-knoppen: de app zegt wat je volgende tik doet (1 bal, 2 vlag); daarna verschuif je ze door te slepen. ↺ Opnieuw begint weer bij 1.",
     "Luchtfoto: alleen de green van de hole die je speelt is omlijnd, plus water (blauw) en bunkers (zand) bij deze hole.",

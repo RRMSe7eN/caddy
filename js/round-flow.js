@@ -31,10 +31,10 @@ function roundFlowClick(a){
 // Het blok met Afronden en Stoppen (met bevestiging)
 function roundActions(played,n){
   if(!roundRunning())return played?`<section class="card"><div class="small">${ui.roundMsg?`✓ ${esc(ui.roundMsg)} `:""}Start een nieuwe ronde op <b>Baan</b>.</div></section>`:"";
-  const box=(q,btns)=>`<section class="card"><div class="confirm" style="flex-direction:column;align-items:stretch"><span>${q}</span>${btns}<button class="btn ghost" type="button" data-act="flowNo">Annuleer</button></div></section>`;
+  const box=(q,btns)=>`<section class="card"><div class="confirm" style="flex-direction:column;align-items:stretch"><span>${q}</span>${btns}<button class="btn ghost" type="button" data-act="flowNo">Annuleren</button></div></section>`;
   const left=n-played;
-  if(ui.confirmFinish)return box(`Ronde afronden en bewaren?${left?` Nog ${left} hole${left>1?"s":""} zonder score; die tellen niet mee.`:""}`,`<button class="btn" type="button" data-act="finishYes">Afronden en bewaren</button>`);
-  if(ui.confirmStop)return box("Ronde stoppen?",played?`<button class="btn" type="button" data-act="stopSave">Bewaren tot zover (${played} hole${played>1?"s":""})</button><button class="btn warn" type="button" data-act="stopDrop">Niet bewaren</button>`:`<button class="btn warn" type="button" data-act="stopDrop">Stoppen</button>`);
+  if(ui.confirmFinish)return box(`Ronde afronden en bewaren?${left?` Nog ${left} hole${left>1?"s":""} zonder score; die tellen niet mee.`:""}`,`<button class="btn" type="button" data-act="finishYes">Afronden en opslaan</button>`);
+  if(ui.confirmStop)return box("Ronde stoppen?",played?`<button class="btn" type="button" data-act="stopSave">Opslaan tot hier (${played} hole${played>1?"s":""})</button><button class="btn warn" type="button" data-act="stopDrop">Niet opslaan</button>`:`<button class="btn warn" type="button" data-act="stopDrop">Stoppen</button>`);
   return`<section class="card"><div class="row">${played?`<button class="btn" type="button" data-act="finishAsk" style="flex:1">Ronde afronden</button>`:""}<button class="btn ghost" type="button" data-act="stopAsk" style="flex:1">Ronde stoppen</button></div></section>`;
 }
 // Na de laatste hole: meteen afronden, of eerst vragen als er nog holes zonder score zijn
