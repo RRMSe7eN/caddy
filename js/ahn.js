@@ -70,7 +70,7 @@ async function fetchAhn(x0,y0,x1,y1){
   return decodeAhnTiff(await res.arrayBuffer());
 }
 /* ---------- Voor de app: hellingen per green ophalen en bewaren ---------- */
-// Per baan bewaard op dit toestel (een green verandert zelden), zodat elke green maar één keer wordt opgehaald
+// Per baan bewaard op dit apparaat (een green verandert zelden), zodat elke green maar één keer wordt opgehaald
 let slopeStore={},slopeStoreId=null;
 const slopeKey=h=>{const g=h.green||[];return[h.loop,h.no,g.length,g[0]?g[0].map(v=>v.toFixed(5)).join(","):"",h.gfix?h.gfix.join(","):""].join("|");};
 function slopeCache(){

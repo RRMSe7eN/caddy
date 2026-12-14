@@ -16,3 +16,13 @@
 .loadcard .lbar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin:12px 0 8px}
 .loadcard .lbar i{display:block;height:100%;background:var(--flag,#F0BE2C);border-radius:4px;transition:width .9s linear}
 .loadcard .lrow{font-size:14px;margin-bottom:2px}
+/* Hole aanpassen: één rij per onderdeel (view-extra.js holeFixBody) */
+.fixrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line,rgba(255,255,255,.08))}
+.fixrow:first-child{border-top:0}
+.fixic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);font-size:15px}
+.fixtxt{flex:1;min-width:0;display:flex;flex-direction:column}
+.fixbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill.ghost{background:transparent}
+/* De green: vlag of bal plaatsen door op de tekening te tikken (view-green.js) */
+.gmode{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+.greensvg.tap{cursor:crosshair;touch-action:manipulation}

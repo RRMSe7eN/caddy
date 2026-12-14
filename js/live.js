@@ -108,7 +108,7 @@ function setPin(i,pt){
 }
 function setHole(i){
   const n=course&&course.holes.length?course.holes.length:round.holes.length;
-  ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;live.placePin=false;live.pinMsg=null;
+  ui.hole=Math.max(0,Math.min(n-1,i));live.tap=null;live.greenBall=null;ui.greenMode=null;live.suggest=null;live.placeGreen=false;live.placeTee=false;live.placePin=false;live.pinMsg=null;
   ui.lie="fairway";ui.pin="mid";ui.shotClub=null; // nieuwe hole: ligging, vlag en club weer volgens het advies
   const h=curHole();if(h){ui.planLen=r(h.len);ui.planPar=Math.min(5,Math.max(3,h.par));}
   persist();ensureElev();

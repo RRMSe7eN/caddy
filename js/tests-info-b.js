@@ -11,11 +11,11 @@ Object.assign(TEST_INFO,{
 "Back-up: rare waarden worden opgeschoond, kapotte tekst geweigerd":"Een beschadigde back-up kan de app niet stukmaken.",
 "Inloglink: code uit de link in de mail halen":"Inloggen met de link uit je mail werkt (zonder echte mail te versturen).",
 "E-mailadres controleren":"Een typfout in je mailadres wordt opgemerkt voordat er iets verstuurd wordt.",
-"Samenvoegen: nieuwste tas wint, voorbeeldtas wint nooit van een echte tas":"Met twee toestellen blijft je echte tas bewaard; de voorbeeldtas overschrijft hem nooit.",
-"Samenvoegen: rondes van beide toestellen, verwijderde blijven weg":"Rondes van je telefoon en je tablet komen samen; wat je weghaalde komt niet terug.",
+"Samenvoegen: nieuwste tas wint, voorbeeldtas wint nooit van een echte tas":"Met twee apparaten blijft je echte tas bewaard; de voorbeeldtas overschrijft hem nooit.",
+"Samenvoegen: rondes van beide apparaten, verwijderde blijven weg":"Rondes van je telefoon en je tablet komen samen; wat je weghaalde komt niet terug.",
 "Cloud-opslag: heen en terug, en opgeschoond":"Wat naar de cloud gaat komt er hetzelfde weer uit.",
 "Zuinig synchroniseren: wanneer automatisch ophalen of wegschrijven":"De app praat niet vaker met de cloud dan nodig; dat spaart batterij en data.",
-"Verwijderde ronde wordt onthouden voor andere toestellen":"Een ronde die je op het ene toestel weghaalt, verdwijnt ook op het andere.",
+"Verwijderde ronde wordt onthouden voor andere apparaten":"Een ronde die je op het ene apparaat weghaalt, verdwijnt ook op het andere.",
 "Vlag 6 m achter het midden: advies rekent tot de vlag (7-ijzer in plaats van 8-ijzer)":"Zet je de vlag, dan rekent het advies tot de vlag en niet tot het midden van de green.",
 "Spreiding: links/rechts van je lijn wordt goed gemeten":"Je gemeten slagen laten zien of je vaak links of rechts eindigt.",
 "Spreiding: lengte en breedte van 8 op de 10 slagen":"De ovaal op de kaart toont waar 8 van je 10 slagen landen.",
@@ -66,10 +66,15 @@ Object.assign(TEST_INFO,{
 });
 Object.assign(TEST_INFO,{
 "Samenvoegen per club: wijziging hier en daar blijven allebei bewaard":"Pas je op je telefoon het 7-ijzer aan en op je tablet de PW, dan blijven beide wijzigingen bewaard.",
-"Samenvoegen: club weggehaald op het andere toestel blijft weg":"Een club die je ergens weghaalt, komt niet terug via een ander toestel; voeg je hem later weer toe, dan blijft hij.",
-"Nieuw toestel: aangepaste voorbeeldtas overschrijft je echte tas niet":"Precies wat er misging: op een nieuw toestel de voorbeeldtas aanpassen mag je echte tas in de cloud niet wissen.",
-"Samenvoegen: metingen van beide toestellen, weggehaalde meting blijft weg":"Metingen van beide toestellen worden opgeteld, zonder dubbele en zonder weggehaalde terug te halen.",
+"Samenvoegen: club weggehaald op het andere apparaat blijft weg":"Een club die je ergens weghaalt, komt niet terug via een ander apparaat; voeg je hem later weer toe, dan blijft hij.",
+"Nieuw apparaat: aangepaste voorbeeldtas overschrijft je echte tas niet":"Precies wat er misging: op een nieuw apparaat de voorbeeldtas aanpassen mag je echte tas in de cloud niet wissen.",
+"Samenvoegen: metingen van beide apparaten, weggehaalde meting blijft weg":"Metingen van beide apparaten worden opgeteld, zonder dubbele en zonder weggehaalde terug te halen.",
 "Wijziging bijhouden: alleen wat veranderde krijgt een nieuwe tijd":"Alleen wat je echt wijzigt telt als nieuw; daardoor wint het per onderdeel en niet voor de hele tas.",
-"Cloud-opslag (nieuw): notities, tee, handicapdoel en correcties gaan mee; oude vorm wordt nog gelezen":"Alles wat je zelf invoert gaat mee naar de cloud, en een toestel met een oudere versie van de app werkt nog.",
+"Cloud-opslag (nieuw): notities, tee, handicapdoel en correcties gaan mee; oude vorm wordt nog gelezen":"Alles wat je zelf invoert gaat mee naar de cloud, en een apparaat met een oudere versie van de app werkt nog.",
 "Baan uit de cloud: alleen een geldige baan wordt gebruikt":"Een beschadigde baan uit de cloud wordt niet gebruikt; dan haalt de app hem gewoon bij OpenStreetMap.",
+});
+Object.assign(TEST_INFO,{
+"Vensters: ‹ Terug gaat naar het vorige venster":"Open je vanuit een venster een ander venster, dan brengt ‹ Terug je terug waar je was; ✕ sluit alles.",
+"Uitleg advies: hindernis-opsomming staat bij Hindernissen, uitleg van de club blijft":"Uitleg advies herhaalt niet wat al bij Hindernissen staat, maar houdt de reden voor je clubkeuze.",
+"Green: tik op de gedraaide tekening komt op de goede plek":"De tekening van de green is gedraaid zoals jij speelt; een tik komt toch precies op de juiste plek op de green.",
 });

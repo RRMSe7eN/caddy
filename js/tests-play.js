@@ -2,7 +2,7 @@
    Tests van fase 1 (betrouwbare ronde): veilig opslaan, slagen in de ronde, hole afronden met putts en
    strafslagen, kaart zoomen, minder hertekenen en de samenvatting. Gebruikt de hulpjes uit tests.js. */
 "use strict";
-// Nep-opslag met een maximum aan tekens, zoals een volle telefoon
+// Nep-opslag met een maximum aan tekens, zoals een vol apparaat
 function fakeStore(max){
   const m=new Map();const size=()=>[...m].reduce((a,[k,v])=>a+k.length+v.length,0);
   return{get length(){return m.size;},key:i=>[...m.keys()][i]??null,getItem:k=>m.has(k)?m.get(k):null,removeItem:k=>{m.delete(k);},

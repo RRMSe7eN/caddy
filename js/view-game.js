@@ -23,7 +23,7 @@ function gameBody(){
       ${others.length<max?`<button type="button" class="pill" data-gadd="1">+ Speler</button>`:""}
       ${others.length<need?`<div class="small">Voeg ${mode==="match"?"je tegenstander":"minstens één speler"} toe.</div>`:""}
       ${gameSummary()}
-      <div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart hierboven.":"Vul per hole hun score in bij de hole hierboven. Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit toestel.</div>`:`<div class="small">Speel je matchplay, skins of scramble? Kies het hier; de app houdt de stand bij.</div>`}
+      <div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart hierboven.":"Vul per hole hun score in bij de hole hierboven. Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit apparaat.</div>`:`<div class="small">Speel je matchplay, skins of scramble? Kies het hier; de app houdt de stand bij.</div>`}
   </div>`;
 }
 function gameSummary(){

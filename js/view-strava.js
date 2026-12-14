@@ -12,7 +12,7 @@ function stravaDesc(){
 }
 function stravaBody(){
   const pts=trailPts(),st=trailStats(pts);
-  if(st.n<2)return`<div class="small">Nog geen route. Zet GPS aan tijdens je ronde, dan legt de app je looproute vast (alleen op deze telefoon).</div>`;
+  if(st.n<2)return`<div class="small">Nog geen route. Zet GPS aan tijdens je ronde, dan legt de app je looproute vast (alleen op dit apparaat).</div>`;
   const km=st.km.toFixed(1).replace(".",","),u=Math.floor(st.min/60),m=st.min%60;
   return`<div class="stats" style="grid-template-columns:repeat(2,1fr)">
       <div class="stat"><b>${km}</b><span>km gelopen</span></div>

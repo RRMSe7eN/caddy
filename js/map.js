@@ -88,8 +88,9 @@ function mapTap(ev){
     if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
     setPin(ui.hole,pt2);live.placePin=false;live.pinMsg=null;render();return;
   }
-  if(live.placeGreen){setGreenFix(curHole(),pt2);live.placeGreen=false;render();return;}
-  if(live.placeTee){setTeeFix(curHole(),pt2);live.placeTee=false;render();return;}
+  if(live.placeGreen||live.placeTee){const h=curHole(),k=h.loop+"|"+h.no,tee=live.placeTee,fx=tee?course.tfix:course.gfix,was=fx&&fx[k]?fx[k].slice():null,set=tee?setTeeFix:setGreenFix;
+    set(h,pt2);live.placeGreen=live.placeTee=false;render();
+    toast(tee?"Tee verplaatst":"Green verplaatst",{sub:"Onthouden voor deze baan",undo:()=>{set(h,was);render();}});return;}
   live.tap=pt2;ui.shotClub=null;render(); // nieuw punt: de club volgt weer het advies (naar dit punt)
 }
 // Green zelf neerzetten: onthouden per baan en hole

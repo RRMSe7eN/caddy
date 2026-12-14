@@ -21,7 +21,7 @@ function settingsCard(){
 
 /* ===== Voorheen view-storage.js (samengevoegd zodat de upload onder 100 bestanden blijft) ===== */
 /* Mijn Caddy - view-storage.js
-   Kaart "Opgeslagen banen" op Tas: welke banen staan op deze telefoon (offline te gebruiken), hoeveel ruimte,
+   Kaart "Opgeslagen banen" op Tas: welke banen staan op dit apparaat (offline te gebruiken), hoeveel ruimte,
    en verwijderen. Rondes, je tas en je eigen tee/green-aanpassingen blijven altijd bewaard (store.js). */
 function storageCard(){
   const list=savedCourses();
@@ -29,7 +29,7 @@ function storageCard(){
       ${c.current?"":`<button type="button" class="pill" data-forget="${esc(c.id)}">Verwijderen</button>`}</li>`).join("")
     :`<li><span class="small">Nog geen banen opgeslagen.</span></li>`;
   return`<section class="card"><h2>Opgeslagen banen</h2>
-    <div class="small">Een baan die je hebt geopend staat op je telefoon, zodat je hem zonder internet kunt spelen. Verwijderen maakt ruimte vrij; je rondes, je tas en je eigen tee/green-aanpassingen blijven bewaard. Totaal in gebruik: ±${storeKb()} kB.</div>
+    <div class="small">Een baan die je hebt geopend staat op dit apparaat, zodat je hem zonder internet kunt spelen. Verwijderen maakt ruimte vrij; je rondes, je tas en je eigen tee/green-aanpassingen blijven bewaard. Totaal in gebruik: ±${storeKb()} kB.</div>
     <ul class="courses">${rows}</ul>
   </section>`;
 }

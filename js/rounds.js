@@ -1,9 +1,9 @@
 /* Mijn Caddy - rounds.js
-   Eerdere rondes: een voltooide ronde bewaren, terugkijken en verwijderen. Opgeslagen op dit toestel. */
+   Eerdere rondes: een voltooide ronde bewaren, terugkijken en verwijderen. Opgeslagen op dit apparaat. */
 "use strict";
 // Let op: "history" is hier de lijst rondes. Voor de adresbalk van de browser gebruik je window.history.
 let history=[];
-// Verwijderde rondes onthouden (alleen het id), zodat ze bij synchroniseren niet terugkomen van een ander toestel
+// Verwijderde rondes onthouden (alleen het id), zodat ze bij synchroniseren niet terugkomen van een ander apparaat
 let deletedRounds=[];
 function loadHistory(){
   try{const h=JSON.parse(localStorage.getItem(LS+".history")||"[]");if(Array.isArray(h))history=h;}catch(e){history=[];}
@@ -29,7 +29,7 @@ function holeLabel(i){
   return i+1;
 }
 /* ---------- Handicap en Stableford (rekenwerk in handicap.js) ---------- */
-// Course rating en slope worden per baan + lussen onthouden in de tas (bag.ratings), zodat ze ook naar je andere toestellen gaan
+// Course rating en slope worden per baan + lussen onthouden in de tas (bag.ratings), zodat ze ook naar je andere apparaten gaan
 function ratingKey(hs,name){
   hs=hs||(course&&course.holes);
   const loops=hs?[...new Set(hs.map(h=>h.loop).filter(Boolean))].join("+"):"";

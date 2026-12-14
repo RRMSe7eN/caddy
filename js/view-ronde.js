@@ -88,7 +88,7 @@ function hcpBody(sf){
   const rt=roundRating(),si=currentSi();
   const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de course rating":null,!rt.slope?"de slope":null].filter(Boolean);
   const cd=course&&course.holes&&course.holes[0]?courseData(course.name,course.holes[0].loop):null;
-  return`${teeColorRow(ratingKey())}${cd?teePills(ratingKey(),cd,rt):""}
+  return`${teeColorRow(ratingKey())}${cd?teePills(ratingKey(),cd,rt):""}<button type="button" class="linkbtn more" data-panel="tee">Lengte van je tee aanpassen ›</button>
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="bijv. 24,5"></label>
       <label class="field"><span class="label">Course rating</span><input id="cr" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="bijv. 71,2"></label>

@@ -1,5 +1,5 @@
 /* Mijn Caddy - games.js
-   Spelvormen met je flightgenoten (rekenwerk, geen scherm). Alles op dit toestel: jij houdt de scores bij.
+   Spelvormen met je flightgenoten (rekenwerk, geen scherm). Alles op dit apparaat: jij houdt de scores bij.
    - Matchplay (jij tegen één speler): per hole wint de laagste nettoscore; stand als "2 up", einde als "3&2".
      Slagen: het verschil in playing handicap, op de moeilijkste holes (zoals in de NGF-regels voor singles).
    - Skins (2–4 spelers): de laagste nettoscore wint de hole alleen als niemand gelijk speelt; anders schuift de

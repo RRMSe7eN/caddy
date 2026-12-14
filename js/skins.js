@@ -1,5 +1,5 @@
 /* Mijn Caddy - skins.js
-   Uiterlijk van de app (skins): welke er zijn, de keuze bewaren op dit toestel en toepassen.
+   Uiterlijk van de app (skins): welke er zijn, de keuze bewaren op dit apparaat en toepassen.
    De kleuren zelf staan in css/styles.css onder :root[data-skin="…"]. Eigen ontwerpen, geen kopie van een merk of game. */
 "use strict";
 const SKINS=[

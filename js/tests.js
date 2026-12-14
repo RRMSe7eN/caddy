@@ -3,7 +3,7 @@
    Open tests.html in de browser: groen = goed, rood = fout. De tests raken je eigen opgeslagen gegevens niet. */
 "use strict";
 
-// Tests mogen niets opslaan in de echte app-gegevens op dit toestel
+// Tests mogen niets opslaan in de echte app-gegevens op dit apparaat
 saveLocal = function(){};
 saveCourse = function(){};
 saveHistory = function(){};

@@ -91,8 +91,8 @@ async function refreshFeats(){
 async function loadCourse(c){
   const cacheKey=LS+".c8."+c.type+c.id;
   try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Array.isArray(cached.allHoles)){applyCourse(cached);return;}}catch(e){}
-  live.loadMsg="Holes van "+c.name+" ophalen. Daarna staat de baan op je telefoon.";live.loadT0=Date.now();live.loadStep=1;render();loadTicker();
-  // Eerst in je eigen cloud kijken (sync-courses.js): al eens gespeeld op een ander toestel? Dan in ±1 s klaar.
+  live.loadMsg="Holes van "+c.name+" ophalen. Daarna staat de baan op dit apparaat.";live.loadT0=Date.now();live.loadStep=1;render();loadTicker();
+  // Eerst in je eigen cloud kijken (sync-courses.js): al eens gespeeld op een ander apparaat? Dan in ±1 s klaar.
   if(typeof cloudCourse==="function"&&account){const fc=await cloudCourse(c.type+c.id);
     if(fc){storeSet(cacheKey,JSON.stringify(fc),false);applyCourse(fc);return;}}
   try{

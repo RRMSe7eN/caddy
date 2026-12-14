@@ -1,5 +1,5 @@
 /* Mijn Caddy - state.js
-   Toestand van de app (tas, ronde, baan, scherm, live-gegevens) en opslag op het toestel. */
+   Toestand van de app (tas, ronde, baan, scherm, live-gegevens) en opslag op het apparaat. */
 "use strict";
 /* ================= State ================= */
 let bag=myBag();
@@ -12,7 +12,7 @@ const live={pos:null,gpsErr:null,watch:null,wx:null,wxAt:0,wxErr:null,elevMe:nul
 
 const LS="caddy.v2";
 function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){if(s.bag&&Array.isArray(s.bag.clubs))bag=s.bag;
-  // Een tas die al op deze telefoon staat blijft altijd bewaard
+  // Een tas die al op dit apparaat staat blijft altijd bewaard
   if(!bag.orderV){bag.orderV=1;bag.needsClubSort=true;}
   if(s.round&&Array.isArray(s.round.holes))round=s.round;if(s.ui)Object.assign(ui,s.ui,{armed:null,confirmNew:false,confirmCourse:false});}
   const c=JSON.parse(localStorage.getItem(LS+".course")||"null");if(c&&Array.isArray(c.holes)&&c.v>=2){course=c;
@@ -25,6 +25,6 @@ function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if
 // Tijdelijke schermtoestand (bevestigingen, meldingen, open lijsten) wordt niet bewaard
 function saveLocal(){try{const {toolsOpen,summary,armedForget,armed,confirmNew,confirmCourse,chooser,picking,pickQ,swapMsg,flash,brandFor,brandQ,confirmReset,backupOpen,shotMsg,confirmShots,sheet,sheetAnim,panel,panelAnim,histOpen,armedRound,roundMsg,acctLink,acctMsg,acctBusy,confirmSignOut,startHcpEdit,confirmFinish,confirmStop,...keep}=ui;storeSet(LS,JSON.stringify({bag,round,ui:keep}),true);}catch(e){}}
 function saveCourse(){if(course)storeSet(LS+".course",JSON.stringify(course),true);else storeDel(LS+".course");}
-// Bewaren op dit toestel; is de tas veranderd en ben je ingelogd, dan ook straks naar de cloud (sync.js)
+// Bewaren op dit apparaat; is de tas veranderd en ben je ingelogd, dan ook straks naar de cloud (sync.js)
 const persist=()=>{saveLocal();if(typeof syncSoon==="function")syncSoon("bag");};
 

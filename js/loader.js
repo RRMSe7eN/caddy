@@ -4,7 +4,7 @@
    - Voortgang: hoeveel onderdelen (scripts) binnen zijn en uitgevoerd, in procenten, met een schatting van de resttijd.
    - "Toon onderdelen": welke al geladen zijn en welke nog komen.
    - Gaat er iets mis (bestand ontbreekt, fout bij het starten), dan blijft het scherm staan met de fout en Opnieuw laden.
-   - Snel geladen (bewaard op de telefoon)? Dan zie je het scherm niet: het verschijnt pas na 0,35 s.
+   - Snel geladen (bewaard op het apparaat)? Dan zie je het scherm niet: het verschijnt pas na 0,35 s.
    - Ook laadt dit bestand het lettertype zonder het tekenen op te houden. */
 "use strict";
 (function(){

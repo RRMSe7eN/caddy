@@ -8,7 +8,7 @@ const noteLine=h=>{const n=holeNote(h);return n?`<div class="noteline">📝 ${es
 const holeChanged=h=>!!(h.tfix||h.gfix||(course.flips&&course.flips[h.loop+"|"+h.no]));
 function noteBody(h){
   return`<textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea>
-    <div class="small">Wordt meteen bewaard, alleen op dit toestel en per baan. Staat de volgende keer bovenaan bij deze hole.</div>
+    <div class="small">Wordt meteen bewaard, alleen op dit apparaat en per baan. Staat de volgende keer bovenaan bij deze hole.</div>
     <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
 // Je tee: speel je van een andere tee dan die op de kaart, dan kloppen lengtes en het afslagadvies niet
@@ -23,15 +23,14 @@ function teeBody(){
 // Klopt de hole op de kaart niet (tee of green verkeerd, achterstevoren)? Een knop sluit de overlay, daarna tik je op de kaart.
 function holeFixBody(h){
   const flip=course.flips&&course.flips[h.loop+"|"+h.no];
-  return`<div class="field"><span class="label">Par${h.parTagged===false?" (geschat)":""}</span>${parSeg(h)}</div>
-    <div class="small">Staat de tee of de green verkeerd, of is de hole achterstevoren getekend? Kies wat je wilt aanpassen en tik daarna op de kaart. De app onthoudt het voor deze baan.</div>
-    <div class="maptools">
-      <button type="button" class="pill" data-act="placeTee">▢ Tee verplaatsen</button>
-      ${h.tfix?`<button type="button" class="pill" data-act="resetTee">Tee terugzetten</button>`:""}
-      <button type="button" class="pill" data-act="placeGreen">◎ Green verplaatsen</button>
-      ${h.gfix?`<button type="button" class="pill" data-act="resetGreen">Green terugzetten</button>`:""}
-      <button type="button" class="pill" data-act="flipHole">⇅ Tee/green omdraaien${flip?" (aangepast)":""}</button>
-    </div>`;
+  // Per onderdeel één rij: wat het is, of het aangepast is, en de knoppen. Verplaatsen sluit het venster; daarna tik je op de kaart.
+  const row=(ic,name,state,btns)=>`<div class="fixrow"><span class="fixic" aria-hidden="true">${ic}</span><div class="fixtxt"><b>${name}</b><span class="small">${state}</span></div><div class="fixbtns">${btns}</div></div>`;
+  const b=(act,l,ghost)=>`<button type="button" class="pill${ghost?" ghost":""}" data-act="${act}">${l}</button>`;
+  return`<div class="fixrow"><span class="fixic" aria-hidden="true">⛳</span><div class="fixtxt"><b>Par</b><span class="small">${h.parTagged===false?"Geschat uit de lengte":"Van de kaart"}</span></div></div>${parSeg(h)}
+    ${row("▢","Tee",h.tfix?"Door jou verplaatst":"Zoals op de kaart",b("placeTee","Verplaatsen")+(h.tfix?b("resetTee","Terugzetten",1):""))}
+    ${row("◎","Green",h.gfix?"Door jou verplaatst":"Zoals op de kaart",b("placeGreen","Verplaatsen")+(h.gfix?b("resetGreen","Terugzetten",1):""))}
+    ${row("⇅","Richting",flip?"Omgedraaid":"Tee en green zoals getekend",b("flipHole",flip?"Terugdraaien":"Omdraaien"))}
+    <div class="small">Na <b>Verplaatsen</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt. De app onthoudt het voor deze baan (en zet het in je cloud).</div>`;
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto
 function saverCard(){

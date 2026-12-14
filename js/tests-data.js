@@ -74,12 +74,12 @@ test("E-mailadres controleren", () => { ok(validEmail("a@b.nl"), "geldig"); ok(!
 const tb = (name, at, ex) => ({ bag: { clubs: [{ id: "c", name, carry: 100, total: 100, brand: "", inBag: true }], fav: 90, shots: [], autoLearn: true, manual: false }, example: !!ex, bagAt: at, history: [], deleted: [] });
 test("Samenvoegen: nieuwste tas wint, voorbeeldtas wint nooit van een echte tas", () => {
   eq(mergeData(tb("Oud", 100), tb("Nieuw", 200)).bag.clubs[0].name, "Nieuw", "cloud nieuwer");
-  eq(mergeData(tb("Nieuw", 300), tb("Oud", 200)).bag.clubs[0].name, "Nieuw", "dit toestel nieuwer");
-  eq(mergeData(tb("Voorbeeld", 999, true), tb("Echt", 5)).bag.clubs[0].name, "Echt", "nieuwe telefoon met voorbeeldtas");
+  eq(mergeData(tb("Nieuw", 300), tb("Oud", 200)).bag.clubs[0].name, "Nieuw", "dit apparaat nieuwer");
+  eq(mergeData(tb("Voorbeeld", 999, true), tb("Echt", 5)).bag.clubs[0].name, "Echt", "nieuw apparaat met voorbeeldtas");
   eq(mergeData(tb("Echt", 1), tb("Voorbeeld", 999, true)).bag.clubs[0].name, "Echt", "lege cloud met voorbeeldtas");
   eq(mergeData(tb("Hier", 1), null).bag.clubs[0].name, "Hier", "nog niets in de cloud");
 });
-test("Samenvoegen: rondes van beide toestellen, verwijderde blijven weg", () => {
+test("Samenvoegen: rondes van beide apparaten, verwijderde blijven weg", () => {
   const a = tb("x", 1), b = tb("x", 1);
   a.history = [mkRound("r1", [[4, 5, 2]]), mkRound("r2", [[4, 4, 2]])]; a.deleted = ["r3"];
   b.history = [mkRound("r3", [[4, 6, 2]]), mkRound("r4", [[3, 3, 1]]), mkRound("r1", [[4, 5, 2], [4, 4, 2]])];
@@ -103,7 +103,7 @@ test("Zuinig synchroniseren: wanneer automatisch ophalen of wegschrijven", () =>
   eq(syncPlan({ dirty: false, lastCheck: now - 16 * 60000 }, now, true), "full", "16 min geleden: ophalen");
   eq(syncPlan({ dirty: false }, now, true), "full", "nog nooit opgehaald: ophalen");
 });
-test("Verwijderde ronde wordt onthouden voor andere toestellen", () => {
+test("Verwijderde ronde wordt onthouden voor andere apparaten", () => {
   history = [mkRound("r1", [[4, 5, 2]])]; deletedRounds = []; deleteRound("r1");
   eq(history.length, 0, "weg"); eq(deletedRounds[0], "r1", "onthouden");
 });
@@ -118,14 +118,14 @@ test("Samenvoegen per club: wijziging hier en daar blijven allebei bewaard", () 
   const m = mergeData(L, C), by = id => m.bag.clubs.find(c => c.id === id);
   eq(by("7").carry, 140, "7-ijzer: hier het laatst gewijzigd"); eq(by("p").carry, 95, "PW: in de cloud het laatst gewijzigd");
 });
-test("Samenvoegen: club weggehaald op het andere toestel blijft weg", () => {
+test("Samenvoegen: club weggehaald op het andere apparaat blijft weg", () => {
   const L = side([cl("7", "7-ijzer", 140), cl("3h", "3-hout", 190)], 100);
   const C = side([cl("7", "7-ijzer", 140)], 100, { del: { "club:3h": 700 } });
   ok(!mergeData(L, C).bag.clubs.some(c => c.id === "3h"), "3-hout weg");
   const L2 = side([cl("7", "7-ijzer", 140), cl("3h", "3-hout", 195)], 100, { at: { "club:3h": 900 } });
   ok(mergeData(L2, C).bag.clubs.some(c => c.id === "3h"), "daarna opnieuw toegevoegd: blijft");
 });
-test("Nieuw toestel: aangepaste voorbeeldtas overschrijft je echte tas niet", () => {
+test("Nieuw apparaat: aangepaste voorbeeldtas overschrijft je echte tas niet", () => {
   // Voorbeeldclubs nooit aangeraakt (tijd 0), één afstand aangepast; in de cloud je echte tas
   const L = side([cl("d", "Driver", 200), cl("7", "7-ijzer", 150), cl("x", "Hybride", 170)], 0, { at: { "club:7": 900 } });
   const C = side([cl("d", "Driver", 230), cl("7", "7-ijzer", 140), cl("p", "PW", 105)], 300);
@@ -134,7 +134,7 @@ test("Nieuw toestel: aangepaste voorbeeldtas overschrijft je echte tas niet", ()
   const E = side([cl("d", "Driver", 200)], 0, { example: true });
   eq(mergeData(E, C).bag.clubs.length, 3, "onaangeraakte voorbeeldtas: helemaal de cloud");
 });
-test("Samenvoegen: metingen van beide toestellen, weggehaalde meting blijft weg", () => {
+test("Samenvoegen: metingen van beide apparaten, weggehaalde meting blijft weg", () => {
   const s1 = { club: "7-ijzer", d: 141, date: "2026-12-01", hole: 3, q: "good" }, s2 = { club: "PW", d: 98, date: "2026-12-02", hole: 5, q: "good" };
   const L = side([cl("7", "7-ijzer", 140)], 100, { shots: [s1] }), C = side([cl("7", "7-ijzer", 140)], 100, { shots: [s1, s2] });
   eq(mergeData(L, C).bag.shots.length, 2, "samen 2 metingen");

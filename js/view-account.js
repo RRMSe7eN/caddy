@@ -12,8 +12,8 @@ function accountCard(){
       <div>Ingelogd als <b>${esc(account.email)}</b></div>
       <div class="small${s.state==="err"?" errtxt":""}" aria-live="polite">${status}</div>
       ${syncAskHtml()}${syncInfoHtml()}
-      <div class="small">In de cloud: je tas en metingen, rondes, handicapdoel, notities en tee per baan, je hole-correcties en de banen die je gespeeld hebt. Log op een ander toestel in met hetzelfde e-mailadres, dan heb je ze daar ook. Per onderdeel wint de nieuwste wijziging, dus een wijziging op het ene toestel maakt de rest niet kapot.</div>
-      ${ui.confirmSignOut?`<div class="confirm"><span>Uitloggen? Je gegevens blijven op deze telefoon staan, maar worden niet meer gesynchroniseerd.</span><button class="btn warn" type="button" data-act="signOutYes">Uitloggen</button><button class="btn ghost" type="button" data-act="signOutNo">Annuleer</button></div>`
+      <div class="small">In de cloud: je tas en metingen, rondes, handicapdoel, notities en tee per baan, je hole-correcties en de banen die je gespeeld hebt. Log op een ander apparaat in met hetzelfde e-mailadres, dan heb je ze daar ook. Per onderdeel wint de nieuwste wijziging, dus een wijziging op het ene apparaat maakt de rest niet kapot.</div>
+      ${ui.confirmSignOut?`<div class="confirm"><span>Uitloggen? Je gegevens blijven op dit apparaat staan, maar worden niet meer gesynchroniseerd.</span><button class="btn warn" type="button" data-act="signOutYes">Uitloggen</button><button class="btn ghost" type="button" data-act="signOutNo">Annuleer</button></div>`
         :`<div class="row"><button class="btn ghost" type="button" data-act="syncNow" ${s.state==="busy"?"disabled":""} style="flex:1">↻ Nu synchroniseren</button><button class="btn ghost" type="button" data-act="signOut">Uitloggen</button></div>`}
     </section>`;
   }
@@ -34,7 +34,7 @@ function accountCard(){
     <div class="small">Gebruik je Mijn Caddy in gewone Safari (niet via het beginscherm), dan kun je ook gewoon op de link in de mail tikken.</div>
   </section>`;
   return`<section class="card"><h2>Inloggen <span class="small">(niet verplicht)</span></h2>
-    <div class="small">Log in met je e-mailadres om je tas, metingen en rondes in de cloud te bewaren en op meer toestellen te gebruiken. Zonder inloggen werkt alles gewoon; je gegevens staan dan alleen op deze telefoon.</div>
+    <div class="small">Log in met je e-mailadres om je tas, metingen en rondes in de cloud te bewaren en op meer apparaten te gebruiken. Zonder inloggen werkt alles gewoon; je gegevens staan dan alleen op dit apparaat.</div>
     ${msg}
     ${emailField}
     <button class="btn wide" type="button" data-act="sendLink" ${busy?"disabled":""}>${busy?"Bezig…":"Stuur inloglink"}</button>
@@ -52,10 +52,10 @@ function skinCard(){
 function syncAskHtml(){
   const q=live.syncAsk;if(!q)return"";
   return`<div class="syncask"><b>Welke tas wil je houden?</b>
-    <div class="small">Op dit toestel: ${q.here} clubs en ${q.shotsHere} metingen. In de cloud: ${q.cloud} clubs en ${q.shotsCloud} metingen.</div>
+    <div class="small">Op dit apparaat: ${q.here} clubs en ${q.shotsHere} metingen. In de cloud: ${q.cloud} clubs en ${q.shotsCloud} metingen.</div>
     <button class="btn wide" type="button" data-act="syncChoice" data-v="cloud">Tas uit de cloud (aanbevolen)</button>
     <button class="btn ghost wide" type="button" data-act="syncChoice" data-v="merge">Samenvoegen (per club de nieuwste)</button>
-    <button class="btn ghost wide" type="button" data-act="syncChoice" data-v="local">Tas van dit toestel</button>
+    <button class="btn ghost wide" type="button" data-act="syncChoice" data-v="local">Tas van dit apparaat</button>
     <div class="small">Je rondes, notities en correcties worden altijd samengevoegd. De tas die je niet kiest, kun je daarna nog terugzetten.</div></div>`;
 }
 // Wat er de laatste keer gebeurde, en de vorige tas terugzetten

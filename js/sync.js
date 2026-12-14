@@ -1,6 +1,6 @@
 /* Mijn Caddy - sync.js
    Je tas, metingen, rondes, notities, tee, handicapdoel en hole-correcties ook in de cloud (Firebase Firestore, REST).
-   Op dit toestel blijft alles bewaard, dus zonder internet werkt de app gewoon; daarna wordt alles gelijkgezet.
+   Op dit apparaat blijft alles bewaard, dus zonder internet werkt de app gewoon; daarna wordt alles gelijkgezet.
    Samenvoegen per onderdeel (sync-items.js): per club, meting, instelling en baan wint de nieuwste wijziging.
    Rondes: van beide kanten blijven bewaard, verwijderde blijven weg. Gespeelde banen zelf: sync-courses.js.
    Vangnet: wordt je tas door de cloud veranderd, dan bewaart de app de vorige versie (melding met Terug). */
@@ -33,7 +33,7 @@ function mergeData(local,cloud){
   const L=asSide(local),C=asSide(cloud),m=mergeItems(L,C);
   const deleted=[...new Set([...(C.deleted||[]),...(L.deleted||[])])].slice(-500);
   const gone=new Set(deleted),byId=new Map();
-  // Zelfde ronde op beide toestellen: de versie met de meeste gespeelde holes; bij gelijkspel die van dit toestel
+  // Zelfde ronde op beide apparaten: de versie met de meeste gespeelde holes; bij gelijkspel die van dit apparaat
   [...(C.history||[]),...(L.history||[])].forEach(x=>{if(!x||gone.has(x.id))return;const o=byId.get(x.id);if(!o||(x.played||0)>=(o.played||0))byId.set(x.id,x);});
   const hist=[...byId.values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id))).slice(0,2000);
   const fi=fromItems(m.items);
@@ -41,7 +41,7 @@ function mergeData(local,cloud){
     bag:fi.bag,extra:fi.extra,bagAt:Math.max(L.bagAt||0,C.bagAt||0)};
 }
 // Opslag in Firestore: één document per gebruiker (users/<id>), alles als tekst in het veld "data".
-// v2 = losse onderdelen; "bag" staat er ook in, zodat een oudere versie van de app op een ander toestel blijft werken.
+// v2 = losse onderdelen; "bag" staat er ook in, zodat een oudere versie van de app op een ander apparaat blijft werken.
 function encodeCloud(d){
   const fi=d.items?fromItems(d.items):{bag:d.bag};
   const data={v:2,items:d.items,at:d.at,del:d.del,example:!!d.example,history:d.history,deleted:d.deleted,bag:fi.bag?bagPart(fi.bag):null,bagAt:d.bagAt||0};
@@ -119,9 +119,9 @@ async function dbFetch(method,body,query,retried,path){
   const j=await res.json().catch(()=>({}));
   if(!res.ok){
     const st=j.error&&j.error.status;
-    // Cloud is intussen veranderd (door een ander toestel): geen fout, dan eerst ophalen en samenvoegen
+    // Cloud is intussen veranderd (door een ander apparaat): geen fout, dan eerst ophalen en samenvoegen
     if(st==="FAILED_PRECONDITION"||st==="ALREADY_EXISTS"||res.status===409){const e=new Error("cloud veranderd");e.precondition=true;throw e;}
-    throw new Error(res.status===403?"Geen toegang tot de database. Staan de regels (Rules) in Firestore goed?":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op deze telefoon.":`Synchroniseren lukte niet (${res.status}).`);
+    throw new Error(res.status===403?"Geen toegang tot de database. Staan de regels (Rules) in Firestore goed?":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":`Synchroniseren lukte niet (${res.status}).`);
   }
   return j;
 }

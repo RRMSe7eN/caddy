@@ -3,11 +3,11 @@
    - In het gewone document (sync.js): je notities en tee per baan (mine.js), je hole-correcties (tee/green verplaatst,
      hole omgedraaid, par) en welke banen je gespeeld hebt.
    - Elke gespeelde baan zelf (holes, greens, hindernissen) als eigen document users/<id>/courses/<baan>. Op een nieuw
-     toestel komt de baan dan in ±1 s uit je cloud, in plaats van 10–60 s bij OpenStreetMap.
+     apparaat komt de baan dan in ±1 s uit je cloud, in plaats van 10–60 s bij OpenStreetMap.
    Alleen banen waar je een ronde op begon; geen luchtfoto's of hellingen (te groot, en die zijn snel genoeg op te halen). */
 "use strict";
 const FIX_KINDS={t:".tfix.",g:".gfix.",f:".flips.",p:".parfix."};
-// Alle correcties van dit toestel, per baan: {baan:{t,g,f,p}} (lege soorten weggelaten)
+// Alle correcties van dit apparaat, per baan: {baan:{t,g,f,p}} (lege soorten weggelaten)
 function collectFixes(){
   const out={};
   Object.keys(FIX_KINDS).forEach(s=>{const p=LS+FIX_KINDS[s];

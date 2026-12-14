@@ -10,7 +10,7 @@ const PANELS={
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
   gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
-  why:{label:holeLbl,title:()=>live.adv&&live.adv.steps[0]?`Waarom ${live.adv.why?live.adv.why.club:live.adv.steps[0].club}?`:"Uitleg bij het advies",body:()=>whyBody(live.adv)},            // view-advice.js
+  why:{label:holeLbl,title:()=>"Uitleg advies",body:()=>moreBody()},            // view-advice.js (nu samen met "more")
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
   layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
@@ -24,7 +24,7 @@ const PANELS={
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-settings.js
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
-  more:{label:holeLbl,title:()=>"Advies en tips",body:()=>moreBody()},
+  more:{label:holeLbl,title:()=>"Uitleg advies",body:()=>moreBody()},
   pins:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>pinsBody()},             // map-tools.js                   // view-shot.js
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
   course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
@@ -33,7 +33,7 @@ function panelHtml(){
   const p=PANELS[ui.panel];if(!p)return"";
   return`<div class="sheet-bg" data-close="panel"></div>
   <div class="sheet panel${ui.panelAnim?" anim":""}" role="dialog" aria-modal="true" aria-label="${esc(p.title())}">
-    <div class="sheet-head"><div><span class="label">${esc(p.label())}</span><h2>${esc(p.title())}</h2></div>
+    <div class="sheet-head">${(live.panelStack||[]).length?`<button type="button" class="sheet-back" data-act="panelBack" aria-label="Terug">‹</button>`:""}<div class="sheet-ttl"><span class="label">${esc(p.label())}</span><h2>${esc(p.title())}</h2></div>
       <button type="button" class="sheet-x" data-act="panelClose" aria-label="Sluiten">✕</button></div>
     ${p.body()}
   </div>`;
@@ -47,13 +47,18 @@ function gpsHelpBody(){
     <button type="button" class="btn" data-act="panelClose">Begrepen</button>`;
 }
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
-function openPanel(name){ui.toolsOpen=false;ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
-function closePanel(){ui.panel=null;render();}
+// Vanuit een venster een ander venster openen: het vorige onthouden, zodat ‹ Terug ernaar teruggaat (✕ sluit alles)
+function openPanel(name){ui.toolsOpen=false;live.panelStack=panelPush(live.panelStack,ui.panel,name);ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
+function panelBack(){const s=live.panelStack||[];ui.panel=s.length?s[s.length-1]:null;live.panelStack=s.slice(0,-1);render();}
+// Pure (getest): nieuwe stapel na openen. Zelfde venster of geen venster open = geen stap terug erbij
+function panelPush(stack,from,to){const s=(stack||[]).filter(n=>n!==to);return from&&from!==to?[...s.filter(n=>n!==from),from].slice(-5):from?s:[];}
+function closePanel(){ui.panel=null;live.panelStack=[];render();}
 // Klikken: true = afgehandeld (play-actions.js roept dit als eerste aan)
 function panelClick(t){
   if(t.dataset.panel){openPanel(t.dataset.panel);return true;}
   if(t.dataset.act==="panelClose"){closePanel();return true;}
+  if(t.dataset.act==="panelBack"){panelBack();return true;}
   // Acties die op de kaart verdergaan (tee/green/vlag plaatsen): paneel dicht, events.js doet de rest. Andere knoppen laten het paneel open.
-  if(ui.panel&&PANEL_CLOSE_ON.includes(t.dataset.act))ui.panel=null;
+  if(ui.panel&&PANEL_CLOSE_ON.includes(t.dataset.act)){ui.panel=null;live.panelStack=[];}
   return false;
 }

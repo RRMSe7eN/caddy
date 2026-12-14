@@ -6,7 +6,7 @@ const SWIPE={start:8,close:90,flick:0.6}; // px voordat vegen begint, px om te s
 let swipeT=null;
 // Pure beslissing (getest): sluiten bij genoeg afstand, of bij een snelle veeg van minstens 30 px
 function swipeCloses(dy,ms){return dy>=SWIPE.close||(dy>=30&&dy/Math.max(ms,1)>=SWIPE.flick);}
-function swipeClose(){ui.sheet=null;ui.panel=null;render();}
+function swipeClose(){ui.sheet=null;ui.panel=null;live.panelStack=[];render();}
 document.addEventListener("touchstart",e=>{
   const sh=e.target.closest&&e.target.closest(".sheet");swipeT=null;
   if(!sh||e.touches.length>1||e.target.closest("input,textarea,select"))return;

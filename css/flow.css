@@ -46,3 +46,8 @@
 /* Keuze na inloggen: welke tas houden (view-account.js syncAskHtml) */
 .syncask{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border-radius:12px;border:2px solid var(--flag,#F0BE2C);background:rgba(240,190,44,.1)}
 .flagline .linkbtn{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--green);text-decoration:underline;cursor:pointer}
+/* Terug naar het vorige venster (overlay.js panelBack) */
+.sheet-head .sheet-ttl{flex:1;min-width:0}
+.sheet-back{flex:none;width:36px;height:36px;margin:-2px 2px 0 -6px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+/* Groen adviesvlak blijft groen, ook in een venster (Zelf rekenen) */
+.sheet.panel .card.result{background:var(--green);color:var(--green-ink);border-radius:14px;padding:14px;margin:12px 0}

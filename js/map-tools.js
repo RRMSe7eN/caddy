@@ -6,13 +6,12 @@
 const TOOLS_PIN_MAX=3;
 // Alle knoppen; short = naam op een vastgezette knop, show = alleen tonen als er iets te zien is, badge = klein extraatje
 const MAP_TOOLS=[
-  {id:"tee",icon:"●",name:"Tee",panel:"tee",show:()=>true},
   {id:"green",icon:"⛳",name:"Green",panel:"green",show:h=>!!greenLabel(h)},
   {id:"hazards",icon:"⚠",name:"Hindernissen",short:"Hindernis",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
   {id:"note",icon:"📝",name:"Notitie",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   {id:"holefix",icon:"✎",name:"Hole aanpassen",short:"Hole",panel:"holefix",show:()=>true,badge:h=>holeChanged(h)?"✓":""},
   {id:"calc",icon:"🧮",name:"Zelf rekenen",short:"Rekenen",panel:"calc",show:()=>true},
-  {id:"advice",icon:"💡",name:"Advies en tips",short:"Advies",panel:"more",show:()=>true}];
+  {id:"advice",icon:"💡",name:"Uitleg advies",short:"Uitleg",panel:"more",show:()=>true}];
 const pinsNow=()=>(Array.isArray(ui.pins)?ui.pins:[]).filter(id=>MAP_TOOLS.some(t=>t.id===id)).slice(0,TOOLS_PIN_MAX);
 // Pure (getest): welke knoppen vast staan en welke in het uitklaprijtje
 function toolSplit(pins,visible){

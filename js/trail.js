@@ -1,6 +1,6 @@
 /* Mijn Caddy - trail.js
    Je looproute tijdens een ronde, om als GPX-bestand naar Strava te sturen (overlay "Naar Strava", view-strava.js).
-   Alleen punten met goede GPS, om de paar meter. De route blijft op deze telefoon (niet in de cloud) en
+   Alleen punten met goede GPS, om de paar meter. De route blijft op dit apparaat (niet in de cloud) en
    begint opnieuw bij elke nieuwe ronde (startRound in course.js roept trailReset aan). */
 "use strict";
 const TRAIL={MIN_M:8,EVERY_MS:120000,MAX_ACC:30,MAX_PTS:4000,SAVE_MS:30000};
@@ -47,7 +47,7 @@ function trailAdd(pos){
   if(Date.now()-trailSaved>TRAIL.SAVE_MS)trailSave();
 }
 function trailReset(){trailMem={id:trailRoundId(),pts:[]};trailSave();}
-/* Routes van bewaarde rondes (Eerdere rondes › Strava). Alleen de laatste TRAIL_KEEP, want de opslag van de telefoon is beperkt. */
+/* Routes van bewaarde rondes (Eerdere rondes › Strava). Alleen de laatste TRAIL_KEEP, want de opslag van het apparaat is beperkt. */
 const TRAIL_KEEP=5;
 function trailStore(){try{const s=JSON.parse(localStorage.getItem(LS+".trails")||"[]");return Array.isArray(s)?s:[];}catch(e){return[];}}
 // Nieuwe lijst: deze route bij ronde id (vervangt een oudere versie), nieuwste eerst, hooguit TRAIL_KEEP

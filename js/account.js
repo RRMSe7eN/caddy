@@ -1,6 +1,6 @@
 /* Mijn Caddy - account.js
    Inloggen met een link per e-mail (Firebase Authentication, via de REST-API: geen extra bibliotheek nodig).
-   Op dit toestel bewaren we alleen e-mailadres, gebruikers-id en de sleutels (tokens) van Firebase. Geen wachtwoorden. */
+   Op dit apparaat bewaren we alleen e-mailadres, gebruikers-id en de sleutels (tokens) van Firebase. Geen wachtwoorden. */
 "use strict";
 let account=null; // {email, uid, idToken, refreshToken, exp}
 function loadAccount(){try{const a=JSON.parse(localStorage.getItem(LS+".account")||"null");account=a&&a.uid&&a.refreshToken?a:null;}catch(e){account=null;}}

@@ -1,6 +1,6 @@
 # Mijn Caddy
 
-Een golf-caddy-app voor op je telefoon: clubadvies, holekaart met luchtfoto, GPS-afstanden, weer en wind, slagenplan, scorekaart, slagen meten en je eigen tas met afstanden.
+Een golf-caddy-app voor je telefoon (en ook voor tablet of laptop): clubadvies, holekaart met luchtfoto, GPS-afstanden, weer en wind, slagenplan, scorekaart, slagen meten en je eigen tas met afstanden.
 
 ## Gebruiken
 
@@ -27,7 +27,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken) |
-| `js/state.js` | Toestand van de app en opslag op het toestel |
+| `js/state.js` | Toestand van de app en opslag op het apparaat |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
@@ -43,7 +43,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
 | `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
 | `js/sync-items.js` | Pure logica: tas, metingen, instellingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
-| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw toestel in ±1 s klaarstaat |
+| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
@@ -65,9 +65,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole, afstand en weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
-| `js/view-advice.js` | Advies op Baan: het uitgebreide advies (venster Meer) en het venster Waarom |
-| `js/overlay.js` | Alle overlays (hole kiezen, uitleg, hindernissen, green, weer, notitie, tee, spelvorm, handicap, instellingen, …): nieuw paneel = één regel in PANELS |
-| `js/view-green.js` | De green van dichtbij met hellingen (kleuren en pijltjes); binnen 80 m van de green verschijnt vanzelf een groene knop |
+| `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
+| `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
+| `js/view-green.js` | De green van dichtbij: hellingen, tik op de tekening om vlag en bal te plaatsen, puttadvies |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
@@ -100,12 +100,12 @@ Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp;
 
 ## Nieuwe versie uitbrengen
 
-1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven telefoons de oude bewaarde versie gebruiken).
+1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken).
 2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
 3. Wacht tot bij het tabblad **Actions** van de repository een groen vinkje staat (meestal 1–5 minuten). Pas dan staat de nieuwe versie online.
 4. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.
 
-Het `?v=`-nummer zorgt dat telefoons de nieuwe CSS- en JS-bestanden ophalen in plaats van oude uit hun geheugen.
+Het `?v=`-nummer zorgt dat apparaten de nieuwe CSS- en JS-bestanden ophalen in plaats van oude uit hun geheugen.
 
 ## Testen
 
@@ -113,11 +113,11 @@ Open `tests.html` (bijv. `https://jouwnaam.github.io/mijn-caddy/tests.html`). Al
 
 ## Inloggen en cloud (Firebase)
 
-Inloggen is niet verplicht. Wie inlogt (tabblad **Tas → Inloggen**) krijgt een link per mail; daarna staan tas, metingen en eerdere rondes ook in Firebase Firestore en zijn ze op elk toestel gelijk.
+Inloggen is niet verplicht. Wie inlogt (tabblad **Tas → Inloggen**) krijgt een link per mail; daarna staan tas, metingen en eerdere rondes ook in Firebase Firestore en zijn ze op elk apparaat gelijk.
 
 - De app praat met Firebase via de REST-API (gewone `fetch`), zonder extra bibliotheek.
 - Op het beginscherm-icoon: houd de link in de mail ingedrukt, kies **Kopieer link** en plak hem in de app.
-- Samenvoegen per onderdeel: per club, meting, instelling, notitie en hole-correctie wint de nieuwste wijziging; rondes van alle toestellen blijven bewaard, verwijderde blijven weg. Een voorbeeldtas wint nooit van een echte tas.
+- Samenvoegen per onderdeel: per club, meting, instelling, notitie en hole-correctie wint de nieuwste wijziging; rondes van alle apparaten blijven bewaard, verwijderde blijven weg. Een voorbeeldtas wint nooit van een echte tas.
 - In de cloud: tas en metingen, handicap(doel), course rating en tee-kleur, rondes, notities en tee per baan, hole-correcties, gespeelde banen (elk ook als eigen document onder users/&lt;id&gt;/courses). Niet: luchtfoto's, hellingen, gelopen routes, uiterlijk.
 - Zuinig met de gratis daglimiet (Firestore: 50.000× lezen, 20.000× schrijven per dag): een wijziging wordt na 10 s rust in één keer weggeschreven zonder eerst te lezen; automatisch ophalen gebeurt hooguit elk kwartier; na ophalen wordt alleen geschreven als er iets veranderd is. Eén gebruiker zit op een golfdag rond de 20–50 keer lezen en schrijven.
 - Benodigde instellingen in Firebase: Authentication met **Email link** aan, je GitHub-adres bij **Authorized domains**, en deze Firestore-regels:
@@ -135,7 +135,7 @@ service cloud.firestore {
 
 ## Veiligheid en privacy
 
-- Geen eigen server en geen wachtwoorden. Zonder inloggen blijven tas, scores en metingen alleen op je telefoon.
+- Geen eigen server en geen wachtwoorden. Zonder inloggen blijven tas, scores en metingen alleen op je apparaat.
 - De Firebase-gegevens in `js/config.js` (apiKey, projectId) zijn bedoeld om openbaar te zijn; de beveiliging zit in de Firestore-regels: alleen de ingelogde gebruiker kan zijn eigen gegevens lezen en schrijven.
 - Gegevens uit de cloud worden net zo gecontroleerd en opgeschoond als een back-up.
 - Een Content Security Policy staat alleen de eigen scripts toe en alleen verbindingen met de diensten die de app nodig heeft.

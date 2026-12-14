@@ -3,7 +3,7 @@
    Alles wat je zelf invoert wordt opgeknipt in losse onderdelen met een eigen sleutel:
      club:<id>  shot:<sleutel>  f:<instelling>  rating:<baan>  teecol:<baan>  mine:<baan>  fix:<baan>  played:<baan>
    Elk onderdeel onthoudt wanneer het het laatst veranderde (st) en wanneer het weggehaald is (del).
-   Bij samenvoegen wint per onderdeel de nieuwste wijziging. Zo verliest een wijziging op het ene toestel nooit de rest.
+   Bij samenvoegen wint per onderdeel de nieuwste wijziging. Zo verliest een wijziging op het ene apparaat nooit de rest.
    Een voorbeeldtas telt nooit mee tegen een echte tas; onaangeraakte voorbeeldclubs worden geen "extra" clubs. */
 "use strict";
 const BAG_FIELDS=["fav","autoLearn","manual","hcp","hcpTarget","hcpStart","order"];

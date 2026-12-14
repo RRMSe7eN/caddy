@@ -1,5 +1,5 @@
 /* Mijn Caddy - store.js
-   Veilig bewaren op dit toestel. Alles gaat via storeSet(): lukt bewaren niet omdat de opslag vol is, dan ruimen we
+   Veilig bewaren op dit apparaat. Alles gaat via storeSet(): lukt bewaren niet omdat de opslag vol is, dan ruimen we
    eerst tijdelijke gegevens op (hellingen, opgeslagen banen die je nu niet speelt) en proberen het opnieuw.
    Je ronde, eerdere rondes, tas en account worden NOOIT automatisch verwijderd. Lukt het dan nog niet, dan
    verschijnt er een melding (live.storeErr) in plaats van dat gegevens stil verloren gaan. */
@@ -26,7 +26,7 @@ function storeSet(key,val,important){
   try{storeLS().setItem(key,val);if(important&&live.storeErr){live.storeErr=null;if(typeof softRender==="function")softRender();}return true;}
   catch(e){
     if(storeFree(key)){try{storeLS().setItem(key,val);if(important)live.storeErr=null;return true;}catch(e2){}}
-    if(important){live.storeErr="Je telefoon kon niet alles bewaren: de opslag voor deze app is vol. Verwijder opgeslagen banen bij Instellingen › Opgeslagen banen, of maak een back-up.";
+    if(important){live.storeErr="Dit apparaat kon niet alles bewaren: de opslag voor deze app is vol. Verwijder opgeslagen banen bij Instellingen › Opgeslagen banen, of maak een back-up.";
       if(typeof softRender==="function")softRender();}
     return false;
   }
@@ -43,7 +43,7 @@ function savedCourses(){
       kb:Math.round((raw.length+slope)*2/1024),current:!!course&&id===course.type+course.id};
   }).sort((a,b)=>b.current-a.current||a.name.localeCompare(b.name,"nl"));
 }
-// Baan van dit toestel verwijderen. Rondes en jouw tee/green-aanpassingen blijven bewaard.
+// Baan van dit apparaat verwijderen. Rondes en jouw tee/green-aanpassingen blijven bewaard.
 function forgetCourse(id){if(course&&id===course.type+course.id)return false;storeDel(LS+".c8."+id);storeDel(LS+".slope."+id);return true;}
 // Ruwe schatting van de gebruikte ruimte (tekens × 2 bytes), voor de uitleg op het scherm
 function storeKb(){let n=0;storeKeys().forEach(k=>{if(k&&k.startsWith(LS))n+=(storeLS().getItem(k)||"").length+k.length;});return Math.round(n*2/1024);}

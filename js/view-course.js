@@ -46,7 +46,7 @@ function courseListHtml(){
 function chooser(){
   return`<section class="card">
     <h2>Kies je baan</h2>
-    ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander toestel? <button type="button" class="linkbtn" data-panel="account">Log in</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
+    ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Log in</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
     <label class="field"><span class="label">Zoek op naam of plaats</span>
       <input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"></label>
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>

@@ -112,3 +112,19 @@ test("Baan ophalen: balk loopt per stap op en blijft onder 100%", () => {
   eq(loadPct(1,0),0,"begin");ok(loadPct(1,10)<50,"stap 1 blijft onder de helft");ok(loadPct(2,0)>=50,"stap 2 begint op de helft");
   ok(loadPct(2,600)<=97,"nooit 100% zolang het nog bezig is");ok(loadPct(1,20)>loadPct(1,5),"loopt op met de tijd");
 });
+test("Vensters: ‹ Terug gaat naar het vorige venster", () => {
+  let s = panelPush([], null, "more"); eq(s.length, 0, "eerste venster: geen terug");
+  s = panelPush(s, "more", "hazards"); eq(s.join(), "more", "vanuit Uitleg naar Hindernissen");
+  s = panelPush(s, "hazards", "more"); eq(s.join(), "hazards", "terug naar een venster dat al open was: geen rondje");
+  eq(panelPush(["a", "b", "c", "d", "e"], "f", "g").length, 5, "hooguit 5 stappen terug");
+});
+test("Uitleg advies: hindernis-opsomming staat bij Hindernissen, uitleg van de club blijft", () => {
+  const t = adviceTips(["Water rechts op 185–215 m: daarom Hybride 4 in plaats van Driver.", "Bunker links op 220–240 m (vanaf de tee).", "Dogleg naar links: speel eerst naar de bocht."]);
+  eq(t.own.length, 2, "2 eigen tips"); eq(t.hz, 1, "1 opsomming weg"); ok(t.own[0].includes("daarom"), "uitleg clubkeuze blijft");
+});
+test("Green: tik op de gedraaide tekening komt op de goede plek", () => {
+  const c = [100000, 400000], brg = 37, X = 4, Y = -6, b = brg * Math.PI / 180;
+  // zoals de tekening draait: rotate(-brg)
+  const u = X * Math.cos(b) + Y * Math.sin(b), v = -X * Math.sin(b) + Y * Math.cos(b), rd = greenTapRd(c, brg, u, v);
+  near(rd[0], c[0] + X, 0.001, "oost-west"); near(rd[1], c[1] - Y, 0.001, "noord-zuid");
+});

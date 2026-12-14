@@ -33,8 +33,9 @@ function onViewClick(e){
   // Rijtje knoppen open (map-tools.js)? Een tik op de kaart klapt het alleen dicht
   if(ui.toolsOpen&&!e.target.closest(".ptools")){ui.toolsOpen=false;if(e.target.closest("#mapsvg")){render();return;}}
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
+  {const gsv=e.target.closest(".greensvg.tap");if(gsv){greenTap(e,gsv);return;}} // view-green.js: vlag of bal op de green
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
-  if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;render();return;}
+  if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;live.panelStack=[];render();return;}
   const t=e.target.closest("button");if(!t||t.disabled)return;
   if(playClick(t))return; // fase 2: play-actions.js
   if(t.dataset.hist){ui.histOpen=ui.histOpen===t.dataset.hist?null:t.dataset.hist;ui.armedRound=null;render();return;}
@@ -112,7 +113,7 @@ function onViewClick(e){
   if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
   if(a==="signOut"){ui.confirmSignOut=true;render();}
   if(a==="signOutNo"){ui.confirmSignOut=false;render();}
-  if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:"Je bent uitgelogd. Je gegevens staan nog op deze telefoon."};render();}
+  if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:"Je bent uitgelogd. Je gegevens staan nog op dit apparaat."};render();}
   if(a==="shotStart")startShot();
   if(a==="shotGood")recordShot("good");
   if(a==="shotBad")recordShot("bad");

@@ -3,13 +3,22 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-27",items:[
+    "‹ Terug: open je vanuit een venster een ander venster (bijv. Hindernissen vanuit Uitleg advies), dan ga je met ‹ terug naar waar je was. ✕ sluit alles.",
+    "Advies en tips en Waarom zijn samen één venster: Uitleg advies. Met slagplan, waarom deze club, het mikpunt en de tips; wat al bij Hindernissen staat wordt niet herhaald.",
+    "Zelf rekenen: het groene adviesvlak is terug, de tekst is weer leesbaar.",
+    "Tee staat niet meer in het rijtje Meer: kies je tee met het bolletje op de kaart (op de tee) of bij Handicap en Stableford.",
+    "Hole aanpassen: één duidelijke rij voor par, tee, green en richting. Na het verplaatsen krijg je een melding met Ongedaan maken.",
+    "De green: tik op de tekening om de vlag en je bal te plaatsen; het puttadvies staat er meteen onder."]},
+  {v:"2026.12.13-26",items:[
+    "Overal in de app heet het nu \"dit apparaat\" in plaats van afwisselend telefoon en toestel: Mijn Caddy werkt ook op een tablet of laptop."]},
   {v:"2026.12.13-25",items:[
-    "Veiliger synchroniseren: per club, meting en instelling wint de nieuwste wijziging, in plaats van de hele tas. Een aangepaste voorbeeldtas op een nieuw toestel kan je echte tas niet meer wissen.",
-    "Net ingelogd en staat er hier een andere tas dan in de cloud? De app vraagt welke je wilt houden: uit de cloud, samenvoegen of van dit toestel.",
+    "Veiliger synchroniseren: per club, meting en instelling wint de nieuwste wijziging, in plaats van de hele tas. Een aangepaste voorbeeldtas op een nieuw apparaat kan je echte tas niet meer wissen.",
+    "Net ingelogd en staat er hier een andere tas dan in de cloud? De app vraagt welke je wilt houden: uit de cloud, samenvoegen of van dit apparaat.",
     "Vangnet: verandert de cloud je tas, dan kun je met Terug (of bij Account) de vorige tas terugzetten. Bij Account staat ook wat er de laatste keer is opgehaald en weggeschreven.",
     "Nu ook in de cloud: handicapdoel en starthandicap, notities en tee per baan, je hole-correcties (tee/green verplaatst, par) en de banen die je gespeeld hebt.",
-    "Gespeelde banen staan zelf ook in je cloud: op een nieuw toestel zijn ze er in ±1 s in plaats van 10–60 s bij OpenStreetMap.",
-    "Op een nieuw toestel met de voorbeeldtas vraagt de app of je wilt inloggen om je gegevens op te halen."]},
+    "Gespeelde banen staan zelf ook in je cloud: op een nieuw apparaat zijn ze er in ±1 s in plaats van 10–60 s bij OpenStreetMap.",
+    "Op een nieuw apparaat met de voorbeeldtas vraagt de app of je wilt inloggen om je gegevens op te halen."]},
   {v:"2026.12.13-24",items:[
     "Laadscherm: zie je hoeveel procent geladen is, hoe lang het nog duurt en welke onderdelen er al zijn. Gaat er iets mis (bijvoorbeeld terwijl GitHub de site bijwerkt), dan zie je wat en kun je opnieuw laden. Ook op de testpagina.",
     "Sneller starten: alle onderdelen komen tegelijk binnen, het lettertype houdt de eerste weergave niet meer op, en het bewaren voor gebruik zonder internet begint pas als de app geladen is.",
@@ -116,7 +125,7 @@ const CHANGELOG=[
     "Kaart zoomen en verschuiven; opgeslagen banen beheren; app opent zonder internet; samenvatting na de ronde."]},
   {v:"2026.12.13-1",items:["App-pictogram voor het beginscherm van je iPhone."]},
   {v:"Eerder",items:[
-    "Inloggen met een maillink en synchroniseren tussen toestellen.",
+    "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",
     "Skins (uiterlijk) en een opgeruimde indeling voor tijdens het spel."]}
 ];
