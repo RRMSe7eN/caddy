@@ -29,6 +29,7 @@ view.addEventListener("input",e=>{
   const el=e.target;
   if(playInput(el))return;
   if(el.id==="course"){round.course=el.value.slice(0,80);persist();return;}
+  if(el.id==="cinfoNote"&&live.cinfo){setReview(live.cinfo,null,el.value);return;} // baanblad (view-course.js)
   if(el.id==="acctEmail"){ui.acctEmail=el.value.slice(0,120);return;}
   if(el.id==="acctLink"){ui.acctLink=el.value.slice(0,2000);return;}
   // Zoekveld: wat je typt meteen onthouden (zodat het nooit terugspringt), zoeken pas als je even stopt met typen

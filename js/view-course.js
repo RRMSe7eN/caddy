@@ -40,7 +40,7 @@ function courseListHtml(){
   if(live.searching&&!(s&&s.length))return`<div class="small">Zoeken…</div>`;
   if(s&&s.err)return`<div class="warnnote">${esc(s.err)}</div>`;
   if(s&&!s.length)return`<div class="small">Geen golfbaan gevonden${live.lastQ?` voor “${esc(live.lastQ)}”`:""}. Probeer een ander deel van de naam of de plaats.</div>`;
-  if(s)return`<div class="list" role="listbox">${s.map((c,i)=>`<button type="button" role="option" data-course="${i}"><span><b>${esc(c.name)}</b>${c.place?`<br><span class="small">${esc(c.place)}</span>`:""}</span><span>${c.km!=null?c.km.toFixed(c.km<10?1:0)+" km":""}</span></button>`).join("")}</div>`;
+  if(s)return`<div class="list" role="listbox">${s.map((c,i)=>`<button type="button" role="option" data-course="${i}"><span><b>${esc(c.name)}</b>${myStars(c)}${c.place?`<br><span class="small">${esc(c.place)}</span>`:""}</span><span>${c.km!=null?c.km.toFixed(c.km<10?1:0)+" km":""}</span></button>`).join("")}</div>`;
   return"";
 }
 function chooser(){
@@ -73,4 +73,49 @@ function startHcpHtml(holes){
     </div>
     <div class="small">${cd?`Uit de ${esc(cd.src)}. Kies je tee, of typ zelf.`:`CR (course rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a>`}</div>
   </div>`;
+}
+// Baanblad: wat je over een baan wilt weten vóór je kiest. live.cinfo = baan uit de zoeklijst (pick) of de huidige baan.
+// Website, telefoon en aantal holes komen uit OpenStreetMap; recensies en reserveren openen in Safari (courseLinks, coursedata.js).
+const courseKey=c=>c?String(c.type)+c.id:"";
+const myStars=c=>{const r=(bag.reviews||{})[courseKey(c)];return r&&r.s?` <span class="cistar" aria-label="${r.s} sterren">★${r.s}</span>`:"";};
+function openCourseInfo(c,pick){
+  live.cinfo=Object.assign({},c,{pick:!!pick});
+  const k=courseKey(c);live.cinfoTags=live.cinfoTags||{};if(k in live.cinfoTags){openPanel("cinfo");return;}
+  live.cinfoTags[k]=null;openPanel("cinfo"); // bezig met ophalen
+  const t=c.type==="way"?"way":c.type==="node"?"node":"rel";
+  overpass(`[out:json][timeout:15];${t}(${+c.id});out tags;`,20000)
+    .then(j=>{const e=(j.elements||[])[0];live.cinfoTags[k]=e&&e.tags||{};},()=>{live.cinfoTags[k]={};})
+    .then(()=>{const el=document.getElementById("cinfoLinks");if(el&&ui.panel==="cinfo")el.innerHTML=cinfoLinksHtml();});
+}
+function cinfoLinksHtml(){
+  const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],L=courseLinks(c.name,c.place,tg);
+  const a=(href,txt,sub)=>`<a class="btn ghost cilink" href="${esc(href)}" target="_blank" rel="noopener"><b>${txt}</b><span class="small">${sub}</span></a>`;
+  const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",L.holes?L.holes+" holes":""].filter(Boolean).join(" · ");
+  return`${facts?`<div class="small">${esc(facts)}</div>`:""}${tg===null?`<div class="small">Gegevens van de club ophalen…</div>`:""}
+    <span class="label">Reserveren</span><div class="cigrid">
+      ${a(L.book,"Starttijd reserveren",L.bookOwn?"website van de club":"zoeken via Google")}${a(L.nexx,"Nexxchange","inloggen en boeken")}
+      ${L.phone?a("tel:"+L.phone,"Bellen",esc(L.phone)):""}</div>
+    <span class="label">Recensies</span><div class="cigrid">
+      ${a(L.maps,"Google Maps","sterren en recensies")}${a(L.leading,"Leading Courses","golfrecensies")}${a(L.golfnl,"golf.nl","baangegevens")}</div>
+    <div class="small">Opent in Safari. Alleen de naam van de baan gaat mee in de zoekopdracht.</div>`;
+}
+function courseInfoBody(){
+  const c=live.cinfo;if(!c)return"";
+  const k=courseKey(c),h=courseHist(history,c.name),rv=(bag.reviews||{})[k]||{s:0,t:""};
+  const vs=v=>v===0?"E":(v>0?"+":"−")+Math.abs(v),M="jan feb mrt apr mei jun jul aug sep okt nov dec".split(" ");
+  const dt=s=>{const p=String(s).split("-");return p.length===3?`${+p[2]} ${M[+p[1]-1]} ${p[0]}`:s;};
+  return`<div class="cinfo">
+    ${c.pick?`<button type="button" class="btn" data-act="cinfoPick">Deze baan kiezen</button>`:""}
+    <div id="cinfoLinks">${cinfoLinksHtml()}</div>
+    <span class="label">Jouw rondes hier</span>
+    <div>${h?`${h.n}× gespeeld · laatst ${dt(h.last)}<br>Beste ${vs(h.best)} · gemiddeld ${vs(h.avg)} t.o.v. par`:`<span class="small">Nog niet gespeeld.</span>`}</div>
+    <span class="label">Jouw beoordeling</span>
+    <div class="cistars" role="group" aria-label="Sterren">${[1,2,3,4,5].map(n=>`<button type="button" data-cstar="${n}" aria-pressed="${n<=rv.s}" aria-label="${n} ster${n>1?"ren":""}">★</button>`).join("")}</div>
+    <textarea id="cinfoNote" rows="2" maxlength="300" placeholder="Bijv. greens snel, hole 7 lastig">${esc(rv.t||"")}</textarea>
+    <div class="small">Alleen voor jou. Gaat mee in je back-up en naar je andere apparaten.</div></div>`;
+}
+// Sterren of notitie bewaren (s=0 en lege notitie = weg)
+function setReview(c,s,t){
+  const k=courseKey(c),cur=(bag.reviews||{})[k]||{s:0,t:""},n={s:s!=null?s:cur.s,t:t!=null?String(t).slice(0,300):cur.t,d:new Date().toISOString().slice(0,10)};
+  const r=Object.assign({},bag.reviews);if(n.s||n.t.trim())r[k]=n;else delete r[k];bag.reviews=r;persist();
 }

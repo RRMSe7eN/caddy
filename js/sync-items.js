@@ -1,13 +1,13 @@
 /* Mijn Caddy - sync-items.js
    Samenvoegen per onderdeel in plaats van "de hele tas wint" (pure logica, getest in tests-data.js).
    Alles wat je zelf invoert wordt opgeknipt in losse onderdelen met een eigen sleutel:
-     club:<id>  shot:<sleutel>  f:<instelling>  rating:<baan>  teecol:<baan>  mine:<baan>  fix:<baan>  played:<baan>
+     club:<id>  shot:<sleutel>  f:<instelling>  rating:<baan>  teecol:<baan>  review:<baan>  mine:<baan>  fix:<baan>  played:<baan>
    Elk onderdeel onthoudt wanneer het het laatst veranderde (st) en wanneer het weggehaald is (del).
    Bij samenvoegen wint per onderdeel de nieuwste wijziging. Zo verliest een wijziging op het ene apparaat nooit de rest.
    Een voorbeeldtas telt nooit mee tegen een echte tas; onaangeraakte voorbeeldclubs worden geen "extra" clubs. */
 "use strict";
 const BAG_FIELDS=["fav","autoLearn","manual","hcp","hcpTarget","hcpStart","order"];
-const isBagKey=k=>/^(club|shot|f|rating|teecol):/.test(k);
+const isBagKey=k=>/^(club|shot|f|rating|teecol|review):/.test(k);
 // Meting heeft geen eigen id: sleutel uit de inhoud, met een volgnummer voor twee gelijke metingen
 function shotKeyed(shots){
   const seen={};
@@ -23,16 +23,17 @@ function toItems(b,extra){
   BAG_FIELDS.forEach(k=>{if(f[k]!==undefined)it["f:"+k]=f[k];});
   Object.keys(b.ratings||{}).forEach(k=>{it["rating:"+k]=b.ratings[k];});
   Object.keys(b.teeCols||{}).forEach(k=>{it["teecol:"+k]=b.teeCols[k];});
+  Object.keys(b.reviews||{}).forEach(k=>{it["review:"+k]=b.reviews[k];});
   const x=extra||{};
   ["mine","fix","played"].forEach(p=>Object.keys(x[p]||{}).forEach(id=>{it[p+":"+id]=x[p][id];}));
   return it;
 }
 // Losse onderdelen → tas + extra's. Clubs in de bewaarde volgorde; metingen op datum.
 function fromItems(it){
-  const b={clubs:[],shots:[],ratings:{},teeCols:{}},x={mine:{},fix:{},played:{}};
+  const b={clubs:[],shots:[],ratings:{},teeCols:{},reviews:{}},x={mine:{},fix:{},played:{}};
   Object.keys(it).forEach(k=>{const i=k.indexOf(":"),p=k.slice(0,i),id=k.slice(i+1),v=it[k];
     if(p==="club")b.clubs.push(v);else if(p==="shot")b.shots.push(v);else if(p==="f")b[id]=v;
-    else if(p==="rating")b.ratings[id]=v;else if(p==="teecol")b.teeCols[id]=v;else if(x[p])x[p][id]=v;});
+    else if(p==="rating")b.ratings[id]=v;else if(p==="teecol")b.teeCols[id]=v;else if(p==="review")b.reviews[id]=v;else if(x[p])x[p][id]=v;});
   const ord=Array.isArray(b.order)?b.order:[];delete b.order;
   const pos=id=>{const n=ord.indexOf(id);return n<0?999:n;};
   b.clubs.sort((a,c)=>pos(a.id)-pos(c.id));

@@ -1,5 +1,5 @@
 /* Mijn Caddy - tests-phase5.js
-   Tests van versie -6: dogleg, puttadvies, voorleestekst en versiegeschiedenis. */
+   Tests van versie -6: dogleg, puttadvies, voorleestekst en versiegeschiedenis. Ook versie -45: baanblad en GPS-nauwkeurigheid. */
 "use strict";
 // Punt op afstand m (meter) en kompasrichting b (graden) van p
 const offs=(p,m,b)=>[p[0]+m*Math.cos(b*D)/110540,p[1]+m*Math.sin(b*D)/(111320*Math.cos(p[0]*D))];
@@ -45,4 +45,21 @@ test("Course rating en slope: vóór de start dezelfde sleutel als tijdens de ro
   eq(ratingKey(hs,"Landgoed Welderen"),"landgoed welderen|Par 3-baan","naam en lus");
   eq(ratingKey(hs.concat([{loop:"Rood",no:1}]),"X"),"x|Par 3-baan+Rood","twee lussen");
   eq(hcpText(-2.4),"+2,4","plus-handicap");eq(hcpText(24.5),"24,5","gewone handicap");eq(hcpText(null),"","leeg");
+});
+
+test("Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling", () => {
+  eq([null, 0.4, 4.4, 9.4, 9.6, 120].map(gpsAccText).join(" "), "±– ±1 ±4 ±9 ±9+ ±9+", "nooit breder dan ±9+");
+  const L = courseLinks("De Baan", "Utrecht", { website: "https://debaan.nl", phone: "+31 30 123 45 67", holes: "18" });
+  eq([L.web, L.phone, L.holes, L.book, L.bookOwn].join("|"), "https://debaan.nl|+31301234567|18|https://debaan.nl|true", "website en telefoon van de club");
+  const N = courseLinks("De Baan", "", { website: "javascript:alert(1)" });
+  eq(N.web === null && N.bookOwn === false && /starttijd%20reserveren/.test(N.book) && N.phone === null, true, "geen of foute website: zoeken via Google");
+  eq(/query=De%20Baan%20Utrecht/.test(L.maps) && /leadingcourses/.test(L.leading), true, "recensielinks met alleen de baannaam");
+  const h = courseHist([{ course: "De Baan", played: 18, vs: 12, date: "2026-11-01" }, { course: "De Baan", played: 9, vs: 4, date: "2026-12-01" },
+    { course: "Andere", played: 18, vs: 1, date: "2026-12-05" }, { course: "De Baan", played: 0, vs: 0, date: "2026-12-09" }], "De Baan");
+  eq([h.n, h.best, h.avg, h.last].join(" "), "2 4 8 2026-12-01", "alleen gespeelde rondes op deze baan");
+  eq(courseHist([], "De Baan"), null, "nog niet gespeeld");
+  const r = cleanReviews({ way1: { s: 4, t: "greens snel", d: "2026-12-14" }, way2: { s: 9 }, way3: "x", way4: { s: 0, t: "alleen notitie" } });
+  eq(JSON.stringify(Object.keys(r)) + r.way1.s + r.way4.s, '["way1","way4"]40', "beoordeling opgeschoond");
+  const back = fromItems(toItems({ clubs: [], fav: 90, reviews: { way1: r.way1 } })).bag.reviews;
+  eq(back.way1.t, "greens snel", "beoordeling gaat mee in de synchronisatie");
 });

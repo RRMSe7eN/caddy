@@ -14,7 +14,7 @@ function saveSyncMeta(){storeSet(LS+".sync",JSON.stringify(syncMeta),true);}
 function hashStr(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return(h>>>0).toString(36)+":"+s.length;}
 // Het deel van de tas dat in de back-up en (oude vorm) in de cloud staat
 const bagPart=b=>({clubs:b.clubs,fav:b.fav,shots:b.shots||[],autoLearn:b.autoLearn!==false,manual:!!b.manual,
-  hcp:b.hcp!=null?b.hcp:null,hcpTarget:b.hcpTarget??null,hcpStart:b.hcpStart??null,ratings:b.ratings||{},teeCols:b.teeCols||{}});
+  hcp:b.hcp!=null?b.hcp:null,hcpTarget:b.hcpTarget??null,hcpStart:b.hcpStart??null,ratings:b.ratings||{},teeCols:b.teeCols||{},reviews:b.reviews||{}});
 const histHashNow=()=>hashStr(JSON.stringify([history,deletedRounds]));
 const extraLocal=()=>({mine:collectMine(),fix:collectFixes(),played:playedCourses()}); // sync-courses.js
 const itemsNow=()=>toItems(bag,extraLocal());

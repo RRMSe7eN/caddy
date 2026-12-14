@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-45",items:[
+    "Achter GPS staat nu hoe precies je plek is: ±1 t/m ±9, daarboven ±9+ (bolletje geel). De knop verspringt niet.",
+    "Tik op een baan in de zoeklijst voor het baanblad: starttijd reserveren, Nexxchange, recensies (Google Maps, Leading Courses, golf.nl), jouw rondes daar en je eigen sterren en notitie.",
+    "Ook tijdens de ronde: Hole en ronde › Over deze baan."]},
   {v:"2026.12.14-44",items:[
     "Hole 1 ▾ is nu het menu Hole en ronde: naar een hole springen, de hole corrigeren, en onderaan Holes kiezen, Andere baan en Ronde afronden of stoppen.",
     "Tik op Par · lengte onder de hole of op Wijzig naast de baannaam in Ronde: hetzelfde menu."]},
@@ -131,11 +135,8 @@ const CHANGELOG=[
     "Baan: onderin één gele regel met club, hoe ver hij speelt en waar je mikt (of je eigen punt), met de knoppen eronder. Het paneel is half zo hoog.",
     "Dubbele regels weg: weer (staat rechtsboven), de link Meer (de greep doet hetzelfde) en Vlag weg (nu bij de vlagknop).",
     "Het weerknopje toont flinke windstoten (↯)."]},
-  {v:"2026.12.13-14",items:[
-    "Mikpunt op de kaart: tik op de oranje stip of op ✕ om hem weg te halen.",
-    "Het paneel onderin schuift niet meer omhoog als je een mikpunt zet; club en afstand staan in een label op de kaart."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 13): snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 14): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

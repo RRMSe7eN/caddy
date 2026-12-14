@@ -53,3 +53,14 @@ function teePick(rk,i){
   const cd=courseData(course.name,(course.holes[0]||course.allHoles[0]||{}).loop),x=cd&&cd.tees[i];if(!x)return;
   bag.ratings=Object.assign({},bag.ratings,{[rk]:{t:x.t,cr:x.cr,slope:x.slope}});persist();
 }
+// Baanblad (view-course.js): links bij een baan uit de OpenStreetMap-gegevens (tags) plus zoeklinks.
+// Pure logica (getest). Alleen de naam en plaats van de baan gaan mee in de zoeklinks, niets van jou.
+function courseLinks(name,place,tags){
+  const t=tags||{},q=encodeURIComponent([name,place].filter(Boolean).join(" ")),g=s=>"https://www.google.com/search?q="+encodeURIComponent(s);
+  const web=[t.website,t["contact:website"],t.url].find(u=>/^https?:\/\/[^\s"<>]+$/i.test(u||""))||null;
+  const ph=String(t.phone||t["contact:phone"]||"").split(";")[0].replace(/[^\d+]/g,"");
+  return{web,phone:ph.length>=6?ph:null,holes:parseInt(t.holes,10)||null,
+    book:web||g(name+" starttijd reserveren"),bookOwn:!!web,
+    maps:"https://www.google.com/maps/search/?api=1&query="+q,
+    leading:g(name+" site:leadingcourses.com"),golfnl:g(name+" site:golf.nl"),nexx:"https://www.nexxchange.com/"};
+}

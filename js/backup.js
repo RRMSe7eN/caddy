@@ -5,7 +5,7 @@
 
 function backupText(){
   return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
-    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},
+    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},
     mine:typeof collectMine==="function"?collectMine():{},history});
 }
 const numOr=(v,lo,hi)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi,v)):null;
@@ -31,7 +31,7 @@ function parseBackup(text){
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
     fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
     shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
-    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols)
+    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols),reviews:cleanReviews(d.reviews)
   };
   let rounds=null;
   if(Array.isArray(d.history)){
@@ -56,6 +56,13 @@ function cleanMine(m){
   return out;
 }
 // Tee-kleur per baan (tee-color.js): alleen bekende kleuren
+// Eigen beoordeling per baan (baanblad): 1-5 sterren en een korte notitie
+function cleanReviews(r){
+  const out={};if(!r||typeof r!=="object")return out;
+  Object.keys(r).slice(0,300).forEach(k=>{const v=r[k];if(!v||typeof v!=="object")return;const s=Math.round(+v.s);
+    if((s>=1&&s<=5)||v.t)out[String(k).slice(0,40)]={s:s>=1&&s<=5?s:0,t:String(v.t||"").slice(0,300),d:String(v.d||"").slice(0,10)};});
+  return out;
+}
 function cleanTeeCols(t){
   const out={};if(!t||typeof t!=="object")return out;
   Object.keys(t).slice(0,200).forEach(k=>{if(/^(wit|geel|blauw|rood|oranje|zwart)$/.test(t[k]))out[String(k).slice(0,120)]=t[k];});

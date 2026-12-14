@@ -62,7 +62,7 @@ function holePickHtml(){
   return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
     <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>
     <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>
-    ${course&&course.picked?`<div class="hpround"><span class="label">Ronde</span><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">Ronde afronden of stoppen</button>`:""}</div>`:""}`;
+    ${course&&course.picked?`<div class="hpround"><span class="label">Ronde</span><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}<button type="button" class="btn ghost" data-act="aboutCourse">Over deze baan · recensies, starttijd</button>${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">Ronde afronden of stoppen</button>`:""}</div>`:""}`;
 }
 // Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte en Ronde › Wijzig): naar een hole springen, de hole corrigeren,
 // en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).

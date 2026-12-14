@@ -45,7 +45,10 @@ function onViewClick(e){
   if(t.dataset.delshot&&ui.sheet){const s=ui.sheet,n0=holeShots(s.from).length;removeRoundShot(s.from,+t.dataset.delshot);
     s.measured=holeShots(s.from).length;if(s.shots===n0)s.shots=s.measured||null;persist();render();return;}
   if(t.dataset.loop!=null){ui.loopSel=[t.dataset.loop];persist();render();return;}
-  if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c){ui.chooser=false;loadCourse(c);}return;}
+  if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c)openCourseInfo(c,true);return;} // eerst het baanblad (view-course.js)
+  if(t.dataset.act==="cinfoPick"){const c=live.cinfo;closePanel();if(c){ui.chooser=false;loadCourse(c);}return;}
+  if(t.dataset.cstar){const n=+t.dataset.cstar,cur=((bag.reviews||{})[courseKey(live.cinfo)]||{}).s;setReview(live.cinfo,n===cur?0:n,null);
+    document.querySelectorAll("[data-cstar]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.cstar<=(n===cur?0:n)));return;}
   if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
   if(t.dataset.skin){setSkin(t.dataset.skin);render();return;}
   if(t.dataset.theme){setTheme(t.dataset.theme);render();return;} // skins.js
@@ -88,6 +91,7 @@ function onViewClick(e){
   if(a==="chooser"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="chooser";else{ui.chooser=true;live.search=null;closeP();}render();}
   if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else{pickLoops();closeP();}render();}
   if(a==="chooserYes"){if(ui.confirmCourse==="loops")pickLoops();else{ui.chooser=true;live.search=null;}ui.confirmCourse=false;closeP();render();}
+  if(a==="aboutCourse"&&course){openCourseInfo({type:course.type,id:course.id,name:course.name,place:"",km:null},false);return;}
   if(a==="roundEnd"){closeP();ui.tab="ronde";ui.confirmFinish=false;ui.confirmStop=false;render();const el=document.getElementById("roundend");if(el)el.scrollIntoView({block:"center"});}
   if(a==="startHcpEdit"){ui.startHcpEdit=true;render();return;}
   if(a==="startLoops"&&selectedHoles().length){ui.startHcpEdit=false;startRound();render();window.scrollTo(0,0);}

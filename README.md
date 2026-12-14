@@ -37,16 +37,16 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
 | `js/games.js` | Spelvormen: matchplay, skins en scramble (rekenwerk) |
 | `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
-| `js/stats.js` | Statistieken over je bewaarde rondes |
+| `js/stats.js` | Statistieken over je bewaarde rondes; jouw rondes per baan voor het baanblad (courseHist) |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
-| `js/backup.js` | Back-up als tekst maken en veilig terugzetten |
+| `js/backup.js` | Back-up als tekst maken en veilig terugzetten (ook je baanbeoordelingen) |
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
 | `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
-| `js/sync-items.js` | Pure logica: tas, metingen, instellingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
+| `js/sync-items.js` | Pure logica: tas, metingen, instellingen, baanbeoordelingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
 | `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; menu Hole en ronde (Hole 1 ▾, Par · lengte, Ronde › Wijzig): holes, "Klopt hole X niet?", Holes kiezen, Andere baan, Ronde afronden of stoppen |
-| `js/live.js` | GPS, weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
+| `js/live.js` | GPS (met nauwkeurigheid ±1 t/m ±9+ achter de knop), weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
@@ -68,8 +68,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
 | `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap eerst de vlag en dan de bal tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
-| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
-| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
+| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (starttijd reserveren, Nexxchange, recensielinks, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
+| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4), je eigen par-correcties per baan, en links voor het baanblad (courseLinks) |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
 | `js/round-flow.js` | Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |

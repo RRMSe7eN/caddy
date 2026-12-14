@@ -57,3 +57,10 @@ function roundSummary(e){
   return{strokes:e.strokes,vs:e.vs,played:e.played,holes:e.holes.length,putts:st.puttsPerHole,gir:st.girPct,fw:st.fwPct,pen,
     sf:sf?sf.total:null,diff,clubs};
 }
+// Baanblad: jouw rondes op deze baan (op naam). Score t.o.v. par, zodat 9 en 18 holes naast elkaar kunnen.
+function courseHist(rounds,name){
+  const rs=(rounds||[]).filter(x=>x&&x.course===name&&(x.played||0)>0);
+  if(!rs.length)return null;
+  const vs=rs.map(x=>x.vs),last=rs.map(x=>String(x.date||"")).sort().pop();
+  return{n:rs.length,last,best:Math.min(...vs),avg:Math.round(vs.reduce((s,v)=>s+v,0)/vs.length)};
+}

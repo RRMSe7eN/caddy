@@ -123,3 +123,18 @@
 .hpround .btn{width:100%}
 .rname{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .rname .linkbtn{font-size:13px}
+.gpsacc{display:inline-block;min-width:3.1em;font-variant-numeric:tabular-nums;text-align:left}
+.dot.wait.still{animation:none}
+/* Baanblad (view-course.js) */
+.cinfo{display:flex;flex-direction:column;gap:8px}
+.cinfo .label{margin-top:8px}
+#cinfoLinks{display:flex;flex-direction:column;gap:6px}
+.cigrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cilink{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;text-decoration:none;min-height:52px;padding:6px 10px;color:inherit}
+.cilink b{font-size:14px}
+.cilink .small{font-size:11.5px;margin:0}
+.cistars{display:flex;gap:4px}
+.cistars button{width:44px;height:44px;font-size:24px;line-height:1;border:0;background:none;color:var(--line);cursor:pointer;padding:0}
+.cistars button[aria-pressed="true"]{color:#e3b341}
+#cinfoNote{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit;resize:vertical}
+.cistar{color:#e3b341;font-size:12px;font-weight:600}
