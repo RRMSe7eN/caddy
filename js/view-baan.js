@@ -24,13 +24,13 @@ function viewBaan(){
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-panel="course">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
-      ${live.placePin||live.placeTee||live.placeGreen?"":distBox(h,g,el)}
+      ${distBox(h,g,el)}
     </div>
-    ${placeBanner()||`<div class="pleft">${wxChip()}</div>`}
+    <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
     ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
-      ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
-      ${playCard(adv)}
+      ${placing()?"":backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
+      ${placeBar()||playCard(adv)}
     </div>
   </div>`;
 }
@@ -40,11 +40,16 @@ function distBox(h,g,el){
   const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"";
   return`<div class="pdist" aria-label="${r(pin?g.pin:g.center)} meter tot ${pin?"de vlag":"het midden van de green"}, ${r(g.front)} tot de voorkant, ${r(g.back)} tot de achterkant"><b>${r(pin?g.pin:g.center)}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span><span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span></div>`;
 }
-// Melding over de kaart als je iets op de kaart aanwijst (vlag, tee of green)
-function placeBanner(){
-  if(live.placePin)return`<div class="pnote"><b>Tik op de plek van de vlag</b> op de green. Alleen voor deze ronde.${live.pinMsg?`<br>${esc(live.pinMsg)}`:""}${pinOf(curHole())?` <button type="button" class="btn" data-act="clearPin">Vlag verwijderen</button>`:""}</div>`;
-  if(live.placeGreen||live.placeTee)return`<div class="pnote"><b>Tik op ${live.placeTee?"de afslagplaats (tee)":"het midden van de green"}</b>. <button type="button" class="btn" data-act="${live.placeTee?"placeTee":"placeGreen"}">Annuleren</button></div>`;
-  return"";
+// Iets aanwijzen op de kaart (vlag, tee of green): de gele kaart onderin wordt even een plaatsbalk met uitleg en
+// Annuleren, zodat je niet per ongeluk "Ik sla nu" tikt. Het weer en de knoppen bovenin blijven staan.
+const placing=()=>!!(live.placePin||live.placeTee||live.placeGreen);
+function placeBar(){
+  if(!placing())return"";
+  const pin=live.placePin,what=pin?"⚑ Tik op de green waar de vlag staat":live.placeTee?"Tik op de afslagplaats (tee)":"Tik op het midden van de green";
+  const sub=pin?(live.pinMsg?esc(live.pinMsg):"Alleen voor deze ronde"):"Onthouden voor deze baan";
+  const act=pin?"placePin":live.placeTee?"placeTee":"placeGreen";
+  return`<div class="pcard placebar" role="status"><div class="pc-top"><span><b>${what}</b><small>${sub}</small></span></div>
+    <div class="pc-btns"><button class="btn ghost" type="button" data-act="${act}">Annuleren</button>${pin&&pinOf(curHole())?`<button class="btn" type="button" data-act="clearPin">Vlag verwijderen</button>`:""}</div></div>`;
 }
 function suggestLine(){
   if(live.suggest==null)return"";

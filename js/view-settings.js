@@ -11,6 +11,7 @@ function settingsCard(){
     ${row("account",account?"Account":"Inloggen",account?"ingelogd":"niet verplicht")}
     ${canSpeak()?row("speak","Voorlezen",ui.speakAuto?"automatisch":"als je erom vraagt"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
+    ${row("tools","Knoppen op de kaart",(()=>{const s=sidesNow();return`${s.L.length} links · ${s.R.length} rechts`;})())}
     ${saverCard()}
     ${row("storage","Opgeslagen banen",n===1?"1 baan":n+" banen")}
     ${row("backup","Back-up en herstel","als tekst bewaren")}

@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-38",items:[
+    "Kaartknoppen zijn nu 44 × 44, net als de pijlknoppen, en staan bovenaan: links onder het weer en rechts onder de knop naar de volgende hole. Meer klapt omlaag open.",
+    "Instellingen › Knoppen op de kaart: kies per knop Links, Rechts of Meer en de volgorde, met een voorbeeldtekening. Wijzig onder Meer brengt je daar ook.",
+    "Vlag, tee of green plaatsen: de uitleg staat nu onderin met Annuleren, in plaats van Ik sla nu. Het weer blijft staan.",
+    "Kortere labels die in de knop passen, zoals Gevaar voor Hindernissen."]},
   {v:"2026.12.14-37",items:[
     "Met GPS staat je afstand nu als platte strook direct onder Hole: groot getal in groen, met vlag of midden, hoogte en voor/achter.",
     "Het weer staat altijd op dezelfde plek onder de pijlknop en verspringt niet meer. De kaart en de knoppen blijven vrij van de strook."]},
@@ -137,30 +142,8 @@ const CHANGELOG=[
     "Hole kiezen, versiegeschiedenis, notitie, tee en kaart corrigeren openen als overlay: Baan is korter en rustiger.",
     "Clubnamen en knoppen niet meer over twee regels of buiten beeld (ook op kleine iPhones).",
     "Locatie uit? Een korte melding met een uitleg-knop in plaats van een lap tekst."]},
-  {v:"2026.12.13-6",items:[
-    "Holes met een bocht (dogleg): het advies volgt de route van de hole en legt op naar de bocht, in plaats van recht over bomen te slaan.",
-    "Tik op het holenummer om een andere hole te bekijken; met één knop terug naar de hole waar je bent.",
-    "Versiegeschiedenis: tik op het versienummer onderaan Tas.",
-    "Advies laten voorlezen (🔊) en puttadvies op de green uit de hoogtekaart."]},
-  {v:"2026.12.13-5",items:[
-    "Tasadvies: bij elke club staat op welke holes je hem gebruikt (afslag, layup, approach).",
-    "Spreidingsovaal op de kaart: waar ±8 van de 10 slagen landen.",
-    "Coach: trainingsadviezen voor deze week.",
-    "Spelvormen: matchplay, skins en scramble met je flightgenoten."]},
-  {v:"2026.12.13-4",items:[
-    "Coach op Ronde: officiële en schaduwhandicap, prognose, doelhandicap met voortgang.",
-    "Waar verlies je slagen (lange spel, putten, strafslagen) en trendgrafiek.",
-    "Notities, tee en handicapdoel gaan mee in de back-up."]},
-  {v:"2026.12.13-3",items:[
-    "Nieuw windmodel met één mikpunt en betrouwbaarheid.",
-    "Windlijnen op de kaart (doellijn, balvlucht, mikrichting) en windpijl.",
-    "Punt op de kaart verslepen; notitie per hole; je tee; batterij sparen; laatste weer bewaard."]},
-  {v:"2026.12.13-2",items:[
-    "Veilig opslaan: rondes worden nooit automatisch verwijderd.",
-    "Slagen horen bij de ronde; hole afronden met putts en strafslagen.",
-    "Kaart zoomen en verschuiven; opgeslagen banen beheren; app opent zonder internet; samenvatting na de ronde."]},
-  {v:"2026.12.13-1",items:["App-pictogram voor het beginscherm van je iPhone."]},
   {v:"Eerder",items:[
+    "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",
     "Skins (uiterlijk) en een opgeruimde indeling voor tijdens het spel."]}

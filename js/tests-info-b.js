@@ -60,7 +60,7 @@ Object.assign(TEST_INFO,{
 "Hindernissen in gewone zinnen":"Het venster Hindernissen zegt in woorden waar een hindernis begint en hoe ver je moet slaan.",
 "Eigen club kiezen: de lijn wordt korter of langer":"Kies je een andere club, dan past de lijn op de kaart zich aan.",
 "Nieuwe versie herkennen":"De app ziet of er online een nieuwere versie staat (versie 22 is nieuwer dan versie 9).",
-"Knoppen op de kaart: vastgezet of onder Meer":"Knoppen die je vastzet staan op de kaart, de rest onder Meer.",
+"Knoppen op de kaart: links, rechts of onder Meer":"Nieuwe gebruikers zien links Vlag en Kaart en rechts Green en Gevaar; wie al knoppen had gekozen, houdt die rechts.",
 "Laadscherm: procent en resttijd":"Het laadscherm rekent het percentage en de resterende tijd goed uit, en gokt niet als het nog te vroeg is.",
 "Baan ophalen: balk loopt per stap op en blijft onder 100%":"De balk bij het ophalen van een baan loopt op, en zegt nooit klaar zolang hij nog bezig is.",
 });
@@ -82,6 +82,6 @@ TEST_INFO["Puttadvies kort: hoe hard en waar mikken in twee regels"]="Het puttad
 TEST_INFO["Waarom deze club in één regel"]="Bij Uitleg advies staat de reden voor je club in één korte regel; de volledige uitleg klap je uit.";
 Object.assign(TEST_INFO,{
 "Green stap voor stap: eerst bal, dan vlag, dan alleen slepen":"Op de green zegt de app wat je volgende tik doet; als bal en vlag er staan, verplaats je ze alleen nog door te slepen.",
-"Knoppen op de kaart: standaard, overgenomen van vroeger, hooguit 4":"Nieuwe gebruikers zien Vlag, Green en Hindernissen op de kaart; wie al knoppen had gekozen houdt die, plus Vlag en Kaart die eerst altijd rechtsboven stonden.",
+"Knoppen op de kaart: verplaatsen, volgorde en hooguit 4 per kant":"In Instellingen zet je elke knop links, rechts of onder Meer en bepaal je de volgorde; per kant passen er hooguit 4.",
 "Luchtfoto: alleen hindernissen bij deze hole":"Op de luchtfoto worden alleen water en bunkers van de hole die je speelt omlijnd, niet die van holes ernaast.",
 });

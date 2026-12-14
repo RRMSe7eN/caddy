@@ -1,10 +1,11 @@
 /* Mijn Caddy - map-tools.js
-   Knoppen rechtsonder op de kaart. Je vaste knoppen (ui.pins, hooguit 4, in de volgorde waarin je ze vastzette)
-   staan altijd boven ⋯ Meer. Meer klapt de overige knoppen open, in dezelfde vorm. Met ⚙ Aanpassen krijgt elke
-   knop een + (op de kaart zetten) of − (naar Meer); tik op de knop zelf om te wisselen, Klaar om te stoppen.
+   Knoppen op de kaart, 44×44 zoals de pijlknoppen. Links onder het weer en rechts onder de knop naar de volgende
+   hole staan je vaste knoppen (ui.toolSides = {L:[…],R:[…]}, hooguit 4 per kant). Rechts als laatste ⋯ Meer: klapt
+   omlaag open met de overige knoppen en ⚙ Aanpassen. Aanpassen = Instellingen › Knoppen op de kaart (toolsBody):
+   per knop Links / Rechts / Meer en ↑↓ voor de volgorde, met een kleine voorbeeldtekening.
    Iconen: eigen lijntekeningen (ICON), zodat ze op elk apparaat hetzelfde uitzien. */
 "use strict";
-const TOOLS_PIN_MAX=4,PINS_DEFAULT=["pin","green","hazards"];
+const SIDE_MAX=4,SIDES_DEFAULT={L:["pin","layers"],R:["green","hazards"]};
 // Lijn-iconen (24×24, kleur = tekstkleur)
 const ICON={
   green:'<ellipse cx="12" cy="18.5" rx="8" ry="2.8"/><path d="M12 18.5V3.5l6.5 3.2L12 10"/>',
@@ -20,51 +21,77 @@ const ICON={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]||""}</svg>`;
-// Alle knoppen; short = label onder de knop, show = alleen als er iets te zien is, badge = klein bolletje op de hoek
+// Alle knoppen; short = label onder de knop (past in 44 px), show = alleen als er iets te zien is, badge = bolletje op de hoek
 const MAP_TOOLS=[
   {id:"pin",name:"Vlag zetten",short:"Vlag",act:"placePin",show:()=>true},
   {id:"green",name:"Green",panel:"green",show:h=>!!greenLabel(h)},
-  {id:"hazards",name:"Hindernissen",short:"Hindernis",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
+  {id:"hazards",name:"Hindernissen",short:"Gevaar",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
   {id:"calc",name:"Zelf rekenen",short:"Rekenen",panel:"calc",show:()=>true},
   {id:"advice",name:"Uitleg advies",short:"Uitleg",panel:"more",show:()=>true},
   {id:"note",name:"Notitie",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   {id:"holefix",name:"Hole aanpassen",short:"Hole",panel:"holefix",show:()=>true,badge:h=>holeChanged(h)?"✓":""},
   {id:"layers",name:"Kaart",panel:"layers",show:()=>true}];
-// Pure (getest): je vaste knoppen. Nog nooit gekozen = Vlag, Green, Hindernissen. Van vóór versie -34 (toen
-// Vlag en Kaart altijd rechtsboven stonden): die twee komen er vooraan bij, zodat je niets kwijtraakt.
-function pinsFrom(pins,ver){
-  const ids=MAP_TOOLS.map(t=>t.id);
-  const base=!Array.isArray(pins)?PINS_DEFAULT:ver===2?pins:["pin","layers",...pins];
-  return base.filter((id,i)=>ids.includes(id)&&base.indexOf(id)===i).slice(0,TOOLS_PIN_MAX);
+const toolIds=()=>MAP_TOOLS.map(t=>t.id);
+// Pure (getest): welke knoppen links en rechts staan. Nieuw: links Vlag en Kaart, rechts Green en Gevaar.
+// Van vóór versie -38 (één rij vaste knoppen, ui.pins): die blijven rechts staan, zodat je niets kwijtraakt.
+function sidesFrom(ts,pins,pinsV){
+  const ids=toolIds(),seen=new Set(),clean=a=>(Array.isArray(a)?a:[]).filter(id=>ids.includes(id)&&!seen.has(id)&&seen.add(id)).slice(0,SIDE_MAX);
+  if(ts&&typeof ts==="object"&&(Array.isArray(ts.L)||Array.isArray(ts.R))){const L=clean(ts.L);return{L,R:clean(ts.R)};}
+  if(Array.isArray(pins)){
+    const base=pinsV===2?pins:["pin","layers",...pins];
+    return{L:[],R:clean(base)};
+  }
+  return{L:[...SIDES_DEFAULT.L],R:[...SIDES_DEFAULT.R]};
 }
-const pinsNow=()=>pinsFrom(ui.pins,ui.pinsV);
-// Pure (getest): welke knoppen vast staan en welke onder Meer
-function toolSplit(pins,visible){
-  const pinned=pins.map(id=>visible.find(t=>t.id===id)).filter(Boolean),rest=visible.filter(t=>!pins.includes(t.id));
-  return{pinned,rest};
+const sidesNow=()=>sidesFrom(ui.toolSides,ui.pins,ui.pinsV);
+// Pure (getest): knop naar links, rechts of Meer ("M"). Vol? Dan null.
+function sideSet(s,id,side){
+  const L=s.L.filter(x=>x!==id),R=s.R.filter(x=>x!==id);
+  if(side==="L"){if(L.length>=SIDE_MAX)return null;L.push(id);}
+  if(side==="R"){if(R.length>=SIDE_MAX)return null;R.push(id);}
+  return{L,R};
 }
-function toolBtn(t,h,a,edit,on){
-  const b=t.badge&&t.badge(h,a),pressed=t.id==="pin"&&live.placePin;
-  const label=t.id==="pin"&&live.placePin?"Stop":t.short||t.name;
-  const what=edit?`data-pintool="${t.id}" aria-label="${esc(t.name)}: ${on?"van de kaart halen":"op de kaart zetten"}"`
-    :`${t.act?`data-act="${t.act}" aria-pressed="${!!pressed}"`:`data-panel="${t.panel}"`} aria-label="${esc(t.name)}"`;
-  return`<button type="button" class="pbtn sm tool${edit?" editing":""}" ${what}>${ico(t.id)}<small>${esc(label)}</small>${!edit&&b?`<em class="pbadge">${esc(String(b))}</em>`:""}${edit?`<i class="pedit ${on?"rm":"add"}" aria-hidden="true">${on?"−":"+"}</i>`:""}</button>`;
+// Pure (getest): een plek omhoog (−1) of omlaag (+1) binnen zijn kant
+function sideMove(s,id,dir){
+  const k=s.L.includes(id)?"L":s.R.includes(id)?"R":null;if(!k)return s;
+  const a=[...s[k]],i=a.indexOf(id),j=i+dir;if(j<0||j>=a.length)return s;
+  [a[i],a[j]]=[a[j],a[i]];return{...s,[k]:a};
 }
+function toolBtn(t,h,a){
+  const b=t.badge&&t.badge(h,a),on=t.id==="pin"&&live.placePin;
+  const label=on?"Stop":t.short||t.name;
+  return`<button type="button" class="pbtn tool" ${t.act?`data-act="${t.act}" aria-pressed="${!!on}"`:`data-panel="${t.panel}"`} aria-label="${esc(t.name)}">${ico(t.id)}<small>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
+}
+// Eén kolom vaste knoppen (links of rechts); alleen knoppen die er nu toe doen (geen green = geen Green-knop)
+function toolCol(side,h,a){
+  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a));
+  return s[side].map(id=>vis.find(t=>t.id===id)).filter(Boolean).map(t=>toolBtn(t,h,a)).join("");
+}
+// Rechterkolom: vaste knoppen rechts, dan Meer; open = daaronder de rest en Aanpassen
 function mapToolsHtml(h,a){
-  const vis=MAP_TOOLS.filter(t=>t.show(h,a)),pins=pinsNow(),{pinned,rest}=toolSplit(pins,vis),open=!!ui.toolsOpen,edit=open&&!!live.toolsEdit;
-  if(!open)return`<div class="ptools">${pinned.map(t=>toolBtn(t,h,a)).join("")}
-    <button type="button" class="pbtn sm" data-act="toolsToggle" aria-expanded="false" aria-label="Meer knoppen">${ico("more")}<small>Meer</small></button></div>`;
-  // Open: alle knoppen in één kolom (bovenaan wat onder Meer zit, daaronder je vaste knoppen); onderaan Aanpassen en Minder
-  const list=edit?[...rest.map(t=>toolBtn(t,h,a,true,false)),...pinned.map(t=>toolBtn(t,h,a,true,true))]:[...rest.map(t=>toolBtn(t,h,a)),...pinned.map(t=>toolBtn(t,h,a))];
-  return`<div class="ptools open${edit?" edit":""}">
-    ${edit?`<div class="pedithint"><b>+</b> op de kaart · <b>−</b> onder Meer<br>${pins.length} van ${TOOLS_PIN_MAX} op de kaart</div>`:""}
-    <div class="ptoollist">${list.join("")}</div>
-    <div class="pbottom"><button type="button" class="pbtn sm${edit?" on":""}" data-act="toolsEdit" aria-pressed="${edit}" aria-label="${edit?"Klaar met aanpassen":"Knoppen op de kaart aanpassen"}">${ico(edit?"check":"gear")}<small>${edit?"Klaar":"Aanpassen"}</small></button>
-    <button type="button" class="pbtn sm pmorebtn open" data-act="toolsToggle" aria-expanded="true" aria-label="Minder knoppen">${ico("close")}<small>Minder</small></button></div></div>`;
+  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a)),rest=vis.filter(t=>!s.L.includes(t.id)&&!s.R.includes(t.id)),open=!!ui.toolsOpen;
+  const more=`<button type="button" class="pbtn tool${open?" on":""}" data-act="toolsToggle" aria-expanded="${open}" aria-label="${open?"Minder knoppen":"Meer knoppen"}">${ico(open?"close":"more")}<small>${open?"Minder":"Meer"}</small></button>`;
+  const list=open?`<div class="ptoollist">${rest.map(t=>toolBtn(t,h,a)).join("")}<button type="button" class="pbtn tool" data-panel="tools" aria-label="Knoppen op de kaart aanpassen">${ico("gear")}<small>Wijzig</small></button></div>`:"";
+  return`<div class="ptools">${toolCol("R",h,a)}${more}${list}</div>`;
 }
-// Aanpassen: knop op de kaart zetten of naar Meer. Vol? Dan een melding.
-function pinToggle(id){
-  const p=pinsNow();
-  if(!p.includes(id)&&p.length>=TOOLS_PIN_MAX){toast(`Hooguit ${TOOLS_PIN_MAX} knoppen op de kaart`,{sub:"Haal er eerst één weg (−)"});return;}
-  ui.pins=p.includes(id)?p.filter(x=>x!==id):[...p,id];ui.pinsV=2;persist();
+// Instellingen › Knoppen op de kaart: voorbeeldtekening en per knop Links / Rechts / Meer, met ↑↓
+function toolsBody(){
+  const s=sidesNow(),mini=k=>s[k].map(id=>`<i title="${esc(MAP_TOOLS.find(t=>t.id===id).name)}">${ico(id)}</i>`).join("");
+  const sideOf=id=>s.L.includes(id)?"L":s.R.includes(id)?"R":"M";
+  const order=[...s.L,...s.R,...MAP_TOOLS.map(t=>t.id).filter(id=>sideOf(id)==="M")].map(id=>MAP_TOOLS.find(t=>t.id===id));
+  const row=t=>{const k=sideOf(t.id),arr=k==="M"?[]:s[k],i=arr.indexOf(t.id);
+    return`<div class="tsrow"><span class="tsic">${ico(t.id)}</span><span class="tsname">${esc(t.name)}${t.short&&t.short!==t.name?`<small>knop: ${esc(t.short)}</small>`:""}</span>
+      <div class="seg tsseg" role="group" aria-label="${esc(t.name)}: waar">${[["L","Links"],["R","Rechts"],["M","Meer"]].map(([v,l])=>`<button type="button" data-toolside="${t.id}" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div>
+      <span class="tsmv">${k==="M"?"":`<button type="button" class="pill ghost" data-toolmove="${t.id}" data-dir="-1" aria-label="${esc(t.name)} omhoog" ${i===0?"disabled":""}>↑</button><button type="button" class="pill ghost" data-toolmove="${t.id}" data-dir="1" aria-label="${esc(t.name)} omlaag" ${i===arr.length-1?"disabled":""}>↓</button>`}</span></div>`;};
+  return`<div class="tsprev" aria-hidden="true"><div class="tsphone"><b class="tsarrow">‹</b><b class="tsarrow r">›</b><span class="tshole">Hole 1</span>
+      <div class="tscol"><i class="tswx">wind</i>${mini("L")}</div><div class="tscol r">${mini("R")}<i>${ico("more")}</i></div><span class="tscard">Ik sla nu</span></div></div>
+    <div class="small">Kies per knop: <b>Links</b> (onder het weer), <b>Rechts</b> (boven Meer) of <b>Meer</b> (uitklappen). Hooguit ${SIDE_MAX} per kant; met ↑↓ bepaal je de volgorde van boven naar beneden.</div>
+    <div class="tslist">${order.map(row).join("")}</div>
+    <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
+function toolSide(id,side){
+  const n=sideSet(sidesNow(),id,side);
+  if(!n){toast(`Hooguit ${SIDE_MAX} knoppen ${side==="L"?"links":"rechts"}`,{sub:"Zet er eerst één op Meer of de andere kant"});return;}
+  ui.toolSides=n;persist();
+}
+function toolMove(id,dir){ui.toolSides=sideMove(sidesNow(),id,dir);persist();}
