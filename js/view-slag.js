@@ -36,13 +36,13 @@ function viewSlag(){
       </div>
       ${ui.pin!=="mid"?`<div class="flagline"><i></i><div>Mik op het midden van de green: ${r(center)} m.</div></div>`:""}
       ${flagTxt}
-      <div class="breakdown">
+      <details class="fold calcfold" data-fold="calcHow"${foldOpen("calcHow")}><summary><span>Hoe is dit berekend?</span></summary><div class="breakdown">
         <span>Doel (${ui.pin==="mid"?"vlag":"midden green"})</span><span>${r(center)} m</span>
         <span>Wind · ${windName(w)}${w.kmh>=3?" "+r(w.kmh)+" km/u":""}</span><span>${sgn(pc.wind)} m</span>
         <span>Hoogteverschil</span><span>${sgn(pc.elev)} m</span>
         <span>Temperatuur ${r(getTemp())}°C</span><span>${sgn(pc.temp)} m</span>
         <span>Ligging · ${LIES[ui.lie]?LIES[ui.lie].n:"Fairway"}</span><span>${lieF<1?"−"+r((1-lieF)*100)+"% carry":"normaal"}</span>
-      </div>
+      </div></details>
       ${tips.length?`<ul class="tips">${tips.slice(0,2).map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}
     </section>
 `;
@@ -57,11 +57,14 @@ function viewSlag(){
         <input id="dist" class="num" type="text" inputmode="numeric" pattern="[0-9]*" value="${ui.dist}" aria-label="Afstand tot vlag in meters">
         <button type="button" data-step="1">+1</button><button type="button" data-step="10">+10</button>
       </div>
-      <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>
     </section>`;
   const arrows=[[-1,1,"↖"],[0,1,"↑"],[1,1,"↗"],[-1,0,"←"],[0,0,""],[1,0,"→"],[-1,-1,"↙"],[0,-1,"↓"],[1,-1,"↘"]];
   const lie=`<div class="field"><span class="label">Ligging</span>${seg("lie",lieOpts(Object.keys(LIES)),ui.lie)}</div>`;
-  const cond=`<section class="card"><h2>Omstandigheden</h2>${lie}
+  // Alles wat het advies bijstuurt in één uitklapblok; dicht zie je in één regel wat er nu staat
+  const pinN={front:"Vlag voor",mid:"Vlag midden",back:"Vlag achter"}[ui.pin||"mid"],wNow=windVec();
+  const sumLine=[pinN,LIES[ui.lie]?LIES[ui.lie].n:"Fairway",wNow.kmh>=3?`${windName(wNow)} ${r(wNow.kmh)} km/u`:"geen wind",`${sgn(+ui.elev||0)} m`,`${r(getTemp())}°C`].join(" · ");
+  const cond=`<details class="fold condfold" data-fold="calcCond"${foldOpen("calcCond")}><summary><h3>Omstandigheden</h3><span class="small">${esc(sumLine)}</span></summary>
+    <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>${lie}
     <div class="field"><span class="label">Wind · ↑ = mee, naar de vlag</span>
       <div class="wind">
         <div class="compass" role="group" aria-label="Windrichting">${arrows.map(([x,y,a])=>`<button type="button" data-wind="${x},${y}" aria-pressed="${ui.wdx===x&&ui.wdy===y}" ${a?`aria-label="Wind ${a}"`:""} class="${a?"":"c"}">${a||"geen"}</button>`).join("")}</div>
@@ -73,7 +76,7 @@ function viewSlag(){
       <label class="field"><span class="label">Hoogte (m)</span><input id="elev" type="text" inputmode="numeric" value="${ui.elev}"></label>
       <label class="field"><span class="label">Temp. (°C)</span><input id="temp" type="text" inputmode="numeric" value="${ui.temp}"></label>
     </div>
-    <div class="small">Hoogte: + = green hoger dan jij, − = lager.</div></section>`;
+    <div class="small">Hoogte: + = green hoger dan jij, − = lager.</div></details>`;
   // Hindernissen (water/bunker) staan automatisch in het advies op Baan
 
 

@@ -24,8 +24,8 @@ function adviceMore(a){
   return`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(s.club)}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>
     ${a.onHole&&!a.atTee?`<div class="qa-opt">${seg("lie",lieOpts(["fairway","rough","deep","bunker"]),a.lie)}</div>`:""}
     ${s0.lbl==="Approach"&&!a.pin?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>`:""}
-    ${w?`<h3>Waarom ${esc(w.club)}${w.club!==s0.club?" bij de approach":""}${w.diff?` (${w.diff>0?"+":"−"}${Math.abs(w.diff)} club${Math.abs(w.diff)>1?"s":""})`:""}</h3>${w.lines.map(l=>`<p>${l}</p>`).join("")}`:""}
-    ${a.aim?`<h3>Het mikpunt</h3>${aimLine(a.aim)}${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}`:""}
+    ${w?`<details class="fold" data-fold="why"${foldOpen("why")}><summary><h3>Waarom ${esc(w.club)}${w.club!==s0.club?" bij de approach":""}${w.diff?` (${w.diff>0?"+":"−"}${Math.abs(w.diff)} club${Math.abs(w.diff)>1?"s":""})`:""}</h3><span class="small">${esc(w.short||"")}</span></summary>${w.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:""}
+    ${a.aim?`<details class="fold" data-fold="aim"${foldOpen("aim")}><summary><h3>Het mikpunt</h3>${aimLine(a.aim)}</summary>${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}</details>`:""}
     ${t.own.length?`<h3>Tips</h3><ul class="tips">${t.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`:""}
     ${nh?`<button type="button" class="linkbtn more" data-panel="hazards">⚠ ${nh} hindernis${nh>1?"sen":""} bij je lijn: welke club erover of ervoor ›</button>`:""}
     <p class="small">${a.onHole?`Live vanaf jouw plek: ${r(a.d)} m tot ${a.pin?"de vlag":"het midden van de green"}.`:"Gerekend vanaf de tee. Sta je met GPS op de hole, dan rekent het advies vanaf jouw plek."}</p>`;

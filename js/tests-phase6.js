@@ -135,3 +135,7 @@ test("Puttadvies kort: hoe hard en waar mikken in twee regels", () => {
   eq(s.main + " / " + s.aim, "Speel als 4 m / Mik op de hole", "vlak en recht");
   ok(puttShort({ d: 10, up: -2, plays: 8, breakCm: 70, aim: "rechts" }).sub.includes("flinke breuk"), "grote breuk gemeld");
 });
+test("Waarom deze club in één regel", () => {
+  eq(whySummary(176, 167, ["meewind −12 m", "kou +3 m"], -1, "3-hout"), "176 m speelt als 167 m (meewind −12 m, kou +3 m); anders 3-hout", "met correcties");
+  eq(whySummary(120, 120, [], 0, "8-ijzer"), "120 m, geen correcties van betekenis", "zonder correcties");
+});

@@ -3,6 +3,12 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-30",items:[
+    "Uitleg advies: bij Waarom en Het mikpunt staat de kern in één regel; tik erop voor de volledige uitleg.",
+    "Zelf rekenen is compacter: vlagpositie, ligging, wind, hoogte en temperatuur staan samen onder Omstandigheden, dicht in één regel. De berekening klap je uit onder het advies.",
+    "Je tee: de tee van deze hole verplaatsen kan nu direct vanuit dat venster.",
+    "Uitgeklapte stukken blijven open als het scherm ververst.",
+    "Tekst rechtgezet: notities gaan (als je bent ingelogd) ook naar je cloud."]},
   {v:"2026.12.14-29",items:[
     "Hole aanpassen: de par-knoppen (3, 4, 5) staan nu compact naast Par, zodat het venster minder ruimte inneemt."]},
   {v:"2026.12.14-28",items:[

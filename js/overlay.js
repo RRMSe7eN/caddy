@@ -62,3 +62,6 @@ function panelClick(t){
   if(ui.panel&&PANEL_CLOSE_ON.includes(t.dataset.act)){ui.panel=null;live.panelStack=[];}
   return false;
 }
+// Uitklapblokken (<details data-fold="naam">) blijven open of dicht als het scherm ververst (GPS, een tik op een knop)
+const foldOpen=k=>live.folds&&live.folds[k]?" open":"";
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.dataset&&d.dataset.fold){live.folds=live.folds||{};live.folds[d.dataset.fold]=d.open;}},true);

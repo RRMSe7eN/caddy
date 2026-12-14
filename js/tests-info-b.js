@@ -79,3 +79,4 @@ Object.assign(TEST_INFO,{
 "Green: tik op de gedraaide tekening komt op de goede plek":"De tekening van de green is gedraaid zoals jij speelt; een tik komt toch precies op de juiste plek op de green.",
 });
 TEST_INFO["Puttadvies kort: hoe hard en waar mikken in twee regels"]="Het puttadvies bovenaan de green is kort: hoe hard je slaat en waar je mikt, met afstand en helling eronder.";
+TEST_INFO["Waarom deze club in één regel"]="Bij Uitleg advies staat de reden voor je club in één korte regel; de volledige uitleg klap je uit.";

@@ -35,7 +35,14 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g}){
       const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;
       lines.push(`Vlag ${ui.pin==="front"?"voor":"achter"} op de green: tot de vlag is het ±${r(fD)} m${cF!==c1?` (een ${esc(cF.name)})`:""}. Mik toch op het midden: ${ui.pin==="front"?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
     }
-    why={club:c1.name,diff,lines};
+    const bits=[];if(Math.abs(wM)>=1)bits.push(`${head>0?"tegenwind":"meewind"} ${sgn(wM)} m`);if(Math.abs(tM)>=1)bits.push(`${temp<20?"kou":"warmte"} ${sgn(tM)} m`);
+    if(Math.abs(el)>=1)bits.push(`hoogte ${sgn(el)} m`);if(lfA<1)bits.push(`ligging −${r((1-lfA)*100)}%`);
+    why={club:c1.name,diff,lines,short:whySummary(r(base),r(playsA),bits,diff,c0.name)};
    }}
   return why;
+}
+// Pure (getest): de reden in één regel, bijv. "176 m speelt als 167 m (meewind −12 m, kou +3 m); anders 3-hout"
+function whySummary(base,plays,bits,diff,c0){
+  if(!bits.length)return`${base} m, geen correcties van betekenis`;
+  return`${base} m speelt als ${plays} m (${bits.join(", ")})${diff?`; anders ${c0}`:""}`;
 }

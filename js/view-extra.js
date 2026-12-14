@@ -8,7 +8,7 @@ const noteLine=h=>{const n=holeNote(h);return n?`<div class="noteline">📝 ${es
 const holeChanged=h=>!!(h.tfix||h.gfix||(course.flips&&course.flips[h.loop+"|"+h.no]));
 function noteBody(h){
   return`<textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea>
-    <div class="small">Wordt meteen bewaard, alleen op dit apparaat en per baan. Staat de volgende keer bovenaan bij deze hole.</div>
+    <div class="small">Wordt meteen bewaard, per baan, en staat de volgende keer bovenaan bij deze hole. Ben je ingelogd, dan gaat hij ook naar je cloud (en dus naar je andere apparaten).</div>
     <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
 // Je tee: speel je van een andere tee dan die op de kaart, dan kloppen lengtes en het afslagadvies niet
@@ -18,7 +18,8 @@ function teeBody(){
   const col=course&&course.holes&&course.holes.length?teeColorRow(ratingKey()):"";
   return`${col}<div class="label" style="margin-top:12px">Lengte</div><div class="teenow">${t?`Holes zijn <b>${Math.abs(t)} m ${t>0?"langer":"korter"}</b> dan op de kaart`:"Je speelt van de tee op de kaart"}</div>
     <div class="row" style="flex-wrap:wrap;gap:6px">${b(-20,"−20 m")}${b(-5,"−5 m")}${b(5,"+5 m")}${b(20,"+20 m")}${t?b(0,"Zoals de kaart"):""}</div>
-    <p class="small">De kleur bepaalt de course rating en de kleur van de kaart onderin. Is jouw tee langer of korter dan de tee op de kaart? Geef aan hoeveel een hole gemiddeld scheelt. Met GPS op de hole rekent de app altijd vanaf je echte plek. Per hole precies: "Kaart klopt niet?" › tee verplaatsen.</p>`;
+    <p class="small">De kleur bepaalt de course rating en de kleur van de kaart onderin. Is jouw tee langer of korter dan de tee op de kaart? Geef aan hoeveel een hole gemiddeld scheelt. Met GPS op de hole rekent de app altijd vanaf je echte plek.</p>
+    <div class="fixrow"><span class="fixic" aria-hidden="true">▢</span><div class="fixtxt"><b>Ligt de tee van deze hole ergens anders?</b><span class="small">${curHole()&&curHole().tfix?"Door jou verplaatst":"Zet hem precies op de kaart"}</span></div><div class="fixbtns"><button type="button" class="pill" data-act="placeTee">Verplaatsen</button></div></div>`;
 }
 // Klopt de hole op de kaart niet (tee of green verkeerd, achterstevoren)? Een knop sluit de overlay, daarna tik je op de kaart.
 function holeFixBody(h){
