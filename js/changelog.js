@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.0.3",items:["Kaart: de teebox heeft nu je tee-kleur (wit, geel, blauw, rood …) en geen holenummer meer, zodat je GPS-stip er niets meer van afdekt. Het holenummer staat bovenaan."]},
   {v:"2.0.2",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
   {v:"2.0.1",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
   {v:"2.0.0",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
