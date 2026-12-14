@@ -51,8 +51,8 @@ test("Vegen: venster dicht bij genoeg afstand of een snelle veeg", () => {
   ok(!swipeCloses(40,400),"langzaam en kort: blijft open");ok(!swipeCloses(20,10),"te kort");
 });
 test("Korte mikaanwijzing voor de gele regel", () => {
-  eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m links","links");
-  eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m rechts","rechts");
+  eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m ←","links");
+  eq(shortAim("Mik ±12 m rechts van de vlag"),"mik 12 m →","rechts");
   eq(shortAim("Mik recht op de vlag"),"mik recht","recht");eq(shortAim(""),"","leeg");
 });
 test("Weer verversen: korte, duidelijke melding", () => {

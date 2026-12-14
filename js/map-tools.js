@@ -113,7 +113,7 @@ function toolSide(id,side){
 }
 function toolMove(id,dir){ui.toolSides=sideMove(sidesNow(),id,dir);persist();}
 // Groot scherm: kop en onderbalk weg, alleen de kaart. Niet bewaard: bij het openen van de app altijd gewoon.
-const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${live.full?"Terug naar normaal scherm":"Groot scherm: alleen de kaart"}">${ico(live.full?"shrink":"expand")}<small>${live.full?"Normaal":"Groot"}</small></button>`;
+const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${live.full?"Terug naar normaal scherm":"Groot scherm: alleen de kaart"}">${ico(live.full?"shrink":"expand")}<small>${live.full?"Klein":"Groot"}</small></button>`;
 // Knoppen onder ⋯ Meer: onder elkaar; pas een tweede kolom (links ernaast) als ze niet meer onder elkaar passen
 function fitToolList(){
   const l=document.querySelector(".ptoollist"),p=document.getElementById("play");if(!l||!p)return;

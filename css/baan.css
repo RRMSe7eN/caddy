@@ -66,3 +66,10 @@ body.full{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(
 .mapzoom .zfull{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-bottom:4px;font-size:10px;font-weight:600}
 .mapzoom .zfull .ico{width:18px;height:18px}.mapzoom .zfull small{font-size:10px;line-height:1.1}
 .mapzoom .zfull.on{background:var(--flag);color:var(--flag-ink)}
+/* GPS-knop smaller: ruimte voor de tekst precies "±9+" */
+header #gpsBtn.hpill{padding:4px 8px 4px 7px;gap:4px}
+header #gpsBtn .gpsacc{min-width:2.1em}
+/* Bronvermelding luchtfoto: verplicht, maar subtiel in de hoek */
+.map .attr{background:none!important;font-size:8px;opacity:.75;text-shadow:0 0 2px #000,0 0 1px #000;padding:0 2px}
+.play .map .attr{right:4px}
+.h2sub{color:var(--muted);font-weight:600}

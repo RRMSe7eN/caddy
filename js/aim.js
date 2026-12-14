@@ -57,8 +57,8 @@ function tapHtml(t){
     <span class="small">${Math.round(t.d)} m · speelt als ${Math.round(t.plays)} m${t.alt?` · of ${esc(t.alt)}`:""}${t.short?" · buiten bereik":""}</span></div>
     ${aimHtml(t,"tapwhy")}<div class="small">Sleep de oranje stip om je punt te verplaatsen; tik erop om hem weg te halen.</div></div>`;
 }
-// Mikaanwijzing kort voor één regel (getest): "Mik ±4 m links van het midden van de green" → "mik 4 m links"
+// Mikaanwijzing kort voor één regel (getest): "Mik ±4 m links van het midden van de green" → "mik 4 m ←" (pijltje: korter, past op één regel)
 function shortAim(head){
   const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");
-  return m?`mik ${m[1]} m ${m[2]}`:/^Mik recht/.test(head||"")?"mik recht":"";
+  return m?`mik ${m[1]} m ${m[2]==="links"?"←":"→"}`:/^Mik recht/.test(head||"")?"mik recht":"";
 }

@@ -62,7 +62,7 @@ function viewRonde(){
     </div>
     <div class="small">${t.played} van ${H.length} holes${fwN?` · fairways ${fwH}/${fwN}`:""}${sf&&t.played?` · GIR ${gir}/${t.played}`:""}</div>
   </section>
-  <section class="card"><h2>Scorekaart</h2>${scoreCardHtml(H,sf)}<div class="small">Tik op een score om hem in te vullen of te wijzigen.</div></section>
+  <section class="card"><h2>Scorekaart${gameOf()?`<span class="h2sub"> · ${esc(gameOf().mode==="flight"?"Scores":GAME_MODES[gameOf().mode])}</span>`:""}</h2>${scoreCardHtml(H,sf)}<div class="small">Tik op een score om hem in te vullen of te wijzigen.</div></section>
   ${roundSetupRow(sf)}
   ${roundActions(t.played,H.length)}
   ${statsCard()}
@@ -80,7 +80,7 @@ function scoreCardHtml(H,sf){
       <span class="lb">Par</span>${idx.map(i=>`<span>${H[i].par}</span>`).join("")}<span class="tt">${sum(idx.map(i=>H[i].par))}</span>
       <span class="lb">Score</span>${idx.map(i=>{const x=H[i],d=x.score!=null?x.score-x.par:null;
         return`<button type="button" data-hole="${i}" class="${d==null?"":d<0?"u":d>0?"o":"e"}${i===cur?" cur":""}" aria-label="Score hole ${esc(holeLabel(i))}">${x.score??"·"}</button>`;}).join("")}<span class="tt">${done.length?sum(done.map(i=>H[i].score)):"–"}</span>
-      ${sf?`<span class="lb">pt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
+      ${sf?`<span class="lb" title="Stableford-punten">Stbl</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
       ${gameCardRows(idx)}
     </div>`;
   }
