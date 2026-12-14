@@ -44,6 +44,8 @@ view.addEventListener("input",e=>{
 view.addEventListener("change",e=>{
   if(playChange(e.target))return;
   const el=e.target;
+  if(el.dataset.cisel){const k=el.dataset.cisel,o=el.selectedOptions[0],a=document.getElementById("ciGo-"+k);if(a)a.href=el.value; // baanblad: keuze onthouden per soort en land
+    const p=ciPrefs();p[k+(el.dataset.cc||"")]=o&&o.dataset.id;storeSet(LS+".linkpref",JSON.stringify(p),false);return;}
   const map={dist:["dist",1,600,140],elev:["elev",-80,80,0],temp:["temp",-10,45,15],planLen:["planLen",50,700,360]};
   if(map[el.id]){const[k,lo,hi,d]=map[el.id];ui[k]=clampInt(el.value,lo,hi,d);persist();render();return;}
   if(el.id==="fav"){bag.fav=clampInt(el.value,30,200,90);persist();render();return;}
@@ -82,3 +84,11 @@ view.addEventListener("keydown",e=>{
   if(e.target.id==="pickq"){e.preventDefault();const first=document.querySelector("#pickList button");if(first)first.click();return;}
   e.target.blur();
 });
+// ✕ in een veld (clearwrap): leegmaken alsof je het zelf wist, en het toetsenbord open houden
+document.addEventListener("pointerdown",e=>{if(e.target.closest("[data-clearfor]"))e.preventDefault();},true); // veld niet laten blurren
+document.addEventListener("click",e=>{const b=e.target.closest("[data-clearfor]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const id=b.dataset.clearfor,el=document.getElementById(id);if(!el)return;el.value="";el.dispatchEvent(new Event("input",{bubbles:true}));
+  const now=document.getElementById(id);if(now)now.focus();},true);
+// Korte getallen en namen: bij tikken alles selecteren, zodat je er meteen overheen typt
+document.addEventListener("focusin",e=>{const el=e.target;
+  if(el.tagName==="INPUT"&&(/^(numeric|decimal)$/.test(el.inputMode)||/^gname\d/.test(el.id)))setTimeout(()=>{try{el.select();}catch(_){}} ,0);});

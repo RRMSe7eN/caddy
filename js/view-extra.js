@@ -7,7 +7,7 @@
 const noteLine=h=>{const n=holeNote(h);return n?`<div class="noteline">📝 ${esc(n)}</div>`:"";};
 const holeChanged=h=>!!(h.tfix||h.gfix||(course.flips&&course.flips[h.loop+"|"+h.no]));
 function noteBody(h){
-  return`<textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea>
+  return`<span class="clearwrap"><textarea id="holeNote" rows="4" maxlength="500" placeholder="Bijv. green helt sterk naar het water · driver te lang, neem hout 3">${esc(holeNote(h))}</textarea><button type="button" class="clearx" data-clearfor="holeNote" aria-label="Veld leegmaken">✕</button></span>
     <div class="small">Wordt meteen bewaard, per baan, en staat de volgende keer bovenaan bij deze hole. Ben je ingelogd, dan gaat hij ook naar je cloud (en dus naar je andere apparaten).</div>
     <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }

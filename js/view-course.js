@@ -48,7 +48,7 @@ function chooser(){
     <h2>Kies je baan</h2>
     ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Inloggen</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
     <label class="field"><span class="label">Zoek op naam of plaats</span>
-      <input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"></label>
+      <span class="clearwrap"><input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"><button type="button" class="clearx" data-clearfor="q" aria-label="Veld leegmaken">✕</button></span></label>
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>
     <div id="courseList">${courseListHtml()}</div>
     ${course?`<button class="btn ghost" type="button" data-act="chooserBack">Terug naar ${esc(course.name)}</button>`:""}
@@ -87,16 +87,20 @@ function openCourseInfo(c,pick){
     .then(j=>{const e=(j.elements||[])[0];live.cinfoTags[k]=e&&e.tags||{};},()=>{live.cinfoTags[k]={};})
     .then(()=>{const el=document.getElementById("cinfoLinks");if(el&&ui.panel==="cinfo")el.innerHTML=cinfoLinksHtml();});
 }
+// Drie keuzeregels: lijst per land (courseOptions, coursedata.js) en een knop die de gekozen site in Safari opent.
+// Je laatste keuze per soort en land wordt onthouden (alleen op dit apparaat).
+const CI_ROWS=[["book","Starttijd","Reserveer"],["rev","Recensies","Bekijk"],["info","Baangegevens","Open"]];
+function ciPrefs(){try{return JSON.parse(localStorage.getItem(LS+".linkpref")||"{}")||{};}catch(e){return{};}}
 function cinfoLinksHtml(){
-  const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],L=courseLinks(c.name,c.place,tg);
-  const a=(href,txt,sub)=>`<a class="btn ghost cilink" href="${esc(href)}" target="_blank" rel="noopener"><b>${txt}</b><span class="small">${sub}</span></a>`;
-  const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",L.holes?L.holes+" holes":""].filter(Boolean).join(" · ");
+  const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],cc=courseCountry(c,tg),O=courseOptions(c,tg,cc),pf=ciPrefs();
+  const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",O.holes?O.holes+" holes":""].filter(Boolean).join(" · ");
+  const row=([k,lbl,btn])=>{const list=O[k],pick=list.find(o=>o.id===pf[k+cc])||list[0];
+    return`<div class="cirow"><label class="label" for="ciSel-${k}">${lbl}</label><div class="cictl">
+      <select id="ciSel-${k}" data-cisel="${k}" data-cc="${esc(cc)}">${list.map(o=>`<option value="${esc(o.u)}" data-id="${o.id}"${o===pick?" selected":""}>${esc(o.t)}</option>`).join("")}</select>
+      <a class="btn" id="ciGo-${k}" href="${esc(pick.u)}" target="_blank" rel="noopener">${btn}</a></div></div>`;};
   return`${facts?`<div class="small">${esc(facts)}</div>`:""}${tg===null?`<div class="small">Gegevens van de club ophalen…</div>`:""}
-    <span class="label">Reserveren</span><div class="cigrid">
-      ${a(L.book,"Starttijd reserveren",L.bookOwn?"website van de club":"zoeken via Google")}${a(L.nexx,"Nexxchange","inloggen en boeken")}
-      ${L.phone?a("tel:"+L.phone,"Bellen",esc(L.phone)):""}</div>
-    <span class="label">Recensies</span><div class="cigrid">
-      ${a(L.maps,"Google Maps","sterren en recensies")}${a(L.leading,"Leading Courses","golfrecensies")}${a(L.golfnl,"golf.nl","baangegevens")}</div>
+    ${CI_ROWS.map(row).join("")}
+    ${O.phone?`<a class="linkbtn" href="tel:${esc(O.phone)}">Bel de club: ${esc(O.phone)}</a>`:""}
     <div class="small">Opent in Safari. Alleen de naam van de baan gaat mee in de zoekopdracht.</div>`;
 }
 function courseInfoBody(){
@@ -111,7 +115,7 @@ function courseInfoBody(){
     <div>${h?`${h.n}× gespeeld · laatst ${dt(h.last)}<br>Beste ${vs(h.best)} · gemiddeld ${vs(h.avg)} t.o.v. par`:`<span class="small">Nog niet gespeeld.</span>`}</div>
     <span class="label">Jouw beoordeling</span>
     <div class="cistars" role="group" aria-label="Sterren">${[1,2,3,4,5].map(n=>`<button type="button" data-cstar="${n}" aria-pressed="${n<=rv.s}" aria-label="${n} ster${n>1?"ren":""}">★</button>`).join("")}</div>
-    <textarea id="cinfoNote" rows="2" maxlength="300" placeholder="Bijv. greens snel, hole 7 lastig">${esc(rv.t||"")}</textarea>
+    <span class="clearwrap"><textarea id="cinfoNote" rows="2" maxlength="300" placeholder="Bijv. greens snel, hole 7 lastig">${esc(rv.t||"")}</textarea><button type="button" class="clearx" data-clearfor="cinfoNote" aria-label="Veld leegmaken">✕</button></span>
     <div class="small">Alleen voor jou. Gaat mee in je back-up en naar je andere apparaten.</div></div>`;
 }
 // Sterren of notitie bewaren (s=0 en lege notitie = weg)

@@ -18,7 +18,7 @@ function accountCard(){
     </section>`;
   }
   const email=ui.acctEmail!=null?ui.acctEmail:storedLoginEmail();
-  const emailField=`<label class="field"><span class="label">E-mailadres</span><input id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="jij@voorbeeld.nl" value="${esc(email)}"></label>`;
+  const emailField=`<label class="field"><span class="label">E-mailadres</span><span class="clearwrap"><input id="acctEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="jij@voorbeeld.nl" value="${esc(email)}"><button type="button" class="clearx" data-clearfor="acctEmail" aria-label="Veld leegmaken">✕</button></span></label>`;
   if(ui.acctStep==="sent")return`<section class="card"><h2>Inloggen</h2>
     ${msg}
     <div class="small">Er is een inloglink gestuurd naar <b>${esc(email)}</b>.</div>
@@ -27,7 +27,7 @@ function accountCard(){
       <li>Houd de link ingedrukt en kies <b>Kopieer link</b>.</li>
       <li>Plak hem hieronder en tik op <b>Inloggen</b>.</li>
     </ol>
-    <label class="field"><span class="label">Link uit je mail</span><input id="acctLink" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://mijn-caddy.firebaseapp.com/…" value="${esc(ui.acctLink||"")}"></label>
+    <label class="field"><span class="label">Link uit je mail</span><span class="clearwrap"><input id="acctLink" type="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://mijn-caddy.firebaseapp.com/…" value="${esc(ui.acctLink||"")}"><button type="button" class="clearx" data-clearfor="acctLink" aria-label="Veld leegmaken">✕</button></span></label>
     ${emailField}
     <button class="btn wide" type="button" data-act="linkLogin" ${busy?"disabled":""}>${busy?"Bezig…":"Inloggen"}</button>
     <button class="btn ghost wide" type="button" data-act="acctBack">Nieuwe link of ander e-mailadres</button>

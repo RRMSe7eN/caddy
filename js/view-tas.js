@@ -17,7 +17,7 @@ function brandChips(cur){
 function pickerHtml(){
   const cur=!String(ui.picking).startsWith("new")&&bag.clubs.find(c=>c.id===ui.picking);
   return`<div class="picker">
-    <input id="pickq" type="search" placeholder="${cur?"Zoek merk of club…":"Zoek club, bijv. hybride 7"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.pickQ||"")}">
+    <span class="clearwrap"><input id="pickq" type="search" placeholder="${cur?"Zoek merk of club…":"Zoek club, bijv. hybride 7"}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.pickQ||"")}"><button type="button" class="clearx" data-clearfor="pickq" aria-label="Veld leegmaken">✕</button></span>
     ${cur?`<div class="label">Merk van ${esc(cur.name)}${cur.brand?` · nu ${esc(cur.brand)}`:""}</div><div class="chips" id="brandChips">${brandChips(cur)}</div>`:""}
     <div class="label">${cur?`${esc(cur.name)} wisselen voor`:"Tik op een club om toe te voegen"}</div>
     <div class="picklist" id="pickList" role="listbox">${pickOptions()}</div>
@@ -103,7 +103,7 @@ function backupBody(){
     ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleren</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
-    <textarea id="backup" spellcheck="false">${esc(backupText())}</textarea>
+    <span class="clearwrap"><textarea id="backup" spellcheck="false" placeholder="Plak hier je back-up-tekst">${esc(backupText())}</textarea><button type="button" class="clearx" data-clearfor="backup" aria-label="Veld leegmaken">✕</button></span>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopiëren</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   `;
 }

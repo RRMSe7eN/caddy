@@ -49,15 +49,15 @@ async function searchName(qs){
     const T={W:"way",R:"relation",N:"node"};
     list=(j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
       return{type:T[p.osm_type]||"node",id:+p.osm_id,name:p.name||"Golfbaan",center:[c[1],c[0]],
-        place:[p.city||p.county||p.state,p.country].filter(Boolean).join(", "),km:here?dist(here,[c[1],c[0]])/1000:null};});
+        place:[p.city||p.county||p.state,p.country].filter(Boolean).join(", "),cc:String(p.countrycode||"").toUpperCase(),km:here?dist(here,[c[1],c[0]])/1000:null};});
   }catch(e){}
   if(!list||!list.length){
     try{
-      const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=15&q="+encodeURIComponent(qs+" golf"));
+      const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&q="+encodeURIComponent(qs+" golf"));
       const j=await res.json();
       let l=j.filter(x=>x.type==="golf_course"||x.category==="leisure");if(!l.length)l=j;
       list=l.map(x=>({type:x.osm_type,id:+x.osm_id,name:x.name||x.display_name.split(",")[0],center:[+x.lat,+x.lon],
-        place:x.display_name.split(",").slice(1,3).join(",").trim(),km:here?dist(here,[+x.lat,+x.lon])/1000:null}));
+        place:x.display_name.split(",").slice(1,3).join(",").trim(),cc:String(x.address&&x.address.country_code||"").toUpperCase(),km:here?dist(here,[+x.lat,+x.lon])/1000:null}));
     }catch(e){if(!list)list={err:"Zoeken lukte niet. Controleer je internet en probeer opnieuw."};}
   }
   if(seq!==searchSeq)return; // er is intussen verder getypt

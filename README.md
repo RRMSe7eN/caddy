@@ -68,8 +68,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
 | `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap eerst de vlag en dan de bal tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
-| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (starttijd reserveren, Nexxchange, recensielinks, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
-| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4), je eigen par-correcties per baan, en links voor het baanblad (courseLinks) |
+| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (keuzeregels Starttijd, Recensies en Baangegevens per land, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
+| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4), je eigen par-correcties per baan, en links voor het baanblad (courseLinks), land van een baan (courseCountry) en keuzelijsten per land (courseOptions) |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
 | `js/round-flow.js` | Ook de link "Route tot nu naar Strava"; Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
@@ -90,7 +90,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
 | `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
-| `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
+| `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Slepen om te sorteren: clubs in de Tas en de knoppen op de kaart |
 | `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |
 | `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open. Elke test heeft een nummer en uitleg (`js/tests-info-a.js`, `js/tests-info-b.js`); knop Opnieuw draaien. Link vanuit Instellingen › Versie |

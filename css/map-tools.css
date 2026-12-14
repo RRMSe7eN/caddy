@@ -129,10 +129,6 @@
 .cinfo{display:flex;flex-direction:column;gap:8px}
 .cinfo .label{margin-top:8px}
 #cinfoLinks{display:flex;flex-direction:column;gap:6px}
-.cigrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.cilink{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;text-decoration:none;min-height:52px;padding:6px 10px;color:inherit}
-.cilink b{font-size:14px}
-.cilink .small{font-size:11.5px;margin:0}
 .cistars{display:flex;gap:4px}
 .cistars button{width:44px;height:44px;font-size:24px;line-height:1;border:0;background:none;color:var(--line);cursor:pointer;padding:0}
 .cistars button[aria-pressed="true"]{color:#e3b341}
@@ -155,3 +151,14 @@ header .hpill .hico,header .hpill .hico svg{width:18px;height:18px}
 .sc .gw{font-size:11px;font-weight:700;color:var(--muted)}
 .gseg button{padding-left:4px;padding-right:4px;font-size:13px}
 .gmates{display:flex;flex-wrap:wrap;gap:6px}
+.cirow{display:flex;flex-direction:column;gap:4px}
+.cictl{display:flex;gap:6px;align-items:stretch}
+.cictl select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit}
+.cictl .btn{flex:0 0 auto;width:106px;padding-left:6px;padding-right:6px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+/* ✕ om een veld leeg te maken (events-input.js); verborgen zolang het veld leeg is */
+.clearwrap{position:relative;display:block}
+.clearwrap>input,.clearwrap>textarea{width:100%;padding-right:44px;box-sizing:border-box}
+.clearx{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;color:var(--muted);font-size:16px;cursor:pointer;border-radius:50%}
+.clearwrap>textarea+.clearx{top:2px;transform:none}
+.clearwrap>:placeholder-shown+.clearx{display:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}

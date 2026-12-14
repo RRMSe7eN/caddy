@@ -64,3 +64,27 @@ function courseLinks(name,place,tags){
     maps:"https://www.google.com/maps/search/?api=1&query="+q,
     leading:g(name+" site:leadingcourses.com"),golfnl:g(name+" site:golf.nl"),nexx:"https://www.nexxchange.com/"};
 }
+// Land van een baan (ISO, "NL"): uit de zoekresultaten, anders uit de OpenStreetMap-gegevens, anders grof uit de ligging.
+// Grenzen zijn ruw (rechthoeken); dicht bij een grens kan het mis zijn, dan staat de algemene lijst er toch onder.
+const CC_BOX=[["BE",49.5,51.3,2.5,6.4],["NL",50.75,53.6,3.3,7.25],["LU",49.4,50.2,5.7,6.55],["DE",47.2,55.1,5.85,15.1],["GB",49.9,60.9,-8.2,1.8],
+  ["IE",51.4,55.4,-10.6,-6],["PT",36.9,42.2,-9.6,-6.2],["ES",35.9,43.8,-9.4,4.4],["FR",42.3,51.1,-4.8,8.3],["US",24.5,49.4,-125,-66.9]];
+function courseCountry(c,tags){
+  const t=String(c&&c.cc||tags&&tags["addr:country"]||"").toUpperCase();if(/^[A-Z]{2}$/.test(t))return t;
+  const p=c&&c.center;if(!p)return"";const b=CC_BOX.find(([,a,z,w,e])=>p[0]>=a&&p[0]<=z&&p[1]>=w&&p[1]<=e);return b?b[0]:"";
+}
+// Keuzelijsten van het baanblad, per land. Eerste = standaard (website van de club als die bekend is).
+// Platforms zonder vaste pagina per club: zoeken op de baannaam binnen die site (geen gegokte adressen).
+function courseOptions(c,tags,cc){
+  const L=courseLinks(c.name,c.place,tags),g=s=>"https://www.google.com/search?q="+encodeURIComponent(s),site=(d)=>g(c.name+" site:"+d);
+  const web=L.web?[{id:"web",t:"Website van de club",u:L.web}]:[],lc={id:"lc",t:"Leading Courses",u:site("leadingcourses.com")};
+  const book=[...web,
+    ...(cc==="NL"?[{id:"nexx",t:"Nexxchange",u:L.nexx}]:[]),
+    ...(cc==="DE"||cc==="AT"||cc==="CH"?[{id:"pcc",t:"PC CADDIE",u:"https://www.pccaddie.de/"}]:[]),
+    ...(cc==="GB"||cc==="IE"?[{id:"gnuk",t:"GolfNow",u:site("golfnow.co.uk")}]:cc==="US"?[{id:"gnus",t:"GolfNow",u:site("golfnow.com")}]:[]),
+    lc,{id:"gs",t:"Golfscape",u:site("golfscape.com")},{id:"gq",t:"Zoeken via Google",u:g(c.name+" starttijd reserveren")}];
+  const rev=[{id:"maps",t:"Google Maps",u:L.maps},lc,{id:"ta",t:"Tripadvisor",u:"https://www.tripadvisor.com/Search?q="+encodeURIComponent(c.name)}];
+  const osm=c.type&&c.id?[{id:"osm",t:"OpenStreetMap",u:`https://www.openstreetmap.org/${c.type==="rel"?"relation":c.type}/${+c.id}`}]:[];
+  const nat=cc==="NL"?[{id:"gnl",t:"golf.nl",u:L.golfnl}]:cc==="DE"?[{id:"gde",t:"golf.de",u:site("golf.de")}]:[];
+  const info=L.web?[...web,...nat,lc,...osm]:[...nat,lc,...osm,{id:"gq",t:"Zoeken via Google",u:g(c.name+" golf")}];
+  return{book,rev,info,phone:L.phone,holes:L.holes};
+}

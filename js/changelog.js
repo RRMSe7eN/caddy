@@ -3,6 +3,9 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-48",items:[
+    "Over deze baan: drie regels met een keuzelijst en een knop (Starttijd, Recensies, Baangegevens). De lijst past zich aan het land van de baan aan; de website van de club staat vooraan en je laatste keuze wordt onthouden.",
+    "Zoekvelden, notities, back-up en inlogvelden hebben een ✕ om ze in één keer leeg te maken. Korte getallen en namen worden bij tikken helemaal geselecteerd."]},
   {v:"2026.12.14-47",items:[
     "GPS en Scherm aan zonder tekst: vizier met meters, telefoon met bolletje. Het logo is weer groot.",
     "Ronde zonder gekozen baan: een melding met Naar Baan, geen lege scorekaart meer. Statistieken en eerdere rondes blijven.",

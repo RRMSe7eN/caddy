@@ -78,3 +78,16 @@ test("Flight: scores van je flight, uitslag en vaste flightgenoten", () => {
   eq(cleanGame({ mode: "poker" }), undefined, "onbekende spelvorm weg");
   eq(fromItems(toItems({ clubs: [], fav: 90, mates: m })).bag.mates[0].name, "Piet", "flightgenoten gaan mee in de synchronisatie");
 });
+
+test("Baanblad: land bepalen en keuzelijsten per land", () => {
+  eq([courseCountry({ cc: "es" }), courseCountry({}, { "addr:country": "DE" }), courseCountry({ center: [52.1, 5.1] }), courseCountry({ center: [50.85, 4.35] }), courseCountry({ center: [37.1, -8.2] }), courseCountry({ center: [-33.9, 18.4] })].join(" "),
+    "ES DE NL BE PT ", "zoekresultaat, kaartgegevens, ligging; onbekend = leeg");
+  const c = { name: "De Baan", place: "Utrecht", type: "way", id: 7 };
+  const nl = courseOptions(c, { website: "https://debaan.nl" }, "NL");
+  eq(nl.book.map(o => o.id).join(","), "web,nexx,lc,gs,gq", "NL: website eerst, dan Nexxchange");
+  eq(nl.info.map(o => o.id).join(","), "web,gnl,lc,osm", "baangegevens: website eerst, dan golf.nl");
+  const de = courseOptions(c, {}, "DE");
+  eq(de.book[0].id + " " + de.info[0].id + " " + de.rev[0].id, "pcc gde maps", "DE zonder website: PC CADDIE en golf.de vooraan");
+  eq(courseOptions(c, {}, "GB").book[0].t + " " + /openstreetmap\.org\/way\/7$/.test(nl.info[3].u), "GolfNow true", "GB: GolfNow; kaartlink naar de juiste baan");
+  eq(courseOptions(c, {}, "").book.map(o => o.id).join(","), "lc,gs,gq", "onbekend land: algemene lijst");
+});
