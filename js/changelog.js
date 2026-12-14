@@ -3,6 +3,8 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-53",items:["Banen in de buurt: sneller (je GPS-positie wordt meteen gebruikt) en betrouwbaarder (twee kaartbronnen tegelijk, de eerste resultaten staan er direct). Duidelijke melding: eerst Je locatie bepalen, dan Banen in de buurt zoeken; en een uitleg als locatie niet mag."]},
+  {v:"2026.12.14-52",items:["Spelvorm logischer: na het kiezen staat er een korte uitleg en geen lege Speler 2 meer. Een melding zegt dat je een speler moet toevoegen; met + Speler toevoegen verschijnt het invoerveld en staat de cursor erin. Lege rijen verdwijnen bij het sluiten."]},
   {v:"2026.12.14-51",items:["Baanblad: tijdens het zoeken naar de website een duidelijke melding met draaiend rondje; Starttijd en Baangegevens wachten tot de website er is. Daarna zie je of de website gevonden is."]},
   {v:"2026.12.14-50",items:[
     "Kaart: een getikt punt krijgt dezelfde labels als het advies, bij de tee of je bal (tee-kleur) en bij je punt (geel).",
@@ -125,12 +127,8 @@ const CHANGELOG=[
   {v:"2026.12.13-21",items:[
     "Meldingen bovenin zijn korter (één vetgedrukte regel, eventueel een klein regeltje eronder) en vallen beter op: wit kaartje met gekleurd rondje en een balkje dat aftelt.",
     "Tik op een melding om hem meteen weg te halen. Punt of vlag per ongeluk weg? Tik op ↶ Terug."]},
-  {v:"2026.12.13-20",items:[
-    "Club toevoegen of wisselen in Tas werkt weer: een tik op een club in de lijst werd per ongeluk gelezen als hole kiezen. Elke regel heeft nu een duidelijke knop Toevoegen; een club die je al hebt zie je erbij, met Naar reserve of In je tas.",
-    "Punt op de kaart: op de lijn staat de afstand en de club vanaf jou of de tee, en op het tweede stuk de club voor de approach naar de vlag.",
-    "Weer verversen: gelukt = het knopje licht op, zonder melding. Alleen bij geen nieuwe meting, te snel opnieuw of geen verbinding komt er een korte melding."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 19): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 20): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

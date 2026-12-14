@@ -37,10 +37,11 @@ function loopPicker(){
 }
 function courseListHtml(){
   const s=live.search;
-  if(live.searching&&!(s&&s.length))return`<div class="small">Zoeken…</div>`;
+  if(live.searching&&!(s&&s.length))return`<div class="cistat wait" role="status"><i class="cispin"></i><span><b>${live.lastQ?"Zoeken…":live.nearStep==="pos"?"Je locatie bepalen…":"Banen in de buurt zoeken…"}</b>${!live.lastQ?`<br>Dit duurt meestal een paar seconden.`:""}</span></div>`;
+  const more=live.searching&&s&&s.length?`<div class="small"><i class="cispin" style="width:12px;height:12px;vertical-align:-2px"></i> Nog meer banen zoeken…</div>`:"";
   if(s&&s.err)return`<div class="warnnote">${esc(s.err)}</div>`;
   if(s&&!s.length)return`<div class="small">Geen golfbaan gevonden${live.lastQ?` voor “${esc(live.lastQ)}”`:""}. Probeer een ander deel van de naam of de plaats.</div>`;
-  if(s)return`<div class="list" role="listbox">${s.map((c,i)=>`<button type="button" role="option" data-course="${i}"><span><b>${esc(c.name)}</b>${myStars(c)}${c.place?`<br><span class="small">${esc(c.place)}</span>`:""}</span><span>${c.km!=null?c.km.toFixed(c.km<10?1:0)+" km":""}</span></button>`).join("")}</div>`;
+  if(s)return`<div class="list" role="listbox">${s.map((c,i)=>`<button type="button" role="option" data-course="${i}"><span><b>${esc(c.name)}</b>${myStars(c)}${c.place?`<br><span class="small">${esc(c.place)}</span>`:""}</span><span>${c.km!=null?c.km.toFixed(c.km<10?1:0).replace(".",",")+" km":""}</span></button>`).join("")}</div>${more}`;
   return"";
 }
 function chooser(){

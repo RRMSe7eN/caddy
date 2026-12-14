@@ -49,10 +49,10 @@ function gpsHelpBody(){
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 // Vanuit een venster een ander venster openen: het vorige onthouden, zodat ‹ Terug ernaar teruggaat (✕ sluit alles)
 function openPanel(name){ui.toolsOpen=false;live.panelStack=panelPush(live.panelStack,ui.panel,name);ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
-function panelBack(){const s=live.panelStack||[];ui.panel=s.length?s[s.length-1]:null;live.panelStack=s.slice(0,-1);render();}
+function panelBack(){if(ui.panel==="game"&&typeof gamePrune==="function")gamePrune();const s=live.panelStack||[];ui.panel=s.length?s[s.length-1]:null;live.panelStack=s.slice(0,-1);render();}
 // Pure (getest): nieuwe stapel na openen. Zelfde venster of geen venster open = geen stap terug erbij
 function panelPush(stack,from,to){const s=(stack||[]).filter(n=>n!==to);return from&&from!==to?[...s.filter(n=>n!==from),from].slice(-5):from?s:[];}
-function closePanel(){ui.panel=null;live.panelStack=[];render();}
+function closePanel(){if(ui.panel==="game"&&typeof gamePrune==="function")gamePrune();ui.panel=null;live.panelStack=[];render();}
 // Klikken: true = afgehandeld (play-actions.js roept dit als eerste aan)
 function panelClick(t){
   if(t.dataset.panel){openPanel(t.dataset.panel);return true;}

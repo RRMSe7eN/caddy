@@ -98,3 +98,13 @@ function mergeClubTags(els){
   ["website","phone"].forEach(k=>{if(has(k))return;const n=near.find(t=>t[k]||t["contact:"+k]);if(n)out[k]=String(n[k]||n["contact:"+k]).slice(0,200);});
   return out;
 }
+// Banen in de buurt uit twee bronnen samenvoegen (pure logica, getest): dubbele eruit (zelfde OSM-object,
+// of zelfde naam binnen 1 km), afstand erbij, dichtstbijzijnde eerst, hooguit 25 en binnen 30 km.
+function mergeNearby(a,b,here){
+  const out=Array.isArray(a)?a.slice():[];
+  (b||[]).forEach(c=>{if(!c||c.center[0]==null||c.center[1]==null)return;
+    c.km=dist(here,c.center)/1000;if(c.km>30)return;
+    const i=out.findIndex(x=>(x.type===c.type&&+x.id===+c.id)||(x.name.toLowerCase()===c.name.toLowerCase()&&Math.abs(x.km-c.km)<1));
+    if(i<0)out.push(c);else out[i]=Object.assign({},c,out[i],{place:out[i].place||c.place,cc:out[i].cc||c.cc});});
+  return out.sort((x,y)=>x.km-y.km).slice(0,25);
+}

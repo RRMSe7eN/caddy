@@ -16,20 +16,32 @@ function overpass(q,limitMs){
       ()=>{if(++fails===tries.length){clearTimeout(tm);no(new Error("Kaartserver niet bereikbaar"));}}));
   });
 }
+// Banen in de buurt: is je GPS-positie vers, dan meteen; anders eerst je locatie (max. 12 s).
+// Daarna twee bronnen tegelijk: Photon (snel, banen met "golf" in de naam) en de kaartserver (volledig, soms traag).
+// Wat het eerst binnen is staat er meteen; de rest wordt erbij gezet (mergeNearby, coursedata.js).
 async function findNearby(){
-  live.searching=true;live.search=null;live.lastQ="";render();
+  const seq=++searchSeq;live.searching=true;live.search=null;live.lastQ="";ui.courseQ="";live.nearStep="pos";const qi=document.getElementById("q");if(qi)qi.value="";showCourseList();
+  const done=()=>seq===searchSeq; // intussen iets anders gezocht?
+  let here;
   try{
-    const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:20000,maximumAge:60000}));
-    onPos(p);
-    const q=`[out:json][timeout:25];nwr["leisure"="golf_course"](around:30000,${p.coords.latitude},${p.coords.longitude});out center tags;`;
-    const j=await overpass(q);
-    const here=[p.coords.latitude,p.coords.longitude];
-    live.search=j.elements.map(e=>{const la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
-      return{type:e.type,id:e.id,name:e.tags?.name||"Golfbaan zonder naam",center:[la,lo],km:dist(here,[la,lo])/1000};})
-      .filter(x=>x.center[0]!=null).sort((a,b)=>a.km-b.km).slice(0,25);
-    if(!live.search.length)live.search=[];
-  }catch(e){live.search={err:e&&e.code===1?"Locatie geweigerd. Zet locatie aan voor Safari, of zoek op naam.":"Zoeken lukte niet. Controleer je internet en probeer opnieuw."};}
-  live.searching=false;render();
+    const fresh=live.pos&&Date.now()-live.pos.t<120000;
+    if(fresh)here=[live.pos.lat,live.pos.lon];
+    else{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:12000,maximumAge:300000}));
+      onPos(p);here=[p.coords.latitude,p.coords.longitude];}
+  }catch(e){if(!done())return;live.searching=false;
+    live.search={err:e&&e.code===1?"Safari mag je locatie niet gebruiken. Zet locatie aan (Instellingen › Privacy › Locatievoorzieningen › Safari-websites) of zoek op naam.":"Je locatie kon niet bepaald worden. Probeer het buiten nog eens, of zoek op naam."};
+    showCourseList();return;}
+  if(!done())return;live.nearStep="list";showCourseList();
+  const T={W:"way",R:"relation",N:"node"},add=l=>{if(!done())return;live.search=mergeNearby(live.search,l,here);showCourseList();};
+  const ph=fetch(`https://photon.komoot.io/api/?limit=15&lang=default&osm_tag=leisure:golf_course&lat=${here[0].toFixed(3)}&lon=${here[1].toFixed(3)}&q=golf`)
+    .then(r=>r.json()).then(j=>add((j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
+      return{type:T[p.osm_type]||"node",id:+p.osm_id,name:p.name||"Golfbaan",center:[c[1],c[0]],place:[p.city||p.county,p.country].filter(Boolean).join(", "),cc:String(p.countrycode||"").toUpperCase()};})));
+  const op=overpass(`[out:json][timeout:20];nwr["leisure"="golf_course"](around:25000,${here[0]},${here[1]});out center tags;`,25000)
+    .then(j=>add(j.elements.map(e=>({type:e.type,id:e.id,name:e.tags&&e.tags.name||"Golfbaan zonder naam",center:[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)]}))));
+  await Promise.allSettled([ph,op]);
+  if(!done())return;live.searching=false;
+  if(!live.search)live.search={err:"Zoeken lukte niet. Controleer je internet en probeer opnieuw."};
+  showCourseList();
 }
 let searchSeq=0,searchTimer=null;
 function showCourseList(){const el=document.getElementById("courseList");if(el)el.innerHTML=courseListHtml();else render();}

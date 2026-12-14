@@ -100,3 +100,12 @@ test("Baanblad: website en telefoon ook van het clubhuis vlakbij", () => {
   eq(JSON.stringify(mergeClubTags([])), "{}", "niets gevonden: leeg");
   eq(courseOptions({ name: "X" }, a, "NL").book[0].id, "web", "gevonden website staat vooraan");
 });
+
+test("Banen in de buurt: twee bronnen samengevoegd, dichtstbij eerst", () => {
+  const here = [52, 5];
+  const a = mergeNearby(null, [{ type: "way", id: 1, name: "Golfclub A", center: [52.02, 5], place: "Utrecht", cc: "NL" }], here);
+  const b = mergeNearby(a, [{ type: "way", id: 1, name: "Golfclub A", center: [52.02, 5] }, { type: "way", id: 2, name: "Baan B", center: [52.005, 5] }, { type: "node", id: 9, name: "Ver weg", center: [53, 5] }], here);
+  eq(b.map(x => x.name).join(","), "Baan B,Golfclub A", "dubbele eruit, verder dan 30 km eruit, dichtstbij eerst");
+  eq(b[1].place, "Utrecht", "plaatsnaam van de eerste bron blijft bewaard");
+  eq(mergeNearby(b, [{ type: "node", id: 5, name: "golfclub a", center: [52.021, 5] }], here).length, 2, "zelfde naam vlak naast elkaar telt als één baan");
+});

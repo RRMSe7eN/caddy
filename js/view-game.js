@@ -11,23 +11,35 @@ function gameResult(){
   if(g.mode==="skins")return ps.length>=2?{mode:"skins",ps,r:skinsGame(rd,ps)}:null;
   return{mode:"scramble",ps,r:scrambleHcp(rd,ps)};
 }
+// Overlay Spelvorm: eerst de spelvorm, dan Jij en je flightgenoten, daaronder de knoppen om spelers toe te voegen.
+// Er staat geen lege speler klaar: "+ Speler toevoegen" maakt een rij en zet de cursor in het naamveld.
+const GAME_INFO={flight:"Houd de slagen en Stableford-punten van je flight bij. Ieder telt voor zich, met zijn eigen handicap.",
+  match:"Jij tegen één speler. Per hole wint de laagste nettoscore.",skins:"Per hole wint de laagste nettoscore. Bij gelijkspel schuift de skin door.",
+  scramble:"Eén teamscore op je eigen scorekaart, met de teamhandicap volgens WHS."};
 function gameBody(){
   const g=round.game||{},mode=g.mode||"",others=g.players||[];
   const mb=(v,t)=>`<button type="button" data-gmode="${v}" aria-pressed="${mode===v}">${t}</button>`;
-  const rows=others.map((p,i)=>`<div class="gplayer"><input id="gname${i}" type="text" maxlength="20" value="${esc(p.name||"")}" placeholder="Naam" autocomplete="off">
-    <input id="ghcp${i}" type="text" inputmode="decimal" value="${p.hi!=null?esc(nlNum(p.hi)):""}" placeholder="hcp" autocomplete="off" aria-label="Handicap ${esc(p.name||"speler")}">
-    <button type="button" class="pill" data-gdel="${i}" aria-label="Speler weghalen">✕</button></div>`).join("");
+  const rows=others.map((p,i)=>`<div class="gplayer"><input id="gname${i}" type="text" maxlength="20" value="${esc(p.name||"")}" placeholder="Naam" autocomplete="off" aria-label="Naam speler ${i+2}">
+    <input id="ghcp${i}" type="text" inputmode="decimal" value="${p.hi!=null?esc(nlNum(p.hi)):""}" placeholder="Hcp" autocomplete="off" aria-label="Handicap ${esc(p.name||"speler "+(i+2))}">
+    <button type="button" class="pill" data-gdel="${i}" aria-label="${esc(p.name||"Speler "+(i+2))} weghalen">✕</button></div>`).join("");
   const me=`<div class="gplayer gme"><b>Jij</b><span class="small">hcp ${bag.hcp!=null?esc(nlNum(bag.hcp)):"–"} (uit Tas)</span></div>`;
-  const need=mode==="match"?1:mode?1:0,max=mode==="match"?1:GAME_MAX-1;
+  const need=mode==="match"?1:mode?1:0,max=mode==="match"?1:GAME_MAX-1,named=others.some(p=>(p.name||"").trim());
+  const mates=(bag.mates||[]).map((m,i)=>others.some(p=>(p.name||"").toLowerCase()===m.name.toLowerCase())?"":`<button type="button" class="pill" data-gmate="${i}">+ ${esc(m.name)}${m.hi!=null?` <span class="small">${esc(nlNum(m.hi))}</span>`:""}</button>`).join("");
+  if(!mode)return`<div class="game"><div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
+    <div class="small">Speel je met je flight? Kies een spelvorm; de app houdt de scores en de stand bij.</div></div>`;
   return`<div class="game">
     <div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
-    ${mode?`<div class="label">Spelers${mode==="match"?" (jij en je tegenstander)":""}</div>${me}${rows}
-      ${others.length<max?`<div class="gmates"><button type="button" class="pill" data-gadd="1">+ Speler</button>${(bag.mates||[]).map((m,i)=>others.some(p=>(p.name||"").toLowerCase()===m.name.toLowerCase())?"":`<button type="button" class="pill" data-gmate="${i}">+ ${esc(m.name)}${m.hi!=null?` <span class="small">${esc(nlNum(m.hi))}</span>`:""}</button>`).join("")}</div>`:""}
-      ${others.length<need?`<div class="small">Voeg ${mode==="match"?"je tegenstander":"minstens één speler"} toe.</div>`:""}
-      ${gameSummary()}
-      <div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart hierboven.":"Vul per hole hun score in bij de hole hierboven. Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit apparaat.</div>`:`<div class="small">Speel je matchplay, skins of scramble? Kies het hier; de app houdt de stand bij.</div>`}
+    <div class="small">${GAME_INFO[mode]}</div>
+    <div class="label">Spelers</div>${me}${rows}
+    ${others.length<need?`<div class="flagline soft gneed"><i></i><div>${{flight:"Voeg minstens één speler toe om de scores van je flight bij te houden.",match:"Voeg je tegenstander toe om matchplay te spelen.",skins:"Voeg minstens één speler toe om skins te spelen.",scramble:"Voeg je teamgenoten toe om scramble te spelen."}[mode]}</div></div>`:""}
+    ${others.length<max?`<button type="button" class="btn ghost wide" data-gadd="1">+ Speler toevoegen</button>${mates?`<div class="small">Eerder gespeeld met:</div><div class="gmates">${mates}</div>`:""}`:""}
+    ${named?gameSummary():""}
+    ${others.length?`<div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart.":"Vul per hole hun score in bij de hole (Hole af of tik op de scorekaart). Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit apparaat.</div>`:""}
   </div>`;
 }
+// Bij het sluiten van de overlay: lege rijen (geen naam, geen score) opruimen, zodat er geen "Speler 2" op je scorekaart staat
+function gamePrune(){const g=round.game;if(!g||!g.players)return;const n=g.players.length;
+  g.players=g.players.filter(p=>(p.name||"").trim()||(p.scores||[]).some(s=>s!=null));if(g.players.length!==n)persist();}
 function gameSummary(){
   const x=gameResult();if(!x)return"";
   if(x.mode==="flight")return`<div class="breakdown">${x.r.rows.map(p=>`<span>${esc(p.name)}</span><span>${p.played?`<b>${p.gross}</b> (${p.vs===0?"E":(p.vs>0?"+":"−")+Math.abs(p.vs)}) · ${p.pts} pt`:"–"}</span>`).join("")}</div>`;

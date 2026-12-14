@@ -175,3 +175,6 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 .ciwait{width:106px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;opacity:.6}
 .cictl select:disabled{opacity:.6}
 @media (prefers-reduced-motion:reduce){.cispin{animation:none}}
+/* Spelvorm: melding en knop Speler toevoegen */
+.game .gneed{margin:8px 0}
+.game [data-gadd]{margin:8px 0 4px}
