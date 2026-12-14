@@ -53,7 +53,7 @@ function viewRonde(){
   if(!roundRunning())return`${summaryCard()}${ui.summary?"":`<section class="card noround"><h2>Nog geen ronde bezig</h2><div>Kies eerst een baan en de holes op <b>Baan</b>, dan verschijnt hier je scorekaart.</div><button type="button" class="btn" data-act="goBaan">Naar Baan</button></section>`}${statsCard()}${coachCard()}${historyCard()}`;
   return`${summaryCard()}
   <section class="card">
-    ${course?`<div class="rname"><span class="label">${esc(name)}</span>${course.picked?`<button type="button" class="linkbtn" data-act="pickHoles">Wijzig</button>`:""}</div>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
+    ${course?`<div class="rname"><span class="label">${esc(name)}</span>${course.picked?`<button type="button" class="linkbtn" data-act="pickRound">Wijzig</button>`:""}</div>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
     <div class="stats">
       <div class="stat"><b>${t.played?t.strokes:"–"}</b><span>Slagen</span></div>
       <div class="stat"><b>${!t.played?"–":t.vs===0?"E":(t.vs>0?"+":"−")+Math.abs(t.vs)}</b><span>T.o.v. par</span></div>

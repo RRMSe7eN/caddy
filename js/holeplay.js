@@ -56,15 +56,17 @@ function holeNoOf(i){const h=course&&course.holes[i];return h?(h.lap===2?(course
 function holeCount(){return course&&course.holes.length?course.holes.length:round.holes.length;}
 // Het raster met holes (open na een tik op het nummer)
 function holePickHtml(){
+  const rondeOnly=live.holesMode==="ronde"&&course&&course.picked;
   const home=ui.backHole!=null?ui.backHole:ui.hole;
   const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
     return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
+  if(rondeOnly)return`<div class="hpround solo"><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}<button type="button" class="btn ghost" data-act="aboutCourse">Over deze baan · recensies, starttijd</button></div>`;
   return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
     <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>
     <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>
     ${course&&course.picked?`<div class="hpround"><span class="label">Ronde</span><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}<button type="button" class="btn ghost" data-act="aboutCourse">Over deze baan · recensies, starttijd</button>${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">Ronde afronden of stoppen</button>`:""}</div>`:""}`;
 }
-// Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte en Ronde › Wijzig): naar een hole springen, de hole corrigeren,
+// Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte): naar een hole springen, de hole corrigeren, (vanaf Ronde › Wijzig alleen de ronde)
 // en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).
 // De balk om terug te gaan
 function backHoleHtml(){
@@ -75,7 +77,7 @@ function backHoleHtml(){
 // Klikken: true = afgehandeld
 function holePickClick(t){
   const d=t.dataset;
-  if(d.act==="pickHoles"){openPanel("holes");return true;}
+  if(d.act==="pickHoles"||d.act==="pickRound"){live.holesMode=d.act==="pickRound"?"ronde":"baan";openPanel("holes");return true;} // vanaf Ronde: alleen de ronde-knoppen
   if(d.gohole!=null){const i=+d.gohole; // eigen naam: data-pick is de clublijst (Tas)
     if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;
     ui.panel=null;ui.tab="baan";setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;} // ook vanuit Ronde: naar de kaart

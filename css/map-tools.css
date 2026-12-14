@@ -162,3 +162,4 @@ header .hpill .hico,header .hpill .hico svg{width:18px;height:18px}
 .clearwrap>textarea+.clearx{top:2px;transform:none}
 .clearwrap>:placeholder-shown+.clearx{display:none}
 input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.hpround.solo{margin-top:0;padding-top:0;border-top:0}

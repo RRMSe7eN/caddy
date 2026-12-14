@@ -4,7 +4,7 @@
    Nieuw paneel? Voeg het toe aan PANELS met een titel en een functie die de inhoud geeft. */
 "use strict";
 const PANELS={
-  holes:{label:()=>"Hole en ronde",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
+  holes:{label:()=>live.holesMode==="ronde"?"Ronde":"Hole en ronde",title:()=>live.holesMode==="ronde"?"Ronde wijzigen":"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
   tools:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>toolsBody()},             // map-tools.js
   wx:{label:()=>"Baan",title:()=>"Weer · komende 4 uur",body:()=>weatherBody()},
   cinfo:{label:()=>live.cinfo&&live.cinfo.pick?"Baan kiezen":"Over deze baan",title:()=>live.cinfo?live.cinfo.name:"Baan",body:()=>courseInfoBody()}, // view-course.js             // view-baan.js
