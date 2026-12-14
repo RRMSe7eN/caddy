@@ -21,7 +21,6 @@ body.playing{padding-bottom:0;overflow:hidden}
 .wxchip .windbadge span{display:none}
 /* Kleine schermen (iPhone SE en mini): kop op één regel, minder knoppen over de kaart */
 body.playing header{flex-wrap:nowrap}
-@media (max-width:380px){body.playing h1{font-size:22px}body.playing header .pill{font-size:11px;padding:4px 8px}}
 @media (max-height:700px){.play .mapzoom{display:none}.pleft{top:60px;gap:4px}.pbtn.sm{min-height:40px}}
 /* Onderin: meldingen en de gele kaart zweven boven de kaart (view-shot.js playCard); ⋯ Meer rechts erboven */
 .pdock{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}

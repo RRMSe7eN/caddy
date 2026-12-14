@@ -49,6 +49,8 @@ function viewRonde(){
   let fwH=0,fwN=0,gir=0;
   H.forEach(x=>{if(x.score!=null){if(x.putts!=null&&x.score-x.putts<=x.par-2)gir++;if(x.par>3&&x.fw){fwN++;if(x.fw==="hit")fwH++;}}});
   const name=round.course||(course&&course.name)||"";
+  // Geen ronde bezig: geen lege scorekaart om in te vullen, wel statistieken en eerdere rondes
+  if(!roundRunning())return`${summaryCard()}${ui.summary?"":`<section class="card noround"><h2>Nog geen ronde bezig</h2><div>Kies eerst een baan en de holes op <b>Baan</b>, dan verschijnt hier je scorekaart.</div><button type="button" class="btn" data-act="goBaan">Naar Baan</button></section>`}${statsCard()}${coachCard()}${historyCard()}`;
   return`${summaryCard()}
   <section class="card">
     ${course?`<div class="rname"><span class="label">${esc(name)}</span>${course.picked?`<button type="button" class="linkbtn" data-act="pickHoles">Wijzig</button>`:""}</div>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
@@ -79,6 +81,7 @@ function scoreCardHtml(H,sf){
       <span class="lb">Score</span>${idx.map(i=>{const x=H[i],d=x.score!=null?x.score-x.par:null;
         return`<button type="button" data-hole="${i}" class="${d==null?"":d<0?"u":d>0?"o":"e"}${i===cur?" cur":""}" aria-label="Score hole ${esc(holeLabel(i))}">${x.score??"·"}</button>`;}).join("")}<span class="tt">${done.length?sum(done.map(i=>H[i].score)):"–"}</span>
       ${sf?`<span class="lb">pt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
+      ${gameCardRows(idx)}
     </div>`;
   }
   return out;
@@ -110,7 +113,6 @@ function roundSetupRow(sf){
     <div class="holetools" style="margin:0">
       <button type="button" class="pill" data-panel="game">Spelvorm: ${mode?esc(GAME_MODES[mode]):"geen"} ›</button>
       <button type="button" class="pill" data-panel="hcp">${sf?`Stableford: ${sf.played?sf.total+" pt":sf.ph+" slagen"}`:"Handicap en slope"} ›</button>
-      <button type="button" class="pill" data-panel="strava">Strava ›</button>
     </div>
     ${mode?gameSummary():""}
   </section>`;

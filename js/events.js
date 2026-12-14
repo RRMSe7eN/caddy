@@ -92,6 +92,7 @@ function onViewClick(e){
   if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else{pickLoops();closeP();}render();}
   if(a==="chooserYes"){if(ui.confirmCourse==="loops")pickLoops();else{ui.chooser=true;live.search=null;}ui.confirmCourse=false;closeP();render();}
   if(a==="aboutCourse"&&course){openCourseInfo({type:course.type,id:course.id,name:course.name,place:"",km:null},false);return;}
+  if(a==="goBaan"){ui.tab="baan";persist();render();window.scrollTo(0,0);return;}
   if(a==="roundEnd"){closeP();ui.tab="ronde";ui.confirmFinish=false;ui.confirmStop=false;render();const el=document.getElementById("roundend");if(el)el.scrollIntoView({block:"center"});}
   if(a==="startHcpEdit"){ui.startHcpEdit=true;render();return;}
   if(a==="startLoops"&&selectedHoles().length){ui.startHcpEdit=false;startRound();render();window.scrollTo(0,0);}

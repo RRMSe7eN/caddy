@@ -143,5 +143,15 @@ header{flex-wrap:nowrap}
 header h1{white-space:nowrap;flex:0 1 auto;min-width:0}
 header .hdr-actions{flex:0 0 auto;flex-wrap:nowrap;gap:6px}
 header .hpill{white-space:nowrap}
-@media (max-width:420px){header h1,body.playing header h1{font-size:24px}header .hpill,body.playing header .hpill{gap:5px;padding:4px 8px 4px 6px;font-size:12px}}
-@media (max-width:345px){header h1,body.playing header h1{font-size:20px}header .hpill,body.playing header .hpill{font-size:11px;padding:3px 6px 3px 5px}header .hdr-actions{gap:4px}}
+/* Iconknoppen (versie -47): GPS = vizier + meters, Scherm aan = telefoon + bolletje. Volle namen staan in aria-label. */
+header .hpill{min-height:36px;gap:5px;padding:4px 10px 4px 9px}
+header .hpill .hico,header .hpill .hico svg{width:18px;height:18px}
+#wakeBtn.hpill{padding:4px 10px;min-width:42px;justify-content:center}
+@media (max-width:345px){header h1,body.playing header h1{font-size:26px}}
+/* Ronde zonder ronde, flight op de scorekaart, spelvormkeuze (view-ronde.js, view-game.js) */
+.noround{display:flex;flex-direction:column;gap:10px}
+.sc .lb.gp{text-transform:none;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc .gsc{opacity:.85}
+.sc .gw{font-size:11px;font-weight:700;color:var(--muted)}
+.gseg button{padding-left:4px;padding-right:4px;font-size:13px}
+.gmates{display:flex;flex-wrap:wrap;gap:6px}

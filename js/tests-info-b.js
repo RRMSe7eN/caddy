@@ -61,6 +61,7 @@ Object.assign(TEST_INFO,{
 "Eigen club kiezen: de lijn wordt korter of langer":"Kies je een andere club, dan past de lijn op de kaart zich aan.",
 "Nieuwe versie herkennen":"De app ziet of er online een nieuwere versie staat (versie 22 is nieuwer dan versie 9).",
 "Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling":"Achter GPS staat hoe precies je plek is, nooit breder dan ±9+. Het baanblad toont de juiste links naar website, starttijd en recensies (alleen met de baannaam), jouw rondes op die baan, en je eigen sterren en notitie gaan mee naar je andere apparaten.",
+"Flight: scores van je flight, uitslag en vaste flightgenoten":"Met de spelvorm Scores houd je de slagen en Stableford-punten van je hele flight bij, ieder met zijn eigen handicap. De uitslag gaat in één regel mee met de ronde en je flightgenoten worden onthouden.",
 "Weer: droog of nat en de komende 4 uur":"Het weervenster zegt in één zin of het droog blijft of gaat regenen, toont de komende 4 uur en zet een druppeltje op het weerknopje als het binnen het uur nat wordt.",
 "Vlag snel zetten: voor, midden en achter op de green":"De knoppen Voor, Midden en Achter in het Green-scherm zetten de vlag op de juiste plek langs je speelrichting, en het advies ziet of de vlag voor of achter staat.",
 "Knoppen op de kaart: links, rechts of onder Meer":"Nieuwe gebruikers zien links Kaart en rechts Green en Gevaar; wie al knoppen had gekozen, houdt die (zonder de vervallen Vlag- en Hole-knop).",

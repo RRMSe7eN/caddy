@@ -5,7 +5,7 @@
 
 function backupText(){
   return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
-    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},
+    hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},mates:bag.mates||[],
     mine:typeof collectMine==="function"?collectMine():{},history});
 }
 const numOr=(v,lo,hi)=>typeof v==="number"&&isFinite(v)?Math.max(lo,Math.min(hi,v)):null;
@@ -31,14 +31,14 @@ function parseBackup(text){
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
     fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
     shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
-    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols),reviews:cleanReviews(d.reviews)
+    hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols),reviews:cleanReviews(d.reviews),mates:cleanMates(d.mates)
   };
   let rounds=null;
   if(Array.isArray(d.history)){
     rounds=d.history.filter(x=>x&&Array.isArray(x.holes)).slice(0,2000).map(x=>({
       id:String(x.id||("r"+Math.random().toString(36).slice(2))).slice(0,30),date:String(x.date||"").slice(0,10),
       course:String(x.course||"Ronde").slice(0,80),loop:String(x.loop||"").slice(0,40),
-      cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),
+      cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),game:cleanGame(x.game),
       holes:x.holes.slice(0,36).map(h=>({no:String(h&&h.no||"").slice(0,4),par:clampInt(h&&h.par,3,6,4),
         score:h&&h.score!=null?clampInt(h.score,1,20,null):null,putts:h&&h.putts!=null?clampInt(h.putts,0,10,null):null,
         fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null,
@@ -56,6 +56,13 @@ function cleanMine(m){
   return out;
 }
 // Tee-kleur per baan (tee-color.js): alleen bekende kleuren
+// Vaste flightgenoten en de spelvorm bij een bewaarde ronde (games.js, view-game.js)
+const cleanMates=m=>Array.isArray(m)?m.filter(p=>p&&p.name).slice(0,8).map(p=>({name:String(p.name).slice(0,20),hi:numOr(p.hi,-10,54)})):[];
+function cleanGame(g){
+  if(!g||typeof g!=="object"||!["flight","match","skins","scramble"].includes(g.mode))return undefined;
+  return{mode:g.mode,text:String(g.text||"").slice(0,200),players:(Array.isArray(g.players)?g.players:[]).slice(0,3).map(p=>({name:String(p&&p.name||"").slice(0,20),hi:numOr(p&&p.hi,-10,54),
+    scores:(Array.isArray(p&&p.scores)?p.scores:[]).slice(0,36).map(s=>s!=null?clampInt(s,1,20,null):null)}))};
+}
 // Eigen beoordeling per baan (baanblad): 1-5 sterren en een korte notitie
 function cleanReviews(r){
   const out={};if(!r||typeof r!=="object")return out;

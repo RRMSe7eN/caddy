@@ -25,9 +25,11 @@ function playClick(t){
   if(d.set==="trendM")ui.trendPick=null; // andere maatstaf: gekozen punt vergeten (de rest doet events.js)
   // Spelvorm (view-game.js): kiezen, spelers toevoegen/weghalen, score per hole van een flightgenoot
   if(d.gmode!=null){const g=round.game=round.game||{players:[]};g.mode=d.gmode||null;if(g.mode&&!g.players.length)g.players.push({name:"",hi:null,scores:[]});persist();render();return true;}
+  if(d.gmate!=null){const m=(bag.mates||[])[+d.gmate],ps=round.game.players=round.game.players||[],e=ps.findIndex(p=>!(p.name||"").trim()&&!(p.scores||[]).some(s=>s!=null));
+    if(m){const np={name:m.name,hi:m.hi,scores:[]};if(e>=0)ps[e]=np;else ps.push(np);}persist();render();return true;} // lege rij invullen in plaats van erbij
   if(d.gadd){(round.game.players=round.game.players||[]).push({name:"",hi:null,scores:[]});persist();render();return true;}
   if(d.gdel!=null){round.game.players.splice(+d.gdel,1);persist();render();return true;}
-  if(d.gs){const[k,dd]=d.gs.split(":").map(Number),p=round.game.players[k],i=Math.min(ui.hole,round.holes.length-1);p.scores=p.scores||[];
+  if(d.gs){const[k,dd]=d.gs.split(":").map(Number),p=round.game.players[k],i=Math.min(ui.sheet?ui.sheet.from:ui.hole,round.holes.length-1); // de hole van het open scoreformulierp.scores=p.scores||[];
     p.scores[i]=p.scores[i]==null?round.holes[i].par:Math.max(1,Math.min(15,p.scores[i]+dd));persist();render();return true;}
   return false;
 }

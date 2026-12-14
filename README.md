@@ -35,7 +35,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
 | `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
-| `js/games.js` | Spelvormen: matchplay, skins en scramble (rekenwerk) |
+| `js/games.js` | Spelvorm Scores (flight, Stableford per speler), uitslag in één regel, vaste flightgenoten; Spelvormen: matchplay, skins en scramble (rekenwerk) |
 | `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
 | `js/stats.js` | Statistieken over je bewaarde rondes; jouw rondes per baan voor het baanblad (courseHist) |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
@@ -71,14 +71,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (starttijd reserveren, Nexxchange, recensielinks, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4), je eigen par-correcties per baan, en links voor het baanblad (courseLinks) |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
-| `js/round-flow.js` | Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
+| `js/round-flow.js` | Ook de link "Route tot nu naar Strava"; Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
 | `js/view-slag.js` | Venster Zelf rekenen: afstand, wind en ligging zelf invullen (zonder GPS of holedata, of op de range) |
-| `js/view-ronde.js` | Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
+| `js/view-ronde.js` | Zonder lopende ronde: melding "Nog geen ronde bezig"; Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
 | `js/view-history.js` |
 | `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes | Ook: training deze week. |
-| `js/view-game.js` | Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |
+| `js/view-game.js` | Flight- en spelvormrijen op de scorekaart, spelvorm bewaren bij de ronde; Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |

@@ -63,3 +63,18 @@ test("Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling", () => {
   const back = fromItems(toItems({ clubs: [], fav: 90, reviews: { way1: r.way1 } })).bag.reviews;
   eq(back.way1.t, "greens snel", "beoordeling gaat mee in de synchronisatie");
 });
+
+test("Flight: scores van je flight, uitslag en vaste flightgenoten", () => {
+  const rd = { holes: Array.from({ length: 18 }, (_, i) => ({ par: 4, si: i + 1, score: i < 2 ? 4 : null })), cr: null, slope: null };
+  const ps = gamePlayers(rd, 0, [{ name: "Piet", hi: 18, scores: [5, 6] }]);
+  const f = flightGame(rd, ps);
+  eq([f.rows[0].gross, f.rows[0].vs, f.rows[0].pts].join(" "), "8 0 4", "jij: 2 holes par = 4 punten");
+  eq([f.rows[1].gross, f.rows[1].vs, f.rows[1].pts, f.rows[1].hp[1]].join(" "), "11 3 3 1", "Piet krijgt 1 slag per hole: 5 = netto par, 6 = netto bogey");
+  eq(gameText("flight", ps, f), "Flight: Jij 8 (4 pt), Piet 11 (3 pt)", "uitslag in één regel");
+  eq(gameText("skins", ps, { totals: [2, 1] }), "Skins: Jij 2, Piet 1", "skins in één regel");
+  const m = matesNext([{ name: "Klaas", hi: 20 }, { name: "piet", hi: 30 }], [{ name: "Piet", hi: 18 }, { name: " ", hi: 5 }]);
+  eq(m.map(x => x.name + x.hi).join(","), "Piet18,Klaas20", "nieuwste eerst, geen dubbele namen, lege namen niet");
+  eq(cleanGame({ mode: "flight", text: "x", players: [{ name: "Piet", hi: 18, scores: [5, 99, null] }] }).players[0].scores.join("|"), "5|20|", "spelvorm bij de ronde opgeschoond");
+  eq(cleanGame({ mode: "poker" }), undefined, "onbekende spelvorm weg");
+  eq(fromItems(toItems({ clubs: [], fav: 90, mates: m })).bag.mates[0].name, "Piet", "flightgenoten gaan mee in de synchronisatie");
+});

@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-47",items:[
+    "GPS en Scherm aan zonder tekst: vizier met meters, telefoon met bolletje. Het logo is weer groot.",
+    "Ronde zonder gekozen baan: een melding met Naar Baan, geen lege scorekaart meer. Statistieken en eerdere rondes blijven.",
+    "Strava: knop in Ronde opgeslagen en bij Afronden/Stoppen, niet meer tussen Spelvorm en Handicap.",
+    "Nieuwe spelvorm Scores: houd de slagen en punten van je hele flight bij. Flight, matchplay en skins staan nu op de scorekaart en de uitslag gaat mee met de ronde. Je flightgenoten worden onthouden."]},
   {v:"2026.12.14-46",items:["GPS en Scherm aan staan weer naast het logo, ook op een smalle iPhone."]},
   {v:"2026.12.14-45",items:[
     "Achter GPS staat nu hoe precies je plek is: ±1 t/m ±9, daarboven ±9+ (bolletje geel). De knop verspringt niet.",
@@ -123,17 +128,8 @@ const CHANGELOG=[
     "Gele kaart op één regel: club, advies en Ik sla nu. Hole af is weg: dat doet de pijl › al; op de laatste hole wordt die 🏁.",
     "Punt op de kaart: het advies-plan wordt dun en grijs, jouw lijn valt op. Kies je zelf een club, dan staat die op de kaart.",
     "Meer toont geen dubbel advies meer; de melding dat je ver van de green bent staat daar ook."]},
-  {v:"2026.12.13-17",items:[
-    "Baan: geen schuifpaneel meer. De kaart vult het scherm; onderin zweeft een gele kaart met advies, club kiezen, Ik sla nu en Hole af.",
-    "De gele kaart loopt mee met je slag: Ik sla nu → Bal ligt hier → Ligt je bal hier?",
-    "Plan, ligging, tips en de hulpmiddelen van de hole zitten achter ⋯ Meer rechtsonder."]},
-  {v:"2026.12.13-16",items:[
-    "Nieuw tabblad Instellingen (account, uiterlijk, voorlezen, opgeslagen banen, back-up). Tas gaat nu alleen over je tas.",
-    "Het tabblad Slag is het venster Zelf rekenen geworden: op Baan bij geen GPS of geen holedata, en in het open paneel.",
-    "Duidelijkere namen: Hole aanpassen, Mijn tee, en het venster Waarom heet zoals de knop.",
-    "Bij Andere baan: Opgeslagen banen beheren."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 15): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 17): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

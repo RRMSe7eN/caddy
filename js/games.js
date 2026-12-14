@@ -6,9 +6,10 @@
      skin door naar de volgende hole. Slagen t.o.v. de speler met de laagste handicap.
    - Scramble (team): één teamscore (je eigen scorekaart). Teamhandicap volgens WHS: 2 spelers 35% + 15%,
      4 spelers 25/20/15/10%. Voor 3 spelers bestaat geen WHS-regel; de app gebruikt dan 30/20/10% (vermeld).
+   - Alleen scores (flight, 2–4 spelers): ieder telt voor zich met zijn volle playing handicap; slagen, t.o.v. par en Stableford.
    Een ronde: rd = hcpRound() → {holes:[{par,score,si}],cr,slope}. Spelers: [{name,hi,scores:[…]}], speler 0 = jij. */
 "use strict";
-const GAME_MODES={match:"Matchplay",skins:"Skins",scramble:"Scramble"};
+const GAME_MODES={flight:"Alleen scores",match:"Matchplay",skins:"Skins",scramble:"Scramble"};
 const GAME_MAX=4;
 // Playing handicap van een speler voor deze ronde; zonder course rating/slope: de index (bij 9 holes de helft)
 function gameHcp(hi,rd){
@@ -59,4 +60,26 @@ function scrambleHcp(rd,players){
 // Spelers van deze ronde: jij (scores van je scorekaart) + je flightgenoten
 function gamePlayers(rd,myHi,others){
   return[{name:"Jij",hi:myHi,scores:rd.holes.map(h=>h.score)}].concat((others||[]).map(p=>({name:p.name||"Speler",hi:p.hi,scores:rd.holes.map((_,i)=>p.scores&&p.scores[i]!=null?p.scores[i]:null)})));
+}
+// Alleen scores (flight): ieder voor zich, met de volle playing handicap. Per speler: bruto, t.o.v. par, holes, Stableford (ook per hole).
+function flightGame(rd,players){
+  const ranks=holeRanks(rd),st=players.map(p=>strokesPerHole(gameHcp(p.hi,rd),ranks));
+  const rows=players.map((p,k)=>{let gross=0,par=0,played=0,pts=0;
+    const hp=rd.holes.map((h,i)=>{const s=p.scores[i];if(s==null)return null;gross+=s;par+=h.par;played++;const v=Math.max(0,h.par+st[k][i]-s+2);pts+=v;return v;});
+    return{name:p.name,gross,vs:gross-par,played,pts,hp};});
+  return{rows,strokes:st};
+}
+// Eén regel uitslag om bij de bewaarde ronde te zetten (Eerdere rondes, samenvatting)
+function gameText(mode,ps,r){
+  const nm=p=>p.name||"Speler";
+  if(mode==="match")return"Matchplay tegen "+nm(ps[1])+": "+r.text;
+  if(mode==="skins")return"Skins: "+ps.map((p,i)=>`${nm(p)} ${r.totals[i]}`).join(", ");
+  if(mode==="scramble")return`Scramble: teamhandicap ${r.team}${r.net!=null?`, netto ${r.net}`:""}`;
+  return"Flight: "+r.rows.filter(x=>x.played).map(x=>`${nm(x)} ${x.gross} (${x.pts} pt)`).join(", ");
+}
+// Vaste flightgenoten: nieuwste eerst, geen dubbele namen, hooguit 8 (bag.mates, gaat mee in back-up en cloud)
+function matesNext(list,players){
+  const seen=new Set(),add=[];
+  (players||[]).forEach(p=>{const n=String(p&&p.name||"").trim().slice(0,20);if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());add.push({name:n,hi:p.hi??null});}});
+  return add.concat((list||[]).filter(p=>p&&p.name&&!seen.has(String(p.name).toLowerCase()))).slice(0,8);
 }

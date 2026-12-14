@@ -6,7 +6,7 @@
    Bij samenvoegen wint per onderdeel de nieuwste wijziging. Zo verliest een wijziging op het ene apparaat nooit de rest.
    Een voorbeeldtas telt nooit mee tegen een echte tas; onaangeraakte voorbeeldclubs worden geen "extra" clubs. */
 "use strict";
-const BAG_FIELDS=["fav","autoLearn","manual","hcp","hcpTarget","hcpStart","order"];
+const BAG_FIELDS=["fav","autoLearn","manual","hcp","hcpTarget","hcpStart","order","mates"];
 const isBagKey=k=>/^(club|shot|f|rating|teecol|review):/.test(k);
 // Meting heeft geen eigen id: sleutel uit de inhoud, met een volgnummer voor twee gelijke metingen
 function shotKeyed(shots){
@@ -18,7 +18,7 @@ function toItems(b,extra){
   const it={};
   (b.clubs||[]).forEach(c=>{if(c&&c.id)it["club:"+c.id]=c;});
   shotKeyed(b.shots).forEach(([k,s])=>{it["shot:"+k]=s;});
-  const f={fav:b.fav,autoLearn:b.autoLearn!==false,manual:!!b.manual,hcp:b.hcp??null,hcpTarget:b.hcpTarget??null,hcpStart:b.hcpStart??null,
+  const f={fav:b.fav,autoLearn:b.autoLearn!==false,manual:!!b.manual,hcp:b.hcp??null,hcpTarget:b.hcpTarget??null,hcpStart:b.hcpStart??null,mates:b.mates||[],
     order:(b.clubs||[]).map(c=>c.id)};
   BAG_FIELDS.forEach(k=>{if(f[k]!==undefined)it["f:"+k]=f[k];});
   Object.keys(b.ratings||{}).forEach(k=>{it["rating:"+k]=b.ratings[k];});

@@ -7,7 +7,7 @@ let lock=null;const wb=document.getElementById("wakeBtn"),wd=document.getElement
 function wakeShow(on){wb.setAttribute("aria-pressed",String(on));wd.classList.toggle("ok",on);wb.setAttribute("aria-label",`Scherm aan houden: ${on?"aan":"uit"}`);}
 async function wake(on,quiet){
   try{if(on){lock=await navigator.wakeLock.request("screen");wakeShow(true);if(!quiet)toast("Scherm blijft aan",{sub:"Je iPhone gaat niet op slot zolang de app open is"});}
-    else{if(lock)await lock.release();lock=null;wakeShow(false);}}
+    else{if(lock)await lock.release();lock=null;wakeShow(false);if(!quiet)toast("Scherm mag weer uit",{sub:"Je iPhone gaat weer vanzelf op slot"});}}
   catch(err){wakeShow(false);toast("Scherm aan houden lukt niet",{sub:"Deze browser ondersteunt het niet"});}
 }
 if(!("wakeLock" in navigator))wb.hidden=true;

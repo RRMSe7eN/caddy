@@ -57,6 +57,8 @@ function archiveRound(){
     cr:hr.cr,slope:hr.slope,hi:hr.hi,
     holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si,
       pen:h.pen||0,shots:(h.shots||[]).map(x=>({c:x.name,d:x.d}))})),...t};
+  const gm=typeof gameArchive==="function"?gameArchive():null; // view-game.js: spelvorm en flight mee bewaren
+  if(gm){entry.game=gm;bag.mates=matesNext(bag.mates,gm.players);}
   round.archiveId=entry.id;
   if(typeof trailArchive==="function")trailArchive(entry.id); // trail.js: route bewaren voor Strava
   const i=history.findIndex(x=>x.id===entry.id);

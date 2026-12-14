@@ -6,6 +6,7 @@ const gameOf=()=>round.game&&round.game.mode?round.game:null;
 function gameResult(){
   const g=gameOf();if(!g)return null;
   const rd=hcpRound(),ps=gamePlayers(rd,bag.hcp,g.players);
+  if(g.mode==="flight")return ps.length>=2?{mode:"flight",ps,r:flightGame(rd,ps)}:null;
   if(g.mode==="match")return ps.length>=2?{mode:"match",ps,r:matchPlay(rd,ps.slice(0,2))}:null;
   if(g.mode==="skins")return ps.length>=2?{mode:"skins",ps,r:skinsGame(rd,ps)}:null;
   return{mode:"scramble",ps,r:scrambleHcp(rd,ps)};
@@ -18,9 +19,9 @@ function gameBody(){
     <button type="button" class="pill" data-gdel="${i}" aria-label="Speler weghalen">✕</button></div>`).join("");
   const need=mode==="match"?1:mode?1:0,max=mode==="match"?1:GAME_MAX-1;
   return`<div class="game">
-    <div class="seg" role="group">${mb("","Geen")}${mb("match","Matchplay")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
+    <div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
     ${mode?`<div class="label">Met${mode==="match"?" (tegenstander)":""}</div>${rows}
-      ${others.length<max?`<button type="button" class="pill" data-gadd="1">+ Speler</button>`:""}
+      ${others.length<max?`<div class="gmates"><button type="button" class="pill" data-gadd="1">+ Speler</button>${(bag.mates||[]).map((m,i)=>others.some(p=>(p.name||"").toLowerCase()===m.name.toLowerCase())?"":`<button type="button" class="pill" data-gmate="${i}">+ ${esc(m.name)}${m.hi!=null?` <span class="small">${esc(nlNum(m.hi))}</span>`:""}</button>`).join("")}</div>`:""}
       ${others.length<need?`<div class="small">Voeg ${mode==="match"?"je tegenstander":"minstens één speler"} toe.</div>`:""}
       ${gameSummary()}
       <div class="small">${mode==="scramble"?"Je vult één teamscore in op je scorekaart hierboven.":"Vul per hole hun score in bij de hole hierboven. Handicapslagen gaan naar de moeilijkste holes."} Alles blijft op dit apparaat.</div>`:`<div class="small">Speel je matchplay, skins of scramble? Kies het hier; de app houdt de stand bij.</div>`}
@@ -28,6 +29,7 @@ function gameBody(){
 }
 function gameSummary(){
   const x=gameResult();if(!x)return"";
+  if(x.mode==="flight")return`<div class="breakdown">${x.r.rows.map(p=>`<span>${esc(p.name)}</span><span>${p.played?`<b>${p.gross}</b> (${p.vs===0?"E":(p.vs>0?"+":"−")+Math.abs(p.vs)}) · ${p.pts} pt`:"–"}</span>`).join("")}</div>`;
   if(x.mode==="match")return`<div class="noteline"><b>${esc(x.r.text)}</b></div>`;
   if(x.mode==="skins")return`<div class="breakdown">${x.ps.map((p,i)=>`<span>${esc(p.name)}</span><span><b>${x.r.totals[i]}</b> skin${x.r.totals[i]===1?"":"s"}</span>`).join("")}</div>
     ${x.r.carry?`<div class="small">${x.r.carry} skin${x.r.carry>1?"s":""} schuift door naar de volgende hole.</div>`:""}`;
@@ -41,9 +43,27 @@ function gameHoleHtml(i){
   const rows=g.players.map((p,k)=>{const v=p.scores&&p.scores[i]!=null?p.scores[i]:null,st=x?x.r.strokes[k+1][i]:0;
     return`<div class="field"><span class="label">${esc(p.name||"Speler "+(k+1))}${st>0?` <span class="small">(+${st})</span>`:""}</span><div class="mini"><button type="button" data-gs="${k}:-1" aria-label="Score min">−</button><output class="num">${v??"–"}</output><button type="button" data-gs="${k}:1" aria-label="Score plus">+</button></div></div>`;}).join("");
   let who="";
-  if(x&&x.r.holes[i]!==undefined){const h=x.r.holes[i];
+  if(x&&x.r.holes&&x.r.holes[i]!==undefined){const h=x.r.holes[i];
     if(x.mode==="match")who=h==null?"Hole gedeeld":`${esc(x.ps[h].name)} wint deze hole`;
     else who=h.w==null?"Gelijk: de skin schuift door":`${esc(x.ps[h.w].name)} wint ${h.val} skin${h.val>1?"s":""}`;}
   const mine=x?x.r.strokes[0][i]:0;
   return`<div class="label">${GAME_MODES[g.mode]}${mine>0?` · jij krijgt hier ${mine} slag`:""}</div><div class="score-ctl">${rows}</div>${who?`<div class="small"><b>${who}</b> · ${esc(x.mode==="match"?x.r.text:"")}</div>`:""}`;
 }
+// Scorekaart (view-ronde.js): per flightgenoot een rij, en bij matchplay/skins een rij met wie de hole won
+function gameCardRows(idx){
+  const x=gameResult();if(!x||x.mode==="scramble")return"";
+  const sh=s=>esc(String(s||"Speler").slice(0,6)),sum=a=>a.reduce((s,v)=>s+v,0),ini=k=>esc((x.ps[k].name||"?").slice(0,1).toUpperCase());
+  let out=x.ps.slice(1).map(p=>{const done=idx.filter(i=>p.scores[i]!=null);
+    return`<span class="lb gp">${sh(p.name)}</span>${idx.map(i=>`<button type="button" data-hole="${i}" class="gsc" aria-label="Score ${esc(p.name||"speler")} hole ${esc(holeLabel(i))}">${p.scores[i]??"·"}</button>`).join("")}<span class="tt">${done.length?sum(done.map(i=>p.scores[i])):"–"}</span>`;}).join("");
+  if(x.mode==="match"||x.mode==="skins"){
+    out+=`<span class="lb gp">${x.mode==="match"?"Match":"Skins"}</span>${idx.map(i=>{const h=x.r.holes[i];
+      const t=h===undefined?"":x.mode==="match"?(h==null?"–":ini(h)):(h.w==null?"↷":ini(h.w)+(h.val>1?h.val:""));
+      return`<span class="gw">${t}</span>`;}).join("")}<span class="tt"></span>`;}
+  return out;
+}
+// Bij het bewaren van de ronde (rounds.js): spelvorm, flightgenoten en de uitslag in één regel
+function gameArchive(){
+  const x=gameResult();if(!x)return null;
+  return{mode:x.mode,text:gameText(x.mode,x.ps,x.r),players:(round.game.players||[]).map(p=>({name:String(p.name||"").slice(0,20),hi:p.hi??null,scores:(p.scores||[]).slice(0,36)}))};
+}
+const gameLine=g=>g&&g.text||"";

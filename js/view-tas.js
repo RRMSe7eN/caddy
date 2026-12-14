@@ -99,7 +99,7 @@ function viewTas(){
 // Inhoud van de overlay "Back-up en herstel"
 function backupBody(){
   return`
-    <div class="small">Zonder inloggen staan je tas, metingen en merken alleen op dit apparaat. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuw apparaat.</div>
+    <div class="small">Zonder inloggen staan je tas, metingen en merken alleen op dit apparaat. Strava-routes (van je laatste 5 rondes) staan alleen op dit apparaat en gaan niet mee. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuw apparaat.</div>
     ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleren</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
