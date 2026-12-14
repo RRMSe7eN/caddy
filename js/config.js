@@ -12,7 +12,11 @@ const FB_TOKEN="https://securetoken.googleapis.com/v1/token";
 const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents/`;
 // Versie van de app: verhoog dit bij elke nieuwe upload, en zet hetzelfde nummer achter ?v= in index.html
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
-const APP_VERSION="2026.12.14-57";
+// Versie volgens major.minor.patch (vanaf 2.0.0; daarvoor datumversies zoals 2026.12.14-57). Bij elke upload ophogen:
+// major = grote verandering in gebruik of opslag, minor = nieuwe functie of zichtbare verbetering, patch = fout, tekst of kleine opmaak.
+const APP_VERSION="2.0.0";
+// Zoals je hem ziet (getest): 2.0.0 → v2.0, 2.1.3 → v2.1.3; een oude datumversie blijft zoals hij was
+const versionLabel=v=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(v||""));return m?`v${m[1]}.${m[2]}${m[3]!=="0"?"."+m[3]:""}`:String(v||"");};
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
 const BAG_VERSION="v2";
 const EXAMPLE_BAG=[["Driver",200,220],["3-hout",180,195],["Hybride 4",165,175],["5-ijzer",155,163],["6-ijzer",145,152],

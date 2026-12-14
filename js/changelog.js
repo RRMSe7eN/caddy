@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.0.0",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
   {v:"2026.12.14-57",items:["GPS-knop smaller. De knop Groot heet bij groot scherm Klein.","Kaart: Geschatte spreiding staat nu boven de ovaal en is beter leesbaar; de bronvermelding van de luchtfoto is kleiner en zonder donker vlak.","Gele balk korter: mik 5 m ← of → in plaats van links/rechts, zodat hij op één regel past.","Scorekaart: de spelvorm staat achter de titel (bijv. Scorekaart · Skins) en de punten-rij heet Stbl (Stableford-punten)."]},
   {v:"2026.12.14-56",items:["Scorekaart: spelers met een korte naam die altijd past, zoals S2 of JJ.","Spelvorm: de uitleg gaat alleen over de spelvorm die je gekozen hebt.","Kaart: de knoppen onder Meer staan onder elkaar; pas als dat niet past een tweede kolom. De knop Groot staat nu linksonder, boven de zoomknoppen."]},
   {v:"2026.12.14-55",items:["Kop platter, met klein het versienummer achter het logo (tik = wat is er nieuw).","Onderbalk iets lager; Instellingen heet nu Meer. Bij Meer › Onderbalk kies je Met icoon of Alleen woord.","Op de kaart een knop Groot: kop en onderbalk verdwijnen en je ziet alleen de kaart. Normaal zet ze terug; bij het openen van de app is het altijd gewoon."]},
@@ -109,13 +110,8 @@ const CHANGELOG=[
     "Nu ook in de cloud: handicapdoel en starthandicap, notities en tee per baan, je hole-correcties (tee/green verplaatst, par) en de banen die je gespeeld hebt.",
     "Gespeelde banen staan zelf ook in je cloud: op een nieuw apparaat zijn ze er in ±1 s in plaats van 10–60 s bij OpenStreetMap.",
     "Op een nieuw apparaat met de voorbeeldtas vraagt de app of je wilt inloggen om je gegevens op te halen."]},
-  {v:"2026.12.13-24",items:[
-    "Laadscherm: zie je hoeveel procent geladen is, hoe lang het nog duurt en welke onderdelen er al zijn. Gaat er iets mis (bijvoorbeeld terwijl GitHub de site bijwerkt), dan zie je wat en kun je opnieuw laden. Ook op de testpagina.",
-    "Sneller starten: alle onderdelen komen tegelijk binnen, het lettertype houdt de eerste weergave niet meer op, en het bewaren voor gebruik zonder internet begint pas als de app geladen is.",
-    "Een nieuwe baan ophalen toont nu een balk met de stap (1 van 2), hoe lang het al duurt en een geschatte voortgang.",
-    "Vier kleine bestanden samengevoegd, zodat de upload naar GitHub in één keer past (minder dan 100 bestanden)."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 23): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 24): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",
@@ -123,6 +119,7 @@ const CHANGELOG=[
 ];
 function changelogHtml(){
   return`<div class="changelog">
-    ${CHANGELOG.map(c=>`<h3>${esc(c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`).join("")}</div>`;
+    ${CHANGELOG.map((c,i)=>{const sv=/^\d+\.\d+\.\d+$/.test(c.v),first=!sv&&(i===0||/^\d+\.\d+\.\d+$/.test(CHANGELOG[i-1].v)); // eerste oude datumversie: kopje Versie 1
+      return`${first?`<h3 class="clsep">Versie 1 · tot en met 14 december</h3>`:""}<h3>${esc(sv?versionLabel(c.v):c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`;}).join("")}</div>`;
 }
 

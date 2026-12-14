@@ -34,6 +34,8 @@ const VC_GAP=3600000;let vcAt=0;
 // Pure (getest): is versie a nieuwer dan b? Vorm 2026.12.13-22 (datum, dan volgnummer)
 function versionNewer(a,b){
   const p=v=>String(v||"").split(/[.-]/).map(Number);const x=p(a),y=p(b);
+  const old=v=>v[0]>=1000; // datumversie van vóór 2.0.0 (2026.12.14-57): altijd ouder
+  if(old(x)!==old(y))return old(y);
   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}
   return false;
 }
@@ -46,8 +48,8 @@ async function checkVersion(manual){
   vcAt=Date.now();
   try{
     const v=await onlineVersion();
-    if(v&&versionNewer(v,APP_VERSION))toast("Nieuwe versie",{kind:"info",sub:v,btn:"Bijwerken",undo:()=>location.reload()});
-    else if(manual)toast("Je hebt de nieuwste versie",{kind:"ok",sub:APP_VERSION});
+    if(v&&versionNewer(v,APP_VERSION))toast("Nieuwe versie",{kind:"info",sub:versionLabel(v),btn:"Bijwerken",undo:()=>location.reload()});
+    else if(manual)toast("Je hebt de nieuwste versie",{kind:"ok",sub:versionLabel(APP_VERSION)});
   }catch(e){if(manual)toast("Geen verbinding",{kind:"warn",sub:"Probeer het straks opnieuw"});}
 }
 function versionTools(){

@@ -16,7 +16,7 @@ function settingsCard(){
     ${saverCard()}
     ${row("storage","Opgeslagen banen",n===1?"1 baan":n+" banen")}
     ${row("backup","Back-up en herstel","als tekst bewaren")}
-    ${row("changelog","Versie "+esc(APP_VERSION),"wat is er nieuw?")}
+    ${row("changelog","Versie "+esc(versionLabel(APP_VERSION)),"wat is er nieuw?")}
     <div class="madeby">Mijn Caddy · gemaakt door R.M. · © 2026</div>
   </section>`;
 }

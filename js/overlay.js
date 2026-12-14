@@ -8,7 +8,7 @@ const PANELS={
   tools:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>toolsBody()},             // map-tools.js
   wx:{label:()=>"Baan",title:()=>"Weer · komende 4 uur",body:()=>weatherBody()},
   cinfo:{label:()=>live.cinfo&&live.cinfo.pick?"Baan kiezen":"Over deze baan",title:()=>live.cinfo?live.cinfo.name:"Baan",body:()=>courseInfoBody()}, // view-course.js             // view-baan.js
-  changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
+  changelog:{label:()=>"Mijn Caddy · "+versionLabel(APP_VERSION),title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},

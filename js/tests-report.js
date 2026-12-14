@@ -17,7 +17,7 @@ function testGroup(name){return TEST_GROUPS.find(g=>g[2].test(name))[0];}
 (function show(){
   const pass=results.filter(r=>r.ok).length,fail=results.length-pass;
   const out=document.getElementById("out"),sum=document.getElementById("sum"),ver=document.getElementById("ver");
-  if(ver)ver.textContent="Versie "+APP_VERSION;
+  if(ver)ver.textContent="Versie "+versionLabel(APP_VERSION);
   sum.textContent=fail?`${fail} van ${results.length} tests mislukt`:`Alle ${results.length} tests geslaagd`;
   sum.className=fail?"bad":"good";
   const groups=TEST_GROUPS.map(g=>({name:g[0],icon:g[1],list:results.filter(r=>testGroup(r.name)===g[0])})).filter(g=>g.list.length);

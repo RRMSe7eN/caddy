@@ -24,7 +24,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/map-tools.css` | Opmaak van de knoppen rechtsonder op de kaart (rijtje onder Meer) en het tee-rondje in het blok onderin |
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/loader.js` | Laadscherm (app en testpagina): procent, resttijd, welke onderdelen binnen zijn en welke nog komen; bij een fout de melding en Opnieuw laden. Laadt ook het lettertype zonder de weergave op te houden. Staat als eerste script zonder defer; alle andere scripts hebben `defer` |
-| `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
+| `js/config.js` | Versie (major.minor.patch vanaf 2.0.0, versionLabel toont v2.0); Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
@@ -100,7 +100,7 @@ Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp;
 
 ## Nieuwe versie uitbrengen
 
-1. Verhoog `APP_VERSION` in `js/config.js` en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken).
+1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken).
 2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
 3. Wacht tot bij het tabblad **Actions** van de repository een groen vinkje staat (meestal 1–5 minuten). Pas dan staat de nieuwe versie online.
 4. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.

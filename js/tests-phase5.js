@@ -123,3 +123,9 @@ test("Scorekaart: korte namen (initialen) per speler", () => {
   eq(playerTags(["Jij", "Jan", "Jan"]).join(","), "Ji,Ja,Ja2", "precies dezelfde naam: een cijfer erachter (en Jij wordt Ji)");
   eq(playerTags(["Jij", ""]).join(","), "J,S2", "geen naam: S2");
 });
+
+test("Versie: v2.0-weergave en oude datumversies tellen als ouder", () => {
+  eq([versionLabel("2.0.0"), versionLabel("2.1.0"), versionLabel("2.1.3"), versionLabel("2026.12.14-57")].join(" "), "v2.0 v2.1 v2.1.3 2026.12.14-57", "patch 0 weglaten");
+  ok(versionNewer("2.0.0", "2026.12.14-57") && !versionNewer("2026.12.14-57", "2.0.0"), "2.0.0 is nieuwer dan elke datumversie");
+  ok(versionNewer("2.0.10", "2.0.9") && versionNewer("2.1.0", "2.0.9") && versionNewer("3.0.0", "2.9.9") && !versionNewer("2.0.0", "2.0.0"), "major.minor.patch als getallen vergelijken");
+});
