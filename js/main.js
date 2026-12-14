@@ -1,17 +1,19 @@
 /* Mijn Caddy - main.js
    Opstarten: gegevens laden, scherm-aan-knop, periodiek bijwerken en GPS starten. Wordt als laatste geladen. */
 "use strict";
-/* Scherm aan houden */
-let lock=null;const wb=document.getElementById("wakeBtn");
-async function wake(on){
-  try{if(on){lock=await navigator.wakeLock.request("screen");wb.setAttribute("aria-pressed","true");wb.textContent="Scherm blijft aan";}
-    else{if(lock)await lock.release();lock=null;wb.setAttribute("aria-pressed","false");wb.textContent="Scherm aan";}}
-  catch(err){wb.textContent="Niet beschikbaar";wb.disabled=true;}
+/* Scherm aan houden (iPhone gaat niet op slot tijdens de ronde). De tekst blijft gelijk zodat er niets verschuift;
+   het bolletje laat zien of het aan staat: grijs = uit, groen = aan. */
+let lock=null;const wb=document.getElementById("wakeBtn"),wd=document.getElementById("wakeDot");
+function wakeShow(on){wb.setAttribute("aria-pressed",String(on));wd.classList.toggle("ok",on);wb.setAttribute("aria-label",`Scherm aan houden: ${on?"aan":"uit"}`);}
+async function wake(on,quiet){
+  try{if(on){lock=await navigator.wakeLock.request("screen");wakeShow(true);if(!quiet)toast("Scherm blijft aan",{sub:"Je iPhone gaat niet op slot zolang de app open is"});}
+    else{if(lock)await lock.release();lock=null;wakeShow(false);}}
+  catch(err){wakeShow(false);toast("Scherm aan houden lukt niet",{sub:"Deze browser ondersteunt het niet"});}
 }
 if(!("wakeLock" in navigator))wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
 // Terug in de app: weer bijwerken en zo nodig synchroniseren (ophalen hooguit elk kwartier, zie sync.js)
-document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true);ensureWeather();autoSync();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true,true);ensureWeather();autoSync();});
 setInterval(()=>{gpsPill();ensureWeather();},60000);
 window.addEventListener("resize",()=>{if(ui.tab==="baan")softRender();});
 

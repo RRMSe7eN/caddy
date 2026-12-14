@@ -1,21 +1,20 @@
 /* Mijn Caddy - map-wind.js
    Windlijnen op de holekaart (foto én kaart, dezelfde projectie P uit map.js):
-   wit = recht naar het doel, oranje = verwachte balvlucht (breder bij weinig zekerheid), groen gestippeld = mikrichting
+   Mikpunt: groen gestippeld = waar je op richt, met een groen richtpunt, plus een lichte oranje boog = hoe de wind de bal meeneemt
    met een groen richtpunt. Plus de windpijl in de hoek en het verslepen van je punt op de kaart.
    Daarnaast de spreidingsovaal rond je landingsplek (spreadLayer). */
 "use strict";
-// Welke lagen staan aan: t = doellijn, f = balvlucht, a = mikrichting, s = spreiding (Baan › onder de kaart)
-const layerOn=k=>(ui.mapLayers==null?"tfas":ui.mapLayers).includes(k); // s = spreidingsovaal
+// Welke lagen staan aan (Kaart › Lijnen). Doellijn en losse balvlucht zijn sinds -39 weg: de boog hoort bij Mikpunt.
+const layerOn=k=>(ui.mapLayers==null?"as":ui.mapLayers).includes(k); // a = mikpunt (met windboog), s = spreidingsovaal
 function windLayers(P,fs,m){
   if(!m||!m.flight)return"";
   const pt=q=>{const v=P(q);return v[0].toFixed(1)+" "+v[1].toFixed(1);};
   const A=m.flight[0];let out="";
-  if(layerOn("t"))out+=`<path d="M${pt(A)}L${pt(m.target)}" stroke="#fff" stroke-width="2" opacity=".9" fill="none" vector-effect="non-scaling-stroke"/>`;
-  if(layerOn("f")){
+  if(layerOn("a")){ // windboog (licht): hoe de wind de bal meeneemt
     const d="M"+m.flight.map(pt).join("L");
     // Marge: een band zo breed als de onzekerheid in meters (de kaart rekent in meters)
-    if(m.band>=1)out+=`<path d="${d}" stroke="#FF9F1C" stroke-width="${(m.band*2).toFixed(1)}" opacity=".28" fill="none" stroke-linecap="round"/>`;
-    out+=`<path d="${d}" stroke="#FF9F1C" stroke-width="3" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    if(m.band>=1)out+=`<path d="${d}" stroke="#FF9F1C" stroke-width="${(m.band*2).toFixed(1)}" opacity=".18" fill="none" stroke-linecap="round"/>`;
+    out+=`<path d="${d}" stroke="#FF9F1C" stroke-width="2" opacity=".75" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   }
   if(layerOn("a")&&Math.abs(m.shift)>=1){const Q=P(m.aim);
     out+=`<path d="M${pt(A)}L${pt(m.aim)}" stroke="#7CF29A" stroke-width="2.5" stroke-dasharray="6 5" fill="none" vector-effect="non-scaling-stroke"/>
@@ -30,7 +29,7 @@ function windBadge(){
 }
 function layerPills(){
   const b=(k,t)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${t}</button>`;
-  return`<div class="maptools layers" role="group" aria-label="Lijnen op de kaart">${b("t","Doellijn")}${b("f","Balvlucht")}${b("a","Mikrichting")}${b("s","Spreiding")}</div>`;
+  return`<div class="maptools layers" role="group" aria-label="Lijnen op de kaart">${b("a","Mikpunt")}${b("s","Spreiding")}</div>`;
 }
 // Schermpunt → [lat,lon] (zelfde omrekening als tikken op de kaart)
 function mapLatLon(svg,x,y){
@@ -65,4 +64,16 @@ function tapSegLabel(a,b,d,club,fs){
   const w=fs*(txt.length*0.4+0.7),h=fs*1.3;
   return`<g><rect x="${(mx-w/2).toFixed(1)}" y="${(my-h/2-fs*0.15).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs*0.3).toFixed(1)}" fill="rgba(0,0,0,.72)"/>
     <text x="${mx.toFixed(1)}" y="${(my+fs*0.3).toFixed(1)}" font-size="${fs}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#fff">${d}${club?`<tspan fill="var(--flag)"> · ${esc(club)}</tspan>`:""}</text></g>`;
+}
+// Afstand bij water en bunkers op de kaart (zoals in een baanboekje): meters tot het begin van de hindernis, alleen
+// voor hindernissen uit de lijst (Gevaar) die je met je langste club kunt bereiken.
+function hazardMarks(P,fs,a,h){
+  const rows=hazardRows(a).filter(z=>z.c);if(!rows.length)return"";
+  const reach=Math.max(0,...playable().map(c=>+c.total||+c.carry||0))+30;
+  // Label iets van de lijn af schuiven (weg van de spreidingsovaal en de slaglabels)
+  const A=P(h.line[0]),B=P(h.line[h.line.length-1]),dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+  const away=c=>{const v=P(c),s=((v[0]-A[0])*nx+(v[1]-A[1])*ny)>=0?1:-1;return[v[0]+nx*s*fs*1.1,v[1]+ny*s*fs*1.1];};
+  return rows.filter(z=>z.lo<=reach).map(z=>{const v=away(z.c),t=String(Math.round(z.lo)),w=fs*(t.length*0.42+0.6),h=fs*0.95;
+    return`<g aria-hidden="true"><rect x="${(v[0]-w/2).toFixed(1)}" y="${(v[1]-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h/2).toFixed(1)}" fill="${z.t==="water"?"#1E5FA8":"#B88A3E"}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+      <text x="${v[0].toFixed(1)}" y="${(v[1]+fs*0.24).toFixed(1)}" font-size="${(fs*0.66).toFixed(1)}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" fill="#fff">${t}</text></g>`;}).join("");
 }

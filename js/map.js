@@ -68,6 +68,7 @@ function mapSvg(h,g){
   out+=`<line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-fs*1.6}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${G[0]} ${G[1]-fs*1.6}l${fs*1.1} ${fs*0.35}l-${fs*1.1} ${fs*0.35}z" fill="var(--flag)"/>`;
   out+=planMarks;
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
+  out+=hazardMarks(P,fs,live.adv,h); // afstand bij water en bunkers (map-wind.js)
   if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){

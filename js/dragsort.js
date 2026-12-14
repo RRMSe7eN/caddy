@@ -1,5 +1,6 @@
 /* Mijn Caddy - dragsort.js
-   Clubs sorteren door te slepen (vinger of muis) of met de pijltjestoetsen, ook tussen de twee secties. */
+   Clubs sorteren door te slepen (vinger of muis) of met de pijltjestoetsen, ook tussen de twee secties.
+   Ook voor Instellingen › Knoppen op de kaart (map-tools.js): rijen .tsrow in de groepen Links / Rechts / Meer. */
 "use strict";
 /* Slepen om de tas te sorteren (vinger, muis of pijltjestoetsen) */
 let drag=null;
@@ -14,9 +15,9 @@ function commitOrder(){
 view.addEventListener("pointerdown",e=>{
   const g=e.target.closest(".grip");if(!g)return;
   e.preventDefault();
-  const row=g.closest(".club");
+  const row=g.closest(".club,.tsrow"),tools=row.classList.contains("tsrow");
   view.querySelectorAll(".picker").forEach(p=>p.remove());ui.picking=null;
-  drag={row,grip:g,from:row.parentElement.dataset.section};
+  drag={row,grip:g,from:row.parentElement.dataset.section,tools,lists:tools?".tsgroup[data-section]":".bag[data-section]",rows:tools?".tsrow[data-id]":".club[data-id]"};
   try{g.setPointerCapture(e.pointerId);}catch(err){}
   row.classList.add("dragging");view.classList.add("is-dragging");
 });
@@ -24,12 +25,12 @@ view.addEventListener("pointermove",e=>{
   if(!drag)return;e.preventDefault();
   const y=e.clientY;
   // Welke sectie zit de vinger in (of het dichtst bij)?
-  const lists=[...view.querySelectorAll(".bag[data-section]")];
+  const lists=[...view.querySelectorAll(drag.lists)];
   let list=null,best=Infinity;
   lists.forEach(l=>{const b=l.getBoundingClientRect();const d=y<b.top?b.top-y:y>b.bottom?y-b.bottom:0;if(d<best){best=d;list=l;}});
   if(!list)return;
   const empty=list.querySelector(".empty");if(empty)empty.remove();
-  const rows=[...list.querySelectorAll(".club[data-id]")].filter(r=>r!==drag.row);
+  const rows=[...list.querySelectorAll(drag.rows)].filter(r=>r!==drag.row);
   let before=null;
   for(const r of rows){const b=r.getBoundingClientRect();if(y<b.top+b.height/2){before=r;break;}}
   if(before){if(drag.row.nextElementSibling!==before)list.insertBefore(drag.row,before);}
@@ -39,6 +40,7 @@ view.addEventListener("pointermove",e=>{
 });
 function endDrag(){
   if(!drag)return;
+  if(drag.tools){drag.row.classList.remove("dragging");view.classList.remove("is-dragging");drag=null;toolsCommit();render();return;}
   drag.row.classList.remove("dragging");view.classList.remove("is-dragging");
   const moved=drag.row.parentElement.dataset.section!==drag.from,name=drag.row.querySelector(".cn").textContent;
   drag=null;commitOrder();
@@ -50,6 +52,7 @@ view.addEventListener("pointercancel",endDrag);
 view.addEventListener("keydown",e=>{
   const g=e.target.closest&&e.target.closest(".grip");if(!g||(e.key!=="ArrowUp"&&e.key!=="ArrowDown"))return;
   e.preventDefault();
+  if(g.closest(".tsrow")){toolMove(g.closest(".tsrow").dataset.id,e.key==="ArrowUp"?-1:1);render();const ng=view.querySelector(`.tsrow[data-id="${g.closest(".tsrow").dataset.id}"] .grip`);if(ng)ng.focus();return;}
   const row=g.closest(".club"),id=row.dataset.id,i=bag.clubs.findIndex(c=>c.id===id),j=i+(e.key==="ArrowUp"?-1:1);
   if(j<0||j>=bag.clubs.length)return;
   const [c]=bag.clubs.splice(i,1);bag.clubs.splice(j,0,c);bag.manual=true;persist();render();

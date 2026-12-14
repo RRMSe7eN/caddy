@@ -18,7 +18,7 @@ function playClick(t){
   if(d.gpx){gpxShareRound(d.gpx);return true;}
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
   if(d.act==="speak"){const h=curHole();speakNow(speakText(h,holeAdvice(h,gpsInfo()),holeNoOf(ui.hole)));return true;} // speak.js
-  if(d.layer){const cur=ui.mapLayers==null?"tfas":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}
+  if(d.layer){const cur=ui.mapLayers==null?"as":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}
   if(d.tee!=null){setTeeAdj(+d.tee===0?0:teeAdj()+ +d.tee);render();return true;}
   if(d.saver){ui.saver=!ui.saver;persist();if(typeof restartGps==="function")restartGps();render();return true;}
   if(d.set==="trendM")ui.trendPick=null; // andere maatstaf: gekozen punt vergeten (de rest doet events.js)

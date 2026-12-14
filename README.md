@@ -45,7 +45,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/sync-items.js` | Pure logica: tas, metingen, instellingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
 | `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
-| `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug |
+| `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; in het holemenu ook "Klopt hole X niet?" (tee of green verplaatsen) |
 | `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
@@ -57,9 +57,9 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
 | `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen |
-| `js/map-wind.js` | Windlijnen (wit/oranje/groen), windpijl, lijnen aan/uit en je punt verslepen |
+| `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, lijnen aan/uit, je punt verslepen en de afstand bij water en bunkers op de kaart |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
-| `js/plan-draw.js` | Het slagenplan op de kaart; met je eigen club een eigen lijn (korter of langer) en de approach-club; label van slag 1 in je tee-kleur |
+| `js/plan-draw.js` | Het slagenplan op de kaart, labels als "afstand · club" (net als bij een getikt punt); met je eigen club een eigen lijn en de approach-club; label van slag 1 in je tee-kleur |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
@@ -82,7 +82,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
-| `js/map-tools.js` | Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Instellingen › Knoppen op de kaart: per knop Links/Rechts/Meer en volgorde, met voorbeeldtekening |
+| `js/map-tools.js` | Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
@@ -91,8 +91,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
-| `js/dragsort.js` | Clubs sorteren door te slepen |
-| `js/main.js` | Opstarten (als laatste geladen) |
+| `js/dragsort.js` | Slepen om te sorteren: clubs in de Tas en de knoppen op de kaart |
+| `js/main.js` | Opstarten (als laatste geladen) en Scherm aan (bolletje: grijs = uit, groen = aan) |
 | `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open. Elke test heeft een nummer en uitleg (`js/tests-info-a.js`, `js/tests-info-b.js`); knop Opnieuw draaien. Link vanuit Instellingen › Versie |
 | `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https). Alleen de app zelf wordt als startpagina bewaard, niet de testpagina |
 

@@ -83,7 +83,13 @@
 .tsname small{font-weight:400;font-size:11px;color:var(--muted)}
 .tsseg{flex:none;grid-template-columns:repeat(3,auto)}
 .tsseg button{padding:6px 7px;font-size:12px;min-height:34px}
-.tsmv{flex:none;display:flex;gap:3px;width:60px;justify-content:flex-end}
-.tsmv .pill{min-width:28px;min-height:30px;padding:0;justify-content:center}
-.tsmv .pill:disabled{opacity:.3}
 .pleft .wxchip{width:44px;min-width:44px}
+#wakeBtn{gap:6px}
+.tshead{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 2px;display:flex;justify-content:space-between}
+.tshead small{font-size:12px}
+.tsgroup{border-radius:10px;min-height:44px}
+.tsgroup.drop{background:var(--green-soft);outline:2px dashed var(--green);outline-offset:2px}
+.tsgroup .empty{margin:6px 0;padding:10px}
+.tsrow.dragging{background:var(--green-soft);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}
+.tsrow .grip{flex:none}
+.holefixlink{width:100%;margin-top:12px}

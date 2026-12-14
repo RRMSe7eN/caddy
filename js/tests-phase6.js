@@ -99,10 +99,11 @@ test("Nieuwe versie herkennen", () => {
   ok(!versionNewer("2026.12.13-22","2026.12.13-22"),"zelfde versie");ok(!versionNewer("2026.12.13-9","2026.12.13-22"),"9 is lager dan 22, niet als tekst vergelijken");
 });
 test("Knoppen op de kaart: links, rechts of onder Meer", () => {
-  eq(JSON.stringify(sidesFrom()), '{"L":["pin","layers"],"R":["green","hazards"]}', "nieuw: links Vlag en Kaart, rechts Green en Gevaar");
+  eq(JSON.stringify(sidesFrom()), '{"L":["layers"],"R":["green","hazards"]}', "nieuw: links Kaart, rechts Green en Gevaar");
   eq(JSON.stringify(sidesFrom(undefined, ["calc", "green"], 2)), '{"L":[],"R":["calc","green"]}', "eerdere keuze blijft rechts");
-  eq(JSON.stringify(sidesFrom(undefined, ["calc"])), '{"L":[],"R":["pin","layers","calc"]}', "van vóór -34: Vlag en Kaart erbij");
-  eq(JSON.stringify(sidesFrom({ L: ["pin", "x", "pin"], R: ["pin", "note"] })), '{"L":["pin"],"R":["note"]}', "onbekend en dubbel eruit");
+  eq(JSON.stringify(sidesFrom(undefined, ["calc"])), '{"L":[],"R":["layers","calc"]}', "van vóór -34: Kaart erbij");
+  eq(JSON.stringify(sidesFrom({ L: ["pin", "layers"], R: ["holefix", "green"] })), '{"L":["layers"],"R":["green"]}', "Vlag en Hole (weg sinds -39) vallen eruit");
+  eq(JSON.stringify(sidesFrom({ L: ["layers", "x", "layers"], R: ["layers", "note"] })), '{"L":["layers"],"R":["note"]}', "onbekend en dubbel eruit");
 });
 test("Laadscherm: procent en resttijd", () => {
   eq(bootStats(0,0,0,0).pct,0,"nog niets bekend");eq(bootStats(10,10,10,2000).pct,100,"alles binnen en uitgevoerd");
@@ -148,6 +149,7 @@ test("Knoppen op de kaart: verplaatsen, volgorde en hooguit 4 per kant", () => {
   const s = { L: ["pin"], R: ["green", "hazards"] };
   eq(JSON.stringify(sideSet(s, "green", "L")), '{"L":["pin","green"],"R":["hazards"]}', "naar links");
   eq(JSON.stringify(sideSet(s, "pin", "M")), '{"L":[],"R":["green","hazards"]}', "naar Meer");
+  eq(JSON.stringify(sideSet(s, "green", "R")), JSON.stringify(s), "nog eens Rechts: volgorde blijft");
   eq(sideSet({ L: ["pin", "layers", "calc", "note"], R: [] }, "green", "L"), null, "links vol: geweigerd");
   eq(JSON.stringify(sideMove(s, "hazards", -1)), '{"L":["pin"],"R":["hazards","green"]}', "omhoog");
   eq(JSON.stringify(sideMove(s, "pin", -1)), JSON.stringify(s), "bovenste kan niet hoger");

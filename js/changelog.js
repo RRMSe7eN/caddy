@@ -3,6 +3,13 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-39",items:[
+    "Vlag en Green zijn één knop: zet de vlag in het Green-scherm. Zonder hellingdata zet de Green-knop de vlag meteen op de kaart.",
+    "Hole aanpassen staat nu onder Hole 1 ▾ (Klopt hole 1 niet?), niet meer tussen de kaartknoppen.",
+    "Scherm aan verspringt niet meer: een groen bolletje laat zien dat het aan staat.",
+    "Kaart › Lijnen: alleen nog Mikpunt (met de windboog) en Spreiding. Labels op de lijnen overal als afstand · club.",
+    "Water en bunkers die je kunt bereiken krijgen hun afstand op de kaart. Uitleg heet nu Waarom.",
+    "Knoppen op de kaart: drie groepen om te verslepen, zoals in de Tas. Nog eens op dezelfde kant tikken verandert de volgorde niet meer."]},
   {v:"2026.12.14-38",items:[
     "Kaartknoppen zijn nu 44 × 44, net als de pijlknoppen, en staan bovenaan: links onder het weer en rechts onder de knop naar de volgende hole. Meer klapt omlaag open.",
     "Instellingen › Knoppen op de kaart: kies per knop Links, Rechts of Meer en de volgorde, met een voorbeeldtekening. Wijzig onder Meer brengt je daar ook.",
@@ -126,23 +133,8 @@ const CHANGELOG=[
     "Baan: de kaart vult het scherm. Bovenop hole, afstand en wind; onderin club, mikpunt en Ik sla nu. Veeg omhoog voor plan, ligging, tips en de rest.",
     "Strava: de route blijft bij elke bewaarde ronde (de laatste 5), te delen bij Eerdere rondes.",
     "Een nieuwe ronde begint altijd met een nieuwe route."]},
-  {v:"2026.12.13-10",items:[
-    "Voorlezen automatisch bij elke hole en na elke slag, ook kort. Handig met Ray-Ban Meta of oortjes (Tas › Instellingen › Voorlezen).",
-    "Je looproute als GPX-bestand voor Strava (Ronde › Strava)."]},
-  {v:"2026.12.13-9",items:[
-    "Bij Start ronde: vul je handicap, course rating en slope in als die nog ontbreken. De app onthoudt ze per baan en lus."]},
-  {v:"2026.12.13-8",items:[
-    "Baan opnieuw ingedeeld voor op de baan: hole, afstand, club en mikpunt bovenaan; uitleg, hindernissen, green, notitie en tee via knoppen.",
-    "Weer als één regel onder de afstand (tik voor details) in plaats van een eigen blok.",
-    "Slag: afstand tot de vlag weer netjes op één regel; tips in het advies zelf.",
-    "Ronde: spelvorm en handicap achter knoppen; Coach pas zichtbaar als je rondes hebt.",
-    "Tas: instellingen samen in één kaart; minder tekst overal."]},
-  {v:"2026.12.13-7",items:[
-    "Tasadvies volgt nu ook de dogleg: dezelfde club naar de bocht als het advies op Baan.",
-    "Hole kiezen, versiegeschiedenis, notitie, tee en kaart corrigeren openen als overlay: Baan is korter en rustiger.",
-    "Clubnamen en knoppen niet meer over twee regels of buiten beeld (ook op kleine iPhones).",
-    "Locatie uit? Een korte melding met een uitleg-knop in plaats van een lap tekst."]},
   {v:"Eerder",items:[
+    "13 december (versies 7 t/m 10): nieuwe indeling van Baan met overlays, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

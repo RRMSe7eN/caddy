@@ -9,7 +9,7 @@ function playPath(h,from,onHole){
   let k=0,bd=Infinity;L.forEach((p,i)=>{const d=dist(from,p);if(d<bd){bd=d;k=i;}});
   return[from,...L.slice(k+1)].length>1?[from,...L.slice(k+1)]:[from,L[L.length-1]];
 }
-// Water en bunkers op of naast je speellijn, met afstand langs de lijn vanaf jouw plek
+// Water en bunkers op of naast je speellijn, met afstand langs de lijn vanaf jouw plek (c = hoekpunt het verst van de lijn, voor het label op de kaart)
 function hazardsAlong(path){
   const o=path[0],kx=111320*Math.cos(o[0]*D),ky=110540;
   const xy=p=>[(p[1]-o[1])*kx,(p[0]-o[0])*ky];
@@ -21,8 +21,8 @@ function hazardsAlong(path){
   const onPath=m=>{const s=segs.find(s=>m>=s.cum&&m<=s.cum+s.len)||segs[segs.length-1];const t=(m-s.cum)/s.len;const x=s.a[0]+t*(s.b[0]-s.a[0]),y=s.a[1]+t*(s.b[1]-s.a[1]);return[o[0]+y/ky,o[1]+x/kx];};
   const out=[];
   course.feats.filter(f=>(f.t==="water"||f.t==="bunker")&&f.pts.length>2).forEach(f=>{
-    let lo=Infinity,hi=-Infinity,lat=0,n=0,cross=false,minLat=Infinity;
-    f.pts.forEach(v=>{const pr=proj(v);if(!pr)return;
+    let lo=Infinity,hi=-Infinity,lat=0,n=0,cross=false,minLat=Infinity,far=null,farD=-1;
+    f.pts.forEach(v=>{const pr=proj(v);if(!pr)return;if(Math.abs(pr.lat)>farD){farD=Math.abs(pr.lat);far=v;}
       if(pr.along>8&&pr.along<total+20&&Math.abs(pr.lat)<35){lo=Math.min(lo,pr.along);hi=Math.max(hi,pr.along);lat+=pr.lat;n++;minLat=Math.min(minLat,Math.abs(pr.lat));}});
     // Snijdt de speellijn de hindernis? Dan telt alleen het stuk waar je er echt overheen moet
     let clo=Infinity,chi=-Infinity;
@@ -32,7 +32,7 @@ function hazardsAlong(path){
     const maxD=total;
     const avg=n?lat/n:0;
     const side=cross?"voor":avg<-6?"links":avg>6?"rechts":"voor";
-    out.push({t:f.t,lo,hi,side,green:lo>maxD-25,close:cross?0:minLat});
+    out.push({t:f.t,lo,hi,side,green:lo>maxD-25,close:cross?0:minLat,c:far||centroid(f.pts)});
   });
   // Samenvoegen: zelfde soort en kant die elkaar raken
   out.sort((a,b)=>a.lo-b.lo);

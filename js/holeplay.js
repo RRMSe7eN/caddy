@@ -60,7 +60,8 @@ function holePickHtml(){
   const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
     return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
   return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
-    <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>`;
+    <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>
+    <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>`;
 }
 // De balk om terug te gaan
 function backHoleHtml(){

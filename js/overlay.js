@@ -11,10 +11,10 @@ const PANELS={
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
   gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
-  why:{label:holeLbl,title:()=>"Uitleg advies",body:()=>moreBody()},            // view-advice.js (nu samen met "more")
+  why:{label:holeLbl,title:()=>"Waarom dit advies?",body:()=>moreBody()},            // view-advice.js (nu samen met "more")
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
-  layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">Wit = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt, ovaal = waar ±8 van de 10 slagen landen. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
+  layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small"><b>Mikpunt</b>: groen gestippeld = waar je op richt om door de wind goed te landen; de lichte oranje boog laat zien hoe de wind de bal meeneemt. <b>Spreiding</b>: ovaal = waar ±8 van de 10 slagen landen. De witte stippellijn is de route van de hole. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
   wx:{label:()=>"Weer",title:()=>"Weer nu",body:()=>wxBody()},                                  // view-baan.js
   game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
@@ -25,7 +25,7 @@ const PANELS={
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-settings.js
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
-  more:{label:holeLbl,title:()=>"Uitleg advies",body:()=>moreBody()},
+  more:{label:holeLbl,title:()=>"Waarom dit advies?",body:()=>moreBody()},
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
   course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };

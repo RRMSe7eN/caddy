@@ -31,7 +31,7 @@ function tapShot(ctx){
   return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"je punt"),
     next:p2?p2.club.name:null});
 }
-// HTML: het mikpunt als één regel (aimLine) en de uitleg erbij (aimWhy, voor de overlay "Uitleg")
+// HTML: het mikpunt als één regel (aimLine) en de uitleg erbij (aimWhy, voor de overlay "Waarom dit advies?")
 function aimLine(m){
   if(!m)return"";
   const band=m.band>=1?` <span class="small">±${Math.round(m.band)} m</span>`:"";

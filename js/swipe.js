@@ -9,7 +9,7 @@ function swipeCloses(dy,ms){return dy>=SWIPE.close||(dy>=30&&dy/Math.max(ms,1)>=
 function swipeClose(){ui.sheet=null;ui.panel=null;live.panelStack=[];render();}
 document.addEventListener("touchstart",e=>{
   const sh=e.target.closest&&e.target.closest(".sheet");swipeT=null;
-  if(!sh||e.touches.length>1||e.target.closest("input,textarea,select,.greensvg [data-mk]"))return;
+  if(!sh||e.touches.length>1||e.target.closest("input,textarea,select,.greensvg [data-mk],.grip"))return;
   swipeT={el:sh,y:e.touches[0].clientY,t:Date.now(),dy:0,on:false,top:sh.scrollTop<=0};
 },{passive:true});
 document.addEventListener("touchmove",e=>{
