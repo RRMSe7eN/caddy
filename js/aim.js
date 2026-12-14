@@ -62,3 +62,5 @@ function shortAim(head){
   const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");
   return m?`mik ${m[1]} m ${m[2]==="links"?"←":"→"}`:/^Mik recht/.test(head||"")?"mik recht":"";
 }
+// Voor de gele balk (getest): {m:4,dir:"L"} bij mik links/rechts; recht of onbekend = null (dan staat er niets)
+function aimSide(head){const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");return m?{m:+m[1],dir:m[2]==="links"?"L":"R"}:null;}

@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.1.0",items:["Gele balk: moet je links of rechts mikken, dan staat de afstand in een pijlvorm die die kant op wijst (bijv. 5 m). Moet je recht op de vlag, dan staat er niets extra."]},
   {v:"2.0.3",items:["Kaart: de teebox heeft nu je tee-kleur (wit, geel, blauw, rood …) en geen holenummer meer, zodat je GPS-stip er niets meer van afdekt. Het holenummer staat bovenaan."]},
   {v:"2.0.2",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
   {v:"2.0.1",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
@@ -106,15 +107,8 @@ const CHANGELOG=[
     "De green: tik op de tekening om de vlag en je bal te plaatsen; het puttadvies staat er meteen onder."]},
   {v:"2026.12.13-26",items:[
     "Overal in de app heet het nu \"dit apparaat\" in plaats van afwisselend telefoon en toestel: Mijn Caddy werkt ook op een tablet of laptop."]},
-  {v:"2026.12.13-25",items:[
-    "Veiliger synchroniseren: per club, meting en instelling wint de nieuwste wijziging, in plaats van de hele tas. Een aangepaste voorbeeldtas op een nieuw apparaat kan je echte tas niet meer wissen.",
-    "Net ingelogd en staat er hier een andere tas dan in de cloud? De app vraagt welke je wilt houden: uit de cloud, samenvoegen of van dit apparaat.",
-    "Vangnet: verandert de cloud je tas, dan kun je met Terug (of bij Account) de vorige tas terugzetten. Bij Account staat ook wat er de laatste keer is opgehaald en weggeschreven.",
-    "Nu ook in de cloud: handicapdoel en starthandicap, notities en tee per baan, je hole-correcties (tee/green verplaatst, par) en de banen die je gespeeld hebt.",
-    "Gespeelde banen staan zelf ook in je cloud: op een nieuw apparaat zijn ze er in ±1 s in plaats van 10–60 s bij OpenStreetMap.",
-    "Op een nieuw apparaat met de voorbeeldtas vraagt de app of je wilt inloggen om je gegevens op te halen."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 24): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 25): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

@@ -129,3 +129,9 @@ test("Versie: v2.0-weergave en oude datumversies tellen als ouder", () => {
   ok(versionNewer("2.0.0", "2026.12.14-57") && !versionNewer("2026.12.14-57", "2.0.0"), "2.0.0 is nieuwer dan elke datumversie");
   ok(versionNewer("2.0.10", "2.0.9") && versionNewer("2.1.0", "2.0.9") && versionNewer("3.0.0", "2.9.9") && !versionNewer("2.0.0", "2.0.0"), "major.minor.patch als getallen vergelijken");
 });
+
+test("Gele balk: mikrichting als pijlvorm, recht = niets", () => {
+  const a = aimSide("Mik ±4 m links van het midden van de green"), b = aimSide("Mik ±12 m rechts van de vlag");
+  ok(a && a.m === 4 && a.dir === "L" && b && b.m === 12 && b.dir === "R", "links en rechts met meters");
+  ok(aimSide("Mik recht op de vlag") === null && aimSide("") === null, "recht of leeg: geen pijl");
+});

@@ -38,8 +38,8 @@ function playTop(a,clubs,sel,name,go){
   const own=!t&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
   if(op)txt=`${op.first.m} m${op.first.over?` · ${op.first.over} m te ver`:op.next?` · nog ${op.next.left} m`:""}`; // eigen club: wat jij ermee haalt (plan-draw.js)
   else if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
-  else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),aim=a.aim?shortAim(a.aim.txt.head):"";
-    txt=esc([pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""),aim].filter(Boolean).join(" · ")).replace(/[←→]/g,a=>`<b class="aimarr">${a}</b>`);} // pijltje vet en groter
+  else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),as=a.aim?aimSide(a.aim.txt.head):null;
+    txt=esc(pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""))+(as?` <span class="aimtag ${as.dir}" aria-label="mik ${as.m} meter ${as.dir==="L"?"links":"rechts"}">${as.m} m</span>`:"");} // pijlvorm met afstand; recht = niets
   const teeDot=live.lastZone==="tee"?`<button type="button" class="pc-tee" data-panel="tee" style="--tc:${teeColor(teeColNow()).bg}" aria-label="Tee ${esc(teeColor(teeColNow()).name)}: andere tee kiezen"></button>`:""; // tee-color.js
   return`<div class="pc-top${t?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;
 }
