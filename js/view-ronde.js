@@ -51,7 +51,7 @@ function viewRonde(){
   const name=round.course||(course&&course.name)||"";
   return`${summaryCard()}
   <section class="card">
-    ${course?`<span class="label">${esc(name)}</span>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
+    ${course?`<div class="rname"><span class="label">${esc(name)}</span>${course.picked?`<button type="button" class="linkbtn" data-act="pickHoles">Wijzig</button>`:""}</div>`:`<label class="field"><span class="label">Baan</span><input id="course" type="text" value="${esc(round.course||"")}" placeholder="Naam van de baan" autocomplete="off"></label>`}
     <div class="stats">
       <div class="stat"><b>${t.played?t.strokes:"–"}</b><span>Slagen</span></div>
       <div class="stat"><b>${!t.played?"–":t.vs===0?"E":(t.vs>0?"+":"−")+Math.abs(t.vs)}</b><span>T.o.v. par</span></div>

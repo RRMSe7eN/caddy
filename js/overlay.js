@@ -4,7 +4,7 @@
    Nieuw paneel? Voeg het toe aan PANELS met een titel en een functie die de inhoud geeft. */
 "use strict";
 const PANELS={
-  holes:{label:()=>"Hole kiezen",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
+  holes:{label:()=>"Hole en ronde",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
   tools:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>toolsBody()},             // map-tools.js
   wx:{label:()=>"Baan",title:()=>"Weer · komende 4 uur",body:()=>weatherBody()},             // view-baan.js
   changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
@@ -27,7 +27,6 @@ const PANELS={
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
   more:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>moreBody()},
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
-  course:{label:()=>"Baan",title:()=>course?course.name:"Baan",body:()=>`<div class="small">Holes of lussen wisselen, of een andere baan kiezen. Je scores blijven bewaard.</div>${courseSwitch()}`} // view-course.js
 };
 function panelHtml(){
   const p=PANELS[ui.panel];if(!p)return"";

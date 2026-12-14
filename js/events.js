@@ -84,9 +84,11 @@ function onViewClick(e){
   if(a==="searchName")searchName(document.getElementById("q").value);
   if(a==="gps")startGps();
   const pickLoops=()=>{course.picked=false;if(course.loops.length===1)ui.loopSel=[course.loops[0]];saveCourse();};
-  if(a==="chooser"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="chooser";else{ui.chooser=true;live.search=null;}render();}
-  if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else pickLoops();render();}
-  if(a==="chooserYes"){if(ui.confirmCourse==="loops")pickLoops();else{ui.chooser=true;live.search=null;}ui.confirmCourse=false;render();}
+  const closeP=()=>{ui.panel=null;live.panelStack=[];}; // vanuit het menu Hole en ronde
+  if(a==="chooser"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="chooser";else{ui.chooser=true;live.search=null;closeP();}render();}
+  if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else{pickLoops();closeP();}render();}
+  if(a==="chooserYes"){if(ui.confirmCourse==="loops")pickLoops();else{ui.chooser=true;live.search=null;}ui.confirmCourse=false;closeP();render();}
+  if(a==="roundEnd"){closeP();ui.tab="ronde";ui.confirmFinish=false;ui.confirmStop=false;render();const el=document.getElementById("roundend");if(el)el.scrollIntoView({block:"center"});}
   if(a==="startHcpEdit"){ui.startHcpEdit=true;render();return;}
   if(a==="startLoops"&&selectedHoles().length){ui.startHcpEdit=false;startRound();render();window.scrollTo(0,0);}
   if(a==="chooserNo"){ui.confirmCourse=false;render();}

@@ -61,8 +61,11 @@ function holePickHtml(){
     return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
   return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
     <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>
-    <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>`;
+    <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>
+    ${course&&course.picked?`<div class="hpround"><span class="label">Ronde</span><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">Ronde afronden of stoppen</button>`:""}</div>`:""}`;
 }
+// Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte en Ronde › Wijzig): naar een hole springen, de hole corrigeren,
+// en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).
 // De balk om terug te gaan
 function backHoleHtml(){
   if(ui.backHole==null||ui.backHole===ui.hole||ui.backHole>=holeCount())return"";
@@ -75,7 +78,7 @@ function holePickClick(t){
   if(d.act==="pickHoles"){openPanel("holes");return true;}
   if(d.gohole!=null){const i=+d.gohole; // eigen naam: data-pick is de clublijst (Tas)
     if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;
-    ui.panel=null;setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;}
+    ui.panel=null;ui.tab="baan";setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;} // ook vanuit Ronde: naar de kaart
   if(d.act==="backHole"){const b=ui.backHole;ui.backHole=null;if(b!=null)setHole(b);persist();render();window.scrollTo(0,0);return true;}
   // Tijdens het kijken bladeren de pijlen alleen
   if(ui.backHole!=null&&(d.act==="prevHole"||d.act==="nextHole")){
