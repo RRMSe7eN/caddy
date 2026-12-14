@@ -123,7 +123,7 @@
 .hpround .btn{width:100%}
 .rname{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .rname .linkbtn{font-size:13px}
-.gpsacc{display:inline-block;min-width:3.1em;font-variant-numeric:tabular-nums;text-align:left}
+.gpsacc{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums;text-align:left}
 .dot.wait.still{animation:none}
 /* Baanblad (view-course.js) */
 .cinfo{display:flex;flex-direction:column;gap:8px}
@@ -138,3 +138,10 @@
 .cistars button[aria-pressed="true"]{color:#e3b341}
 #cinfoNote{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit;resize:vertical}
 .cistar{color:#e3b341;font-size:12px;font-weight:600}
+/* Kopregel: logo en de knoppen GPS en Scherm aan altijd op één regel (ook op een smalle iPhone) */
+header{flex-wrap:nowrap}
+header h1{white-space:nowrap;flex:0 1 auto;min-width:0}
+header .hdr-actions{flex:0 0 auto;flex-wrap:nowrap;gap:6px}
+header .hpill{white-space:nowrap}
+@media (max-width:420px){header h1,body.playing header h1{font-size:24px}header .hpill,body.playing header .hpill{gap:5px;padding:4px 8px 4px 6px;font-size:12px}}
+@media (max-width:345px){header h1,body.playing header h1{font-size:20px}header .hpill,body.playing header .hpill{font-size:11px;padding:3px 6px 3px 5px}header .hdr-actions{gap:4px}}

@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-46",items:["GPS en Scherm aan staan weer naast het logo, ook op een smalle iPhone."]},
   {v:"2026.12.14-45",items:[
     "Achter GPS staat nu hoe precies je plek is: ±1 t/m ±9, daarboven ±9+ (bolletje geel). De knop verspringt niet.",
     "Tik op een baan in de zoeklijst voor het baanblad: starttijd reserveren, Nexxchange, recensies (Google Maps, Leading Courses, golf.nl), jouw rondes daar en je eigen sterren en notitie.",
@@ -131,12 +132,8 @@ const CHANGELOG=[
     "Het tabblad Slag is het venster Zelf rekenen geworden: op Baan bij geen GPS of geen holedata, en in het open paneel.",
     "Duidelijkere namen: Hole aanpassen, Mijn tee, en het venster Waarom heet zoals de knop.",
     "Bij Andere baan: Opgeslagen banen beheren."]},
-  {v:"2026.12.13-15",items:[
-    "Baan: onderin één gele regel met club, hoe ver hij speelt en waar je mikt (of je eigen punt), met de knoppen eronder. Het paneel is half zo hoog.",
-    "Dubbele regels weg: weer (staat rechtsboven), de link Meer (de greep doet hetzelfde) en Vlag weg (nu bij de vlagknop).",
-    "Het weerknopje toont flinke windstoten (↯)."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 14): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 15): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",
