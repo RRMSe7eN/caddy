@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.1.2",items:["Gele balk: de tekst staat nu netjes in het midden tussen je club en de knop Ik sla nu, ook met de pijlvorm erbij."]},
   {v:"2.1.1",items:["Kaart: de teebox in je tee-kleur is nu doorzichtig, zodat je het gras eronder nog ziet."]},
   {v:"2.1.0",items:["Gele balk: moet je links of rechts mikken, dan staat de afstand in een pijlvorm die die kant op wijst (bijv. 5 m). Moet je recht op de vlag, dan staat er niets extra."]},
   {v:"2.0.3",items:["Kaart: de teebox heeft nu je tee-kleur (wit, geel, blauw, rood …) en geen holenummer meer, zodat je GPS-stip er niets meer van afdekt. Het holenummer staat bovenaan."]},

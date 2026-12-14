@@ -44,7 +44,7 @@ body.playing header{flex-wrap:nowrap}
 .wxchip .gst{color:var(--flag);font-weight:700;margin-top:1px}
 @media (max-width:380px){.pc-top{font-size:13px}.pc-top b{font-size:18px}}
 /* Eén regel: club, advies en "Ik sla nu" (de tekst mag op twee regels als het smal is) */
-.pc-top>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-top>span{text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pc-go{min-height:44px;padding:6px 12px;border-radius:12px;background:var(--pc-ink,var(--flag-ink));color:var(--pc-bg,var(--flag));border:0;font-weight:700;white-space:nowrap;flex-shrink:0}
 .pc-go:disabled{opacity:.45}
 .pcard{padding:6px}
@@ -75,6 +75,6 @@ header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
 .play .map .attr{right:4px}
 .h2sub{color:var(--muted);font-weight:600}
 .changelog .clsep{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.aimtag{display:inline-flex;align-items:center;height:24px;margin-left:6px;font-weight:700;background:rgba(27,26,15,.14);vertical-align:middle;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
+.aimtag{display:inline-flex;align-items:center;height:22px;margin:-3px 0 -3px 6px;font-weight:700;background:rgba(27,26,15,.14);vertical-align:middle;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
 .aimtag.L{clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%);padding:0 8px 0 15px}
 .aimtag.R{clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%);padding:0 15px 0 8px}
