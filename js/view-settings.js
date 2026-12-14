@@ -1,5 +1,5 @@
 /* Mijn Caddy - view-settings.js
-   Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up en versie.
+   Tabblad Meer (instellingen): account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up en versie.
    Elke regel opent een venster (overlay.js); de inhoud staat in de bestanden die daar genoemd worden. */
 "use strict";
 function viewSettings(){return settingsCard();}
@@ -11,6 +11,7 @@ function settingsCard(){
     ${row("account",account?"Account":"Inloggen",account?"ingelogd":"niet verplicht")}
     ${canSpeak()?row("speak","Voorlezen",ui.speakAuto?"automatisch":"als je erom vraagt"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
+    <div class="setrow setseg"><span>Onderbalk</span><div class="seg" role="group" aria-label="Onderbalk">${[["both","Met icoon"],["labels","Alleen woord"]].map(([v,t])=>`<button type="button" data-act="navStyle" data-val="${v}" aria-pressed="${(ui.navStyle==="labels")===(v==="labels")}">${t}</button>`).join("")}</div></div>
     ${row("tools","Knoppen op de kaart",(()=>{const s=sidesNow();return`${s.L.length} links · ${s.R.length} rechts`;})())}
     ${saverCard()}
     ${row("storage","Opgeslagen banen",n===1?"1 baan":n+" banen")}

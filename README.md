@@ -82,13 +82,13 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
-| `js/map-tools.js` | Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening |
+| `js/map-tools.js` | Knop Groot / Normaal (fullBtn); Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
 | `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
-| `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Met icoon / Alleen woord); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Slepen om te sorteren: clubs in de Tas en de knoppen op de kaart |

@@ -18,6 +18,8 @@ const ICON={
   close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  expand:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  shrink:'<path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/>',
   // Weer (live.js wxKind, view-baan.js weatherBody)
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   cloud:'<path d="M7 18.5h10a4 4 0 0 0 .4-8 5.5 5.5 0 0 0-10.6 1.5A3.3 3.3 0 0 0 7 18.5z"/>',
@@ -110,3 +112,5 @@ function toolSide(id,side){
   ui.toolSides=n;persist();
 }
 function toolMove(id,dir){ui.toolSides=sideMove(sidesNow(),id,dir);persist();}
+// Groot scherm: kop en onderbalk weg, alleen de kaart. Niet bewaard: bij het openen van de app altijd gewoon.
+const fullBtn=()=>`<button type="button" class="pbtn tool" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${live.full?"Terug naar normaal scherm":"Groot scherm: alleen de kaart"}">${ico(live.full?"shrink":"expand")}<small>${live.full?"Normaal":"Groot"}</small></button>`;

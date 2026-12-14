@@ -17,6 +17,8 @@ function playClick(t){
   if(roundFlowClick(d.act))return true; // round-flow.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
   if(d.gpx){gpxShareRound(d.gpx);return true;}
+  if(d.act==="fullToggle"){live.full=!live.full;render();window.scrollTo(0,0);return true;} // map-tools.js fullBtn
+  if(d.act==="navStyle"){ui.navStyle=d.val==="labels"?"labels":null;persist();render();return true;} // Meer › Onderbalk
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
   if(d.act==="speak"){const h=curHole();speakNow(speakText(h,holeAdvice(h,gpsInfo()),holeNoOf(ui.hole)));return true;} // speak.js
   if(d.layer){const cur=ui.mapLayers==null?"as":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}

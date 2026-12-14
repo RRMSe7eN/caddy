@@ -31,3 +31,11 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
 .picklist .pk-go{flex-shrink:0;padding:6px 10px;border-radius:8px;background:var(--green);color:#fff;font-size:13px}
 .picklist small{color:var(--muted);font-weight:400}
 .pk-have{display:flex;justify-content:space-between;padding:10px 12px;border-radius:9px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
+/* Onderbalk: iets lager; gelijke icoontjes. Meer › Onderbalk "Alleen woord": geen icoontjes, groen streepje onder het actieve tabblad */
+nav.tabs button{padding:5px 2px 4px;gap:2px;font-size:11.5px}
+nav.tabs button svg{width:20px;height:20px}
+body.navlabels nav.tabs button svg{display:none}
+body.navlabels nav.tabs button{padding:10px 2px 9px;font-size:14px;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent}
+body.navlabels nav.tabs button[aria-current="page"]{background:none;box-shadow:inset 0 -2.5px 0 var(--green)}
+body.navlabels:not(.full){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+.setseg{display:flex;align-items:center;justify-content:space-between;gap:10px}.setseg .seg{flex:0 1 auto}.setseg .seg button{font-size:13px;padding:6px 10px}

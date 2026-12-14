@@ -13,6 +13,7 @@ async function wake(on,quiet){
 if(!("wakeLock" in navigator))wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
 document.getElementById("gpsBtn").addEventListener("click",gpsInfoToast);
+{const hv=document.getElementById("hdrVer");if(hv){hv.textContent="v"+String(APP_VERSION).split("-").pop();hv.addEventListener("click",()=>openPanel("changelog"));}} // klein versienummer achter het logo
 // Terug in de app: weer bijwerken en zo nodig synchroniseren (ophalen hooguit elk kwartier, zie sync.js)
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true,true);ensureWeather();autoSync();});
 setInterval(()=>{gpsPill();ensureWeather();},60000);

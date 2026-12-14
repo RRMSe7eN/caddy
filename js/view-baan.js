@@ -26,7 +26,7 @@ function viewBaan(){
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
       ${distBox(h,g,el)}
     </div>
-    <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
+    <div class="pleft">${wxChip()}${toolCol("L",h,adv)}${fullBtn()}</div>
     ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
       ${placing()?"":backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}

@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-55",items:["Kop platter, met klein het versienummer achter het logo (tik = wat is er nieuw).","Onderbalk iets lager; Instellingen heet nu Meer. Bij Meer › Onderbalk kies je Met icoon of Alleen woord.","Op de kaart een knop Groot: kop en onderbalk verdwijnen en je ziet alleen de kaart. Normaal zet ze terug; bij het openen van de app is het altijd gewoon."]},
   {v:"2026.12.14-54",items:["Spelvorm: knop Uitleg spelvormen met per vorm hoe het werkt en met hoeveel spelers. Je ziet hoeveel spelers er zijn (bijv. 2 van 2–4). De knop heet nu + Speler 2 toevoegen (3, 4), of + Tegenstander toevoegen bij matchplay, en de nieuwe speler staat er al met handicap 54,0."]},
   {v:"2026.12.14-53",items:["Banen in de buurt: sneller (je GPS-positie wordt meteen gebruikt) en betrouwbaarder (twee kaartbronnen tegelijk, de eerste resultaten staan er direct). Duidelijke melding: eerst Je locatie bepalen, dan Banen in de buurt zoeken; en een uitleg als locatie niet mag."]},
   {v:"2026.12.14-52",items:["Spelvorm logischer: na het kiezen staat er een korte uitleg en geen lege Speler 2 meer. Een melding zegt dat je een speler moet toevoegen; met + Speler toevoegen verschijnt het invoerveld en staat de cursor erin. Lege rijen verdwijnen bij het sluiten."]},
@@ -119,14 +120,8 @@ const CHANGELOG=[
     "Instellingen › Versie: controleren op een nieuwe versie, en een link naar de testpagina. Staat er online een nieuwere versie, dan krijg je vanzelf een melding met Bijwerken.",
     "Testpagina: elke test heeft een nummer en uitleg, en een knop Opnieuw draaien.",
     "Zonder internet opende de app soms de testpagina; opgelost."]},
-  {v:"2026.12.13-22",items:[
-    "Hindernissen: de getallen stonden aan elkaar (1014 = 10 en 14 m). Nu per hindernis in gewone zinnen, met welke club erover gaat en welke ervoor blijft.",
-    "Binnen 80 m van de green verschijnt vanzelf een groene knop met de helling van de green; verder weg staat hij in Meer.",
-    "Zelf een club kiezen past de lijn op de kaart aan: korter met een wedge, langer met de driver (ook voorbij de green), met de approach-club voor wat overblijft.",
-    "Op de tee heeft het label van je eerste slag de kleur van je tee.",
-    "Testpagina ingedeeld per onderwerp, uitklapbaar."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 21): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 22): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",
