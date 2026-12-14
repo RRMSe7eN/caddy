@@ -17,6 +17,7 @@ function playClick(t){
   if(roundFlowClick(d.act))return true; // round-flow.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
   if(d.gpx){gpxShareRound(d.gpx);return true;}
+  if(d.hz!=null){const z=hazardRows(live.adv)[+d.hz];if(z&&z.pts){live.hzFlash={pts:z.pts,until:Date.now()+3000};closePanel();ui.tab="baan";render();setTimeout(()=>{if(live.hzFlash&&Date.now()>=live.hzFlash.until){live.hzFlash=null;render();}},3100);}return true;} // Hindernissen: tik = oplichten op de kaart (map.js)
   if(d.act==="fullToggle"){live.full=!live.full;render();window.scrollTo(0,0);return true;} // map-tools.js fullBtn
   if(d.act==="navStyle"){ui.navStyle=d.val==="labels"?"labels":null;persist();render();return true;} // Meer › Onderbalk
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js

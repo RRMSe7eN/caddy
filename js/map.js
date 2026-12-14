@@ -68,6 +68,7 @@ function mapSvg(h,g){
   out+=planMarks;
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
   out+=hazardMarks(P,fs,live.adv,h); // afstand bij water en bunkers (map-wind.js)
+  if(live.hzFlash&&Date.now()<live.hzFlash.until)live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" vector-effect="non-scaling-stroke"/>`;}); // aangetikt in Hindernissen
   if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){

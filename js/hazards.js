@@ -32,11 +32,11 @@ function hazardsAlong(path){
     const maxD=total;
     const avg=n?lat/n:0;
     const side=cross?"voor":avg<-6?"links":avg>6?"rechts":"voor";
-    out.push({t:f.t,lo,hi,side,green:lo>maxD-25,close:cross?0:minLat,c:far||centroid(f.pts)});
+    out.push({t:f.t,lo,hi,side,green:lo>maxD-25,close:cross?0:minLat,c:far||centroid(f.pts),pts:[f.pts]}); // pts: om op de kaart op te lichten
   });
   // Samenvoegen: zelfde soort en kant die elkaar raken
   out.sort((a,b)=>a.lo-b.lo);
-  const merged=[];out.forEach(hz=>{const m=merged.find(x=>x.t===hz.t&&x.side===hz.side&&hz.lo<=x.hi+15);if(m){m.hi=Math.max(m.hi,hz.hi);m.green=m.green&&hz.green;m.close=Math.min(m.close,hz.close);}else merged.push({...hz});});
+  const merged=[];out.forEach(hz=>{const m=merged.find(x=>x.t===hz.t&&x.side===hz.side&&hz.lo<=x.hi+15);if(m){m.hi=Math.max(m.hi,hz.hi);m.green=m.green&&hz.green;m.close=Math.min(m.close,hz.close);m.pts=[...m.pts,...hz.pts];}else merged.push({...hz});});
   return merged;
 }
 // Hindernis van lo tot hi meter: kortste club die er met 10 m marge overheen vliegt (carry) en langste club die
@@ -66,8 +66,8 @@ function hazardText(z,k,hc){
 function hazardBody(a){
   const rows=hazardRows(a);
   if(!rows.length)return`<div class="small">Geen water of bunkers op of naast je lijn.</div>`;
-  const items=rows.map(z=>{const t=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1));
-    return`<li class="hzitem ${z.t}"><b>${esc(t.title)}</b><span>${esc(t.dist)}</span>${t.tips?`<span class="hztip">${esc(t.tips)}</span>`:""}</li>`;}).join("");
+  const items=rows.map((z,i)=>{const t=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1)); // tik = naar de kaart, hindernis licht op (play-actions.js)
+    return`<li><button type="button" class="hzitem ${z.t}" data-hz="${i}"><b>${esc(t.title)}</b><span>${esc(t.dist)}</span>${t.tips?`<span class="hztip">${esc(t.tips)}</span>`:""}<span class="hzmap">Toon op de kaart ›</span></button></li>`;}).join("");
   return`<div class="small">Alles wat in de buurt van je lijn ligt, ${esc(a.where)}, van dichtbij naar ver.</div>
     <ul class="hzlist2">${items}</ul>
     <div class="small">"Erover" = de kortste club die er met 10 m marge overheen vliegt. "Ervoor blijven" = de langste club die er 10 m voor stopt.</div>`;

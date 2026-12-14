@@ -75,6 +75,12 @@ header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
 .play .map .attr{right:4px}
 .h2sub{color:var(--muted);font-weight:600}
 .changelog .clsep{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.aimtag{display:inline-flex;align-items:center;height:22px;margin:-3px 0 -3px 6px;font-weight:700;background:rgba(27,26,15,.14);vertical-align:middle;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
-.aimtag.L{clip-path:polygon(11px 0,100% 0,100% 100%,11px 100%,0 50%);padding:0 8px 0 15px}
-.aimtag.R{clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%);padding:0 15px 0 8px}
+.aimtag{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:44px;margin:-5px 0 -5px 6px;font-size:1.05em;font-weight:700;background:rgba(27,26,15,.14);vertical-align:text-bottom;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
+.aimtag.L{clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 50%);padding:0 10px 0 18px}
+.aimtag.R{clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);padding:0 18px 0 10px}
+.hzlist2 li{list-style:none}
+button.hzitem{width:100%;text-align:left;border:0;border-left:5px solid #EADCA8;color:inherit;font:inherit;cursor:pointer}
+button.hzitem.water{border-left-color:#6FA8DC}
+.hzmap{font-size:13px !important;color:var(--muted);margin-top:2px}
+.hzflash{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:3;animation:hzpulse .75s ease-in-out 4}
+@keyframes hzpulse{50%{fill:rgba(255,255,255,.05);stroke-opacity:.3}}
