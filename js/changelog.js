@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-32",items:[
+    "De green: kies boven de tekening wat een tik plaatst (● Bal of ⚑ Vlag); vlag en bal kun je verslepen; met ↺ Opnieuw wis je ze (met Terug).",
+    "Hole aanpassen: de knop Par 4 was te smal; de drie par-knoppen zijn nu even breed."]},
+  {v:"2026.12.14-31",items:[
+    "Knoppen op de kaart: per knop een rij; vastgezette knoppen zijn groen met \"✓ Vast op de kaart\", de rest staat \"Onder Meer\". Bovenaan zie je hoeveel er vast staan (bijv. 2 van 3)."]},
   {v:"2026.12.14-30",items:[
     "Uitleg advies: bij Waarom en Het mikpunt staat de kern in één regel; tik erop voor de volledige uitleg.",
     "Zelf rekenen is compacter: vlagpositie, ligging, wind, hoogte en temperatuur staan samen onder Omstandigheden, dicht in één regel. De berekening klap je uit onder het advies.",

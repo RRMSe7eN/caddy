@@ -30,7 +30,8 @@ function mapToolsHtml(h,a){
 function pinsBody(){
   const p=pinsNow();
   return`<div class="small">Vastgezette knoppen staan altijd rechtsonder op de kaart. De rest vind je onder Meer. Hooguit ${TOOLS_PIN_MAX}, zodat er niets over de afstanden of de kaart onderin valt.</div>
-    <div class="pinlist">${MAP_TOOLS.map(t=>`<button type="button" class="pill" data-pin="${t.id}" aria-pressed="${p.includes(t.id)}" ${!p.includes(t.id)&&p.length>=TOOLS_PIN_MAX?"disabled":""}>${t.id==="tee"?"●":t.icon} ${esc(t.name)}</button>`).join("")}</div>
+    <div class="pincount"><b>${p.length} van ${TOOLS_PIN_MAX}</b> vastgezet${p.length>=TOOLS_PIN_MAX?" · haal er eerst één weg om een andere vast te zetten":" · tik om vast te zetten of weg te halen"}</div>
+    <div class="pinlist">${MAP_TOOLS.map(t=>{const on=p.includes(t.id);return`<button type="button" class="pinrow${on?" on":""}" data-pin="${t.id}" aria-pressed="${on}" ${!on&&p.length>=TOOLS_PIN_MAX?"disabled":""}><span class="pinic" aria-hidden="true">${t.icon}</span><span class="pinname">${esc(t.name)}</span><span class="pinstate">${on?"✓ Vast op de kaart":"Onder Meer"}</span></button>`;}).join("")}</div>
     <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
 function pinToggle(id){

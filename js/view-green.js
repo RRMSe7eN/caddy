@@ -15,11 +15,14 @@ function greenBody(h,g){
   if(st.busy||st.err)return`<div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div>`;
   const gs=st.gs,v=greenView(h,g),pin=pinOf(h),pct=n=>n.toFixed(1).replace(".",",");
   const side=sideOf(gs.dir,v.playBrg);
-  // Net als de grote kaart: puttadvies bovenaan, tik = waar je bal ligt, ⚑ rechtsboven = vlag zetten
+  // Puttadvies bovenaan; daaronder één smalle balk: wat een tik plaatst (bal of vlag) en Opnieuw. Vlag en bal kun je ook slepen.
+  const pm=!!live.greenPinMode,anything=!!(pin||live.greenBall);
   return`${puttHtml(h,g,gs)}
-    <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}
-      ${live.greenPinMode?`<div class="gbanner">Tik op de plek van de vlag</div>`:""}
-      <button type="button" class="pbtn sm gflag" data-act="greenPin" aria-pressed="${!!live.greenPinMode}">⚑<small>${live.greenPinMode?"Stop":"Vlag"}</small></button></div>
+    <div class="gtools"><div class="seg gseg" role="group" aria-label="Tik plaatst">
+      <button type="button" data-act="greenBallMode" aria-pressed="${!pm}">● Bal</button><button type="button" data-act="greenPin" aria-pressed="${pm}">⚑ Vlag</button></div>
+      <span class="small">${pm?"Tik waar de vlag staat":"Tik of sleep"}</span>
+      ${anything?`<button type="button" class="pill ghost" data-act="greenReset">↺ Opnieuw</button>`:""}</div>
+    <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}</div>
     <div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
     <div class="legend"><span><i style="background:hsl(205 55% 32%)"></i>laag</span><span><i style="background:hsl(55 60% 60%)"></i>hoog</span><span>➝ bal rolt naar</span><span>⚑ vlag</span><span>● bal</span></div>
     <ul class="tips">${greenAdvice(h,g).tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
@@ -37,8 +40,10 @@ function greenSvg(h,gs,v,pin,ball){
     return`<line x1="${X(a.x-dx/2)}" y1="${Y(a.y-dy/2)}" x2="${X(a.x+dx/2)}" y2="${Y(a.y+dy/2)}" marker-end="url(#gah)"/>`;}).join("");
   const outline=poly.map((p,i)=>(i?"L":"M")+X(p[0])+" "+Y(p[1])).join("")+"Z";
   let pinMark="";
-  if(pin){const q=wgsToRd(pin);pinMark=`<g transform="translate(${X(q[0])} ${Y(q[1])}) rotate(${v.playBrg.toFixed(1)})"><line x1="0" y1="0" x2="0" y2="-4" stroke="#fff" stroke-width="0.35"/><path d="M0 -4 l2.6 0.8 l-2.6 0.8z" fill="var(--flag)"/><circle r="0.6" fill="#fff"/></g>`;}
-  const ballMark=ball?(q=>`<circle cx="${X(q[0])}" cy="${Y(q[1])}" r="0.9" fill="#fff" stroke="#111" stroke-width="0.25"/>`)(wgsToRd(ball)):"";
+  // data-mk: te slepen (greenDrag); de doorzichtige cirkel maakt het vlak om aan te pakken groter dan het tekentje
+  const rot=v.playBrg.toFixed(1),hit=`<circle r="3" fill="transparent"/>`;
+  if(pin){const q=wgsToRd(pin);pinMark=`<g data-mk="pin" data-rot="${rot}" transform="translate(${X(q[0])} ${Y(q[1])}) rotate(${rot})">${hit}<line x1="0" y1="0" x2="0" y2="-4" stroke="#fff" stroke-width="0.35"/><path d="M0 -4 l2.6 0.8 l-2.6 0.8z" fill="var(--flag)"/><circle r="0.6" fill="#fff"/></g>`;}
+  const ballMark=ball?(q=>`<g data-mk="ball" transform="translate(${X(q[0])} ${Y(q[1])})">${hit}<circle r="0.9" fill="#fff" stroke="#111" stroke-width="0.25"/></g>`)(wgsToRd(ball)):"";
   return`<svg class="greensvg tap" data-cx="${c[0].toFixed(2)}" data-cy="${c[1].toFixed(2)}" data-brg="${v.playBrg.toFixed(2)}" viewBox="${-R} ${-R} ${2*R} ${2*R}" role="img" aria-label="Green met hellingen, helt naar ${esc(sideOf(gs.dir,v.playBrg))}">
     <defs><marker id="gah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fff"/></marker></defs>
     <g transform="rotate(${(-v.playBrg).toFixed(1)})">${tiles}
@@ -57,14 +62,47 @@ function greenTapRd(c,brg,u,v){
   const b=brg*Math.PI/180,X=u*Math.cos(b)-v*Math.sin(b),Y=u*Math.sin(b)+v*Math.cos(b);
   return[c[0]+X,c[1]-Y];
 }
-// Tik op de tekening (events.js): vlag of bal neerzetten
+// Scherm-punt → plek op de green (WGS) en → punt in de gedraaide tekening (voor het slepen)
+function greenPoint(svg,cx,cy){
+  const m=svg.getScreenCTM();if(!m)return null;
+  const pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const q=pt.matrixTransform(m.inverse());
+  const c=[+svg.dataset.cx,+svg.dataset.cy],rd=greenTapRd(c,+svg.dataset.brg,q.x,q.y);
+  return{w:rdToWgs(rd),X:rd[0]-c[0],Y:-(rd[1]-c[1])};
+}
+// Tik op de tekening (events.js): bal neerzetten, of de vlag als ⚑ Vlag gekozen is
 function greenTap(e,svg){
-  const m=svg.getScreenCTM();if(!m)return;
-  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());
-  const h=curHole(),w=rdToWgs(greenTapRd([+svg.dataset.cx,+svg.dataset.cy],+svg.dataset.brg,q.x,q.y));
-  if(dist(w,greenCenter(h))>30){toast("Tik óp de green");return;}
-  if(live.greenPinMode){setPin(ui.hole,w);live.greenPinMode=false;}else live.greenBall=w; // zoals de grote kaart
+  if(live.gDragged){live.gDragged=false;return;} // net gesleept: geen tik
+  const p=greenPoint(svg,e.clientX,e.clientY);if(!p)return;const h=curHole();
+  if(dist(p.w,greenCenter(h))>30){toast("Tik óp de green");return;}
+  if(live.greenPinMode){setPin(ui.hole,p.w);live.greenPinMode=false;}else live.greenBall=p.w;
   render();
+}
+// Vlag of bal verslepen: het tekentje loopt mee met je vinger; bij loslaten rekent de app opnieuw
+let gDrag=null;
+document.addEventListener("pointerdown",e=>{
+  const mk=e.target.closest&&e.target.closest(".greensvg [data-mk]");if(!mk)return;
+  gDrag={mk,svg:mk.closest("svg"),id:e.pointerId,moved:false,x:e.clientX,y:e.clientY,p:null};e.preventDefault();
+});
+document.addEventListener("pointermove",e=>{
+  if(!gDrag||e.pointerId!==gDrag.id)return;
+  if(!gDrag.moved&&Math.hypot(e.clientX-gDrag.x,e.clientY-gDrag.y)<4)return;
+  const p=greenPoint(gDrag.svg,e.clientX,e.clientY);if(!p)return;gDrag.moved=true;gDrag.p=p;
+  gDrag.mk.setAttribute("transform",`translate(${p.X.toFixed(2)} ${p.Y.toFixed(2)})${gDrag.mk.dataset.rot?` rotate(${gDrag.mk.dataset.rot})`:""}`);
+  e.preventDefault();
+});
+const gDragEnd=e=>{
+  if(!gDrag||e.pointerId!==gDrag.id)return;const d=gDrag;gDrag=null;if(!d.moved||!d.p)return;
+  live.gDragged=true;setTimeout(()=>{live.gDragged=false;},400);
+  const h=curHole();if(dist(d.p.w,greenCenter(h))>30){toast("Buiten de green: niet verplaatst");render();return;}
+  if(d.mk.dataset.mk==="pin")setPin(ui.hole,d.p.w);else live.greenBall=d.p.w;
+  render();
+};
+document.addEventListener("pointerup",gDragEnd);document.addEventListener("pointercancel",gDragEnd);
+// Alles van deze green wissen (bal en vlag), met Terug
+function greenReset(){
+  const hi=ui.hole,pin=pinOf(curHole()),ball=live.greenBall;
+  setPin(hi,null);live.greenBall=null;live.greenPinMode=false;render();
+  toast("Bal en vlag gewist",{undo:()=>{if(pin)setPin(hi,pin);live.greenBall=ball;render();}});
 }
 // Pure (getest): puttadvies in twee korte regels. main = hoe hard, aim = waar mikken, sub = afstand en helling
 function puttShort(p){
@@ -90,3 +128,5 @@ function greenNear(h,g){
   const l=greenLabel(h);if(!l)return"";
   return`<button type="button" class="greennear" data-panel="green">⛳ ${esc(l)} <span aria-hidden="true">›</span></button>`;
 }
+// iPhone: niet scrollen of het venster wegvegen terwijl je vlag of bal sleept
+document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest(".greensvg [data-mk]"))e.preventDefault();},{passive:false});

@@ -67,7 +67,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
-| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; tik = waar je bal ligt, ⚑ = vlag zetten (zoals de grote kaart) |
+| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; tik plaatst bal of vlag, beide te verslepen, ↺ Opnieuw wist ze |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
