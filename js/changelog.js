@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-51",items:["Baanblad: tijdens het zoeken naar de website een duidelijke melding met draaiend rondje; Starttijd en Baangegevens wachten tot de website er is. Daarna zie je of de website gevonden is."]},
   {v:"2026.12.14-50",items:[
     "Kaart: een getikt punt krijgt dezelfde labels als het advies, bij de tee of je bal (tee-kleur) en bij je punt (geel).",
     "Spelvorm: namen en handicaps worden bewaard terwijl je typt, zodat ✕ en + Speler altijd werken. Bovenaan staat Jij met je handicap.",

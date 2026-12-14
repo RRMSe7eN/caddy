@@ -98,14 +98,15 @@ function ciPrefs(){try{return JSON.parse(localStorage.getItem(LS+".linkpref")||"
 function cinfoLinksHtml(){
   const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],cc=courseCountry(c,tg),O=courseOptions(c,tg,cc),pf=ciPrefs();
   const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",O.holes?O.holes+" holes":""].filter(Boolean).join(" · ");
-  if(tg===null){const w={id:"web",t:"Website van de club (zoeken…)",u:"https://www.google.com/search?q="+encodeURIComponent(c.name+" golf website")};O.book.unshift(w);O.info.unshift(w);}
+  if(tg===null){const w={id:"web",t:"Website wordt gezocht…",u:"https://www.google.com/search?q="+encodeURIComponent(c.name+" golf website")};O.book.unshift(w);O.info.unshift(w);}
   const row=([k,lbl,btn])=>{let list=O[k].slice();const pi=list.findIndex(o=>o.id===pf[k+cc]);
     if(list[0].id==="web"&&pi>1)list.splice(1,0,list.splice(pi,1)[0]); // eerdere keuze op plek 2
     const pick=list[0].id==="web"?list[0]:list.find(o=>o.id===pf[k+cc])||list[0]; // website van de club altijd standaard
+    const wait=tg===null&&k!=="rev"; // nog bezig: website hoort hier straks bovenaan
     return`<div class="cirow"><label class="label" for="ciSel-${k}">${lbl}</label><div class="cictl">
-      <select id="ciSel-${k}" data-cisel="${k}" data-cc="${esc(cc)}">${list.map(o=>`<option value="${esc(o.u)}" data-id="${o.id}"${o===pick?" selected":""}>${esc(o.t)}</option>`).join("")}</select>
-      <a class="btn" id="ciGo-${k}" href="${esc(pick.u)}" target="_blank" rel="noopener">${btn}</a></div></div>`;};
-  return`${facts?`<div class="small">${esc(facts)}</div>`:""}${tg===null?`<div class="small">Gegevens van de club ophalen…</div>`:""}
+      <select id="ciSel-${k}" data-cisel="${k}" data-cc="${esc(cc)}"${wait?" disabled":""}>${list.map(o=>`<option value="${esc(o.u)}" data-id="${o.id}"${o===pick?" selected":""}>${esc(o.t)}</option>`).join("")}</select>
+      ${wait?`<span class="btn ciwait" aria-hidden="true"><i class="cispin"></i></span>`:`<a class="btn" id="ciGo-${k}" href="${esc(pick.u)}" target="_blank" rel="noopener">${btn}</a>`}</div></div>`;};
+  return`${facts?`<div class="small">${esc(facts)}</div>`:""}${tg===null?`<div class="cistat wait" role="status"><i class="cispin"></i><span><b>Website van de club zoeken…</b><br>Even geduld, dit duurt meestal een paar seconden.</span></div>`:`<div class="cistat" role="status">${O.book[0]&&O.book[0].id==="web"?"✓ Website van de club gevonden":"Geen website van de club op de kaart gevonden"}</div>`}
     ${CI_ROWS.map(row).join("")}
     ${O.phone?`<a class="linkbtn" href="tel:${esc(O.phone)}">Bel de club: ${esc(O.phone)}</a>`:""}
     <div class="small">Opent in Safari. Alleen de naam van de baan gaat mee in de zoekopdracht.</div>`;
