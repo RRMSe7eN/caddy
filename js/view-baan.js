@@ -17,7 +17,7 @@ function viewBaan(){
   const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
     <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}
-      <div class="mapzoom" role="group" aria-label="Zoomen"><button type="button" data-act="mapIn" aria-label="Inzoomen">+</button><button type="button" data-act="mapOut" aria-label="Uitzoomen" ${live.mapView?"":"disabled"}>−</button><button type="button" data-act="mapFit" aria-label="Hele hole in beeld" ${live.mapView?"":"disabled"}>⤢</button></div>
+      <div class="mapzoom" role="group" aria-label="Zoomen en groot scherm">${fullBtn()}<button type="button" data-act="mapIn" aria-label="Inzoomen">+</button><button type="button" data-act="mapOut" aria-label="Uitzoomen" ${live.mapView?"":"disabled"}>−</button><button type="button" data-act="mapFit" aria-label="Hele hole in beeld" ${live.mapView?"":"disabled"}>⤢</button></div>
       <span class="attr">${esc(mapAttr)}</span></div>
     <div class="ptop">
       <button type="button" class="pbtn" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
@@ -26,7 +26,7 @@ function viewBaan(){
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
       ${distBox(h,g,el)}
     </div>
-    <div class="pleft">${wxChip()}${toolCol("L",h,adv)}${fullBtn()}</div>
+    <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
     ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
       ${placing()?"":backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}

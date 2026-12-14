@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-56",items:["Scorekaart: spelers met een korte naam die altijd past, zoals S2 of JJ.","Spelvorm: de uitleg gaat alleen over de spelvorm die je gekozen hebt.","Kaart: de knoppen onder Meer staan onder elkaar; pas als dat niet past een tweede kolom. De knop Groot staat nu linksonder, boven de zoomknoppen."]},
   {v:"2026.12.14-55",items:["Kop platter, met klein het versienummer achter het logo (tik = wat is er nieuw).","Onderbalk iets lager; Instellingen heet nu Meer. Bij Meer › Onderbalk kies je Met icoon of Alleen woord.","Op de kaart een knop Groot: kop en onderbalk verdwijnen en je ziet alleen de kaart. Normaal zet ze terug; bij het openen van de app is het altijd gewoon."]},
   {v:"2026.12.14-54",items:["Spelvorm: knop Uitleg spelvormen met per vorm hoe het werkt en met hoeveel spelers. Je ziet hoeveel spelers er zijn (bijv. 2 van 2–4). De knop heet nu + Speler 2 toevoegen (3, 4), of + Tegenstander toevoegen bij matchplay, en de nieuwe speler staat er al met handicap 54,0."]},
   {v:"2026.12.14-53",items:["Banen in de buurt: sneller (je GPS-positie wordt meteen gebruikt) en betrouwbaarder (twee kaartbronnen tegelijk, de eerste resultaten staan er direct). Duidelijke melding: eerst Je locatie bepalen, dan Banen in de buurt zoeken; en een uitleg als locatie niet mag."]},
@@ -112,16 +113,8 @@ const CHANGELOG=[
     "Sneller starten: alle onderdelen komen tegelijk binnen, het lettertype houdt de eerste weergave niet meer op, en het bewaren voor gebruik zonder internet begint pas als de app geladen is.",
     "Een nieuwe baan ophalen toont nu een balk met de stap (1 van 2), hoe lang het al duurt en een geschatte voortgang.",
     "Vier kleine bestanden samengevoegd, zodat de upload naar GitHub in één keer past (minder dan 100 bestanden)."]},
-  {v:"2026.12.13-23",items:[
-    "Meer klapt nu open tot een rijtje knoppen op de kaart (Tee, Green, Hindernissen, Notitie, Hole aanpassen, Zelf rekenen, Advies en tips) en wordt dan Minder.",
-    "Instellingen › Knoppen op de kaart: zet tot 3 knoppen vast, die staan dan altijd op de kaart.",
-    "Tee wisselen tijdens de ronde: tik op het gekleurde rondje in het blok onderin (op de tee). Kleur en lengte staan nu samen in één venster Tee.",
-    "Meldingen in dezelfde donkere stijl als de knoppen op de kaart.",
-    "Instellingen › Versie: controleren op een nieuwe versie, en een link naar de testpagina. Staat er online een nieuwere versie, dan krijg je vanzelf een melding met Bijwerken.",
-    "Testpagina: elke test heeft een nummer en uitleg, en een knop Opnieuw draaien.",
-    "Zonder internet opende de app soms de testpagina; opgelost."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 22): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 23): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

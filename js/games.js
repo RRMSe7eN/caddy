@@ -88,3 +88,18 @@ function matesNext(list,players){
   (players||[]).forEach(p=>{const n=String(p&&p.name||"").trim().slice(0,20);if(n&&!isDefaultPlayer(n)&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());add.push({name:n,hi:p.hi??null});}});
   return add.concat((list||[]).filter(p=>p&&p.name&&!seen.has(String(p.name).toLowerCase()))).slice(0,8);
 }
+// Korte naam voor de scorekaart (pure logica, getest): "Speler 2" → S2, "Jan Jansen" → JJ, "Jan van der Berg" → JB,
+// "Piet" → P. Twee dezelfde? Dan de eerste twee letters (Pi, Pe), en anders een cijfer erachter.
+const TUSSEN=new Set(["van","de","der","den","het","ten","ter","te","von","du","la","le","di","da","'t"]);
+function shortTag(name,k){
+  const w=String(name||"").trim().split(/\s+/).filter(Boolean);if(!w.length)return"S"+(k+2);
+  const last=w[w.length-1];if(w.length>1&&/^\d+$/.test(last))return w[0][0].toUpperCase()+last;
+  const core=w.filter((x,i)=>i===0||!TUSSEN.has(x.toLowerCase()));
+  return(core[0][0]+(core.length>1?core[core.length-1][0]:"")).toUpperCase();
+}
+function playerTags(names){
+  const t=names.map((n,k)=>shortTag(n,k-1));
+  t.forEach((v,i)=>{if(t.indexOf(v)===i&&t.lastIndexOf(v)===i)return;
+    names.forEach((n,j)=>{if(t[j]===v){const w=String(n||"").trim();t[j]=w.length>1&&!/\d$/.test(v)?(w[0].toUpperCase()+w[1].toLowerCase()):v;}});});
+  return t.map((v,i)=>t.indexOf(v)!==i?v+(t.slice(0,i).filter(x=>x===v).length+1):v);
+}

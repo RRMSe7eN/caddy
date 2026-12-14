@@ -57,7 +57,7 @@
 .pleft,.ptools{position:absolute;top:64px;display:flex;flex-direction:column;gap:6px;z-index:2;max-height:calc(100% - 64px - var(--peek,120px));min-height:0}
 .pleft{left:8px;align-items:flex-start}
 .ptools{right:8px;align-items:flex-end}
-.ptoollist{display:grid;grid-template-columns:repeat(2,44px);direction:rtl;gap:6px;overflow-y:auto;min-height:0;padding:6px;margin:-6px;animation:ptin .18s ease-out}
+.ptoollist{display:grid;grid-auto-flow:column;grid-auto-columns:44px;direction:rtl;gap:6px;overflow-y:auto;min-height:0;padding:6px;margin:-6px;animation:ptin .18s ease-out}
 .ptoollist>*{direction:ltr}
 @keyframes ptin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @media (max-height:700px){.pleft,.ptools{top:60px;gap:4px}}

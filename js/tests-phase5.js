@@ -115,3 +115,11 @@ test("Spelvorm: vooraf ingevulde speler wordt niet onthouden; aantallen per spel
   eq(matesNext([], [{ name: "Speler 2", hi: 54 }, { name: "Klaas", hi: 20 }]).map(m => m.name).join(","), "Klaas", "standaardnaam niet bij eerdere spelers");
   eq(JSON.stringify(GAME_COUNT.match) + JSON.stringify(GAME_COUNT.flight), "[2,2][2,4]", "matchplay precies 2, scores 2 tot 4");
 });
+
+test("Scorekaart: korte namen (initialen) per speler", () => {
+  eq(playerTags(["Jij", "Speler 2", "Jan Jansen", "Jan van der Berg"]).join(","), "J,S2,JJ,JB", "initialen, Speler 2 = S2, tussenvoegsels tellen niet");
+  eq(playerTags(["Jij", "Piet", "Peter"]).join(","), "J,Pi,Pe", "zelfde letter: de eerste twee letters");
+  eq(playerTags(["Jij", "Jan Jansen", "Joost Jansen"]).join(","), "J,Ja,Jo", "zelfde initialen: eerste twee letters van de voornaam");
+  eq(playerTags(["Jij", "Jan", "Jan"]).join(","), "Ji,Ja,Ja2", "precies dezelfde naam: een cijfer erachter (en Jij wordt Ji)");
+  eq(playerTags(["Jij", ""]).join(","), "J,S2", "geen naam: S2");
+});

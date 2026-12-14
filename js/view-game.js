@@ -26,10 +26,10 @@ function gameBody(){
   const [mn,mx]=GAME_COUNT[mode]||[1,GAME_MAX],need=mn-1,max=mx-1,named=others.some(p=>(p.name||"").trim());
   const mates=(bag.mates||[]).map((m,i)=>others.some(p=>(p.name||"").toLowerCase()===m.name.toLowerCase())?"":`<button type="button" class="pill" data-gmate="${i}">+ ${esc(m.name)}${m.hi!=null?` <span class="small">${esc(nlNum(m.hi))}</span>`:""}</button>`).join("");
   if(!mode)return`<div class="game"><div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
-    <div class="small">Speel je met je flight? Kies een spelvorm; de app houdt de scores en de stand bij.</div>${gameHelp()}</div>`;
+    <div class="small">Speel je met je flight? Kies een spelvorm; de app houdt de scores en de stand bij.</div></div>`;
   return`<div class="game">
     <div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
-    <div class="small">${GAME_INFO[mode]}</div>${gameHelp()}
+    <div class="small">${GAME_INFO[mode]}</div>${gameHelp(mode)}
     <div class="label">Spelers <span class="small">(${others.length+1} van ${mn===mx?mx:`${mn}–${mx}`})</span></div>${me}${rows}
     ${others.length>max?`<div class="flagline soft gneed"><i></i><div>Matchplay is met 2 spelers: alleen ${esc(others[0].name||"Speler 2")} telt mee. Haal de anderen weg met ✕ of kies Scores of Skins.</div></div>`:""}
     ${others.length<need?`<div class="flagline soft gneed"><i></i><div>${{flight:"Voeg minstens één speler toe om de scores van je flight bij te houden.",match:"Voeg je tegenstander toe om matchplay te spelen.",skins:"Voeg minstens één speler toe om skins te spelen.",scramble:"Voeg je teamgenoten toe om scramble te spelen."}[mode]}</div></div>`:""}
@@ -67,9 +67,9 @@ function gameHoleHtml(i){
 // Scorekaart (view-ronde.js): per flightgenoot een rij, en bij matchplay/skins een rij met wie de hole won
 function gameCardRows(idx){
   const x=gameResult();if(!x||x.mode==="scramble")return"";
-  const sh=s=>esc(String(s||"Speler").slice(0,6)),sum=a=>a.reduce((s,v)=>s+v,0),ini=k=>esc((x.ps[k].name||"?").slice(0,1).toUpperCase());
-  let out=x.ps.slice(1).map(p=>{const done=idx.filter(i=>p.scores[i]!=null);
-    return`<span class="lb gp">${sh(p.name)}</span>${idx.map(i=>`<button type="button" data-hole="${i}" class="gsc" aria-label="Score ${esc(p.name||"speler")} hole ${esc(holeLabel(i))}">${p.scores[i]??"·"}</button>`).join("")}<span class="tt">${done.length?sum(done.map(i=>p.scores[i])):"–"}</span>`;}).join("");
+  const tg=playerTags(x.ps.map(p=>p.name)),sum=a=>a.reduce((s,v)=>s+v,0),ini=k=>esc(tg[k]||"?"); // korte namen (games.js)
+  let out=x.ps.slice(1).map((p,pk)=>{const done=idx.filter(i=>p.scores[i]!=null);
+    return`<span class="lb gp" title="${esc(p.name||"")}">${esc(tg[pk+1])}</span>${idx.map(i=>`<button type="button" data-hole="${i}" class="gsc" aria-label="Score ${esc(p.name||"speler")} hole ${esc(holeLabel(i))}">${p.scores[i]??"·"}</button>`).join("")}<span class="tt">${done.length?sum(done.map(i=>p.scores[i])):"–"}</span>`;}).join("");
   if(x.mode==="match"||x.mode==="skins"){
     out+=`<span class="lb gp">${x.mode==="match"?"Match":"Skins"}</span>${idx.map(i=>{const h=x.r.holes[i];
       const t=h===undefined?"":x.mode==="match"?(h==null?"–":ini(h)):(h.w==null?"↷":ini(h.w)+(h.val>1?h.val:""));
@@ -90,12 +90,15 @@ function gameDraftApply(s){
 }
 const hasGameDraft=s=>!!(s&&s.gs&&Object.keys(s.gs).length);
 // Uitklapbare speluitleg met het aantal spelers per spelvorm (zonder JavaScript: <details>)
-function gameHelp(){
-  const r=(t,n,d)=>`<div class="ghrow"><b>${t}</b> <span class="small">${n}</span><div>${d}</div></div>`;
-  return`<details class="ghelp"><summary>ⓘ Uitleg spelvormen</summary>
-    ${r("Scores","2 tot 4 spelers","Iedereen speelt voor zich. De app telt per speler de slagen en Stableford-punten, met ieders eigen handicap. Handig om de scorekaarten van je flight bij te houden.")}
-    ${r("Matchplay","precies 2 spelers","Jij tegen één tegenstander. Per hole wint de laagste nettoscore; gelijk is gedeeld. De stand is bijvoorbeeld 2 up. Wie meer holes voor staat dan er nog over zijn, heeft gewonnen.")}
-    ${r("Skins","2 tot 4 spelers (leukst met 3 of 4)","Elke hole is een skin waard. Alleen wie de hole alleen wint, met de laagste nettoscore, krijgt hem. Bij gelijkspel schuift de skin door naar de volgende hole.")}
-    ${r("Scramble","team van 2 tot 4 spelers","Iedereen slaat af, je kiest de beste bal en iedereen speelt vanaf daar verder. Je vult één teamscore in op je eigen scorekaart. De teamhandicap volgt WHS (bij 2 spelers 35% + 15%).")}
+// Uitklapbare uitleg van alleen de gekozen spelvorm, met het aantal spelers (zonder JavaScript: <details>)
+const GAME_HELP={
+  flight:["2 tot 4 spelers","Iedereen speelt voor zich. De app telt per speler de slagen en Stableford-punten, met ieders eigen handicap. Handig om de scorekaarten van je flight bij te houden."],
+  match:["precies 2 spelers","Jij tegen één tegenstander. Per hole wint de laagste nettoscore; gelijk is gedeeld. De stand is bijvoorbeeld 2 up. Wie meer holes voor staat dan er nog over zijn, heeft gewonnen."],
+  skins:["2 tot 4 spelers (leukst met 3 of 4)","Elke hole is een skin waard. Alleen wie de hole alleen wint, met de laagste nettoscore, krijgt hem. Bij gelijkspel schuift de skin door naar de volgende hole."],
+  scramble:["team van 2 tot 4 spelers","Iedereen slaat af, je kiest de beste bal en iedereen speelt vanaf daar verder. Je vult één teamscore in op je eigen scorekaart. De teamhandicap volgt WHS (bij 2 spelers 35% + 15%)."]};
+function gameHelp(mode){
+  const h=GAME_HELP[mode];if(!h)return"";
+  return`<details class="ghelp"><summary>ⓘ Uitleg ${esc(mode==="flight"?"Scores":GAME_MODES[mode])}</summary>
+    <div class="ghrow"><span class="small">${h[0]}</span><div>${h[1]}</div></div>
     <div class="small">Nieuwe spelers krijgen eerst handicap 54,0. Tik op het veld om de naam en handicap te wijzigen.</div></details>`;
 }

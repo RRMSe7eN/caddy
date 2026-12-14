@@ -35,7 +35,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
 | `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
-| `js/games.js` | Spelvorm Scores (flight, Stableford per speler), uitslag in één regel, vaste flightgenoten; Spelvormen: matchplay, skins en scramble (rekenwerk) |
+| `js/games.js` | Korte namen op de scorekaart (playerTags); Spelvorm Scores (flight, Stableford per speler), uitslag in één regel, vaste flightgenoten; Spelvormen: matchplay, skins en scramble (rekenwerk) |
 | `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
 | `js/stats.js` | Statistieken over je bewaarde rondes; jouw rondes per baan voor het baanblad (courseHist) |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |

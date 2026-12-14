@@ -34,6 +34,7 @@ function render(){
   document.body.classList.toggle("navlabels",ui.navStyle==="labels"); // onderbalk met alleen woorden
   document.body.classList.toggle("full",!!live.full&&ui.tab==="baan"&&!!document.getElementById("play")); // groot scherm
   if(typeof fitPlay==="function")fitPlay(); // swipe.js
+  if(typeof fitToolList==="function")fitToolList(); // map-tools.js: knoppen onder Meer onder elkaar
   if(typeof speakAuto==="function")speakAuto(live.inTap); // speak.js
   lockScroll(!!ui.sheet||!!ui.panel);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
