@@ -60,7 +60,7 @@ Object.assign(TEST_INFO,{
 "Hindernissen in gewone zinnen":"Het venster Hindernissen zegt in woorden waar een hindernis begint en hoe ver je moet slaan.",
 "Eigen club kiezen: de lijn wordt korter of langer":"Kies je een andere club, dan past de lijn op de kaart zich aan.",
 "Nieuwe versie herkennen":"De app ziet of er online een nieuwere versie staat (versie 22 is nieuwer dan versie 9).",
-"Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling":"Achter GPS staat hoe precies je plek is, nooit breder dan ±9+. Het baanblad toont de juiste links naar website, starttijd en recensies (alleen met de baannaam), jouw rondes op die baan, en je eigen sterren en notitie gaan mee naar je andere apparaten.",
+"Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling":"Achter GPS staat hoe precies je plek is, nooit breder dan ±9 of 9+. Het baanblad toont de juiste links naar website, starttijd en recensies (alleen met de baannaam), jouw rondes op die baan, en je eigen sterren en notitie gaan mee naar je andere apparaten.",
 "Flight: scores van je flight, uitslag en vaste flightgenoten":"Met de spelvorm Scores houd je de slagen en Stableford-punten van je hele flight bij, ieder met zijn eigen handicap. De uitslag gaat in één regel mee met de ronde en je flightgenoten worden onthouden.",
 "Baanblad: land bepalen en keuzelijsten per land":"Het baanblad weet in welk land de baan ligt en toont per land de juiste sites om te reserveren, recensies te lezen en baangegevens te bekijken, met de website van de club vooraan.",
 "Versie: v2.0-weergave en oude datumversies tellen als ouder":"Het versienummer staat als v2.0 of v2.1.3 in beeld, en de app ziet v2.0 als nieuwer dan de oude nummers met een datum, zodat de melding Nieuwe versie klopt.",

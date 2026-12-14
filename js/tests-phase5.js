@@ -48,7 +48,7 @@ test("Course rating en slope: vóór de start dezelfde sleutel als tijdens de ro
 });
 
 test("Baanblad: GPS-nauwkeurigheid, links, eigen rondes en beoordeling", () => {
-  eq([null, 0.4, 4.4, 9.4, 9.6, 120].map(gpsAccText).join(" "), "±– ±1 ±4 ±9 ±9+ ±9+", "nooit breder dan ±9+");
+  eq([null, 0.4, 4.4, 9.4, 9.6, 120].map(gpsAccText).join(" "), "– ±1 ±4 ±9 9+ 9+", "nooit breder dan ±9 of 9+");
   const L = courseLinks("De Baan", "Utrecht", { website: "https://debaan.nl", phone: "+31 30 123 45 67", holes: "18" });
   eq([L.web, L.phone, L.holes, L.book, L.bookOwn].join("|"), "https://debaan.nl|+31301234567|18|https://debaan.nl|true", "website en telefoon van de club");
   const N = courseLinks("De Baan", "", { website: "javascript:alert(1)" });

@@ -36,7 +36,7 @@ function needRedraw(p,last,now,saver){
   return now-last.t>=s;
 }
 // GPS-knop bovenin: tekst blijft "GPS" (verspringt niet); het bolletje zegt de stand. Grijs = uit, geel knipperend =
-// zoeken, groen = gevonden (geel bij meer dan 9 m), rood = fout. Erachter de nauwkeurigheid: ±1 t/m ±9, daarboven ±9+, anders ±–
+// zoeken, groen = gevonden (geel bij meer dan 9 m), rood = fout. Erachter de nauwkeurigheid: ±1 t/m ±9, daarboven 9+, anders –
 // (vaste breedte, gpsAccText). Tik = korte melding met de precieze nauwkeurigheid of wat er mis is (gpsInfoToast).
 function gpsState(){
   if(live.pos&&Date.now()-live.pos.t<60000)return{k:"ok",t:`GPS gevonden: ±${r(live.pos.acc)} m nauwkeurig`};
@@ -45,7 +45,7 @@ function gpsState(){
   return{k:"",t:"GPS staat uit"};
 }
 // Pure (getest): de korte nauwkeurigheid achter GPS
-const gpsAccText=acc=>acc==null||!isFinite(acc)?"±–":acc>9.5?"±9+":"±"+Math.max(1,Math.round(acc));
+const gpsAccText=acc=>acc==null||!isFinite(acc)?"–":acc>9.5?"9+":"±"+Math.max(1,Math.round(acc)); // "9+" zonder ±: smaller
 function gpsPill(){
   const d=document.getElementById("gpsDot"),b=document.getElementById("gpsBtn"),s=gpsState();
   const acc=s.k==="ok"?live.pos.acc:null;

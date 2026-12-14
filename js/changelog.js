@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.0.2",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
   {v:"2.0.1",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
   {v:"2.0.0",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
   {v:"2026.12.14-57",items:["GPS-knop smaller. De knop Groot heet bij groot scherm Klein.","Kaart: Geschatte spreiding staat nu boven de ovaal en is beter leesbaar; de bronvermelding van de luchtfoto is kleiner en zonder donker vlak.","Gele balk korter: mik 5 m ← of → in plaats van links/rechts, zodat hij op één regel past.","Scorekaart: de spelvorm staat achter de titel (bijv. Scorekaart · Skins) en de punten-rij heet Stbl (Stableford-punten)."]},
