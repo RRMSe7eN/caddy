@@ -64,3 +64,10 @@ function shortAim(head){
 }
 // Voor de gele balk (getest): {m:4,dir:"L"} bij mik links/rechts; recht of onbekend = null (dan staat er niets)
 function aimSide(head){const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");return m?{m:+m[1],dir:m[2]==="links"?"L":"R"}:null;}
+// Glans op de pijlvorm (getest): alleen als richting/afstand nieuw is. st = {key,at}; geeft hoeveel ms de glans al loopt (null = geen glans)
+const AIM_SHINE_MS=900;
+function aimShine(st,key,now){
+  if(!key){st.key=null;return null;}
+  if(st.key!==key){st.key=key;st.at=now;}
+  const el=now-st.at;return el<AIM_SHINE_MS?el:null;
+}

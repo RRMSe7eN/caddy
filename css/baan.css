@@ -64,7 +64,7 @@ body.full header,body.full nav.tabs{display:none}
 body.full{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
 /* Knop Groot/Normaal linksonder, boven de zoomknoppen (ook op kleine schermen zichtbaar) */
 .mapzoom button{width:44px}
-.mapzoom .zfull{height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-bottom:4px;font-size:10px;font-weight:600}
+.mapzoom .zfull{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;margin-bottom:4px;font-size:10px;font-weight:600}
 .mapzoom .zfull .ico{width:18px;height:18px}.mapzoom .zfull small{font-size:10px;line-height:1.1}
 .mapzoom .zfull.on{background:var(--flag);color:var(--flag-ink)}
 /* GPS-knop smaller: ruimte voor de tekst precies "±9+" */
@@ -75,7 +75,7 @@ header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
 .play .map .attr{right:4px}
 .h2sub{color:var(--muted);font-weight:600}
 .changelog .clsep{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.aimtag{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:44px;margin:-5px 0 -5px 6px;font-size:1.05em;font-weight:700;background:color-mix(in srgb,var(--pc-ink,#1B1A0F) 16%,transparent);vertical-align:text-bottom;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
+.aimtag{display:inline-flex;align-items:center;justify-content:center;height:30px;min-width:48px;margin:-7px 0 -7px 6px;font-size:1.05em;font-weight:700;background:color-mix(in srgb,var(--pc-ink,#1B1A0F) 16%,transparent);vertical-align:text-bottom;white-space:nowrap;position:relative} /* richtingbordje, geen knop: geen rand of schaduw */
 .aimtag.L{clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 50%);padding:0 10px 0 18px}
 .aimtag.R{clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);padding:0 18px 0 10px}
 .hzlist2 li{list-style:none}
@@ -85,4 +85,10 @@ button.hzitem.water{border-left-color:#6FA8DC}
 .hzflash{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:3;animation:hzpulse .75s ease-in-out 4}
 @keyframes hzpulse{50%{fill:rgba(255,255,255,.05);stroke-opacity:.3}}
 .pc-tee+.clubpick{margin-left:0} /* niet tegen het tee-bolletje aan */
-.ptop .backpill{grid-column:2;justify-self:center;pointer-events:auto;border:0;padding:5px 12px;border-radius:12px;background:rgba(12,20,15,.82);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer} /* terug naar je eigen hole */
+.ptop .backpill{grid-column:2;justify-self:center;pointer-events:auto;border:0;padding:5px 12px;border-radius:12px;background:rgba(12,20,15,.82);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ptop .backpill .ico{width:15px;height:15px;stroke-width:2.4} /* terug naar je eigen hole */
+.aimtag.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);animation:aimshL .9s ease-out var(--shd,0ms) 1 both;pointer-events:none} /* één glans in de mikrichting */
+.aimtag.R.shine::after{animation-name:aimshR}
+@keyframes aimshL{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+@keyframes aimshR{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.aimtag.shine::after{display:none}}

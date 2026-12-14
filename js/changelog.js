@@ -3,6 +3,9 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.3.1",items:["Terug naar hole 1: een strak terug-icoon in dezelfde stijl als de andere knoppen."]},
+  {v:"2.3.0",items:["Gele balk: verandert de mikrichting of de afstand, dan glanst de pijlvorm één keer in die richting (van rechts naar links bij links mikken). Met Verminder beweging aan blijft hij stil."]},
+  {v:"2.2.3",items:["Gele balk: de pijlvorm met de meters is hoger, met meer ruimte boven en onder de tekst.","Kaart: de knop Groot is even groot als Kaart, Green en Meer (44 × 44)."]},
   {v:"2.2.2",items:["Bekijk je een andere hole, dan staat er nu een klein pilletje onder het holenummer: ↩ Terug naar hole 1. Het grote blok onderin is weg."]},
   {v:"2.2.1",items:["Gele balk: de pijlvorm met de meters is ook goed te zien bij een zwarte, blauwe of rode tee.","Het tee-bolletje en je clubknop raken elkaar niet meer."]},
   {v:"2.2.0",items:["Hindernissen: tik op een bunker of water in de lijst, dan ga je naar de kaart en licht die hindernis een paar tellen op.","Gele balk: de pijlvorm met de meters is iets groter en staat recht naast de tekst."]},
@@ -101,18 +104,9 @@ const CHANGELOG=[
     "Tekst rechtgezet: notities gaan (als je bent ingelogd) ook naar je cloud."]},
   {v:"2026.12.14-29",items:[
     "Hole aanpassen: de par-knoppen (3, 4, 5) staan nu compact naast Par, zodat het venster minder ruimte inneemt."]},
-  {v:"2026.12.14-28",items:[
-    "De green werkt nu als de grote kaart: tik waar je bal ligt, en zet de vlag met ⚑ rechtsboven. Geen aparte Vlag/Bal-keuze meer.",
-    "Puttadvies staat bovenaan en is korter: \"Speel als 18 m · Mik 35 cm links\", met afstand en helling eronder."]},
-  {v:"2026.12.14-27",items:[
-    "‹ Terug: open je vanuit een venster een ander venster (bijv. Hindernissen vanuit Uitleg advies), dan ga je met ‹ terug naar waar je was. ✕ sluit alles.",
-    "Advies en tips en Waarom zijn samen één venster: Uitleg advies. Met slagplan, waarom deze club, het mikpunt en de tips; wat al bij Hindernissen staat wordt niet herhaald.",
-    "Zelf rekenen: het groene adviesvlak is terug, de tekst is weer leesbaar.",
-    "Tee staat niet meer in het rijtje Meer: kies je tee met het bolletje op de kaart (op de tee) of bij Handicap en Stableford.",
-    "Hole aanpassen: één duidelijke rij voor par, tee, green en richting. Na het verplaatsen krijg je een melding met Ongedaan maken.",
-    "De green: tik op de tekening om de vlag en je bal te plaatsen; het puttadvies staat er meteen onder."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 26): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "14 december (versies 1 t/m 28): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
+    "13 december (versies 7 en hoger): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

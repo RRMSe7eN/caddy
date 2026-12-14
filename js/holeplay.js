@@ -71,7 +71,7 @@ function holePickHtml(){
 // Het pilletje om terug te gaan
 function backHoleHtml(){
   if(ui.backHole==null||ui.backHole===ui.hole||ui.backHole>=holeCount())return"";
-  return`<button type="button" class="backpill" data-act="backHole" aria-label="Je bekijkt hole ${esc(holeNoOf(ui.hole))}: terug naar hole ${esc(holeNoOf(ui.backHole))}">↩ Terug naar hole ${esc(holeNoOf(ui.backHole))}</button>`; // klein pilletje onder Hole bovenaan (view-baan.js)
+  return`<button type="button" class="backpill" data-act="backHole" aria-label="Je bekijkt hole ${esc(holeNoOf(ui.hole))}: terug naar hole ${esc(holeNoOf(ui.backHole))}">${ico("back")}Terug naar hole ${esc(holeNoOf(ui.backHole))}</button>`; // klein pilletje onder Hole bovenaan (view-baan.js)
 }
 // Klikken: true = afgehandeld
 function holePickClick(t){

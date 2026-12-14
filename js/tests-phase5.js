@@ -135,3 +135,8 @@ test("Gele balk: mikrichting als pijlvorm, recht = niets", () => {
   ok(a && a.m === 4 && a.dir === "L" && b && b.m === 12 && b.dir === "R", "links en rechts met meters");
   ok(aimSide("Mik recht op de vlag") === null && aimSide("") === null, "recht of leeg: geen pijl");
 });
+
+test("Gele balk: glans op de pijlvorm alleen bij een nieuwe richting", () => {
+  const st = {};
+  eq([aimShine(st, "L5", 1000), aimShine(st, "L5", 1500), aimShine(st, "L5", 2000), aimShine(st, "R5", 2100), aimShine(st, null, 2200), aimShine(st, "R5", 2300)].join(","), "0,500,,0,,0", "nieuw = glans, daarna stil; weg en terug = opnieuw");
+});

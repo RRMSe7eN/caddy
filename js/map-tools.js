@@ -8,6 +8,7 @@
 const SIDE_MAX=4,SIDES_DEFAULT={L:["layers"],R:["green","hazards"]};
 // Lijn-iconen (24×24, kleur = tekstkleur)
 const ICON={
+  back:`<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`, // terug naar je eigen hole (holeplay.js)
   green:'<ellipse cx="12" cy="18.5" rx="8" ry="2.8"/><path d="M12 18.5V3.5l6.5 3.2L12 10"/>',
   hazards:'<path d="M3 8.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><path d="M3 20.5c1.6-4.2 5-6.5 9-6.5s7.4 2.3 9 6.5z"/>',
   note:'<path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h4.5"/>',
