@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-42",items:[
+    "Bovenbalk verspringt niet meer: GPS en Scherm aan hebben een vaste tekst met een icoon en een bolletje. GPS: grijs = uit, geel knipperend = zoeken, groen = gevonden, rood = fout. Tik op GPS voor de nauwkeurigheid of wat er mis is."]},
+  {v:"2026.12.14-41",items:[
+    "Green: eerst tik je de vlag, daarna (als je wilt) de bal. Alleen de vlag zetten kan dus zonder bal.",
+    "Kortere knoplabels: Reken (Zelf rekenen) en Uitleg (Uitleg bij het advies)."]},
   {v:"2026.12.14-40",items:[
     "Green: snelknoppen Voor, Midden en Achter rechts naast de tekening zetten de vlag in één tik; precies tikken of slepen kan nog steeds.",
     "De Vlag-keuze is weg uit Waarom dit advies?. Staat de vlag voor- of achterin, dan zegt het advies dat zelf (en mik toch op het midden).",
@@ -133,12 +138,8 @@ const CHANGELOG=[
     "Ronde afronden en ronde stoppen (bewaren tot zover of niet), ook meteen vanaf de laatste hole.",
     "Par en moeilijkheid van de scorekaart van Welderen par 3/4; par wijzigen via Kaart fout? en onthouden per baan.",
     "Course rating en slope per tee kiezen (geel/rood, heren/dames), standaard Geel · heren."]},
-  {v:"2026.12.13-11",items:[
-    "Baan: de kaart vult het scherm. Bovenop hole, afstand en wind; onderin club, mikpunt en Ik sla nu. Veeg omhoog voor plan, ligging, tips en de rest.",
-    "Strava: de route blijft bij elke bewaarde ronde (de laatste 5), te delen bij Eerdere rondes.",
-    "Een nieuwe ronde begint altijd met een nieuwe route."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 10): nieuwe indeling van Baan met overlays, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 11): kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

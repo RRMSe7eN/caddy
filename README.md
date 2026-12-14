@@ -67,7 +67,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
-| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap bal en vlag tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
+| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap eerst de vlag en dan de bal tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
@@ -92,7 +92,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
 | `js/dragsort.js` | Slepen om te sorteren: clubs in de Tas en de knoppen op de kaart |
-| `js/main.js` | Opstarten (als laatste geladen) en Scherm aan (bolletje: grijs = uit, groen = aan) |
+| `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |
 | `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open. Elke test heeft een nummer en uitleg (`js/tests-info-a.js`, `js/tests-info-b.js`); knop Opnieuw draaien. Link vanuit Instellingen › Versie |
 | `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https). Alleen de app zelf wordt als startpagina bewaard, niet de testpagina |
 

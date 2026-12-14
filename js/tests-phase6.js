@@ -141,9 +141,9 @@ test("Waarom deze club in één regel", () => {
   eq(whySummary(176, 167, ["meewind −12 m", "kou +3 m"], -1, "3-hout"), "176 m speelt als 167 m (meewind −12 m, kou +3 m); anders 3-hout", "met correcties");
   eq(whySummary(120, 120, [], 0, "8-ijzer"), "120 m, geen correcties van betekenis", "zonder correcties");
 });
-test("Green stap voor stap: eerst bal, dan vlag, dan alleen slepen", () => {
-  eq(greenStep(false, false), "ball", "niets: bal"); eq(greenStep(true, false), "pin", "bal staat: vlag"); eq(greenStep(true, true), "drag", "allebei: slepen");
-  eq(greenStep(false, true), "ball", "alleen vlag: nog de bal");
+test("Green stap voor stap: eerst vlag, dan bal, dan alleen slepen", () => {
+  eq(greenStep(false, false), "pin", "niets: vlag"); eq(greenStep(false, true), "ball", "vlag staat: bal"); eq(greenStep(true, true), "drag", "allebei: slepen");
+  eq(greenStep(true, false), "pin", "bal al bekend (GPS): eerst nog de vlag");
 });
 test("Knoppen op de kaart: verplaatsen, volgorde en hooguit 4 per kant", () => {
   const s = { L: ["pin"], R: ["green", "hazards"] };

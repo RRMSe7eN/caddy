@@ -17,7 +17,7 @@ function adviceTips(tips){
   const own=(tips||[]).filter(t=>!list(t));
   return{own,hz:(tips||[]).length-own.length};
 }
-// Venster "Waarom dit advies?" (één venster, voorheen Advies en tips + Waarom): plan, ligging, vlag, waarom, mikpunt, tips
+// Venster "Uitleg bij het advies" (één venster, voorheen Advies en tips + Waarom): plan, ligging, vlag, waarom, mikpunt, tips
 function adviceMore(a){
   if(!a)return"";
   const s0=a.steps[0],w=a.why,t=adviceTips(a.tips),nh=hazardRows(a).length;

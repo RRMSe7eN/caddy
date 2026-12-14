@@ -84,7 +84,6 @@
 .tsseg{flex:none;grid-template-columns:repeat(3,auto)}
 .tsseg button{padding:6px 7px;font-size:12px;min-height:34px}
 .pleft .wxchip{width:44px;min-width:44px}
-#wakeBtn{gap:6px}
 .tshead{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:12px 0 2px;display:flex;justify-content:space-between}
 .tshead small{font-size:12px}
 .tsgroup{border-radius:10px;min-height:44px}
@@ -97,3 +96,11 @@
 .gquick{position:absolute;right:4px;bottom:26px;display:flex;flex-direction:column;gap:3px}
 .gquick button{min-width:46px;min-height:28px;padding:3px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,20,15,.72);font-size:11px!important;color:#fff;font:600 12px/1 Inter,system-ui,sans-serif}
 .gquick button[aria-pressed="true"]{background:var(--flag);color:var(--flag-ink);border-color:var(--flag)}
+/* Bovenbalk: GPS en Scherm aan met vaste tekst; het bolletje op het icoon zegt de stand (verspringt niet) */
+.hpill{gap:6px;padding:4px 10px 4px 8px;cursor:pointer}
+.hico{position:relative;display:inline-grid;place-items:center;width:16px;height:16px}
+.hico svg{width:16px;height:16px}
+.hico .dot{position:absolute;right:-3px;top:-3px;width:8px;height:8px;border:1.5px solid var(--surface);box-sizing:content-box}
+.dot.wait{background:var(--flag);animation:dotpulse 1.2s ease-in-out infinite}
+@keyframes dotpulse{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.dot.wait{animation:none}}

@@ -24,8 +24,8 @@ const MAP_TOOLS=[
   // Green: hellingen, bal en vlag. Geen hellingdata (bijv. buiten NL)? Dan zet de knop meteen de vlag op de kaart.
   {id:"green",name:"Green en vlag",short:"Green",panel:"green",act:h=>greenLabel(h)?null:"placePin",show:h=>!!(h&&(h.green||h.line))},
   {id:"hazards",name:"Hindernissen",short:"Gevaar",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
-  {id:"calc",name:"Zelf rekenen",short:"Rekenen",panel:"calc",show:()=>true},
-  {id:"advice",name:"Waarom dit advies?",short:"Waarom",panel:"more",show:()=>true},
+  {id:"calc",name:"Zelf rekenen",short:"Reken",panel:"calc",show:()=>true},
+  {id:"advice",name:"Uitleg bij het advies",short:"Uitleg",panel:"more",show:()=>true},
   {id:"note",name:"Notitie",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   {id:"layers",name:"Kaart",panel:"layers",show:()=>true}];
 const toolIds=()=>MAP_TOOLS.map(t=>t.id);

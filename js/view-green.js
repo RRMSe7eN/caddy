@@ -15,9 +15,9 @@ function greenBody(h,g){
   if(st.busy||st.err)return`<div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div>`;
   const gs=st.gs,v=greenView(h,g),pin=pinOf(h),pct=n=>n.toFixed(1).replace(".",",");
   const side=sideOf(gs.dir,v.playBrg);
-  // Puttadvies bovenaan; daaronder één zin die zegt wat je volgende tik doet: eerst de bal, dan de vlag, daarna slepen
+  // Puttadvies bovenaan; daaronder één zin die zegt wat je volgende tik doet: eerst de vlag, dan de bal, daarna slepen
   const step=greenStep(!!greenBall(h,g),!!pin),anything=!!(pin||live.greenBall);
-  const hint={ball:"<b>1</b> Tik waar je bal ligt",pin:"<b>2</b> Tik waar de vlag staat",drag:"Sleep bal of vlag om te verschuiven"}[step];
+  const hint={pin:"<b>1</b> Tik waar de vlag staat",ball:"<b>2</b> Tik waar je bal ligt",drag:"Sleep bal of vlag om te verschuiven"}[step];
   return`${puttHtml(h,g,gs)}
     <div class="gtools"><span class="ghint">${hint}</span>
       ${anything?`<button type="button" class="pill ghost" data-act="greenReset">↺ Opnieuw</button>`:""}</div>
@@ -68,17 +68,17 @@ function greenPoint(svg,cx,cy){
   const c=[+svg.dataset.cx,+svg.dataset.cy],rd=greenTapRd(c,+svg.dataset.brg,q.x,q.y);
   return{w:rdToWgs(rd),X:rd[0]-c[0],Y:-(rd[1]-c[1])};
 }
-// Tik op de tekening (events.js): bal neerzetten, of de vlag als ⚑ Vlag gekozen is
+// Tik op de tekening (events.js): eerst de vlag, daarna de bal (greenStep)
 function greenTap(e,svg){
   if(live.gDragged){live.gDragged=false;return;} // net gesleept: geen tik
   const p=greenPoint(svg,e.clientX,e.clientY);if(!p)return;const h=curHole();
   if(dist(p.w,greenCenter(h))>30){toast("Tik óp de green");return;}
   const step=greenStep(!!greenBall(h,gpsInfo()),!!pinOf(h));
-  if(step==="ball")live.greenBall=p.w;else if(step==="pin")setPin(ui.hole,p.w);else return; // allebei geplaatst: tikken doet niets, slepen wel
+  if(step==="pin")setPin(ui.hole,p.w);else if(step==="ball")live.greenBall=p.w;else return; // allebei geplaatst: tikken doet niets, slepen wel
   render();
 }
-// Pure (getest): wat de volgende tik op de green doet. Eerst de bal (of je GPS-plek), dan de vlag, daarna alleen slepen
-const greenStep=(hasBall,hasPin)=>!hasBall?"ball":!hasPin?"pin":"drag";
+// Pure (getest): wat de volgende tik op de green doet. Eerst de vlag (vaak al vanaf de fairway), dan de bal (of je GPS-plek), daarna alleen slepen
+const greenStep=(hasBall,hasPin)=>!hasPin?"pin":!hasBall?"ball":"drag";
 // Vlag of bal verslepen: het tekentje loopt mee met je vinger; bij loslaten rekent de app opnieuw
 let gDrag=null;
 document.addEventListener("pointerdown",e=>{

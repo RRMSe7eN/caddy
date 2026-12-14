@@ -35,13 +35,19 @@ function needRedraw(p,last,now,saver){
   if(Math.abs(p.acc-last.acc)>=5)return true;
   return now-last.t>=s;
 }
-function gpsPill(){
-  const d=document.getElementById("gpsDot"),t=document.getElementById("gpsTxt");
-  if(live.pos&&Date.now()-live.pos.t<60000){d.className="dot ok";t.textContent="GPS ±"+r(live.pos.acc)+" m";}
-  else if(live.gpsErr){d.className="dot bad";t.textContent="GPS fout";}
-  else if(live.watch!=null){d.className="dot";t.textContent="GPS zoeken…";}
-  else{d.className="dot";t.textContent="GPS uit";}
+// GPS-knop bovenin: tekst blijft "GPS" (verspringt niet); het bolletje zegt de stand. Grijs = uit, geel knipperend =
+// zoeken, groen = gevonden, rood = fout. Tik = korte melding met de nauwkeurigheid of wat er mis is (gpsInfoToast).
+function gpsState(){
+  if(live.pos&&Date.now()-live.pos.t<60000)return{k:"ok",t:`GPS gevonden: ±${r(live.pos.acc)} m nauwkeurig`};
+  if(live.gpsErr)return{k:"bad",t:live.gpsErr};
+  if(live.watch!=null)return{k:"wait",t:"GPS zoekt je locatie…"};
+  return{k:"",t:"GPS staat uit"};
 }
+function gpsPill(){
+  const d=document.getElementById("gpsDot"),b=document.getElementById("gpsBtn"),s=gpsState();
+  d.className="dot"+(s.k?" "+s.k:"");b.setAttribute("aria-label",s.t);
+}
+function gpsInfoToast(){const s=gpsState();toast(s.t,{kind:s.k==="bad"?"warn":undefined});}
 const me=()=>live.pos?[live.pos.lat,live.pos.lon]:null;
 
 /* ================= Live: weer & hoogte (Open-Meteo) ================= */
