@@ -49,9 +49,7 @@ function spreadLayer(P,fs,m){
   const c=playable().find(x=>x.name===m.club),sp=shotSpread(c,m.d);
   const a=sp.a,b=sp.b+(m.band||0),pts=[];
   for(let i=0;i<24;i++){const t=i/24*2*Math.PI;pts.push(P(destPt(destPt(m.land,m.bearing,a*Math.cos(t)),m.bearing+90,b*Math.sin(t))));}
-  const L=P(m.land);
-  return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>
-    <text x="${L[0].toFixed(1)}" y="${(Math.min(...pts.map(v=>v[1]))-fs*0.3).toFixed(1)}" text-anchor="middle" font-size="${(fs*0.6).toFixed(1)}" font-weight="600" font-family="Inter,system-ui,sans-serif" fill="#fff" stroke="rgba(0,0,0,.75)" stroke-width="3.5" paint-order="stroke" vector-effect="non-scaling-stroke">${sp.own?`8 van 10 (${sp.n} slagen)`:"Geschatte spreiding"}</text>`;
+  return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`; // geen tekst erbij: gestippeld = geschat, doorgetrokken = eigen slagen (uitleg in Kaart)
 }
 // Clubs bij je punt op de kaart: eerst (vanaf jou/de tee) je eigen keuze of het advies, dan de approach naar de vlag
 function tapClubs(){

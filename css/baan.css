@@ -74,3 +74,4 @@ header #gpsBtn .gpsacc{min-width:2.1em}
 .play .map .attr{right:4px}
 .h2sub{color:var(--muted);font-weight:600}
 .changelog .clsep{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.aimarr{font-size:1.25em;font-weight:900;line-height:1;vertical-align:-1px}
