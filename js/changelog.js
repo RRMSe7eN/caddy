@@ -3,6 +3,9 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-36",items:[
+    "Nieuw app-icoon: bal, vluchtlijn en vlag op de green; strak en ook klein goed leesbaar.",
+    "Het icoon staat nu bovenaan de pagina (ook als groot favicon), zodat Safari het vindt voor favorieten en het beginscherm."]},
   {v:"2026.12.14-35",items:[
     "Overal dezelfde woorden: Opslaan, Verwijderen, Annuleren, Klaar en Inloggen; knoppen als hele werkwoorden (Ronde starten, Kopiëren).",
     "Meldingen: de knop om iets terug te draaien heet nu Herstel (‹ Terug is alleen nog het vorige venster).",
