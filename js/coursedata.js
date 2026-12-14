@@ -88,3 +88,13 @@ function courseOptions(c,tags,cc){
   const info=L.web?[...web,...nat,lc,...osm]:[...nat,lc,...osm,{id:"gq",t:"Zoeken via Google",u:g(c.name+" golf")}];
   return{book,rev,info,phone:L.phone,holes:L.holes};
 }
+// Gegevens van de club samenvoegen (pure logica, getest): eerst de baan zelf; ontbreken website of telefoon,
+// dan die van een clubhuis of golfclub vlakbij. Alleen de velden die het baanblad nodig heeft (ook om te bewaren).
+const CLUB_KEYS=["website","contact:website","url","phone","contact:phone","holes","addr:country"];
+function mergeClubTags(els){
+  const [self,...near]=(els||[]).map(e=>e&&e.tags||{}),out={};
+  CLUB_KEYS.forEach(k=>{if(self&&self[k])out[k]=String(self[k]).slice(0,200);});
+  const has=k=>out[k]||out["contact:"+k]||(k==="website"&&out.url);
+  ["website","phone"].forEach(k=>{if(has(k))return;const n=near.find(t=>t[k]||t["contact:"+k]);if(n)out[k]=String(n[k]||n["contact:"+k]).slice(0,200);});
+  return out;
+}

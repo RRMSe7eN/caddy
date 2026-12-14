@@ -37,7 +37,7 @@ function scoreSheet(){
     ${h.par>3?`<div class="label">Fairway geraakt?</div><div class="seg">${[["left","← Links"],["hit","Fairway"],["right","Rechts →"]].map(([v,t])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${t}</button>`).join("")}</div>`:""}
     ${gameHoleHtml(s.from)}
     ${stand?`<div class="small" style="text-align:center">${score!=null?"Stand: ":""}${stand}</div>`:""}
-    <button class="btn wide" type="button" data-act="sheetSave" ${score==null?"disabled":""}>${score!=null?`${score} slagen · `:""}${nextLbl}</button>
+    <button class="btn wide" type="button" data-act="sheetSave" ${score==null&&!(s.to==="stay"&&hasGameDraft(s))?"disabled":""}>${score!=null?`${score} slagen · `:""}${score==null&&s.to==="stay"?"Opslaan":nextLbl}</button>${h.score!=null?`<button type="button" class="linkbtn sheetclr" data-act="sheetClear">Mijn score van deze hole wissen</button>`:""}
     ${s.to==="stay"?"":`<button class="btn ghost wide" type="button" data-act="sheetSkip">${s.to==null?"Nog niet afronden":"Later invullen"}</button>`}
   </div>`;
 }

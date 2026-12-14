@@ -91,3 +91,12 @@ test("Baanblad: land bepalen en keuzelijsten per land", () => {
   eq(courseOptions(c, {}, "GB").book[0].t + " " + /openstreetmap\.org\/way\/7$/.test(nl.info[3].u), "GolfNow true", "GB: GolfNow; kaartlink naar de juiste baan");
   eq(courseOptions(c, {}, "").book.map(o => o.id).join(","), "lc,gs,gq", "onbekend land: algemene lijst");
 });
+
+test("Baanblad: website en telefoon ook van het clubhuis vlakbij", () => {
+  const a = mergeClubTags([{ tags: { name: "Baan", holes: "18" } }, { tags: { golf: "clubhouse", website: "https://club.nl", phone: "030 1234567" } }]);
+  eq([a.website, a.phone, a.holes].join("|"), "https://club.nl|030 1234567|18", "baan zonder website: die van het clubhuis");
+  const b = mergeClubTags([{ tags: { "contact:website": "https://baan.nl" } }, { tags: { website: "https://ander.nl" } }]);
+  eq(b.website === undefined && b["contact:website"], "https://baan.nl", "website van de baan zelf gaat voor");
+  eq(JSON.stringify(mergeClubTags([])), "{}", "niets gevonden: leeg");
+  eq(courseOptions({ name: "X" }, a, "NL").book[0].id, "web", "gevonden website staat vooraan");
+});

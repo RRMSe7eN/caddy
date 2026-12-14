@@ -17,10 +17,11 @@ function gameBody(){
   const rows=others.map((p,i)=>`<div class="gplayer"><input id="gname${i}" type="text" maxlength="20" value="${esc(p.name||"")}" placeholder="Naam" autocomplete="off">
     <input id="ghcp${i}" type="text" inputmode="decimal" value="${p.hi!=null?esc(nlNum(p.hi)):""}" placeholder="hcp" autocomplete="off" aria-label="Handicap ${esc(p.name||"speler")}">
     <button type="button" class="pill" data-gdel="${i}" aria-label="Speler weghalen">✕</button></div>`).join("");
+  const me=`<div class="gplayer gme"><b>Jij</b><span class="small">hcp ${bag.hcp!=null?esc(nlNum(bag.hcp)):"–"} (uit Tas)</span></div>`;
   const need=mode==="match"?1:mode?1:0,max=mode==="match"?1:GAME_MAX-1;
   return`<div class="game">
     <div class="seg gseg" role="group">${mb("","Geen")}${mb("flight","Scores")}${mb("match","Match")}${mb("skins","Skins")}${mb("scramble","Scramble")}</div>
-    ${mode?`<div class="label">Met${mode==="match"?" (tegenstander)":""}</div>${rows}
+    ${mode?`<div class="label">Spelers${mode==="match"?" (jij en je tegenstander)":""}</div>${me}${rows}
       ${others.length<max?`<div class="gmates"><button type="button" class="pill" data-gadd="1">+ Speler</button>${(bag.mates||[]).map((m,i)=>others.some(p=>(p.name||"").toLowerCase()===m.name.toLowerCase())?"":`<button type="button" class="pill" data-gmate="${i}">+ ${esc(m.name)}${m.hi!=null?` <span class="small">${esc(nlNum(m.hi))}</span>`:""}</button>`).join("")}</div>`:""}
       ${others.length<need?`<div class="small">Voeg ${mode==="match"?"je tegenstander":"minstens één speler"} toe.</div>`:""}
       ${gameSummary()}
@@ -40,8 +41,9 @@ function gameSummary(){
 function gameHoleHtml(i){
   const g=gameOf();if(!g||g.mode==="scramble"||!(g.players||[]).length)return"";
   const x=gameResult();
-  const rows=g.players.map((p,k)=>{const v=p.scores&&p.scores[i]!=null?p.scores[i]:null,st=x?x.r.strokes[k+1][i]:0;
-    return`<div class="field"><span class="label">${esc(p.name||"Speler "+(k+1))}${st>0?` <span class="small">(+${st})</span>`:""}</span><div class="mini"><button type="button" data-gs="${k}:-1" aria-label="Score min">−</button><output class="num">${v??"–"}</output><button type="button" data-gs="${k}:1" aria-label="Score plus">+</button></div></div>`;}).join("");
+  const dr=ui.sheet&&ui.sheet.from===i&&ui.sheet.gs||{}; // concept van het open formulier
+  const rows=g.players.map((p,k)=>{const v=k in dr?dr[k]:p.scores&&p.scores[i]!=null?p.scores[i]:null,st=x?x.r.strokes[k+1][i]:0;
+    return`<div class="field"><span class="label">${esc(p.name||"Speler "+(k+1))}${st>0?` <span class="small">(+${st})</span>`:""}</span><div class="mini"><button type="button" data-gs="${k}:-1" aria-label="Score min">−</button><output class="num">${v??"–"}</output><button type="button" data-gs="${k}:1" aria-label="Score plus">+</button>${v!=null?`<button type="button" class="gclr" data-gclr="${k}" aria-label="Score wissen">Wis</button>`:""}</div></div>`;}).join("");
   let who="";
   if(x&&x.r.holes&&x.r.holes[i]!==undefined){const h=x.r.holes[i];
     if(x.mode==="match")who=h==null?"Hole gedeeld":`${esc(x.ps[h].name)} wint deze hole`;
@@ -67,3 +69,10 @@ function gameArchive(){
   return{mode:x.mode,text:gameText(x.mode,x.ps,x.r),players:(round.game.players||[]).map(p=>({name:String(p.name||"").slice(0,20),hi:p.hi??null,scores:(p.scores||[]).slice(0,36)}))};
 }
 const gameLine=g=>g&&g.text||"";
+// Bij Opslaan (events.js saveSheet): het concept van de flightscores op deze hole bewaren. true als er iets was.
+function gameDraftApply(s){
+  const g=gameOf(),d=s&&s.gs;if(!g||!d)return false;let n=0;
+  Object.keys(d).forEach(k=>{const p=(g.players||[])[+k];if(p){p.scores=p.scores||[];p.scores[s.from]=d[k];n++;}});
+  return n>0;
+}
+const hasGameDraft=s=>!!(s&&s.gs&&Object.keys(s.gs).length);

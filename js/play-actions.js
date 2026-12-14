@@ -29,12 +29,17 @@ function playClick(t){
     if(m){const np={name:m.name,hi:m.hi,scores:[]};if(e>=0)ps[e]=np;else ps.push(np);}persist();render();return true;} // lege rij invullen in plaats van erbij
   if(d.gadd){(round.game.players=round.game.players||[]).push({name:"",hi:null,scores:[]});persist();render();return true;}
   if(d.gdel!=null){round.game.players.splice(+d.gdel,1);persist();render();return true;}
-  if(d.gs){const[k,dd]=d.gs.split(":").map(Number),p=round.game.players[k],i=Math.min(ui.sheet?ui.sheet.from:ui.hole,round.holes.length-1); // de hole van het open scoreformulierp.scores=p.scores||[];
-    p.scores[i]=p.scores[i]==null?round.holes[i].par:Math.max(1,Math.min(15,p.scores[i]+dd));persist();render();return true;}
+  // Score van een flightgenoot: eerst een concept op het formulier (ui.sheet.gs); bewaard pas met Opslaan (gameDraftApply, view-game.js)
+  if(d.gs&&ui.sheet){const[k,dd]=d.gs.split(":").map(Number),s=ui.sheet,p=round.game.players[k];s.gs=s.gs||{};
+    const cur=k in s.gs?s.gs[k]:(p.scores||[])[s.from]??null;s.gs[k]=cur==null?round.holes[s.from].par:Math.max(1,Math.min(15,cur+dd));render();return true;}
+  if(d.gclr!=null&&ui.sheet){const s=ui.sheet;s.gs=s.gs||{};s.gs[+d.gclr]=null;render();return true;}
   return false;
 }
 function playInput(el){
   if(el.id==="holeNote"){setHoleNote(curHole(),el.value);return true;}
+  // Flightgenoot: naam en handicap bewaren terwijl je typt, zonder het venster opnieuw te tekenen (anders valt een tik op ✕ of + Speler weg)
+  {const m=/^g(name|hcp)(\d+)$/.exec(el.id);if(m&&round.game&&round.game.players[+m[2]]){const p=round.game.players[+m[2]];
+    if(m[1]==="name")p.name=el.value.trim().slice(0,20);else p.hi=decNum(el.value,-10,54);persist();return true;}}
   return false;
 }
 function playChange(el){
@@ -43,6 +48,6 @@ function playChange(el){
     if(v!==bag.hcpTarget){const o=hcpOverview(history,bag.hcp,v,null,null);bag.hcpTarget=v;bag.hcpStart=v==null?null:o.now;}
     persist();render();return true;}
   {const m=/^g(name|hcp)(\d+)$/.exec(el.id);if(m&&round.game&&round.game.players[+m[2]]){const p=round.game.players[+m[2]];
-    if(m[1]==="name")p.name=el.value.trim().slice(0,20);else p.hi=decNum(el.value,-10,54);persist();render();return true;}}
+    if(m[1]==="name")p.name=el.value.trim().slice(0,20);else p.hi=decNum(el.value,-10,54);persist();return true;}} // geen render: zie playInput
   return false;
 }

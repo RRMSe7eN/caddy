@@ -14,8 +14,10 @@ function goToHole(to){
 function openSheet(i,to){ui.sheet=sheetStart(i,to);ui.sheetAnim=true;render();}
 const nextIdx=()=>ui.hole>=round.holes.length-1?null:ui.hole+1;
 function saveSheet(){
-  const s=ui.sheet;if(!s||!sheetApply(s))return;
-  scoreToast(s.from); // toast.js
+  const s=ui.sheet;if(!s)return;const ok=sheetApply(s); // eigen score
+  const gd=gameDraftApply(s); // flightscores van deze hole (view-game.js)
+  if(!ok&&!(gd&&s.to==="stay"))return;
+  if(ok)scoreToast(s.from); // toast.js
   persist();
   const to=s.to;ui.sheet=null;
   if(to==="stay"){render();return;} // vanaf de scorekaart (Ronde): alleen opslaan
@@ -101,6 +103,7 @@ function onViewClick(e){
   if(a==="takeSuggest"&&live.suggest!=null){goToHole(live.suggest);}
   if(a==="finishRound"){goToHole(null);}
   if(a==="sheetSave"){saveSheet();}
+  if(a==="sheetClear"&&ui.sheet){const h=round.holes[ui.sheet.from];if(h){h.score=null;h.putts=null;h.pen=0;h.fw=null;}ui.sheet=null;persist();render();toast("Score gewist",{kind:"info"});}
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());

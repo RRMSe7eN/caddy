@@ -59,7 +59,7 @@ function scrambleHcp(rd,players){
 }
 // Spelers van deze ronde: jij (scores van je scorekaart) + je flightgenoten
 function gamePlayers(rd,myHi,others){
-  return[{name:"Jij",hi:myHi,scores:rd.holes.map(h=>h.score)}].concat((others||[]).map(p=>({name:p.name||"Speler",hi:p.hi,scores:rd.holes.map((_,i)=>p.scores&&p.scores[i]!=null?p.scores[i]:null)})));
+  return[{name:"Jij",hi:myHi,scores:rd.holes.map(h=>h.score)}].concat((others||[]).map((p,k)=>({name:p.name||"Speler "+(k+2),hi:p.hi,scores:rd.holes.map((_,i)=>p.scores&&p.scores[i]!=null?p.scores[i]:null)})));
 }
 // Alleen scores (flight): ieder voor zich, met de volle playing handicap. Per speler: bruto, t.o.v. par, holes, Stableford (ook per hole).
 function flightGame(rd,players){

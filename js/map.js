@@ -75,7 +75,7 @@ function mapSvg(h,g){
     const A=P(from),B=P(live.tap);
     const d1=dist(from,live.tap),d2=dist(live.tap,pin||gc);
     out+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${B[0]}" y1="${B[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${tapSegLabel(A,B,r(d1),tapClubs().first,fs)}${tapSegLabel(B,G,r(d2),tapClubs().next,fs)}`;
+      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${(()=>{const tc=tapClubs(),txt=(d,c)=>c?`${d} · ${c}`:String(d);return mapLabel(A,txt(r(d1),tc.first),showMe?"":"tee",fs)+mapLabel(B,txt(r(d2),tc.next),"appr",fs);})()}`; // plan-draw.js: zelfde labels als het advies
   }
   if(showMe){const M=P(p);out+=`<circle cx="${M[0]}" cy="${M[1]}" r="${Math.min(live.pos.acc,60)}" fill="var(--map-me)" opacity=".15"/><circle cx="${M[0]}" cy="${M[1]}" r="${fs*0.45}" fill="var(--map-me)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;}
   out+="</svg>";

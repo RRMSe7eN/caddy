@@ -58,13 +58,6 @@ function tapClubs(){
   const own=ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),t=live.adv&&live.adv.tap;
   return{first:own?own.name:t&&t.club,next:t&&t.next};
 }
-// Label midden op een stuk lijn: "278 · Driver" (club geel = wat je nu slaat; tweede stuk = de approach)
-function tapSegLabel(a,b,d,club,fs){
-  const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,txt=club?`${d} · ${club}`:String(d);
-  const w=fs*(txt.length*0.4+0.7),h=fs*1.3;
-  return`<g><rect x="${(mx-w/2).toFixed(1)}" y="${(my-h/2-fs*0.15).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(fs*0.3).toFixed(1)}" fill="rgba(0,0,0,.72)"/>
-    <text x="${mx.toFixed(1)}" y="${(my+fs*0.3).toFixed(1)}" font-size="${fs}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#fff">${d}${club?`<tspan fill="var(--flag)"> · ${esc(club)}</tspan>`:""}</text></g>`;
-}
 // Afstand bij water en bunkers op de kaart (zoals in een baanboekje): meters tot het begin van de hindernis, alleen
 // voor hindernissen uit de lijst (Gevaar) die je met je langste club kunt bereiken.
 function hazardMarks(P,fs,a,h){

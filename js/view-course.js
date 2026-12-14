@@ -80,11 +80,15 @@ const courseKey=c=>c?String(c.type)+c.id:"";
 const myStars=c=>{const r=(bag.reviews||{})[courseKey(c)];return r&&r.s?` <span class="cistar" aria-label="${r.s} sterren">★${r.s}</span>`:"";};
 function openCourseInfo(c,pick){
   live.cinfo=Object.assign({},c,{pick:!!pick});
-  const k=courseKey(c);live.cinfoTags=live.cinfoTags||{};if(k in live.cinfoTags){openPanel("cinfo");return;}
+  const k=courseKey(c);live.cinfoTags=live.cinfoTags||{};
+  if(!(k in live.cinfoTags)){ // eerder opgehaald? Dan staat de website er meteen (30 dagen bewaard op dit apparaat)
+    try{const x=JSON.parse(localStorage.getItem(LS+".cinfo."+k)||"null");if(x&&Date.now()-x.at<30*864e5)live.cinfoTags[k]=x.tags;}catch(e){}}
+  if(k in live.cinfoTags){openPanel("cinfo");return;}
   live.cinfoTags[k]=null;openPanel("cinfo"); // bezig met ophalen
   const t=c.type==="way"?"way":c.type==="node"?"node":"rel";
-  overpass(`[out:json][timeout:15];${t}(${+c.id});out tags;`,20000)
-    .then(j=>{const e=(j.elements||[])[0];live.cinfoTags[k]=e&&e.tags||{};},()=>{live.cinfoTags[k]={};})
+  // De baan zelf, plus clubhuis/golfclub binnen 1,5 km: daar staat de website vaak in plaats van bij de baan
+  overpass(`[out:json][timeout:20];${t}(${+c.id})->.c;.c out tags;nwr(around.c:1500)[~"^(contact:)?(website|phone)$"~"."][~"^(leisure|club|sport|golf|building|amenity)$"~"golf|clubhouse"];out tags 6;`,25000)
+    .then(j=>{const tg=mergeClubTags(j.elements||[]);live.cinfoTags[k]=tg;storeSet(LS+".cinfo."+k,JSON.stringify({at:Date.now(),tags:tg}),false);},()=>{live.cinfoTags[k]={};})
     .then(()=>{const el=document.getElementById("cinfoLinks");if(el&&ui.panel==="cinfo")el.innerHTML=cinfoLinksHtml();});
 }
 // Drie keuzeregels: lijst per land (courseOptions, coursedata.js) en een knop die de gekozen site in Safari opent.
@@ -94,7 +98,10 @@ function ciPrefs(){try{return JSON.parse(localStorage.getItem(LS+".linkpref")||"
 function cinfoLinksHtml(){
   const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],cc=courseCountry(c,tg),O=courseOptions(c,tg,cc),pf=ciPrefs();
   const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",O.holes?O.holes+" holes":""].filter(Boolean).join(" · ");
-  const row=([k,lbl,btn])=>{const list=O[k],pick=list.find(o=>o.id===pf[k+cc])||list[0];
+  if(tg===null){const w={id:"web",t:"Website van de club (zoeken…)",u:"https://www.google.com/search?q="+encodeURIComponent(c.name+" golf website")};O.book.unshift(w);O.info.unshift(w);}
+  const row=([k,lbl,btn])=>{let list=O[k].slice();const pi=list.findIndex(o=>o.id===pf[k+cc]);
+    if(list[0].id==="web"&&pi>1)list.splice(1,0,list.splice(pi,1)[0]); // eerdere keuze op plek 2
+    const pick=list[0].id==="web"?list[0]:list.find(o=>o.id===pf[k+cc])||list[0]; // website van de club altijd standaard
     return`<div class="cirow"><label class="label" for="ciSel-${k}">${lbl}</label><div class="cictl">
       <select id="ciSel-${k}" data-cisel="${k}" data-cc="${esc(cc)}">${list.map(o=>`<option value="${esc(o.u)}" data-id="${o.id}"${o===pick?" selected":""}>${esc(o.t)}</option>`).join("")}</select>
       <a class="btn" id="ciGo-${k}" href="${esc(pick.u)}" target="_blank" rel="noopener">${btn}</a></div></div>`;};

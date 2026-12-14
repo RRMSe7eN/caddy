@@ -19,17 +19,21 @@ function ownPlan(len,club){
   const p2=left>=15?pickClub(left,1):null;
   return{first:{club:club.name,m:d,over:left<-10?-left:0},next:p2?{club:p2.club.name,left}:null};
 }
+// Label op de kaart, altijd bij het vertrekpunt van een slag (advies én getikt punt dezelfde vorm):
+// kind "tee" = tee-kleur (slag 1 op de tee), "appr" = geel (approach), anders donker
+const mapTeeCol=()=>live.lastZone==="tee"||!live.lastZone?teeColor(teeColNow()):null;
+function mapLabel(at,txt,kind,fs){
+  const tee=kind==="tee"?mapTeeCol():null,c=tee?tee:kind==="appr"?{bg:"var(--flag)",ink:"#1B1A0F"}:{bg:"rgba(0,0,0,.72)",ink:"#fff"};
+  const lx=at[0]+fs*0.7,ly=at[1]-fs*0.9,tw=fs*(txt.length*0.36+0.6);
+  return`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="${c.bg}" stroke="rgba(0,0,0,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="${c.ink}">${esc(txt)}</text></g>`;
+}
 function planSvg(plan,P,fs){
   let lines="",marks="",prev=P(plan.from);
   const dim=!!live.tap,own=!dim&&ui.shotClub?bag.clubs.find(c=>c.id===ui.shotClub):null;
-  const tee=live.lastZone==="tee"||!live.lastZone?teeColor(teeColNow()):null;
   const line=(A,B,appr)=>`<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" stroke="${dim?"rgba(255,255,255,.4)":appr?"var(--flag)":"#fff"}" stroke-width="${dim?1.5:appr?3:2.5}" ${appr?'stroke-dasharray="6 4"':""} stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   const dot=Q=>`<circle cx="${Q[0].toFixed(1)}" cy="${Q[1].toFixed(1)}" r="${(fs*0.32).toFixed(1)}" fill="var(--green)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
-  // Label bij het vertrekpunt van de slag; kleur: tee-kleur (slag 1 op de tee), geel (approach) of donker
-  const label=(at,txt,kind)=>{const c=kind==="tee"&&tee?tee:kind==="appr"?{bg:"var(--flag)",ink:"#1B1A0F"}:{bg:"rgba(0,0,0,.72)",ink:"#fff"};
-    const lx=at[0]+fs*0.7,ly=at[1]-fs*0.9,tw=fs*(txt.length*0.36+0.6);
-    return`<g><rect x="${lx.toFixed(1)}" y="${(ly-fs*0.62).toFixed(1)}" width="${tw.toFixed(1)}" height="${(fs*0.95).toFixed(1)}" rx="${(fs*0.2).toFixed(1)}" fill="${c.bg}" stroke="rgba(0,0,0,.35)" stroke-width="1" vector-effect="non-scaling-stroke"/>
-      <text x="${(lx+fs*0.3).toFixed(1)}" y="${(ly+fs*0.1).toFixed(1)}" font-size="${(fs*0.62).toFixed(1)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="${c.ink}">${esc(txt)}</text></g>`;};
+  const label=(at,txt,kind)=>mapLabel(at,txt,kind,fs);
   const op=own&&ownPlan(pathLen(plan.path),own);
   if(op){ // eigen club: eigen lijn
     const Q=P(pointBeyond(plan.path,op.first.m));
