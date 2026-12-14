@@ -68,11 +68,10 @@ function holePickHtml(){
 }
 // Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte): naar een hole springen, de hole corrigeren, (vanaf Ronde › Wijzig alleen de ronde)
 // en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).
-// De balk om terug te gaan
+// Het pilletje om terug te gaan
 function backHoleHtml(){
   if(ui.backHole==null||ui.backHole===ui.hole||ui.backHole>=holeCount())return"";
-  return`<div class="backhole"><span>Je bekijkt hole <b>${esc(holeNoOf(ui.hole))}</b></span>
-    <button type="button" class="btn" data-act="backHole">↩ Terug naar hole ${esc(holeNoOf(ui.backHole))}</button></div>`;
+  return`<button type="button" class="backpill" data-act="backHole" aria-label="Je bekijkt hole ${esc(holeNoOf(ui.hole))}: terug naar hole ${esc(holeNoOf(ui.backHole))}">↩ Terug naar hole ${esc(holeNoOf(ui.backHole))}</button>`; // klein pilletje onder Hole bovenaan (view-baan.js)
 }
 // Klikken: true = afgehandeld
 function holePickClick(t){

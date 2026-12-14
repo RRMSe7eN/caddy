@@ -75,7 +75,7 @@ header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
 .play .map .attr{right:4px}
 .h2sub{color:var(--muted);font-weight:600}
 .changelog .clsep{margin-top:18px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
-.aimtag{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:44px;margin:-5px 0 -5px 6px;font-size:1.05em;font-weight:700;background:rgba(27,26,15,.14);vertical-align:text-bottom;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
+.aimtag{display:inline-flex;align-items:center;justify-content:center;height:26px;min-width:44px;margin:-5px 0 -5px 6px;font-size:1.05em;font-weight:700;background:color-mix(in srgb,var(--pc-ink,#1B1A0F) 16%,transparent);vertical-align:text-bottom;white-space:nowrap} /* richtingbordje, geen knop: geen rand of schaduw */
 .aimtag.L{clip-path:polygon(13px 0,100% 0,100% 100%,13px 100%,0 50%);padding:0 10px 0 18px}
 .aimtag.R{clip-path:polygon(0 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,0 100%);padding:0 18px 0 10px}
 .hzlist2 li{list-style:none}
@@ -84,3 +84,5 @@ button.hzitem.water{border-left-color:#6FA8DC}
 .hzmap{font-size:13px !important;color:var(--muted);margin-top:2px}
 .hzflash{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:3;animation:hzpulse .75s ease-in-out 4}
 @keyframes hzpulse{50%{fill:rgba(255,255,255,.05);stroke-opacity:.3}}
+.pc-tee+.clubpick{margin-left:0} /* niet tegen het tee-bolletje aan */
+.ptop .backpill{grid-column:2;justify-self:center;pointer-events:auto;border:0;padding:5px 12px;border-radius:12px;background:rgba(12,20,15,.82);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer} /* terug naar je eigen hole */

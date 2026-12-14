@@ -24,12 +24,12 @@ function viewBaan(){
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-act="pickHoles" aria-label="Hole en ronde: holes kiezen, andere baan, afronden">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
-      ${distBox(h,g,el)}
+      ${distBox(h,g,el)}${placing()?"":backHoleHtml()}
     </div>
     <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
     ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
-      ${placing()?"":backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
+      ${placing()?"":suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
       ${placeBar()||playCard(adv)}
     </div>
   </div>`;
