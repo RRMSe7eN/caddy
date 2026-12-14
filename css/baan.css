@@ -16,9 +16,6 @@ body.playing{padding-bottom:0;overflow:hidden}
 .pmid .holepick{font-family:var(--display);font-size:24px;font-weight:700;line-height:1.05;background:none;border:0;color:#fff;padding:0;white-space:nowrap}
 .pmid .holepick small{font-size:12px;margin-left:3px;opacity:.7}
 .plbl{background:none;border:0;color:rgba(255,255,255,.75);font-size:11px;font-weight:600;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.pdist{display:flex;flex-direction:column;background:rgba(12,20,15,.78);color:#fff;border-radius:12px;padding:6px 12px 8px;pointer-events:none}
-.pdist b{font-family:var(--display);font-size:52px;font-weight:700;line-height:1;color:#7CF29A;font-variant-numeric:tabular-nums}
-.pdist span{font-size:11px;opacity:.85;white-space:nowrap}
 .pnote{position:absolute;top:64px;left:8px;right:60px;background:var(--flag);color:var(--flag-ink);border-radius:12px;padding:8px 10px;font-size:13px}
 .pnote .btn{min-height:32px;padding:4px 10px;margin-top:4px}
 .wxchip{padding:4px 0}
@@ -27,7 +24,7 @@ body.playing{padding-bottom:0;overflow:hidden}
 /* Kleine schermen (iPhone SE en mini): kop op één regel, minder knoppen over de kaart */
 body.playing header{flex-wrap:nowrap}
 @media (max-width:380px){body.playing h1{font-size:22px}body.playing header .pill{font-size:11px;padding:4px 8px}}
-@media (max-height:700px){.play .mapzoom{display:none}.pdist b{font-size:40px}.pdist{padding:4px 10px 6px}.pleft{top:60px;gap:4px}.pbtn.sm{min-height:40px}}
+@media (max-height:700px){.play .mapzoom{display:none}.pleft{top:60px;gap:4px}.pbtn.sm{min-height:40px}}
 /* Onderin: meldingen en de gele kaart zweven boven de kaart (view-shot.js playCard); ⋯ Meer rechts erboven */
 .pdock{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
 .pnotes{background:var(--surface);border-radius:12px;padding:6px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.3);font-size:13px}
@@ -46,7 +43,7 @@ body.playing header{flex-wrap:nowrap}
 .pc-btns .btn.ghost{background:transparent;color:var(--pc-ink,var(--flag-ink));border:2px solid var(--pc-ink,var(--flag-ink))}
 .pc-btns .btn:only-child{grid-column:1/-1}
 .pc-btns .btn:disabled{opacity:.45}
-.ptools{position:absolute;right:8px;bottom:calc(var(--peek,120px) - 2px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3;max-height:calc(100% - var(--peek,120px) - 66px)}
+.ptools{position:absolute;right:8px;bottom:calc(var(--peek,120px) - 2px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:3;max-height:calc(100% - var(--peek,120px) - 110px)} /* blijft onder de afstandsstrook */
 .pmorebtn.open{background:var(--flag);color:var(--flag-ink)}
 .play .map .attr{right:60px}
 .wxchip .gst{color:var(--flag);font-weight:700;margin-top:1px}

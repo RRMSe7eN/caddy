@@ -3,6 +3,9 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-37",items:[
+    "Met GPS staat je afstand nu als platte strook direct onder Hole: groot getal in groen, met vlag of midden, hoogte en voor/achter.",
+    "Het weer staat altijd op dezelfde plek onder de pijlknop en verspringt niet meer. De kaart en de knoppen blijven vrij van de strook."]},
   {v:"2026.12.14-36",items:[
     "Nieuw app-icoon: bal, vluchtlijn en vlag op de green; strak en ook klein goed leesbaar.",
     "Het icoon staat nu bovenaan de pagina (ook als groot favicon), zodat Safari het vindt voor favorieten en het beginscherm."]},

@@ -24,8 +24,9 @@ function viewBaan(){
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-panel="course">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
+      ${live.placePin||live.placeTee||live.placeGreen?"":distBox(h,g,el)}
     </div>
-    ${placeBanner()||`<div class="pleft">${distBox(h,g,el)}${wxChip()}</div>`}
+    ${placeBanner()||`<div class="pleft">${wxChip()}</div>`}
     ${mapToolsHtml(h,adv)}
     <div class="pdock" id="pdock" style="--pc-bg:${zc.bg};--pc-ink:${zc.ink}">
       ${backHoleHtml()||suggestLine()||gpsLine(g)||noteLine(h)||greenNear(h,g)?`<div class="pnotes">${backHoleHtml()}${suggestLine()}${greenNear(h,g)}${gpsLine(g)}${noteLine(h)}</div>`:""}
@@ -33,13 +34,11 @@ function viewBaan(){
     </div>
   </div>`;
 }
-// Linksboven op de kaart (alleen met GPS op de hole): afstand groot, voor en achter klein (en het hoogteverschil als dat telt)
+// Platte strook onder Hole bovenaan (alleen met GPS op de hole): afstand groot en groen, daarnaast midden/vlag, hoogte en voor/achter
 function distBox(h,g,el){
-  if(g&&!g.far){
-    const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` · ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"";
-    return`<div class="pdist"><b>${r(pin?g.pin:g.center)}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span><span>${r(g.front)} voor · ${r(g.back)} achter</span></div>`;
-  }
-  return""; // zonder GPS geen vak: lengte en par staan al onder Hole bovenaan
+  if(!g||g.far)return""; // zonder GPS geen strook: lengte en par staan al onder Hole
+  const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"";
+  return`<div class="pdist" aria-label="${r(pin?g.pin:g.center)} meter tot ${pin?"de vlag":"het midden van de green"}, ${r(g.front)} tot de voorkant, ${r(g.back)} tot de achterkant"><b>${r(pin?g.pin:g.center)}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span><span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span></div>`;
 }
 // Melding over de kaart als je iets op de kaart aanwijst (vlag, tee of green)
 function placeBanner(){

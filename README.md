@@ -62,7 +62,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/plan-draw.js` | Het slagenplan op de kaart; met je eigen club een eigen lijn (korter of langer) en de approach-club; label van slag 1 in je tee-kleur |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; linksboven de afstand (alleen met GPS) en het weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu; 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |

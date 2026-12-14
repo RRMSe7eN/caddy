@@ -55,6 +55,11 @@
 .pedithint{background:rgba(12,20,15,.88);color:#fff;font-size:12px;border-radius:10px;padding:6px 10px;text-align:right;white-space:nowrap}
 /* Linksboven: afstand (met GPS) en daaronder het weer */
 .pleft{position:absolute;top:64px;left:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
-.pleft .pdist{pointer-events:none}
 .madeby{text-align:center;font-size:11px;color:var(--muted);padding:14px 0 2px;letter-spacing:.02em}
 @media (prefers-reduced-motion:reduce){.ptoollist{animation:none}.pbtn.editing{animation:none}}
+/* Afstand met GPS: platte strook onder Hole (view-baan.js distBox), tussen de pijlknoppen; raakt het weer links niet */
+.ptop .pdist{grid-column:2;justify-self:center;display:flex;align-items:baseline;gap:6px;max-width:100%;padding:3px 9px 4px;border-radius:12px;background:rgba(12,20,15,.82);color:#fff;white-space:nowrap;overflow:hidden;pointer-events:none}
+.ptop .pdist b{font-family:var(--display);font-size:26px;font-weight:700;line-height:1;color:#7CF29A;font-variant-numeric:tabular-nums}
+.ptop .pdist span{font-size:11px;letter-spacing:-.1px;opacity:.85}
+.ptop .pdist .pd-short{display:none}
+@media (max-width:370px){.ptop .pdist .pd-long{display:none}.ptop .pdist .pd-short{display:inline}}
