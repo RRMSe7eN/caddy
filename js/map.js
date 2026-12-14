@@ -62,7 +62,7 @@ function mapSvg(h,g){
   if(pin){const C=P(gc);out+=`<circle cx="${C[0].toFixed(1)}" cy="${C[1].toFixed(1)}" r="${(fs*0.18).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity=".8"/>`;}
   // Teebox: vierkant in je tee-kleur (tee-color.js), zonder nummer: dat staat al bovenaan en je GPS-stip viel erover
   const tb=fs*1.5,tc=teeColor(teeColNow());
-  out+=`<rect x="${(T[0]-tb/2).toFixed(1)}" y="${(T[1]-tb/2).toFixed(1)}" width="${tb.toFixed(1)}" height="${tb.toFixed(1)}" rx="${(tb*0.08).toFixed(1)}" fill="${tc.bg}" fill-opacity=".85" stroke="${tc.id==="wit"?"#1B1A0F":"#fff"}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  out+=`<rect x="${(T[0]-tb/2).toFixed(1)}" y="${(T[1]-tb/2).toFixed(1)}" width="${tb.toFixed(1)}" height="${tb.toFixed(1)}" rx="${(tb*0.08).toFixed(1)}" fill="${tc.bg}" fill-opacity=".4" stroke="${tc.id==="wit"?"#1B1A0F":"#fff"}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
   if(h.gfix)out+=`<path d="${path(h.green)}Z" fill="rgba(240,190,44,.18)" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
   out+=`<line x1="${G[0]}" y1="${G[1]}" x2="${G[0]}" y2="${G[1]-fs*1.6}" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/><path d="M${G[0]} ${G[1]-fs*1.6}l${fs*1.1} ${fs*0.35}l-${fs*1.1} ${fs*0.35}z" fill="var(--flag)"/>`;
   out+=planMarks;
