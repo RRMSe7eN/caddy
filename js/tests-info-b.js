@@ -60,6 +60,7 @@ Object.assign(TEST_INFO,{
 "Hindernissen in gewone zinnen":"Het venster Hindernissen zegt in woorden waar een hindernis begint en hoe ver je moet slaan.",
 "Eigen club kiezen: de lijn wordt korter of langer":"Kies je een andere club, dan past de lijn op de kaart zich aan.",
 "Nieuwe versie herkennen":"De app ziet of er online een nieuwere versie staat (versie 22 is nieuwer dan versie 9).",
+"Weer: droog of nat en de komende 4 uur":"Het weervenster zegt in één zin of het droog blijft of gaat regenen, toont de komende 4 uur en zet een druppeltje op het weerknopje als het binnen het uur nat wordt.",
 "Vlag snel zetten: voor, midden en achter op de green":"De knoppen Voor, Midden en Achter in het Green-scherm zetten de vlag op de juiste plek langs je speelrichting, en het advies ziet of de vlag voor of achter staat.",
 "Knoppen op de kaart: links, rechts of onder Meer":"Nieuwe gebruikers zien links Kaart en rechts Green en Gevaar; wie al knoppen had gekozen, houdt die (zonder de vervallen Vlag- en Hole-knop).",
 "Laadscherm: procent en resttijd":"Het laadscherm rekent het percentage en de resterende tijd goed uit, en gokt niet als het nog te vroeg is.",

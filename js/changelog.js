@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-43",items:[
+    "Tik op het weerknopje: een weervenster met in één zin of het droog blijft, en per uur de komende 4 uur (regenkans, wind met stoten, temperatuur). Verversen zit daarin.",
+    "Blauw druppeltje op het weerknopje als het regent of binnen het uur waarschijnlijk gaat regenen.",
+    "Onweer verwacht? Je krijgt één keer een duidelijke waarschuwing. Bij regen zegt het advies dat de bal minder uitrolt."]},
   {v:"2026.12.14-42",items:[
     "Bovenbalk verspringt niet meer: GPS en Scherm aan hebben een vaste tekst met een icoon en een bolletje. GPS: grijs = uit, geel knipperend = zoeken, groen = gevonden, rood = fout. Tik op GPS voor de nauwkeurigheid of wat er mis is."]},
   {v:"2026.12.14-41",items:[
@@ -133,13 +137,8 @@ const CHANGELOG=[
     "Baan: paneel in drie standen (omlaag, half, open) dat je vinger volgt.",
     "Club kiezen zit nu in de knop Ik sla nu.",
     "Uiterlijk Klassiek: kies Automatisch, Licht of Donker."]},
-  {v:"2026.12.13-12",items:[
-    "Ronde is nu je scorekaart: tik op een score om hem te wijzigen; Baan blijft op je hole.",
-    "Ronde afronden en ronde stoppen (bewaren tot zover of niet), ook meteen vanaf de laatste hole.",
-    "Par en moeilijkheid van de scorekaart van Welderen par 3/4; par wijzigen via Kaart fout? en onthouden per baan.",
-    "Course rating en slope per tee kiezen (geel/rood, heren/dames), standaard Geel · heren."]},
   {v:"Eerder",items:[
-    "13 december (versies 7 t/m 11): kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
+    "13 december (versies 7 t/m 12): Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
     "Hellingen van de green uit de hoogtekaart (AHN).",

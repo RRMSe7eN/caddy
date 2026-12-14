@@ -90,6 +90,7 @@ function holeAdvice(h,g){
   if(onHole&&lie==="deep")tips.push("Zware rough: het gras grijpt de club. Kies een club met loft (7-ijzer of korter) en speel terug naar de fairway.");
   else if(onHole&&lie==="bunker")tips.push("Fairwaybunker: geen houten of hybride. Sta stevig, bal iets naar achteren en raak eerst de bal.");
   else if(onHole&&lie==="rough")tips.push("Lichte rough: de bal kan 'flieren' (minder spin, meer uitrol). Mik iets korter.");
+  if(wetNow(live.wx))tips.push("Natte baan: de bal rolt minder uit en de green is trager. Reken op je carry, niet op uitrol, en putt iets steviger."); // regen nu (live.js)
   // Dogleg (dogleg.js): buigt de hole om bomen heen, dan niet recht naar de green maar eerst naar de bocht
   const dl=doglegToFollow(path,gc,course&&course.feats);
   if((plays<=longest.carry+5||h.par===3)&&!dl){

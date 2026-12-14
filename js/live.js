@@ -58,9 +58,10 @@ async function ensureWeather(force){
   const before=live.wx&&live.wx.time;let out="new";
   live.wxBusy=true;softRender();
   try{
-    const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh&timezone=auto`);
+    const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_hours=6&wind_speed_unit=kmh&timezone=auto`);
     const j=await res.json();const c=j.current;
-    live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time};
+    live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time,code:c.weather_code,mm:c.precipitation,hours:wxHours(j.hourly,c.time)};
+    stormCheck(live.wx);
     live.wxAt=Date.now();live.wxErr=null;
     // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
     storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
@@ -164,4 +165,35 @@ async function wxTap(){
   // Gelukt: het knopje licht op, dat is genoeg. Een melding alleen als er iets anders is dan je verwacht.
   if(out==="new")return;
   const m=wxToastText(out,live.wx,live.wxAt?(Date.now()-live.wxAt)/60000:0);toast(m.msg,m);
+}
+
+/* ================= Regen en de komende 4 uur (zelfde aanvraag bij Open-Meteo) ================= */
+// Pure (getest): WMO-weercode → soort (icoon): zon, wolk, mist, regen, sneeuw of onweer
+function wxKind(code){
+  if(code==null)return"cloud";if(code<=1)return"sun";if(code<=3)return"cloud";if(code<=48)return"fog";
+  if(code>=95)return"storm";if((code>=71&&code<=77)||code===85||code===86)return"snow";return"rain";
+}
+// Pure (getest): de 4 hele uren na nu uit het uurrooster van Open-Meteo
+function wxHours(hr,now){
+  if(!hr||!Array.isArray(hr.time))return[];
+  const out=[];hr.time.forEach((t,i)=>{if(t>now&&out.length<4)out.push({t:t.slice(11,16),temp:hr.temperature_2m[i],pp:hr.precipitation_probability[i]??0,mm:hr.precipitation[i]??0,code:hr.weather_code[i],spd:hr.wind_speed_10m[i],gust:hr.wind_gusts_10m[i],dir:hr.wind_direction_10m[i]});});
+  return out;
+}
+const wetHour=h=>h.pp>=50||h.mm>=0.3||wxKind(h.code)==="storm";
+const wetNow=w=>!!w&&((w.mm||0)>=0.1||["rain","snow","storm"].includes(wxKind(w.code)));
+// Pure (getest): één zin over droog of nat, voor bovenaan het weervenster
+function wxSummary(w){
+  const hs=(w&&w.hours)||[];if(!hs.length)return wetNow(w)?"Het regent nu":"Nu droog";
+  const st=hs.find(h=>wxKind(h.code)==="storm");if(st)return`Onweer verwacht rond ${st.t}`;
+  if(wetNow(w)){const d=hs.find(h=>h.pp<30&&h.mm<0.1);return d?`Het regent nu · droog vanaf ${d.t}`:"Het regent nu · de komende 4 uur nat";}
+  const wet=hs.find(wetHour);if(wet)return`Nu droog · vanaf ${wet.t} kans op regen (${r(wet.pp)}%)`;
+  const mx=Math.max(...hs.map(h=>h.pp));return mx>=30?`Droog de komende 4 uur · kleine kans op een bui (${r(mx)}%)`:"Droog de komende 4 uur";
+}
+// Druppeltje op het weerknopje: het regent nu of het komende uur waarschijnlijk wel
+const rainSoon=w=>!!w&&(wetNow(w)||!!(w.hours&&w.hours[0]&&wetHour(w.hours[0])));
+// Onweer in de komende 4 uur: één keer per verwachting een duidelijke melding
+function stormCheck(w){
+  const st=(w.hours||[]).find(h=>wxKind(h.code)==="storm")||(wxKind(w.code)==="storm"?{t:"nu"}:null);
+  if(!st||live.stormSaid===st.t)return;live.stormSaid=st.t;
+  toast(st.t==="nu"?"Onweer bij de baan":`Onweer verwacht rond ${st.t}`,{kind:"warn",sub:"Zoek op tijd beschutting. Bij onweer hoor je van de baan af."});
 }

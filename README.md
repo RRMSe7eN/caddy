@@ -46,7 +46,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; in het holemenu ook "Klopt hole X niet?" (tee of green verplaatsen) |
-| `js/live.js` | GPS, weer, hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
+| `js/live.js` | GPS, weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
@@ -62,7 +62,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/plan-draw.js` | Het slagenplan op de kaart, labels als "afstand · club" (net als bij een getikt punt); met je eigen club een eigen lijn en de approach-club; label van slag 1 in je tee-kleur |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
-| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = verversen), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = weervenster met de komende 4 uur; blauw druppeltje = regen op komst), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |

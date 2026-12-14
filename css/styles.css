@@ -231,7 +231,6 @@ body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 .map .hint{top:8px;bottom:auto!important;left:8px;max-width:45%}
 .map .attr{position:absolute;right:6px;bottom:6px;font-size:9px;color:#fff;background:rgba(0,0,0,.45);border-radius:4px;padding:1px 5px;pointer-events:none}
 .map .hint{position:absolute;left:8px;bottom:8px;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:3px 7px;pointer-events:none}
-.wx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .list{display:flex;flex-direction:column;gap:6px}
 .list button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:50px}
 .list button span:last-child{color:var(--muted);font-size:13px;white-space:nowrap}

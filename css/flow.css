@@ -6,7 +6,6 @@
 .tip1{font-size:13px;line-height:1.35;padding-left:12px;border-left:3px solid var(--warn)}
 .linkbtn.more{align-self:flex-start;font-size:13px;color:var(--green);text-decoration:none}
 /* Regel onder de afstanden: weer (en hoogte), tik = overlay */
-.condline{display:block;margin:6px auto 0;font-size:12px;font-weight:500;color:var(--muted);text-decoration:none;text-align:center}
 .holebar .mid .label.linkbtn{height:auto;font-size:11px;background:none;border:0;padding:2px 6px;text-decoration:none;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
 /* Kaart in een eigen kaartje; knoppen eronder op één rij */
 .mapcard .maptools{margin-top:8px}

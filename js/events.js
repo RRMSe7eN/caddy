@@ -102,8 +102,8 @@ function onViewClick(e){
   if(a==="mapFit"){live.mapView=null;render();}
   if(a==="summaryClose"){ui.summary=false;render();}
   if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt verwijderd",{undo:()=>{live.tap=was;render();}});}
-  if(a==="refreshWx"){live.wxErr=null;ensureWeather(true);}
-  if(a==="wxTap"){wxTap();} // live.js (weer verversen)
+  if(a==="wxTap"){openPanel("wx");ensureWeather();} // weervenster (view-baan.js); ververst als het weer ouder is dan 10 min
+  if(a==="wxRefresh"){wxTap();} // live.js (weer verversen)
   // Account (inloggen met e-maillink) en synchroniseren
   if(a==="sendLink")acctSend();
   if(a==="linkLogin")acctLogin();

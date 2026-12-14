@@ -6,6 +6,7 @@
 const PANELS={
   holes:{label:()=>"Hole kiezen",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
   tools:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>toolsBody()},             // map-tools.js
+  wx:{label:()=>"Baan",title:()=>"Weer · komende 4 uur",body:()=>weatherBody()},             // view-baan.js
   changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
@@ -15,7 +16,6 @@ const PANELS={
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
   layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small"><b>Mikpunt</b>: groen gestippeld = waar je op richt om door de wind goed te landen; de lichte oranje boog laat zien hoe de wind de bal meeneemt. <b>Spreiding</b>: ovaal = waar ±8 van de 10 slagen landen. De witte stippellijn is de route van de hole. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
-  wx:{label:()=>"Weer",title:()=>"Weer nu",body:()=>wxBody()},                                  // view-baan.js
   game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
   speak:{label:()=>"Instellingen",title:()=>"Voorlezen",body:()=>speakBody()},               // speak.js

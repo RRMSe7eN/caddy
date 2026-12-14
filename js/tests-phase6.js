@@ -170,3 +170,17 @@ test("Vlag snel zetten: voor, midden en achter op de green", () => {
   eq(Math.round(pinDepth(from, gc, back)), 10, "vlag 10 m achter het midden");
   eq(Math.round(pinDepth(from, gc, front)), -10, "vlag 10 m voor het midden");
 });
+test("Weer: droog of nat en de komende 4 uur", () => {
+  eq(wxKind(0) + wxKind(3) + wxKind(61) + wxKind(81) + wxKind(95) + wxKind(45), "suncloudrainrainstormfog", "weercodes");
+  const hr = { time: ["2026-06-01T14:00", "2026-06-01T15:00", "2026-06-01T16:00", "2026-06-01T17:00", "2026-06-01T18:00", "2026-06-01T19:00"],
+    temperature_2m: [18, 18, 17, 16, 15, 14], precipitation_probability: [5, 10, 20, 60, 70, 20], precipitation: [0, 0, 0, 0.8, 1.2, 0],
+    weather_code: [1, 2, 3, 61, 63, 3], wind_speed_10m: [10, 12, 14, 18, 20, 15], wind_gusts_10m: [20, 22, 25, 35, 38, 25], wind_direction_10m: [240, 240, 250, 260, 270, 270] };
+  const hs = wxHours(hr, "2026-06-01T14:30");
+  eq(hs.map(h => h.t).join(","), "15:00,16:00,17:00,18:00", "de 4 hele uren na nu");
+  eq(wxSummary({ code: 1, mm: 0, hours: hs }), "Nu droog · vanaf 17:00 kans op regen (60%)", "droog, later regen");
+  eq(wxSummary({ code: 61, mm: 0.5, hours: hs }), "Het regent nu · droog vanaf 15:00", "nu regen, straks droog");
+  eq(wxSummary({ code: 1, mm: 0, hours: hs.map(h => ({ ...h, pp: 10, mm: 0, code: 1 })) }), "Droog de komende 4 uur", "helemaal droog");
+  eq(wxSummary({ code: 1, mm: 0, hours: [{ ...hs[0], code: 95 }] }), "Onweer verwacht rond 15:00", "onweer gaat voor");
+  eq(rainSoon({ code: 1, mm: 0, hours: hs }), false, "eerste uur droog: geen druppel");
+  eq(rainSoon({ code: 1, mm: 0, hours: hs.slice(2) }), true, "regen binnen het uur: druppel");
+});
