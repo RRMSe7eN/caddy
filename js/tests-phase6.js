@@ -160,3 +160,13 @@ test("Luchtfoto: alleen hindernissen bij deze hole", () => {
   ok(featNearHole(sq(150, 25, 5), line, 40), "bunker 20 m naast de lijn"); ok(!featNearHole(sq(150, 120, 5), line, 40), "bunker bij een andere hole");
   ok(featNearHole(sq(150, 0, 80), line, 40), "groot water waar de lijn doorheen loopt");
 });
+test("Vlag snel zetten: voor, midden en achter op de green", () => {
+  const sq = [[-10, -15], [10, -15], [10, 15], [-10, 15]]; // green 30 m diep, speelrichting noord (brg 0)
+  eq(JSON.stringify(greenPinSpot(sq, [0, 0], 0, "front").map(Math.round)), "[0,-10]", "5 m achter de voorrand");
+  eq(JSON.stringify(greenPinSpot(sq, [0, 0], 0, "back").map(Math.round)), "[0,10]", "5 m voor de achterrand");
+  eq(JSON.stringify(greenPinSpot(sq, [0, 0], 0, "mid").map(Math.round)), "[0,0]", "midden");
+  eq(JSON.stringify(greenPinSpot(sq, [0, 0], 90, "back").map(Math.round)), "[5,0]", "van de zijkant: 10 m breed, op een kwart");
+  const from = [52, 5], gc = [52.0009, 5], back = [52.00099, 5], front = [52.00081, 5];
+  eq(Math.round(pinDepth(from, gc, back)), 10, "vlag 10 m achter het midden");
+  eq(Math.round(pinDepth(from, gc, front)), -10, "vlag 10 m voor het midden");
+});

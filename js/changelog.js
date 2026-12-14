@@ -3,6 +3,10 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-40",items:[
+    "Green: snelknoppen Voor, Midden en Achter rechts naast de tekening zetten de vlag in één tik; precies tikken of slepen kan nog steeds.",
+    "De Vlag-keuze is weg uit Waarom dit advies?. Staat de vlag voor- of achterin, dan zegt het advies dat zelf (en mik toch op het midden).",
+    "In Rekenen blijft Vlagpositie staan, want daar is geen kaart."]},
   {v:"2026.12.14-39",items:[
     "Vlag en Green zijn één knop: zet de vlag in het Green-scherm. Zonder hellingdata zet de Green-knop de vlag meteen op de kaart.",
     "Hole aanpassen staat nu onder Hole 1 ▾ (Klopt hole 1 niet?), niet meer tussen de kaartknoppen.",

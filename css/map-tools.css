@@ -93,3 +93,7 @@
 .tsrow.dragging{background:var(--green-soft);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}
 .tsrow .grip{flex:none}
 .holefixlink{width:100%;margin-top:12px}
+/* Green: snelknoppen voor de vlag, over de rechterrand van de tekening (verschuift niets) */
+.gquick{position:absolute;right:4px;bottom:26px;display:flex;flex-direction:column;gap:3px}
+.gquick button{min-width:46px;min-height:28px;padding:3px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,20,15,.72);font-size:11px!important;color:#fff;font:600 12px/1 Inter,system-ui,sans-serif}
+.gquick button[aria-pressed="true"]{background:var(--flag);color:var(--flag-ink);border-color:var(--flag)}

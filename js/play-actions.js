@@ -8,6 +8,7 @@ function playClick(t){
   if(holePickClick(t))return true; // holeplay.js: hole kiezen en terug
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
+  if(d.pinq){greenQuick(d.pinq);render();return true;} // view-green.js: vlag voor / midden / achter
   if(d.toolside){toolSide(d.toolside,d.v);render();return true;} // map-tools.js: Knoppen op de kaart
   if(d.toolmove){toolMove(d.toolmove,+d.dir);render();return true;}
   if(d.teecol){teeColPick(d.teecol,d.rk);toast(`Tee ${teeColor(d.teecol).name}`,{kind:"ok"});render();return true;} // tee-color.js

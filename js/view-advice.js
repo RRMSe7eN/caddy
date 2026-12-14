@@ -23,7 +23,6 @@ function adviceMore(a){
   const s0=a.steps[0],w=a.why,t=adviceTips(a.tips),nh=hazardRows(a).length;
   return`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(s.club)}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>
     ${a.onHole&&!a.atTee?`<div class="qa-opt">${seg("lie",lieOpts(["fairway","rough","deep","bunker"]),a.lie)}</div>`:""}
-    ${s0.lbl==="Approach"&&!a.pin?`<div class="qa-opt"><span class="label">Vlag</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>`:""}
     ${w?`<details class="fold" data-fold="why"${foldOpen("why")}><summary><h3>Waarom ${esc(w.club)}${w.club!==s0.club?" bij de approach":""}${w.diff?` (${w.diff>0?"+":"−"}${Math.abs(w.diff)} club${Math.abs(w.diff)>1?"s":""})`:""}</h3><span class="small">${esc(w.short||"")}</span></summary>${w.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:""}
     ${a.aim?`<details class="fold" data-fold="aim"${foldOpen("aim")}><summary><h3>Het mikpunt</h3>${aimLine(a.aim)}</summary>${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}</details>`:""}
     ${t.own.length?`<h3>Tips</h3><ul class="tips">${t.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`:""}

@@ -147,7 +147,7 @@ function holeAdvice(h,g){
     }
   }
   // Waarom deze club: hoeveel meter wind, temperatuur en hoogte schelen, en wat dat in clubs betekent
-  const why=adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g});
+  const why=adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep:pin?pinDepth(from,greenCenter(h),pin):0});
   // Approach: waar mik je op de green, gezien de hindernissen eromheen
   const gs=hz.filter(z=>z.green);
   if(gs.length&&steps.some(s=>s.lbl==="Approach")){

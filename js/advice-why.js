@@ -2,7 +2,9 @@
    "Waarom deze club?" bij het advies: hoeveel meter wind, temperatuur, hoogte en ligging schelen, wat dat in clubs
    betekent en wat je met de vlagpositie doet. Losgehaald uit advice.js; holeAdvice geeft zijn tussenresultaten mee. */
 "use strict";
-function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g}){
+// Pure (getest): hoe ver de vlag achter (+) of voor (−) het midden van de green staat, gezien vanaf je plek
+function pinDepth(from,gc,pin){const a=(brg(gc,pin)-brg(from,gc))*D;return dist(gc,pin)*Math.cos(a);}
+function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
   let why=null;
   {const ai=steps.findIndex(s=>s.lbl==="Approach");
    if(ai>=0){
@@ -29,7 +31,9 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g}){
     else if(head<=-5)lines.push("Meewind draagt de bal verder, maar hij spint minder en rolt na de landing verder door. Vuistregel: per ±20 km/u meewind één club minder, en mik iets korter op de green.");
     if(temp<12)lines.push("Koude lucht is dichter en een koude bal veert minder: hij komt minder ver dan in de zomer.");
     else if(temp>25)lines.push("In warme lucht vliegt de bal iets verder.");
-    // Vlagpositie: het advies mikt op het midden van de green; laat zien wat het op de vlag zou zijn
+    // Vlag voor of achter op de green (gezet in Green): tip om toch op het midden te mikken
+    if(direct&&pin&&Math.abs(pdep||0)>=4)lines.push(`Vlag ${pdep<0?"voor":"achter"} op de green (±${r(Math.abs(pdep))} m ${pdep<0?"voor":"achter"} het midden). Mik toch op het midden: ${pdep<0?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
+    // Vlagpositie uit Rekenen (Voor/Achter, zonder gezette vlag): laat zien wat het op de vlag zou zijn
     if(direct&&!pin&&ui.pin&&ui.pin!=="mid"){
       const fD=onHole&&g?(ui.pin==="front"?Math.min(g.center,g.front+5):Math.max(g.center,g.back-5)):(ui.pin==="front"?base-6:base+6);
       const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;

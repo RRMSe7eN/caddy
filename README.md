@@ -56,7 +56,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart |
 | `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
-| `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen |
+| `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen; vlag voor of achter op de green = tip om op het midden te mikken |
 | `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, lijnen aan/uit, je punt verslepen en de afstand bij water en bunkers op de kaart |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/plan-draw.js` | Het slagenplan op de kaart, labels als "afstand · club" (net als bij een getikt punt); met je eigen club een eigen lijn en de approach-club; label van slag 1 in je tee-kleur |
@@ -67,7 +67,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
-| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap bal en vlag tikken, daarna slepen; ↺ Opnieuw wist ze |
+| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap bal en vlag tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |

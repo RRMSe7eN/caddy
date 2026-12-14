@@ -21,7 +21,7 @@ function greenBody(h,g){
   return`${puttHtml(h,g,gs)}
     <div class="gtools"><span class="ghint">${hint}</span>
       ${anything?`<button type="button" class="pill ghost" data-act="greenReset">↺ Opnieuw</button>`:""}</div>
-    <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}</div>
+    <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}${greenQuickHtml(h,v,pin)}</div>
     <div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
     <div class="legend"><span><i style="background:hsl(205 55% 32%)"></i>laag</span><span><i style="background:hsl(55 60% 60%)"></i>hoog</span><span>➝ bal rolt naar</span><span>⚑ vlag</span><span>● bal</span></div>
     <ul class="tips">${greenAdvice(h,g).tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
@@ -132,3 +132,24 @@ function greenNear(h,g){
 }
 // iPhone: niet scrollen of het venster wegvegen terwijl je vlag of bal sleept
 document.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest(".greensvg [data-mk]"))e.preventDefault();},{passive:false});
+// Pure (getest): snelle vlagplek op de green langs je speelrichting. poly en c in RD (meters), brg = speelrichting.
+// "front" = 5 m achter de voorrand, "back" = 5 m voor de achterrand, "mid" = halverwege; korte green: op een kwart.
+function greenPinSpot(poly,c,brg,which){
+  const b=brg*Math.PI/180,dx=Math.sin(b),dy=Math.cos(b),ts=[];
+  for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],ex=q[0]-p[0],ey=q[1]-p[1],den=dx*ey-dy*ex;
+    if(Math.abs(den)<1e-9)continue;const ax=p[0]-c[0],ay=p[1]-c[1],t=(ax*ey-ay*ex)/den,s=(ax*dy-ay*dx)/den;if(s>=0&&s<=1)ts.push(t);}
+  if(ts.length<2)return c.slice();
+  const f=Math.min(...ts),k=Math.max(...ts),depth=k-f,m=Math.min(5,depth/4);
+  const t=which==="front"?f+m:which==="back"?k-m:(f+k)/2;
+  return[c[0]+dx*t,c[1]+dy*t];
+}
+// Snelknoppen Voor / Midden / Achter rechts in de tekening: Achter boven, Voor onder, zoals je naar de green kijkt
+function greenQuickHtml(h,v,pin){
+  const c=wgsToRd(v.gc),poly=h.green.map(wgsToRd),spot=w=>greenPinSpot(poly,c,v.playBrg,w),q=pin&&wgsToRd(pin);
+  const on=w=>{if(!q)return false;const s=spot(w);return Math.hypot(s[0]-q[0],s[1]-q[1])<1;};
+  return`<div class="gquick" role="group" aria-label="Vlag snel zetten">${[["back","Achter"],["mid","Midden"],["front","Voor"]].map(([w,l])=>`<button type="button" data-pinq="${w}" aria-pressed="${on(w)}" aria-label="Vlag ${l.toLowerCase()} op de green">${l}</button>`).join("")}</div>`;
+}
+function greenQuick(which){
+  const h=curHole(),v=greenView(h,gpsInfo()),c=wgsToRd(v.gc);
+  setPin(ui.hole,rdToWgs(greenPinSpot(h.green.map(wgsToRd),c,v.playBrg,which)));
+}
