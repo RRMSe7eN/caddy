@@ -109,3 +109,9 @@ test("Banen in de buurt: twee bronnen samengevoegd, dichtstbij eerst", () => {
   eq(b[1].place, "Utrecht", "plaatsnaam van de eerste bron blijft bewaard");
   eq(mergeNearby(b, [{ type: "node", id: 5, name: "golfclub a", center: [52.021, 5] }], here).length, 2, "zelfde naam vlak naast elkaar telt als één baan");
 });
+
+test("Spelvorm: vooraf ingevulde speler wordt niet onthouden; aantallen per spelvorm", () => {
+  eq(isDefaultPlayer("Speler 3") && !isDefaultPlayer("Piet") && !isDefaultPlayer("Speler Jan"), true, "Speler 2..9 herkend als standaardnaam");
+  eq(matesNext([], [{ name: "Speler 2", hi: 54 }, { name: "Klaas", hi: 20 }]).map(m => m.name).join(","), "Klaas", "standaardnaam niet bij eerdere spelers");
+  eq(JSON.stringify(GAME_COUNT.match) + JSON.stringify(GAME_COUNT.flight), "[2,2][2,4]", "matchplay precies 2, scores 2 tot 4");
+});

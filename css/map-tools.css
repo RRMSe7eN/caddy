@@ -178,3 +178,7 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;display
 /* Spelvorm: melding en knop Speler toevoegen */
 .game .gneed{margin:8px 0}
 .game [data-gadd]{margin:8px 0 4px}
+/* Spelvorm: uitleg */
+.ghelp{margin:6px 0 2px}.ghelp summary{cursor:pointer;font-size:14px;color:var(--green);min-height:36px;display:flex;align-items:center;list-style:none}
+.ghelp summary::-webkit-details-marker{display:none}
+.ghrow{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}.ghrow b{font-size:15px}

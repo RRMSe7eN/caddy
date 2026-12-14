@@ -78,8 +78,13 @@ function gameText(mode,ps,r){
   return"Flight: "+r.rows.filter(x=>x.played).map(x=>`${nm(x)} ${x.gross} (${x.pts} pt)`).join(", ");
 }
 // Vaste flightgenoten: nieuwste eerst, geen dubbele namen, hooguit 8 (bag.mates, gaat mee in back-up en cloud)
+// Vooraf ingevulde naam ("Speler 2" t/m "Speler 4"): niet onthouden en mag door een eerdere speler vervangen worden
+const isDefaultPlayer=n=>/^Speler [2-9]$/.test(String(n||"").trim());
+const DEFAULT_HI=54;
+// Aantal spelers per spelvorm, jijzelf meegeteld
+const GAME_COUNT={flight:[2,4],match:[2,2],skins:[2,4],scramble:[2,4]};
 function matesNext(list,players){
   const seen=new Set(),add=[];
-  (players||[]).forEach(p=>{const n=String(p&&p.name||"").trim().slice(0,20);if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());add.push({name:n,hi:p.hi??null});}});
+  (players||[]).forEach(p=>{const n=String(p&&p.name||"").trim().slice(0,20);if(n&&!isDefaultPlayer(n)&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());add.push({name:n,hi:p.hi??null});}});
   return add.concat((list||[]).filter(p=>p&&p.name&&!seen.has(String(p.name).toLowerCase()))).slice(0,8);
 }

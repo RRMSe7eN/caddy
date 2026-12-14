@@ -25,9 +25,9 @@ function playClick(t){
   if(d.set==="trendM")ui.trendPick=null; // andere maatstaf: gekozen punt vergeten (de rest doet events.js)
   // Spelvorm (view-game.js): kiezen, spelers toevoegen/weghalen, score per hole van een flightgenoot
   if(d.gmode!=null){const g=round.game=round.game||{players:[]};g.mode=d.gmode||null;persist();render();return true;}
-  if(d.gmate!=null){const m=(bag.mates||[])[+d.gmate],ps=round.game.players=round.game.players||[],e=ps.findIndex(p=>!(p.name||"").trim()&&!(p.scores||[]).some(s=>s!=null));
+  if(d.gmate!=null){const m=(bag.mates||[])[+d.gmate],ps=round.game.players=round.game.players||[],e=ps.findIndex(p=>(!(p.name||"").trim()||isDefaultPlayer(p.name))&&!(p.scores||[]).some(s=>s!=null));
     if(m){const np={name:m.name,hi:m.hi,scores:[]};if(e>=0)ps[e]=np;else ps.push(np);}persist();render();return true;} // lege rij invullen in plaats van erbij
-  if(d.gadd){const ps=round.game.players=round.game.players||[];ps.push({name:"",hi:null,scores:[]});persist();render();
+  if(d.gadd){const ps=round.game.players=round.game.players||[];ps.push({name:"Speler "+(ps.length+2),hi:DEFAULT_HI,scores:[]});persist();render();
     const el=document.getElementById("gname"+(ps.length-1));if(el)el.focus();return true;} // cursor meteen in het naamveld
   if(d.gdel!=null){round.game.players.splice(+d.gdel,1);persist();render();return true;}
   // Score van een flightgenoot: eerst een concept op het formulier (ui.sheet.gs); bewaard pas met Opslaan (gameDraftApply, view-game.js)
