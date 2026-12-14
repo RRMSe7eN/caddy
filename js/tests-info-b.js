@@ -78,3 +78,4 @@ Object.assign(TEST_INFO,{
 "Uitleg advies: hindernis-opsomming staat bij Hindernissen, uitleg van de club blijft":"Uitleg advies herhaalt niet wat al bij Hindernissen staat, maar houdt de reden voor je clubkeuze.",
 "Green: tik op de gedraaide tekening komt op de goede plek":"De tekening van de green is gedraaid zoals jij speelt; een tik komt toch precies op de juiste plek op de green.",
 });
+TEST_INFO["Puttadvies kort: hoe hard en waar mikken in twee regels"]="Het puttadvies bovenaan de green is kort: hoe hard je slaat en waar je mikt, met afstand en helling eronder.";

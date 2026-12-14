@@ -23,6 +23,14 @@
 .fixtxt{flex:1;min-width:0;display:flex;flex-direction:column}
 .fixbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pill.ghost{background:transparent}
-/* De green: vlag of bal plaatsen door op de tekening te tikken (view-green.js) */
-.gmode{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+/* De green (view-green.js): puttadvies bovenaan, tik = bal, ⚑ rechtsboven = vlag (zoals de grote kaart) */
+.puttbar{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:var(--green);color:var(--green-ink)}
+.puttbar>div{display:flex;justify-content:space-between;gap:10px;font-size:17px}
+.puttbar .small{color:inherit;opacity:.8}
+.puttbar.empty{background:var(--surface-2);color:var(--ink)}
+.gwrap{position:relative;max-width:340px;margin:0 auto}
 .greensvg.tap{cursor:crosshair;touch-action:manipulation}
+.gwrap .gflag{position:absolute;top:8px;right:8px}
+.gbanner{position:absolute;top:8px;left:8px;right:64px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.7);color:#fff;font-size:13px;font-weight:600}
+.seg.mini{flex:none;grid-auto-columns:44px}
+.seg.mini button{font-size:15px;font-weight:700}

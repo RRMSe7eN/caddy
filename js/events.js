@@ -129,6 +129,7 @@ function onViewClick(e){
       orientHoles(course.allHoles,course.feats);
       if(dist(m.line[0],newTee)<1)delete course.flips[k]; // komt overeen met de automatische richting: geen aanpassing nodig
       saveFixes();syncHoles();live.elevGreen={};live.tap=null;saveCourse();ensureElev();render();}}
+  if(a==="greenPin"){live.greenPinMode=!live.greenPinMode;render();return;} // view-green.js: vlag zetten op de greentekening
   if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
   if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast("Vlag weg",{undo:()=>{setPin(hi,was);render();}});}
   if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}

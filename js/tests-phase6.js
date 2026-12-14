@@ -128,3 +128,10 @@ test("Green: tik op de gedraaide tekening komt op de goede plek", () => {
   const u = X * Math.cos(b) + Y * Math.sin(b), v = -X * Math.sin(b) + Y * Math.cos(b), rd = greenTapRd(c, brg, u, v);
   near(rd[0], c[0] + X, 0.001, "oost-west"); near(rd[1], c[1] - Y, 0.001, "noord-zuid");
 });
+test("Puttadvies kort: hoe hard en waar mikken in twee regels", () => {
+  let s = puttShort({ d: 16, up: 1.3, plays: 18, breakCm: 35, aim: "links" });
+  eq(s.main, "Speel als 18 m", "hoe hard"); eq(s.aim, "Mik 35 cm links", "waar"); eq(s.sub, "16 m · bergop 1,3%", "afstand en helling");
+  s = puttShort({ d: 4, up: 0.1, plays: 4, breakCm: 2, aim: "midden" });
+  eq(s.main + " / " + s.aim, "Speel als 4 m / Mik op de hole", "vlak en recht");
+  ok(puttShort({ d: 10, up: -2, plays: 8, breakCm: 70, aim: "rechts" }).sub.includes("flinke breuk"), "grote breuk gemeld");
+});

@@ -15,13 +15,15 @@ function greenBody(h,g){
   if(st.busy||st.err)return`<div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div>`;
   const gs=st.gs,v=greenView(h,g),pin=pinOf(h),pct=n=>n.toFixed(1).replace(".",",");
   const side=sideOf(gs.dir,v.playBrg);
-  return`<div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
-    <div class="gmode"><span class="small">Tik op de green om te plaatsen:</span>${seg("greenMode",[["pin","⚑ Vlag"],["ball","● Bal"]],greenMode(h))}</div>
-    ${greenSvg(h,gs,v,pin,greenBall(h,g))}
-    ${puttHtml(h,g,gs)}
+  // Net als de grote kaart: puttadvies bovenaan, tik = waar je bal ligt, ⚑ rechtsboven = vlag zetten
+  return`${puttHtml(h,g,gs)}
+    <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}
+      ${live.greenPinMode?`<div class="gbanner">Tik op de plek van de vlag</div>`:""}
+      <button type="button" class="pbtn sm gflag" data-act="greenPin" aria-pressed="${!!live.greenPinMode}">⚑<small>${live.greenPinMode?"Stop":"Vlag"}</small></button></div>
+    <div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
     <div class="legend"><span><i style="background:hsl(205 55% 32%)"></i>laag</span><span><i style="background:hsl(55 60% 60%)"></i>hoog</span><span>➝ bal rolt naar</span><span>⚑ vlag</span><span>● bal</span></div>
     <ul class="tips">${greenAdvice(h,g).tips.map(t=>`<li><span>${t}</span></li>`).join("")}</ul>
-    <div class="small">Je kijkt vanaf ${g&&!g.far?"jouw plek":"de fairway"} naar de green.${pin?"":" Tik met ⚑ Vlag op de tekening waar de vlag staat."} Bron: hoogtekaart AHN (2020–2022).</div>`;
+    <div class="small">Je kijkt vanaf ${g&&!g.far?"jouw plek":"de fairway"} naar de green. Puttadvies is een vuistregel voor een gemiddeld snelle green, uit de hoogtekaart AHN (2020–2022); lees de green ook zelf.</div>`;
 }
 // De tekening: vakjes van 1 m gekleurd van laag (blauw) naar hoog (geel), pijltjes om de 3 m
 function greenSvg(h,gs,v,pin,ball){
@@ -50,8 +52,6 @@ function greenBall(h,g){
   const gc=greenCenter(h),near=p=>p&&dist(p,gc)<=30;
   return near(live.greenBall)?live.greenBall:g&&!g.far&&near(me())?me():near(live.tap)?live.tap:null;
 }
-// Wat een tik op de tekening plaatst: zelf gekozen, anders eerst de vlag (zolang die er niet is), daarna de bal
-const greenMode=h=>ui.greenMode==="pin"||ui.greenMode==="ball"?ui.greenMode:pinOf(h)?"ball":"pin";
 // Pure (getest): punt in de gedraaide tekening (u,v in meters) terug naar RD-coördinaten. c = midden green (RD), brg = speelrichting
 function greenTapRd(c,brg,u,v){
   const b=brg*Math.PI/180,X=u*Math.cos(b)-v*Math.sin(b),Y=u*Math.sin(b)+v*Math.cos(b);
@@ -63,18 +63,25 @@ function greenTap(e,svg){
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(m.inverse());
   const h=curHole(),w=rdToWgs(greenTapRd([+svg.dataset.cx,+svg.dataset.cy],+svg.dataset.brg,q.x,q.y));
   if(dist(w,greenCenter(h))>30){toast("Tik óp de green");return;}
-  if(greenMode(h)==="pin"){setPin(ui.hole,w);if(ui.greenMode!=="ball")ui.greenMode="ball";toast("Vlag geplaatst",{sub:"Tik nu waar je bal ligt"});}
-  else{live.greenBall=w;}
+  if(live.greenPinMode){setPin(ui.hole,w);live.greenPinMode=false;}else live.greenBall=w; // zoals de grote kaart
   render();
 }
-// Puttadvies (putt.js): vanaf de bal (zie greenBall) naar de vlag
+// Pure (getest): puttadvies in twee korte regels. main = hoe hard, aim = waar mikken, sub = afstand en helling
+function puttShort(p){
+  if(!p)return null;
+  const m=x=>String(Math.round(x)),cm=Math.max(5,Math.round(p.breakCm/5)*5),pc=Math.abs(p.up).toFixed(1).replace(".",",");
+  const flat=Math.abs(p.up)<0.4,same=m(p.plays)===m(p.d);
+  const main=flat||same?`Speel als ${m(p.d)} m${flat?"":p.up>0?", iets steviger":", iets zachter"}`:`Speel als ${m(p.plays)} m`;
+  const aim=p.aim==="midden"?"Mik op de hole":`Mik ${cm} cm ${p.aim}`;
+  return{main,aim,sub:`${m(p.d)} m · ${flat?"vlak":(p.up>0?"bergop ":"bergaf ")+pc+"%"}${cm>=60&&p.aim!=="midden"?" · flinke breuk":""}`};
+}
+// Puttadvies bovenaan (putt.js): vanaf de bal (zie greenBall) naar de vlag, of het midden als er geen vlag staat
 function puttHtml(h,g,gs){
   const gc=greenCenter(h),pin=pinOf(h),ball=greenBall(h,g);
-  if(!ball)return`<div class="putt small"><b>Puttadvies:</b> kies <b>● Bal</b> en tik op de tekening waar je bal ligt. Sta je op de green, dan rekent de app vanaf jouw plek.</div>`;
-  const p=puttRead(gs,wgsToRd(ball),wgsToRd(pin||gc));
-  if(!p)return"";
-  return`<div class="putt"><b>Puttadvies</b> <span class="small">(${ball===live.greenBall?"vanaf de bal op de tekening":ball===live.tap?"vanaf je getikte punt":"vanaf jouw plek"} naar ${pin?"de vlag":"het midden van de green"})</span>
-    <div>${puttText(p)}</div><div class="small">Vuistregel voor een gemiddeld snelle green, uit de hoogtekaart. Lees de green ook zelf.</div></div>`;
+  if(!ball)return`<div class="puttbar empty"><b>Tik op de green waar je bal ligt</b><span class="small">Op de green zelf rekent de app vanaf jouw plek</span></div>`;
+  const s=puttShort(puttRead(gs,wgsToRd(ball),wgsToRd(pin||gc)));
+  if(!s)return"";
+  return`<div class="puttbar"><div><b>${s.main}</b><b>${s.aim}</b></div><span class="small">${s.sub}${pin?"":" · naar het midden (zet de vlag met ⚑)"}</span></div>`;
 }
 // Binnen 80 m van de green: de green-knop komt vanzelf boven de kaart onderin (verder weg: in Meer)
 const GREEN_NEAR=80;

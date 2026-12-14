@@ -3,6 +3,11 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2026.12.14-29",items:[
+    "Hole aanpassen: de par-knoppen (3, 4, 5) staan nu compact naast Par, zodat het venster minder ruimte inneemt."]},
+  {v:"2026.12.14-28",items:[
+    "De green werkt nu als de grote kaart: tik waar je bal ligt, en zet de vlag met ⚑ rechtsboven. Geen aparte Vlag/Bal-keuze meer.",
+    "Puttadvies staat bovenaan en is korter: \"Speel als 18 m · Mik 35 cm links\", met afstand en helling eronder."]},
   {v:"2026.12.14-27",items:[
     "‹ Terug: open je vanuit een venster een ander venster (bijv. Hindernissen vanuit Uitleg advies), dan ga je met ‹ terug naar waar je was. ✕ sluit alles.",
     "Advies en tips en Waarom zijn samen één venster: Uitleg advies. Met slagplan, waarom deze club, het mikpunt en de tips; wat al bij Hindernissen staat wordt niet herhaald.",
