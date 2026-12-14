@@ -26,7 +26,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/loader.js` | Laadscherm (app en testpagina): procent, resttijd, welke onderdelen binnen zijn en welke nog komen; bij een fout de melding en Opnieuw laden. Laadt ook het lettertype zonder de weergave op te houden. Staat als eerste script zonder defer; alle andere scripts hebben `defer` |
 | `js/config.js` | Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
-| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken) |
+| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
 | `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
@@ -67,7 +67,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
 | `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
-| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; tik plaatst bal of vlag, beide te verslepen, ↺ Opnieuw wist ze |
+| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap bal en vlag tikken, daarna slepen; ↺ Opnieuw wist ze |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; vóór de start handicap, course rating en slope (onthouden per baan + lus) |
 | `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4) en je eigen par-correcties per baan |
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
@@ -82,10 +82,10 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
-| `js/map-tools.js` | Knoppen rechtsonder op de kaart: Meer klapt open tot een rijtje, Minder klapt dicht; tot 3 knoppen vastzetten (Instellingen › Knoppen op de kaart) |
+| `js/map-tools.js` | Knoppen rechtsonder op de kaart: Meer klapt open tot een rijtje, Minder klapt dicht; tot 3 knoppen vastzetten (Instellingen › Knoppen op de kaart); vaste knoppen in eigen volgorde (↑↓) |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
-| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen. Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
+| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
 | `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
 | `js/view-settings.js` | Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie. Ook (voorheen view-storage.js): kaart Opgeslagen banen |

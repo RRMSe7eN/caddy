@@ -46,15 +46,18 @@
 /* Knoppen op de kaart (map-tools.js pinsBody): vast = groen met vinkje, de rest onder Meer */
 .pinlist{flex-direction:column;flex-wrap:nowrap}
 .pincount{font-size:13px;color:var(--muted)}
-.pinrow{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;font-size:14px;font-weight:600}
-.pinrow .pinic{width:28px;text-align:center;font-size:17px}
-.pinrow .pinname{flex:1}
-.pinrow .pinstate{font-size:12px;font-weight:600;color:var(--muted);padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
-.pinrow.on{background:rgba(60,152,98,.18);border-color:var(--green)}
-.pinrow.on .pinstate{background:var(--green);color:var(--green-ink);border-color:var(--green)}
-.pinrow:disabled{opacity:.45}
 .gtools{display:flex;align-items:center;gap:8px;margin:10px 0 4px}
-.gtools .gseg{flex:none;padding:2px}
-.gtools .gseg button{min-height:32px;padding:4px 10px;font-size:13px}
-.gtools .small{flex:1;min-width:0}
 .greensvg [data-mk]{cursor:grab;touch-action:none}
+.pinrow{display:flex;align-items:center;gap:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding-right:6px}
+.pinrow.on{background:rgba(60,152,98,.18);border-color:var(--green)}
+.pintog{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:none;border:0;color:var(--ink);text-align:left;font-size:14px;font-weight:600}
+.pintog:disabled{opacity:.45}
+.pintog .pinic{width:28px;text-align:center;font-size:17px}
+.pintog .pinname{flex:1}
+.pintog .pinstate{font-size:12px;font-weight:600;color:var(--muted);padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.pinrow.on .pinstate{background:var(--green);color:var(--green-ink);border-color:var(--green)}
+.pinmv{display:flex;gap:4px}
+.pinmv .pill{min-width:34px;min-height:34px;justify-content:center;font-size:15px;color:var(--ink)}
+.pinmv .pill:disabled{opacity:.3}
+.ghint{flex:1;min-width:0;font-size:14px}
+.ghint b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:6px;border-radius:50%;background:var(--flag);color:var(--flag-ink);font-size:12px}

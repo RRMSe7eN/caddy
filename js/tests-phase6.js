@@ -139,3 +139,17 @@ test("Waarom deze club in één regel", () => {
   eq(whySummary(176, 167, ["meewind −12 m", "kou +3 m"], -1, "3-hout"), "176 m speelt als 167 m (meewind −12 m, kou +3 m); anders 3-hout", "met correcties");
   eq(whySummary(120, 120, [], 0, "8-ijzer"), "120 m, geen correcties van betekenis", "zonder correcties");
 });
+test("Green stap voor stap: eerst bal, dan vlag, dan alleen slepen", () => {
+  eq(greenStep(false, false), "ball", "niets: bal"); eq(greenStep(true, false), "pin", "bal staat: vlag"); eq(greenStep(true, true), "drag", "allebei: slepen");
+  eq(greenStep(false, true), "ball", "alleen vlag: nog de bal");
+});
+test("Knoppen op de kaart: eigen volgorde met ↑↓", () => {
+  eq(pinOrder(["green", "note", "calc"], "calc", -1).join(), "green,calc,note", "omhoog"); eq(pinOrder(["green", "note"], "green", -1).join(), "green,note", "bovenste kan niet hoger");
+  eq(toolSplit(["calc", "green"], [{ id: "green" }, { id: "note" }, { id: "calc" }]).pinned.map(t => t.id).join(), "calc,green", "kaart volgt jouw volgorde");
+});
+test("Luchtfoto: alleen hindernissen bij deze hole", () => {
+  const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * Math.PI / 180))], sq = (x, y, r) => [P(x - r, y - r), P(x + r, y - r), P(x + r, y + r), P(x - r, y + r)];
+  const line = [P(0, 0), P(300, 0)];
+  ok(featNearHole(sq(150, 25, 5), line, 40), "bunker 20 m naast de lijn"); ok(!featNearHole(sq(150, 120, 5), line, 40), "bunker bij een andere hole");
+  ok(featNearHole(sq(150, 0, 80), line, 40), "groot water waar de lijn doorheen loopt");
+});

@@ -15,12 +15,11 @@ function greenBody(h,g){
   if(st.busy||st.err)return`<div class="small">${st.err?esc(st.err):"Hoogtekaart van de green wordt opgehaald…"}</div>`;
   const gs=st.gs,v=greenView(h,g),pin=pinOf(h),pct=n=>n.toFixed(1).replace(".",",");
   const side=sideOf(gs.dir,v.playBrg);
-  // Puttadvies bovenaan; daaronder één smalle balk: wat een tik plaatst (bal of vlag) en Opnieuw. Vlag en bal kun je ook slepen.
-  const pm=!!live.greenPinMode,anything=!!(pin||live.greenBall);
+  // Puttadvies bovenaan; daaronder één zin die zegt wat je volgende tik doet: eerst de bal, dan de vlag, daarna slepen
+  const step=greenStep(!!greenBall(h,g),!!pin),anything=!!(pin||live.greenBall);
+  const hint={ball:"<b>1</b> Tik waar je bal ligt",pin:"<b>2</b> Tik waar de vlag staat",drag:"Sleep bal of vlag om te verschuiven"}[step];
   return`${puttHtml(h,g,gs)}
-    <div class="gtools"><div class="seg gseg" role="group" aria-label="Tik plaatst">
-      <button type="button" data-act="greenBallMode" aria-pressed="${!pm}">● Bal</button><button type="button" data-act="greenPin" aria-pressed="${pm}">⚑ Vlag</button></div>
-      <span class="small">${pm?"Tik waar de vlag staat":"Tik of sleep"}</span>
+    <div class="gtools"><span class="ghint">${hint}</span>
       ${anything?`<button type="button" class="pill ghost" data-act="greenReset">↺ Opnieuw</button>`:""}</div>
     <div class="gwrap">${greenSvg(h,gs,v,pin,greenBall(h,g))}</div>
     <div class="teenow">${gs.pct<0.8?"Vrijwel vlak":`Helt ${steepWord(gs.pct)} naar <b>${side}</b> (${pct(gs.pct)}%)`} · ±${String(Math.round(gs.rise*100))} cm hoogteverschil</div>
@@ -74,9 +73,12 @@ function greenTap(e,svg){
   if(live.gDragged){live.gDragged=false;return;} // net gesleept: geen tik
   const p=greenPoint(svg,e.clientX,e.clientY);if(!p)return;const h=curHole();
   if(dist(p.w,greenCenter(h))>30){toast("Tik óp de green");return;}
-  if(live.greenPinMode){setPin(ui.hole,p.w);live.greenPinMode=false;}else live.greenBall=p.w;
+  const step=greenStep(!!greenBall(h,gpsInfo()),!!pinOf(h));
+  if(step==="ball")live.greenBall=p.w;else if(step==="pin")setPin(ui.hole,p.w);else return; // allebei geplaatst: tikken doet niets, slepen wel
   render();
 }
+// Pure (getest): wat de volgende tik op de green doet. Eerst de bal (of je GPS-plek), dan de vlag, daarna alleen slepen
+const greenStep=(hasBall,hasPin)=>!hasBall?"ball":!hasPin?"pin":"drag";
 // Vlag of bal verslepen: het tekentje loopt mee met je vinger; bij loslaten rekent de app opnieuw
 let gDrag=null;
 document.addEventListener("pointerdown",e=>{
@@ -116,7 +118,7 @@ function puttShort(p){
 // Puttadvies bovenaan (putt.js): vanaf de bal (zie greenBall) naar de vlag, of het midden als er geen vlag staat
 function puttHtml(h,g,gs){
   const gc=greenCenter(h),pin=pinOf(h),ball=greenBall(h,g);
-  if(!ball)return`<div class="puttbar empty"><b>Tik op de green waar je bal ligt</b><span class="small">Op de green zelf rekent de app vanaf jouw plek</span></div>`;
+  if(!ball)return`<div class="puttbar empty"><b>Puttadvies</b><span class="small">Verschijnt zodra je bal op de green staat. Sta je op de green, dan rekent de app vanaf jouw plek.</span></div>`;
   const s=puttShort(puttRead(gs,wgsToRd(ball),wgsToRd(pin||gc)));
   if(!s)return"";
   return`<div class="puttbar"><div><b>${s.main}</b><b>${s.aim}</b></div><span class="small">${s.sub}${pin?"":" · naar het midden (zet de vlag met ⚑)"}</span></div>`;

@@ -72,3 +72,14 @@ function hazardBody(a){
     <ul class="hzlist2">${items}</ul>
     <div class="small">"Erover" = de kortste club die er met 10 m marge overheen vliegt. "Ervoor blijven" = de langste club die er 10 m voor stopt.</div>`;
 }
+// Pure (getest): ligt een vlak (water/bunker) bij deze hole? Een hoekpunt binnen maxM van de holelijn, of de lijn loopt erdoorheen (rechthoek eromheen)
+function featNearHole(pts,line,maxM){
+  if(!pts||!pts.length||!line||line.length<2)return false;
+  const o=line[0],kx=111320*Math.cos(o[0]*Math.PI/180),xy=p=>[(p[1]-o[1])*kx,(p[0]-o[0])*111320];
+  const L=line.map(xy),F=pts.map(xy);
+  const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
+  if(F.some(p=>L.slice(1).some((b,i)=>seg(p,L[i],b)<=maxM)))return true;
+  const xs=F.map(p=>p[0]),ys=F.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  for(let i=1;i<L.length;i++)for(let s=0;s<=20;s++){const a=L[i-1],b=L[i],x=a[0]+(b[0]-a[0])*s/20,y=a[1]+(b[1]-a[1])*s/20;if(x>=x0&&x<=x1&&y>=y0&&y<=y1)return true;}
+  return false;
+}

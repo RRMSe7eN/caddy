@@ -42,8 +42,10 @@ function mapSvg(h,g){
     }
     out+=`<g transform="rotate(${(-th/D).toFixed(3)})">${imgs}</g>`;
     mapAttr=nl?"© PDOK Luchtfoto":"© Esri World Imagery";
-    // Alleen de green omlijnen; de rest is op de foto te zien
-    course.feats.filter(f=>f.t==="green"&&near(f)).forEach(f=>{out+=`<path d="${path(f.pts)}Z" fill="rgba(191,229,154,.18)" stroke="#E8FFD0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;});
+    // Alleen wat bij deze hole hoort: de green, en water en bunkers binnen 40 m van de holelijn (hazards.js featNearHole)
+    if(h&&h.green&&!h.gfix)out+=`<path d="${path(h.green)}Z" fill="rgba(191,229,154,.18)" stroke="#E8FFD0" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+    if(h&&h.line)course.feats.filter(f=>(f.t==="water"||f.t==="bunker")&&featNearHole(f.pts,h.line,40)).forEach(f=>{const wt=f.t==="water";
+      out+=`<path d="${path(f.pts)}Z" fill="${wt?"rgba(80,170,255,.14)":"rgba(243,226,179,.16)"}" stroke="${wt?"#7CC8FF":"#F3E2B3"}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;});
   }else{
     mapAttr="© OpenStreetMap";
     ["wood","fairway","tee","water","bunker","green"].forEach(t=>course.feats.filter(f=>f.t===t&&near(f)).forEach(f=>{out+=`<path d="${path(f.pts)}Z" fill="${fill[t]}" stroke="rgba(0,0,0,.15)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;}));

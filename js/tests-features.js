@@ -123,4 +123,4 @@ test("Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagi
   eq(applySkin("bestaat-niet"), "klassiek", "onbekend = klassiek"); ok(!document.documentElement.dataset.skin, "klassiek heeft geen data-skin");
   eq(applySkin("neon"), "neon", "neon"); eq(document.documentElement.dataset.skin, "neon", "pagina krijgt neon");
   applySkin("klassiek");
-});
+});

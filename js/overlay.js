@@ -5,7 +5,7 @@
 "use strict";
 const PANELS={
   holes:{label:()=>"Hole kiezen",title:()=>"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
-  changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // changelog.js (versie controleren) // changelog.js
+  changelog:{label:()=>"Mijn Caddy · versie "+APP_VERSION,title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},

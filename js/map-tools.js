@@ -15,7 +15,7 @@ const MAP_TOOLS=[
 const pinsNow=()=>(Array.isArray(ui.pins)?ui.pins:[]).filter(id=>MAP_TOOLS.some(t=>t.id===id)).slice(0,TOOLS_PIN_MAX);
 // Pure (getest): welke knoppen vast staan en welke in het uitklaprijtje
 function toolSplit(pins,visible){
-  const pinned=visible.filter(t=>pins.includes(t.id)),rest=visible.filter(t=>!pins.includes(t.id));
+  const pinned=pins.map(id=>visible.find(t=>t.id===id)).filter(Boolean),rest=visible.filter(t=>!pins.includes(t.id)); // vast: in jouw volgorde
   return{pinned,rest};
 }
 function mapToolsHtml(h,a){
@@ -28,12 +28,23 @@ function mapToolsHtml(h,a){
 }
 // Instellingen › Knoppen op de kaart: aanvinken wat altijd zichtbaar is
 function pinsBody(){
-  const p=pinsNow();
-  return`<div class="small">Vastgezette knoppen staan altijd rechtsonder op de kaart. De rest vind je onder Meer. Hooguit ${TOOLS_PIN_MAX}, zodat er niets over de afstanden of de kaart onderin valt.</div>
-    <div class="pincount"><b>${p.length} van ${TOOLS_PIN_MAX}</b> vastgezet${p.length>=TOOLS_PIN_MAX?" · haal er eerst één weg om een andere vast te zetten":" · tik om vast te zetten of weg te halen"}</div>
-    <div class="pinlist">${MAP_TOOLS.map(t=>{const on=p.includes(t.id);return`<button type="button" class="pinrow${on?" on":""}" data-pin="${t.id}" aria-pressed="${on}" ${!on&&p.length>=TOOLS_PIN_MAX?"disabled":""}><span class="pinic" aria-hidden="true">${t.icon}</span><span class="pinname">${esc(t.name)}</span><span class="pinstate">${on?"✓ Vast op de kaart":"Onder Meer"}</span></button>`;}).join("")}</div>
+  const p=pinsNow(),full=p.length>=TOOLS_PIN_MAX;
+  // Eerst de vaste knoppen in jouw volgorde (met ↑↓), daarna de rest
+  const order=[...p.map(id=>MAP_TOOLS.find(t=>t.id===id)),...MAP_TOOLS.filter(t=>!p.includes(t.id))];
+  const row=(t,i)=>{const on=p.includes(t.id);
+    return`<div class="pinrow${on?" on":""}"><button type="button" class="pintog" data-pin="${t.id}" aria-pressed="${on}" ${!on&&full?"disabled":""}><span class="pinic" aria-hidden="true">${t.icon}</span><span class="pinname">${esc(t.name)}</span><span class="pinstate">${on?"✓ Op de kaart":"Onder Meer"}</span></button>
+      ${on?`<span class="pinmv"><button type="button" class="pill ghost" data-pinmove="${t.id}" data-dir="-1" aria-label="${esc(t.name)} omhoog" ${i===0?"disabled":""}>↑</button><button type="button" class="pill ghost" data-pinmove="${t.id}" data-dir="1" aria-label="${esc(t.name)} omlaag" ${i===p.length-1?"disabled":""}>↓</button></span>`:""}</div>`;};
+  return`<div class="small">Kies welke knoppen je direct op de kaart wilt zien, hooguit ${TOOLS_PIN_MAX}. De rest staat onder Meer. Met ↑↓ bepaal je de volgorde op de kaart (bovenaan = bovenste knop).</div>
+    <div class="pincount"><b>${p.length} van ${TOOLS_PIN_MAX}</b> op de kaart${full?" · haal er eerst één weg om een andere te kiezen":""}</div>
+    <div class="pinlist">${order.map(row).join("")}</div>
     <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
 }
 function pinToggle(id){
   const p=pinsNow();ui.pins=p.includes(id)?p.filter(x=>x!==id):p.length<TOOLS_PIN_MAX?[...p,id]:p;persist();
 }
+// Pure (getest): een vaste knop een plek omhoog (dir −1) of omlaag (+1)
+function pinOrder(pins,id,dir){
+  const p=[...pins],i=p.indexOf(id),j=i+dir;if(i<0||j<0||j>=p.length)return p;
+  [p[i],p[j]]=[p[j],p[i]];return p;
+}
+function pinMove(id,dir){ui.pins=pinOrder(pinsNow(),id,dir);persist();}
