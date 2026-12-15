@@ -158,7 +158,7 @@ I18N.en={
   "hp.backAria":"You're viewing hole {now}: back to hole {no}",
   "hp.back":"Back to hole {no}",
   "tee.next":"Next tee (hole {no})",
-  "tee.short":"Tee hole {no}",
+  "tee.short":"Hole {no}",
   "tee.m":"{m} m",
   "tee.mGreen":"{m} m from green",
   "tee.fitAria":"Show the whole of hole {no} again",

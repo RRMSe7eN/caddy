@@ -76,7 +76,7 @@ function sideMove(s,id,dir){
 function toolBtn(o,h,a){
   const b=o.badge&&o.badge(h,a),act=typeof o.act==="function"?o.act(h):o.act,on=act==="placePin"&&live.placePin;
   const label=on?t("tool.stop"):o.short||o.name;
-  return`<button type="button" class="pbtn tool" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
+  return`<button type="button" class="pbtn tool" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small${label.length>8?` class="lg"`:""}>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
 }
 // Eén kolom vaste knoppen (links of rechts); alleen knoppen die er nu toe doen (geen green = geen Green-knop)
 function toolCol(side,h,a){

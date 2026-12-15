@@ -158,7 +158,7 @@ I18N.nl={
   "hp.backAria":"Je bekijkt hole {now}: terug naar hole {no}",
   "hp.back":"Terug naar hole {no}",
   "tee.next":"Volgende tee (hole {no})",
-  "tee.short":"Tee hole {no}",
+  "tee.short":"Hole {no}",
   "tee.m":"{m} m",
   "tee.mGreen":"{m} m van green",
   "tee.fitAria":"Weer de hele hole {no} in beeld",

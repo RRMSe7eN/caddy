@@ -51,10 +51,11 @@
 @media (max-width:370px){.ptop .pdist .pd-long{display:none}.ptop .pdist .pd-short{display:inline}}
 /* Kaartknoppen 44×44 (zoals de pijlknoppen): links onder het weer, rechts onder de knop naar de volgende hole */
 /* Breedte van de kaartknoppen: één maat voor links en rechts, breed genoeg voor het langste label ("Hindernis") */
-:root{--toolw:50px}
+:root{--toolw:44px} /* even breed als de pijlknoppen (44 × 44) */
 .pbtn.tool{position:relative;width:var(--toolw);min-width:var(--toolw);height:44px;min-height:44px;padding:0;gap:1px;font-size:inherit}
 .pbtn.tool .ico{width:20px;height:20px}
 .pbtn.tool small{font-size:10px;margin-top:0;line-height:1.1;white-space:nowrap;letter-spacing:-.1px;max-width:calc(var(--toolw) - 2px);overflow:hidden;text-overflow:ellipsis}
+.pbtn.tool small.lg{font-size:9px;letter-spacing:-.2px} /* lang woord (Hindernis): iets kleiner, zodat het in 44 px past */
 .pbtn.tool.on{background:var(--flag);color:var(--flag-ink)}
 .pleft,.ptools{position:absolute;top:64px;display:flex;flex-direction:column;gap:6px;z-index:2;max-height:calc(100% - 64px - var(--peek,120px));min-height:0}
 .pleft{left:8px;align-items:flex-start}

@@ -95,7 +95,7 @@ test("Talen: Baan in het Engels (volgende tee, hindernis, kant van de green)", (
   try {
     const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * Math.PI / 180))], nt = { no: 2, pt: P(0, 33) };
     eq(nextTeeText(nt, P(0, 0), false), "Next tee (hole 2) · 33 m", "volgende tee ruim");
-    eq(nextTeeText(nt, P(0, 0), true, true), "Tee hole 2 · 33 m from green", "kort, vanaf de green");
+    eq(nextTeeText(nt, P(0, 0), true, true), "Hole 2 · 33 m", "kort, naast het pijltje");
     const w = hazardText({ t: "water", side: "voor", lo: 45, hi: 215, green: false }, 1.1, { over: { name: "Driver" } });
     eq(w.title + " | " + w.dist + " | " + w.tips, "💧 Water on your line | Starts at 45 m · ends at 215 m (plays 237 m) | Carry it: Driver", "hindernis");
     eq(hazardText({ t: "bunker", side: "links", lo: 10, hi: 14, green: false }, 1, {}).title, "⛱ Bunker left of your line", "zijkant");

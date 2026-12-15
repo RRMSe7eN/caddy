@@ -122,11 +122,11 @@ function holePickClick(t){
 // Laatste hole of geen holelijn: niets tonen, nooit een plek verzinnen. Per tee-kleur is er geen plek bekend: de kaart
 // heeft één begin per hole (of de plek die je zelf bij Hole corrigeren hebt gezet).
 function nextTeeOf(i){const n=course&&course.holes&&course.holes[i+1];return n&&n.line&&n.line.length>1?{i:i+1,no:holeNoOf(i+1),pt:n.line[0]}:null;}
-// Pure (getest): tekst bij de volgende tee. Ruim: "Volgende tee (hole 2) · 33 m"; kort (rand van de kaart): "Tee hole 2 · 33 m".
+// Pure (getest): tekst bij de volgende tee. Ruim: "Volgende tee (hole 2) · 33 m"; kort (rand van de kaart, naast het pijltje): "Hole 2 · 33 m", zonder "van green".
 // fromGreen: geen GPS, dus de afstand is gemeten vanaf de green. Zonder plek of afstand: alleen de naam.
 function nextTeeText(nt,from,fromGreen,short){
   if(!nt)return"";const d=from&&nt.pt?Math.round(dist(from,nt.pt)):null;
-  return t(short?"tee.short":"tee.next",{no:String(nt.no)})+(d!=null&&isFinite(d)?" · "+t(fromGreen?"tee.mGreen":"tee.m",{m:d}):"");
+  return t(short?"tee.short":"tee.next",{no:String(nt.no)})+(d!=null&&isFinite(d)?" · "+t(fromGreen&&!short?"tee.mGreen":"tee.m",{m:d}):"");
 }
 // Hole bijna klaar: score ingevuld, of je staat op of vlak bij de green (p = GPS, gc = midden green)
 const nearDone=(i,p,gc)=>!!((round.holes[i]&&round.holes[i].score!=null)||(p&&gc&&dist(p,gc)<40));
