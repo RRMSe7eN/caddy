@@ -138,3 +138,18 @@ test("Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagi
   const q = perspIns(H, 120, 140);
   ok(q.hv > H && q.it > 120 && q.ib > 140 && q.ib < 220, "randen omgerekend: in de gekantelde kaart groter, want daar is alles ingekort");
 });
+test("Kaartwolk: dezelfde 300 ballen als de berekening, gekleurd naar ligging", () => {
+  const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * DEG))];
+  const sq = (x, y, w, h) => [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)];
+  const from = P(0, 0), pin = P(0, 140), green = sq(-12, 128, 24, 24), est = { own: false, n: 0, a: 9.8, b: 11.2 };
+  const feats = [{ t: "fairway", pts: sq(-15, 0, 30, 125) }, { t: "water", pts: sq(13, 110, 30, 60) }];
+  const r = aimBest({ from, pin, green, feats, sp: est, hcp: 18, band: 0 }), b = brg(from, pin), sg = abSigma(est, 18, 0);
+  const cl = abCloud(sidePt(pin, b, r.x), b, sg, green, feats), share = k => cl.filter(q => q.lie === k).length / cl.length;
+  eq(cl.length, 300, "300 ballen");
+  [r.x, 0].forEach(x => { const row = r.rows.find(q => q.x === x), c = abCloud(sidePt(pin, b, x), b, sg, green, feats);
+    near(c.filter(q => q.lie === "water").length / 300, row.water, 1e-9, "water bij mikpunt " + x + " gelijk aan de tabel");
+    near(c.filter(q => q.lie === "green").length / 300, row.green, 1e-9, "green bij mikpunt " + x + " gelijk aan de tabel"); });
+  ok(share("water") < r.mid.water, "op het gekozen mikpunt minder ballen in het water dan op de vlag");
+  ok(cl.every(q => q.p.length === 2 && ["water", "green", "bunker", "fairway", "rough", "baan"].includes(q.lie)), "elke bal heeft een plek en een ligging");
+  eq(abCloud(pin, b, sg, null, []).every(q => q.lie === "baan"), true, "geen kaartgegevens: alles 'baan'");
+});

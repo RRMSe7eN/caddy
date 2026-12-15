@@ -76,3 +76,6 @@ async function versionCheck(){
   });
 }
 versionCheck().then(showResults);
+if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Kaartwolk: dezelfde 300 ballen als de berekening, gekleurd naar ligging": "De stipjes op de kaart zijn precies de ballen waarmee de app het mikpunt kiest. Zo zie je zelf waarom: op het gekozen mikpunt vallen er minder in het water dan op de vlag."
+});

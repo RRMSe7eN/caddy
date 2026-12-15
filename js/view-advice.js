@@ -46,6 +46,8 @@ function mapLegend(){
     [`<path d="M5 19C14 4 26 4 35 12" stroke="#FF9F1C" stroke-width="7" opacity=".25" fill="none" stroke-linecap="round"/><path d="M5 19C14 4 26 4 35 12" stroke="#FF9F1C" stroke-width="2" fill="none"/>`,"map.lgWind"],
     [`<ellipse cx="20" cy="12" rx="14" ry="7" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`,"map.lgEst"],
     [`<ellipse cx="20" cy="12" rx="14" ry="7" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.5"/>`,"map.lgOwn"],
+    [[[9,9,"#FFFFFF"],[15,15,"#FFFFFF"],[20,8,"#9BE870"],[25,14,"#A8B5A0"],[30,10,"#4FB3FF"],[13,18,"#F3D27A"],[27,19,"#FFFFFF"]].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width=".6"/>`).join(""),"map.lgCloud"],
+    [`<circle cx="10" cy="12" r="5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M16 12H32M28 8l4 4-4 4" stroke="#fff" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,"map.lgShift"],
     [`<path d="M4 20C14 16 24 10 36 4" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>`,"map.lgRoute"]];
   return`<details class="fold" data-fold="map"${foldOpen("map")}><summary><h3>${t("map.legend")}</h3><span class="small">${t("map.legendSub")}</span></summary>
     <ul class="legend">${it.map(([d,k])=>`<li>${sw(d)}<span>${t(k)}</span></li>`).join("")}</ul><p class="small">${t("map.lgTap")}</p></details>`;

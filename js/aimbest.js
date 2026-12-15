@@ -159,3 +159,18 @@ function teeFold(r,open){
     <table class="mctab"><thead><tr><th scope="col">Club</th>${cols.map(k=>`<th scope="col">${t("mct."+k)}</th>`).join("")}<th scope="col">${t("mc.colE")}</th></tr></thead><tbody>${rows}</tbody></table>
     <p class="small">${t("mct.how",{n:AB_N})} ${t("mct.note")}</p><p class="small">${t("mc.limit")}</p></details>`;
 }
+/* ===== Kaartwolk (stap 3c): de denkbeeldige ballen van de geplande slag op de kaart (tekenen: map-wind.js cloudLayer) ===== */
+const abBB=new WeakMap(); // omhullend vak per vlak (niet in course.feats zelf, dat wordt bewaard)
+// Pure: vlakken waarvan het omhullende vak binnen r meter van punt c ligt
+function abNear(feats,c,r){
+  const dLa=r/111320,dLo=r/(111320*Math.cos(c[0]*Math.PI/180));
+  return feats.filter(f=>{let b=abBB.get(f);
+    if(!b){b=[1e9,1e9,-1e9,-1e9];f.pts.forEach(q=>{b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1]);});abBB.set(f,b);}
+    return b[2]>c[0]-dLa&&b[0]<c[0]+dLa&&b[3]>c[1]-dLo&&b[1]<c[1]+dLo;});
+}
+// Pure (getest): de 300 landingsplekken rond land (richting b) met hun ligging, precies zoals aimBest en teeBest rekenen
+function abCloud(land,b,sg,green,feats){
+  const all=(feats||[]).filter(f=>f.pts&&f.pts.length>2),near=abNear(all,land,4*Math.max(sg.sa,sg.sl)+10),hasFw=all.some(f=>f.t==="fairway");
+  const g=green&&green.length>2?green:null;
+  return abNormals().map(([za,zl])=>{const p=destPt(sidePt(land,b,zl*sg.sl),b,za*sg.sa);return{p,lie:abLie(p,g,near,hasFw)};});
+}

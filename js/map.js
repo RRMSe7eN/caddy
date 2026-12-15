@@ -76,7 +76,7 @@ function mapSvg(h,g){
     live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" style="animation-delay:-${ago}ms" vector-effect="non-scaling-stroke"/>`;});} // aangetikt: één keer oplichten en uitfaden
   out+=nextTeeLayer(P,fs,vb,box,it,ib,showMe?p:null,gc); // volgende tee (map-wind.js)
   if(live.drawHz)out+=drawHzLayer(P,fs); // je bunker of water in wording (map-wind.js)
-  if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
+  if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=cloudLayer(P,fs,m,h)+spreadLayer(P,fs,m)+shiftLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: wolk, balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){
     const A=P(from),B=P(live.tap);

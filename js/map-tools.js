@@ -137,8 +137,16 @@ function toolMove(id,dir){const s=sidesNow(),m=moreNow(s),i=m.indexOf(id);
 // Groot scherm: kop en onderbalk weg, alleen de kaart. Niet bewaard: bij het openen van de app altijd gewoon.
 const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${t(live.full?"tool.fullOff":"tool.fullOn")}">${ico(live.full?"shrink":"expand")}<small>${t(live.full?"tool.small":"tool.full")}</small></button>`;
 // Knoppen onder ⋯ Meer: onder elkaar; pas een tweede kolom (links ernaast) als ze niet meer onder elkaar passen
+// Laag scherm: vallen Hele hole en Groot (links onderin) over de knoppenkolom? Dan rechts onderin naast elkaar, als daar ruimte is
+function fitZoomBtns(p){
+  const map=document.getElementById("map"),z=p.querySelector(".mapzoom"),dock=document.getElementById("pdock");if(!map||!z)return;
+  map.classList.remove("zr");
+  const zt=z.getBoundingClientRect().top-4,W=p.clientWidth,bs=[...p.querySelectorAll(".pbtn")].filter(b=>b.offsetParent&&!z.contains(b)&&!(dock&&dock.contains(b)));
+  const low=right=>Math.max(0,...bs.map(b=>b.getBoundingClientRect()).filter(r=>right?r.left>W/2:r.right<W/2).map(r=>r.bottom));
+  if(low(false)>zt&&low(true)<=z.getBoundingClientRect().bottom-52)map.classList.add("zr"); // rechts naast elkaar: één knop hoog
+}
 function fitToolList(){
-  const l=document.querySelector(".ptoollist"),p=document.getElementById("play");if(!l||!p)return;
+  const l=document.querySelector(".ptoollist"),p=document.getElementById("play");if(p)fitZoomBtns(p);if(!l||!p)return;
   const peek=parseFloat(getComputedStyle(p).getPropertyValue("--peek"))||120;
   const avail=p.getBoundingClientRect().bottom-peek-l.getBoundingClientRect().top-6;
   const rows=Math.max(1,Math.floor((avail+6)/50)),n=l.children.length;

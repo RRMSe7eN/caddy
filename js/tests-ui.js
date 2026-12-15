@@ -51,7 +51,7 @@ test("Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda", 
   const h = adviceMore(a);
   ok(h.indexOf('class="plan"') < h.indexOf('data-fold="tips"'), "plan eerst");
   ok(h.includes('data-panel="hazards"') && h.includes('data-fold="map"'), "hindernissen en kaartlegenda");
-  eq((h.match(/class="lgsw"/g) || []).length, 5, "vijf lijnen uitgelegd");
+  eq((h.match(/class="lgsw"/g) || []).length, 7, "zeven onderdelen uitgelegd (met stipjes en verschoven mikpunt)");
 });
 test("Grijze knop zegt waarom: Ik sla nu zonder vers GPS", () => {
   const now = 1e6;

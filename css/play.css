@@ -140,3 +140,4 @@ button.pbtn.tool.on,button.pbtn.tool.on[aria-pressed="true"]{background:rgba(12,
 .mctab tr.on th,.mctab tr.on td{font-weight:700;color:var(--green)}
 .mctab th small{display:block;font-size:11px;font-weight:400;opacity:.75}
 .pbtn.tool small.wr{white-space:normal;text-overflow:clip} /* Perspec-tief: met een zacht streepje over twee regels */
+.play .map.zr .mapzoom{left:auto;right:8px;flex-direction:row}.play .map.zr .attr{right:auto;left:8px} /* laag scherm: zoomknoppen rechts (map-tools.js fitZoomBtns) */

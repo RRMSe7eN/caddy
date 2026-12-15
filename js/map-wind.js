@@ -43,9 +43,35 @@ function dragTapMove(svg,e){
 function spreadLayer(P,fs,m){
   if(!m||!m.club||!layerOn("s"))return"";
   const c=playable().find(x=>x.name===m.club),sp=shotSpread(c,m.d);
-  const a=sp.a,b=sp.b+(m.band||0),pts=[];
+  // Zelfde spreiding als de berekening en de stipjes (aimbest.js abSigma: geschat = opgeschaald met je handicap)
+  const sg=typeof abSigma==="function"?abSigma(sp,bag.hcp!=null?+bag.hcp:18,m.band):null;
+  const R80=1.7941; // ovaal waar 8 van de 10 ballen in vallen (in lengte én breedte samen: wortel van −2·ln 0,2)
+  const a=sg?sg.sa*R80:sp.a,b=sg?sg.sl*R80:sp.b+(m.band||0),pts=[];
   for(let i=0;i<24;i++){const t=i/24*2*Math.PI;pts.push(P(destPt(destPt(m.land,m.bearing,a*Math.cos(t)),m.bearing+90,b*Math.sin(t))));}
   return`<path d="M${pts.map(v=>v[0].toFixed(1)+" "+v[1].toFixed(1)).join("L")}Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="1.5" ${sp.own?"":'stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`; // geen tekst erbij: gestippeld = geschat, doorgetrokken = eigen slagen (uitleg in Kaart)
+}
+// Kaartwolk (stap 3c, laag Spreiding): de 300 denkbeeldige ballen uit de berekening (aimbest.js abCloud), gekleurd naar
+// wat er ligt. Per ligging één pad met rondjes: lichter voor de iPhone dan 300 losse elementen.
+const CLOUD_COL={water:"#4FB3FF",bunker:"#F3D27A",green:"#9BE870",fairway:"#FFFFFF",baan:"#FFFFFF",rough:"#A8B5A0"};
+let cloudMemo=null;
+function cloudLayer(P,fs,m,h){
+  if(!m||!m.club||!m.land||!layerOn("s")||!course||typeof abCloud!=="function")return"";
+  const c=playable().find(x=>x.name===m.club);if(!c)return"";
+  const sg=abSigma(shotSpread(c,m.d),bag.hcp!=null?+bag.hcp:18,m.band),f=v=>v.toFixed(5);
+  const key=[course.id,course.feats.length,h&&h.no,f(m.land[0]),f(m.land[1]),m.bearing.toFixed(1),sg.sa.toFixed(1),sg.sl.toFixed(1)].join("|");
+  if(!cloudMemo||cloudMemo.key!==key)cloudMemo={key,pts:abCloud(m.land,m.bearing,sg,h&&h.green,course.feats)};
+  const r=fs*0.09,by={};
+  cloudMemo.pts.forEach(q=>{const v=P(q.p);by[q.lie]=(by[q.lie]||"")+`M${(v[0]-r).toFixed(1)} ${v[1].toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2*r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2*r).toFixed(1)} 0`;});
+  return`<g class="cloud" opacity=".85">${Object.keys(by).map(k=>`<path d="${by[k]}" fill="${CLOUD_COL[k]||"#fff"}" stroke="rgba(0,0,0,.45)" stroke-width=".6" vector-effect="non-scaling-stroke"/>`).join("")}</g>`;
+}
+// Beste mikpunt (laag Mikpunt): heeft de app je landingsplek verschoven (aimbest.js), dan een open rondje waar je zonder
+// slim mikken zou landen en een pijltje naar de gekozen plek
+function shiftLayer(P,fs,m){
+  if(!m||!m.target||!m.land||!layerOn("a")||Math.abs(m.strat||0)<1)return"";
+  const A=P(m.target),B=P(m.land),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,k=fs*0.35,e=[B[0]-ux*k,B[1]-uy*k];
+  const f=v=>v.toFixed(1),hd=fs*0.3;
+  return`<g class="aimshift"><circle cx="${f(A[0])}" cy="${f(A[1])}" r="${f(fs*0.32)}" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/>
+    <path d="M${f(A[0]+ux*fs*0.32)} ${f(A[1]+uy*fs*0.32)}L${f(e[0])} ${f(e[1])}M${f(e[0]-ux*hd-uy*hd*0.6)} ${f(e[1]-uy*hd+ux*hd*0.6)}L${f(e[0])} ${f(e[1])}L${f(e[0]-ux*hd+uy*hd*0.6)} ${f(e[1]-uy*hd-ux*hd*0.6)}" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></g>`;
 }
 // Clubs bij je punt op de kaart: eerst (vanaf jou/de tee) je eigen keuze of het advies, dan de approach naar de vlag
 function tapClubs(){
