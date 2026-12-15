@@ -129,3 +129,7 @@ button[aria-disabled="true"]{opacity:.45;cursor:default}
 .tourbox p{margin:6px 0 12px;font-size:15px;line-height:1.45}
 .tourbtns{display:flex;gap:8px}.tourbtns .btn{min-height:44px;flex:1}.tourbtns .btn[data-tour-act="stop"]:not(:only-child){flex:none;min-width:44px;padding:0 12px}
 .tourlist{display:grid;gap:2px}.tourrow>span:first-child{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0}.tourrow small{color:var(--muted);font-size:13px}.tourrow>.small{flex:none}
+/* Aan/uit-knoppen op de kaart (Mikpunt, Spreiding, Minder) zoals Klein: donker blijft, icoon en tekst geel. Stop (vlag plaatsen) blijft helemaal geel */
+button.pbtn.tool.on,button.pbtn.tool.on[aria-pressed="true"]{background:rgba(12,20,15,.78);color:var(--flag)}button.pbtn.tool.on small{opacity:1}
+/* Bolletje met aantal (Hindernis): rustig donker met geel cijfer en randje; regen blijft blauw */
+.pbadge:not(.rain){background:rgba(12,20,15,.82);color:var(--flag);box-shadow:0 0 0 1.5px var(--flag)}

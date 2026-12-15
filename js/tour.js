@@ -8,16 +8,17 @@
    Doelen zijn vaste kenmerken (data-tab, data-act, data-panel, data-tour, id): verandert een scherm, controleer
    dan in de console met tourCheck() of elke stap zijn onderdeel nog vindt. */
 "use strict";
-// Stap: sel = onderdeel (CSS; meerdere met komma, de eerste die er is), c = tekst midden in beeld, tab = eerst naar dat tab
+// Stap: sel = onderdeel (CSS; meerdere met komma, de eerste die er is), c = tekst midden in beeld, tab = eerst naar dat tab,
+// clip = het gat stopt boven dit onderdeel (de kaart loopt door onder de gele kaart; die blijft zichtbaar)
 const TOURS=[
   {id:"intro",min:1,steps:[{c:1},{sel:'[data-tab="baan"]'},{sel:'[data-tab="ronde"]'},{sel:'[data-tab="tas"]'},{sel:'[data-tab="set"]'},{sel:"#gpsBtn"},{sel:"#hdrVer"}]},
   {id:"start",min:1,tab:"baan",need:()=>!roundRunning(),steps:[{sel:"#q"},{sel:'[data-act="nearby"]'},{c:1}]},
   {id:"bag",min:1,tab:"tas",steps:[{sel:'[data-section="in"]'},{sel:'[data-section="out"]'},{sel:'[data-act="addClub"]'},{sel:'[data-act="sortCarry"]'}]},
-  {id:"play",min:2,tab:"baan",need:()=>roundRunning(),alt:"start",steps:[{sel:"#map"},{sel:'[data-act="nextHole"]'},{sel:'[data-act="mapView"]'},
+  {id:"play",min:2,tab:"baan",need:()=>roundRunning(),alt:"start",steps:[{sel:"#map",clip:"#pdock"},{sel:'[data-act="nextHole"]'},{sel:'[data-act="mapView"]'},
     {sel:'[data-act="layerA"],[data-act="layerS"]'},{sel:".ptools"},{sel:"#pdock .qa-top,#pdock .pcard,#pdock"},{sel:'[data-act="shotStart"]'}]},
   {id:"score",min:1,tab:"ronde",need:()=>roundRunning(),alt:"start",steps:[{sel:".sc"},{sel:".stats"},{sel:'[data-panel="game"]'}]},
   {id:"stats",min:1,tab:"ronde",steps:[{sel:'[data-tour="stats"]'},{sel:".coach"},{sel:'[data-tour="hist"]'}]},
-  {id:"more",min:1,tab:"set",steps:[{sel:'[data-panel="lang"]'},{sel:'[data-panel="account"]'},{sel:'[data-panel="tools"]'},{sel:'[data-act="navStyle"]'},{sel:'[data-panel="backup"]'},{sel:'[data-panel="tours"]'}]}];
+  {id:"more",min:1,tab:"set",steps:[{sel:'[data-panel="account"]'},{sel:'[data-saver]'},{sel:'[data-panel="tools"]'},{sel:'[data-panel="lang"]'},{sel:'[data-act="navStyle"]'},{sel:'[data-panel="backup"]'},{sel:'[data-panel="tours"]'}]}];
 const tourOf=id=>TOURS.find(x=>x.id===id);
 // Pure (getest): alle tekstsleutels die de rondleidingen gebruiken (de testpagina controleert ze in elke taal)
 function tourKeys(){
@@ -64,20 +65,34 @@ function tourShow(){
     <p id="tourT" aria-live="polite">${t(msg||"tour."+T.id+"."+i)}</p>
     <div class="tourbtns">${msg?`<button type="button" class="btn ghost" data-tour-act="stop">${t("tour.stop")}</button>${alt}`
       :`<button type="button" class="btn ghost" data-tour-act="stop" aria-label="${t("tour.stop")}">✕</button><button type="button" class="btn ghost" data-tour-act="back"${first?" disabled":""}>${t("tour.back")}</button><button type="button" class="btn" data-tour-act="next">${t(last?"tour.done":"tour.next")}</button>`}</div></div>`;
-  // Lang onderdeel (lijst, kaart): bovenkant in beeld, zodat de ballon eronder past
-  const e=msg?null:tourEl(T.steps[i]);if(e){const tall=e.getBoundingClientRect().height>innerHeight*0.4;e.scrollIntoView({block:tall?"start":"center"});if(tall)window.scrollBy(0,-70);}
+  const e=msg?null:tourEl(T.steps[i]);if(e)tourScroll(e);
   tourPlace();box.querySelector(".tourbox").focus({preventScroll:true});
 }
-// Gat rond het onderdeel en de ballon eronder of erboven. Past dat niet (lange lijst, kaart): ballon onderin en het
-// gat stopt erboven, zodat de ballon nooit over het uitgelichte stuk valt
+// Kaartscherm (body.playing): staat alles al in beeld en mag niet verschuiven (je kunt het zelf niet terugschuiven),
+// dus nooit scrollen. Elders alleen als het onderdeel buiten beeld valt; een lang onderdeel met de bovenkant in beeld.
+// Geen scrollIntoView: die verschuift op de iPhone ook vlakken die niet mogen scrollen (zoals de kaart).
+function tourScroll(e){
+  if(document.body.classList.contains("playing"))return;
+  const r=e.getBoundingClientRect(),H=innerHeight,top=70,bot=H-90;
+  if(r.top>=top&&r.bottom<=bot)return;
+  window.scrollBy(0,r.height>bot-top?r.top-top:r.top-(top+bot-r.height)/2);
+}
+// Gat rond het onderdeel en de ballon eronder of erboven. Past dat niet (lange lijst, kaart): op het kaartscherm de
+// ballon bovenin (dan blijven de gele kaart en de onderbalk zichtbaar), elders onderin; het gat stopt waar de ballon
+// begint, zodat die nooit over het uitgelichte stuk valt
 function tourPlace(){
   const box=document.getElementById("tour");if(!box||!tourNow)return;
   const T=tourOf(tourNow.id),hole=box.querySelector(".tourhole"),b=box.querySelector(".tourbox"),e=tourNow.msg?null:tourEl(T.steps[tourNow.i]);
   const H=innerHeight,bh=b.offsetHeight;
   if(!e){b.style.top=Math.max(12,(H-bh)/2)+"px";return;}
   const r=e.getBoundingClientRect(),p=6;
-  const below=r.bottom+p+12,above=r.top-p-12-bh,fit=below+bh<H-8?below:above>8?above:null,top=fit==null?H-bh-16:fit;
-  const y0=Math.max(r.top-p,4),y1=fit==null?Math.max(y0+44,Math.min(r.bottom+p,top-12)):r.bottom+p;
+  const s=T.steps[tourNow.i],cl=s.clip&&document.querySelector(s.clip),cb=cl?cl.getBoundingClientRect().top-p:r.bottom+p; // onderkant van het gat
+  // Kaartscherm: de ballon mag niet over de gele kaart (pdock), tenzij die zelf wordt uitgelegd
+  const play=document.body.classList.contains("playing"),dk=play&&!e.closest("#pdock")&&document.getElementById("pdock"),lim=dk?dk.getBoundingClientRect().top-8:H-8;
+  const below=cb+12,above=r.top-p-12-bh,fit=below+bh<lim?below:above>8?above:null;
+  let top=fit!=null?fit:play?8:H-bh-16;
+  const dr=dk&&dk.getBoundingClientRect();if(dr&&top<dr.bottom&&top+bh>dr.top)top=8; // onderbalk uitleggen tijdens een ronde: ballon bovenin
+  const y0=top<r.top?Math.max(r.top-p,top+bh+12):Math.max(r.top-p,4),y1=fit==null&&!play?Math.max(y0+44,Math.min(cb,top-12)):Math.max(y0+44,cb);
   Object.assign(hole.style,{left:r.left-p+"px",top:y0+"px",width:r.width+2*p+"px",height:y1-y0+"px"});
   b.style.top=top+"px";
 }
@@ -92,6 +107,7 @@ function tourEnd(done){
   const id=tourNow&&tourNow.id;tourNow=null;clearInterval(tourTimer);
   const box=document.getElementById("tour");if(box)box.remove();
   document.removeEventListener("keydown",tourKey);window.removeEventListener("resize",tourPlace);
+  if(document.getElementById("play")){window.scrollTo(0,0);if(typeof fitPlay==="function"){live.playKey=null;fitPlay();}} // kaartscherm altijd terug in de beginstand
   if(done&&id){ui.tourDone=tourDoneList(ui.tourDone,id);persist();toast(t("tour.finished",{name:t("tour."+id)}),{kind:"ok"});openPanel("tours");} // terug naar de lijst: kies de volgende
 }
 // Venster Uitleg en rondleidingen: kies wat je wilt leren; ✓ = al gedaan

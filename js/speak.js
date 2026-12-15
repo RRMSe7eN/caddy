@@ -41,11 +41,4 @@ function speakAuto(byTap){
   const h=curHole(),a=holeAdvice(h,gpsInfo()),no=holeNoOf(ui.hole);
   speakNow(ui.speakShort?speakShortText(h,a,no):speakText(h,a,no));
 }
-// Inhoud van de overlay "Voorlezen"
-function speakBody(){
-  const tg=(act,on,l)=>`<button type="button" class="setrow" data-act="${act}" aria-pressed="${!!on}"><span>${l}</span><span class="small">${on?"✓ "+t("c.on").toLowerCase():t("c.off").toLowerCase()}</span></button>`;
-  return`${tg("speakAuto",ui.speakAuto,t("spk.auto"))}
-    ${tg("speakShort",ui.speakShort,t("spk.short"))}
-    <button class="btn ghost wide" type="button" data-act="speak">${t("spk.try")}</button>
-    <div class="small">${t("spk.info")}</div>`;
-}
+// De instellingen (automatisch, kort, proberen) staan direct op Meer (view-settings.js settingsCard)

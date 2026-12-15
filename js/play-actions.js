@@ -26,6 +26,7 @@ function playClick(btn){
   if(d.act==="tour"){const go=()=>tourStart(d.val);if(typeof tourStart==="function")go();else loadScript(tourSrc()).then(ok=>ok?go():toast(t("set.langFail"),{kind:"warn"}));return true;}
   if(d.act==="navStyle"){ui.navStyle=d.val==="labels"?"labels":null;persist();render();return true;} // Meer › Onderbalk
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
+  if(d.act==="speak"&&!course){speakNow(t("spk.sample"));return true;} // Meer › Voorlezen proberen zonder baan: een voorbeeldzin
   if(d.act==="speak"){const h=curHole();speakNow(speakText(h,holeAdvice(h,gpsInfo()),holeNoOf(ui.hole)));return true;} // speak.js
   if(d.layer){const cur=ui.mapLayers==null?"as":ui.mapLayers;ui.mapLayers=cur.includes(d.layer)?cur.replace(d.layer,""):cur+d.layer;persist();render();return true;}
   // Kaartknoppen (map-tools.js): Mikpunt / Spreiding aan of uit (met één korte uitleg), Kaart = volgende weergave

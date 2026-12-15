@@ -12,7 +12,6 @@
 /* Instellingen op Tas: regels die een overlay openen */
 .setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 2px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;font-weight:600;text-align:left}
 .setrow .small{font-weight:400;white-space:nowrap}
-.settings .saver{padding:10px 2px;border-bottom:1px solid var(--line)}
 /* Overlays: een kaart erin gebruiken zonder dubbele rand en dubbele titel */
 .sheet.panel .card{background:none;border:0;padding:0;margin:0;box-shadow:none}
 .sheet.panel .card>h2:first-child,.sheet.panel .card>.row:first-child>h2{display:none}
@@ -50,3 +49,15 @@
 .sheet-back{flex:none;width:36px;height:36px;margin:-2px 2px 0 -6px;border:0;border-radius:50%;background:var(--surface-2);color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
 /* Groen adviesvlak blijft groen, ook in een venster (Zelf rekenen) */
 .sheet.panel .card.result{background:var(--green);color:var(--green-ink);border-radius:14px;padding:14px;margin:12px 0}
+/* Meer: kopjes per groep en schakelaars (view-settings.js settingsCard). Hele regel = tikvlak (min. 48 px) */
+.setgrp{margin:20px 2px 0;padding-bottom:4px;font:700 12px/1.2 var(--body,system-ui);letter-spacing:.08em;text-transform:uppercase;opacity:.7;border-bottom:1px solid var(--line)}
+.settings h2+.setgrp{margin-top:8px}
+.setrow>span:first-child{min-width:0}
+.setsw small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px;line-height:1.3}
+.sw{flex:0 0 auto;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(128,128,128,.35);box-shadow:inset 0 0 0 1px rgba(128,128,128,.5);transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.setsw[aria-checked="true"] .sw{background:var(--green);box-shadow:none}
+.setsw[aria-checked="true"] .sw::after{transform:translateX(20px)}
+.setinfo{margin:8px 2px 4px;line-height:1.4}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+.settings .setseg .seg button{min-height:44px} /* Onderbalk: knoppen minstens 44 px */

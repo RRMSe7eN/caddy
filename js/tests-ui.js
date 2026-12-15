@@ -76,7 +76,23 @@ test("Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdee
   try { const h = toursBody(); eq((h.match(/data-act="tour"/g) || []).length, TOURS.length, "lijst met alle rondleidingen"); ok(/✓ /.test(h), "✓ bij gedaan"); }
   finally { ui.tourDone = keep; }
 });
+test("Meer: vijf groepen, schakelaars in de lijst, geen venster Voorlezen", () => {
+  const keep = { a: ui.speakAuto, s: ui.saver };
+  try {
+    ui.speakAuto = false; ui.saver = true;
+    const h = settingsCard();
+    eq((h.match(/class="setgrp"/g) || []).length, 5, "vijf kopjes");
+    ok(/data-saver="1" role="switch" aria-checked="true"/.test(h), "batterij sparen is een schakelaar die aan staat");
+    ok(!/data-panel="speak"/.test(h) && !PANELS.speak, "geen apart venster voor voorlezen");
+    ok(!/data-act="speakShort"/.test(h), "kort voorlezen pas zichtbaar als voorlezen aan staat");
+    ["account", "tools", "lang", "skin", "storage", "backup", "privacy", "tours", "changelog"].forEach(p => ok(h.includes(`data-panel="${p}"`), "regel " + p));
+    const order = ["account", "tools", "lang", "storage", "tours"].map(p => h.indexOf(`data-panel="${p}"`));
+    ok(order.every((v, i) => !i || v > order[i - 1]), "volgorde: account, op de baan, weergave, gegevens, hulp");
+    ok(tourOf("more").steps.every(s => !s.sel || h.includes(s.sel.replace(/^\[|\]$/g, "").split("=")[0])), "rondleiding Instellingen vindt elk onderdeel");
+  } finally { ui.speakAuto = keep.a; ui.saver = keep.s; }
+});
 Object.assign(TEST_INFO, {
+  "Meer: vijf groepen, schakelaars in de lijst, geen venster Voorlezen": "Meer is ingedeeld in Account, Op de baan, Weergave, Gegevens en Hulp en info. Aan/uit zet je direct in de lijst; regels met › openen een venster.",
   "Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdeel worden overgeslagen": "Elke rondleiding heeft voor elke stap een tekst in elke taal. Staat een onderdeel er (nog) niet, dan slaat de rondleiding die stap over.",
   "Grijze knop zegt waarom: Ik sla nu zonder vers GPS": "Tik je op een grijze Ik sla nu, dan zegt een korte melding waarom: GPS uit, nog zoeken, geen toestemming of geen vers signaal.",
   "Talen: taal van het apparaat, ontbrekende tekst eerst in het Engels": "De eerste keer kiest de app de taal van je iPhone als die er is. Ontbreekt een tekst in een taal, dan zie je Engels, en pas daarna Nederlands.",

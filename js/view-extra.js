@@ -39,10 +39,7 @@ function holeFixBody(h){
     <button type="button" class="pill ghost bcall" data-act="repOpen" data-v="baan">${t("fix.report")} ›</button>`;
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto
-function saverCard(){
-  return`<div class="saver"><div><b>${t("saver.title")}</b><div class="small">${t("saver.sub")}</div></div>
-    <button type="button" class="pill" data-saver="1" aria-pressed="${!!ui.saver}">${t(ui.saver?"c.on":"c.off")}</button></div>`;
-}
+
 // Par kiezen voor een hole van de baan (coursedata.js setParFix); i = index in course.holes
 function parSeg(h,i){
   const idx=i!=null?i:ui.hole;

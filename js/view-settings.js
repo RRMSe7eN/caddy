@@ -1,24 +1,35 @@
 /* Mijn Caddy - view-settings.js
-   Tabblad Meer (instellingen): account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, privacy en versie. Ook de welkomstkaart voor de eerste keer.
-   Elke regel opent een venster (overlay.js); de inhoud staat in de bestanden die daar genoemd worden. */
+   Tabblad Meer (instellingen) in vijf groepen: Account, Op de baan, Weergave, Gegevens, Hulp en info. Ook de welkomstkaart voor de eerste keer.
+   Aan/uit (voorlezen, batterij) en de onderbalk stel je direct in de lijst in; een regel met › opent een venster (overlay.js). */
 "use strict";
 function viewSettings(){return settingsCard();}
-// Eén kaart met regels; elke regel opent een venster (overlay.js)
+// Eén kaart met kopjes. row = opent een venster (›, met de huidige waarde); sw = schakelaar (role="switch", hele regel tikbaar)
 function settingsCard(){
   const row=(p,l,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${l}</span><span class="small">${v} ›</span></button>`;
+  const sw=(attr,on,l,sub)=>`<button type="button" class="setrow setsw" ${attr} role="switch" aria-checked="${!!on}"><span>${l}${sub?`<small>${sub}</small>`:""}</span><i class="sw" aria-hidden="true"></i></button>`;
+  const grp=k=>`<h3 class="setgrp">${t("set.g."+k)}</h3>`;
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
+  const speak=canSpeak()?`${sw('data-act="speakAuto"',ui.speakAuto,t("set.spkAuto"),t("spk.auto"))}
+    ${ui.speakAuto?sw('data-act="speakShort"',ui.speakShort,t("set.spkShort"),t("spk.short")):""}
+    <button type="button" class="setrow" data-act="speak"><span>${t("set.spkTry")}</span></button>
+    <p class="small setinfo">${t("spk.info")}</p>`:"";
   return`<section class="card settings"><h2>${t("set.title")}</h2>
-    ${row("lang",t("set.language"),esc(langInfo().name))}
-    ${row("tours",t("set.tours"),t("set.toursSub"))}
+    ${grp("acct")}
     ${row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional"))}
-    ${canSpeak()?row("speak",t("pn.speak"),t(ui.speakAuto?"set.auto":"set.onAsk")):""}
+    ${grp("play")}
+    ${speak}
+    ${sw('data-saver="1"',ui.saver,t("saver.title"),t("saver.sub"))}
+    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}
+    ${grp("look")}
+    ${row("lang",t("set.language"),esc(langInfo().name))}
     ${row("skin",t("pn.skin"),esc(sk.name))}
     <div class="setrow setseg"><span>${t("set.navbar")}</span><div class="seg" role="group" aria-label="${t("set.navbar")}">${[["both",t("set.navBoth")],["labels",t("set.navLabels")]].map(([v,l])=>`<button type="button" data-act="navStyle" data-val="${v}" aria-pressed="${(ui.navStyle==="labels")===(v==="labels")}">${l}</button>`).join("")}</div></div>
-    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}
-    ${saverCard()}
+    ${grp("data")}
     ${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
     ${row("backup",t("pn.backup"),t("set.asText"))}
     ${row("privacy",t("pn.privacy"),t("set.privSub"))}
+    ${grp("help")}
+    ${row("tours",t("set.tours"),t("set.toursSub"))}
     <button type="button" class="setrow" data-act="repOpen"><span>${t("pn.report")}</span><span class="small">${t("set.repSub")} ›</span></button>
     ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}
     <div class="madeby">${t("set.madeBy")}</div>
