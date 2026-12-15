@@ -87,8 +87,8 @@ header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
 button.hzitem{width:100%;text-align:left;border:0;border-left:5px solid #EADCA8;color:inherit;font:inherit;cursor:pointer}
 button.hzitem.water{border-left-color:#6FA8DC}
 .hzmap{font-size:13px !important;color:var(--muted);margin-top:2px}
-.hzflash{fill:rgba(255,255,255,.35);stroke:#fff;stroke-width:3;animation:hzpulse .75s ease-in-out 4}
-@keyframes hzpulse{50%{fill:rgba(255,255,255,.05);stroke-opacity:.3}}
+.hzflash{fill:rgba(255,255,255,.45);stroke:#fff;stroke-width:3;animation:hzfade 2.5s ease-out both} /* één keer oplichten, dan uitfaden */
+@keyframes hzfade{to{fill:rgba(255,255,255,0);stroke-opacity:0}}
 .pc-tee+.clubpick{margin-left:0} /* niet tegen het tee-bolletje aan */
 .ptop .backpill{grid-column:2;justify-self:center;pointer-events:auto;border:0;padding:5px 12px;border-radius:12px;background:rgba(12,20,15,.82);color:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .ptop .backpill .ico{width:15px;height:15px;stroke-width:2.4} /* terug naar je eigen hole */

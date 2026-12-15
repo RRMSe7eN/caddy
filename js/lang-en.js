@@ -779,6 +779,8 @@ I18N.en={
   "hi.none":"None yet. A round is saved when you finish the last hole.",
   "hi.played":"Played with handicap {hi}, Course Rating {cr}, Slope {slope}: {ph} strokes, {pts} Stableford points.",
   "hi.gpx":"Route to Strava (GPX)",
+  "hi.detailed":{one:"{n} shot with details (lie and distance to the flag)",other:"{n} shots with details (lie and distance to the flag)"},
+  "hi.noDetail":"No shot details: scores per hole only.",
   "hi.del":"Delete round",
   "hi.delSure":"Tap again: delete round permanently",
   "su.saved":"Round saved",

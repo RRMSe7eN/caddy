@@ -69,7 +69,8 @@ function mapSvg(h,g){
   out+=planMarks;
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
   out+=hazardMarks(P,fs,live.adv,h); // afstand bij water en bunkers (map-wind.js)
-  if(live.hzFlash&&Date.now()<live.hzFlash.until)live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" vector-effect="non-scaling-stroke"/>`;}); // aangetikt in Hindernissen
+  if(live.hzFlash&&Date.now()<live.hzFlash.until){const ago=Math.max(0,3000-(live.hzFlash.until-Date.now())); // al zo lang bezig: verversen start de animatie niet opnieuw
+    live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" style="animation-delay:-${ago}ms" vector-effect="non-scaling-stroke"/>`;});} // aangetikt: één keer oplichten en uitfaden
   out+=nextTeeLayer(P,fs,vb,box,it,ib,showMe?p:null,gc); // volgende tee (map-wind.js)
   if(live.drawHz)out+=drawHzLayer(P,fs); // je bunker of water in wording (map-wind.js)
   if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee

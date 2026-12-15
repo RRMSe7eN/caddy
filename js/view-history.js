@@ -44,6 +44,7 @@ function historyCard(){
         ${open?`<div class="hist-card">${x.holes.map((h,i)=>`<div class="hc ${h.score==null?"":h.score<h.par?"u":h.score>h.par?"o":""}"><span>${esc(h.no)}</span><b>${h.score??"–"}</b><small>par ${h.par}${sf&&sf.points[i]!=null?` · ${sf.points[i]}p`:""}</small></div>`).join("")}</div>
           ${sf?`<div class="small">${t("hi.played",{hi:x.hi<0?"+"+fmtNum(-x.hi):fmtNum(x.hi),cr:fmtNum(x.cr),slope:x.slope,ph:sf.ph,pts:sf.total})}</div>`:""}
           ${x.game?`<div class="small"><b>${esc(gameLine(x.game))}</b></div>`:""}
+          <div class="small">${detailLine(x)}</div>
           ${trailOf(x.id)?`<button type="button" class="btn ghost" data-gpx="${esc(x.id)}">${t("hi.gpx")}</button>`:""}
           <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${t(armed?"hi.delSure":"hi.del")}</button>`:""}
       </div>`;}).join("")}</div>

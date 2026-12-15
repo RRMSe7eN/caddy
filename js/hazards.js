@@ -66,8 +66,8 @@ function hazardBody(a){
   const rows=hazardRows(a);
   if(!rows.length)return`<div class="small">${t("hz.none")}</div>`;
   const items=rows.map((z,i)=>{const x=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1)); // tik = naar de kaart, hindernis licht op (play-actions.js)
-    const pk=live.hzPick&&live.hzPick.i===i&&Date.now()<live.hzPick.until?" flash":""; // op de kaart aangetikt: even knipperen
-    return`<li><button type="button" class="hzitem ${z.t}${pk}" data-hz="${i}"><b>${esc(x.title)}</b><span>${esc(x.dist)}</span>${x.tips?`<span class="hztip">${esc(x.tips)}</span>`:""}<span class="hzmap">${t("hz.showMap")} ›</span></button></li>`;}).join("");
+    const pk=live.hzPick&&live.hzPick.i===i&&Date.now()<live.hzPick.until; // op de kaart aangetikt: één keer oplichten en uitfaden (verversen begint niet opnieuw)
+    return`<li><button type="button" class="hzitem ${z.t}${pk?" flash":""}"${pk?` style="animation-delay:-${Math.max(0,3000-(live.hzPick.until-Date.now()))}ms"`:""} data-hz="${i}"><b>${esc(x.title)}</b><span>${esc(x.dist)}</span>${x.tips?`<span class="hztip">${esc(x.tips)}</span>`:""}<span class="hzmap">${t("hz.showMap")} ›</span></button></li>`;}).join("");
   return`<div class="small">${t("hz.intro",{where:esc(a.where)})}</div>
     <ul class="hzlist2">${items}</ul>
     <div class="small">${t("hz.legend")}</div>`;

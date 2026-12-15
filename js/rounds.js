@@ -58,7 +58,7 @@ function archiveRound(){
     course:round.course||(course&&course.name)||"Ronde",loop:course&&course.holes&&course.holes[0]?course.holes[0].loop||"":"",
     cr:hr.cr,slope:hr.slope,hi:hr.hi,
     holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si,
-      pen:h.pen||0,shots:(h.shots||[]).map(x=>({c:x.name,d:x.d}))})),...t};
+      pen:h.pen||0,shots:(h.shots||[]).map(archShot)})),...t,v:ROUND_V};
   const gm=typeof gameArchive==="function"?gameArchive():null; // view-game.js: spelvorm en flight mee bewaren
   if(gm){entry.game=gm;bag.mates=matesNext(bag.mates,gm.players);}
   round.archiveId=entry.id;
@@ -139,3 +139,5 @@ function courseHist(rounds,name){
   const vs=rs.map(x=>x.vs),last=rs.map(x=>String(x.date||"")).sort().pop();
   return{n:rs.length,last,best:Math.min(...vs),avg:Math.round(vs.reduce((s,v)=>s+v,0)/vs.length)};
 }
+// v3: hoeveel slagen van deze ronde details hebben (ligging en afstand tot de vlag). Oudere rondes: zonder slagdetails
+function detailLine(x){const n=(x.holes||[]).reduce((s,h)=>s+(h.shots||[]).filter(k=>k&&k.toPin!=null).length,0);return n?t("hi.detailed",{n}):t("hi.noDetail");}

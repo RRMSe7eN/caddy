@@ -97,7 +97,8 @@ test("Platform: GPS, voorlezen, delen en opslag gaan via één laag (klaar voor 
 test("Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik", () => {
   const was=live.folds;
   try{live.folds={};let h=changelogHtml();ok(/<details class="fold clfold" data-fold="cl1"><summary><h3>Versie 1/.test(h),"ingeklapt");ok(!/<h3 class="clsep">Versie 1/.test(h),"geen losse kop meer");
-    live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");}
+    live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");
+    live.folds={};h=changelogHtml();ok(/data-fold="cl2"><summary><h3>Versie 2 · 14 en 15 december/.test(h),"versie 2 ook ingeklapt");ok(!/2\.21\.0/.test(h),"geen losse 2.x-regels meer");}
   finally{live.folds=was;}
 });
 test("Kaart: tik op een hindernis vindt die hindernis, ook vlak naast de rand", () => {

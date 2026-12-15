@@ -20,7 +20,7 @@ const extraLocal=()=>({mine:collectMine(),fix:collectFixes(),played:playedCourse
 const itemsNow=()=>toItems(bag,extraLocal());
 function localData(){
   const s=syncMeta.stamps||{st:{},del:{}};
-  return{items:itemsNow(),at:stampSide({},s.st).at,del:s.del||{},example:!!bag.example,history:roundHistory,deleted:deletedRounds,bagAt:syncMeta.bagAt||0};
+  return{fmt:3,items:itemsNow(),at:stampSide({},s.st).at, // fmt 3 = v3 (slag voor slag); oudere apps negeren dit velddel:s.del||{},example:!!bag.example,history:roundHistory,deleted:deletedRounds,bagAt:syncMeta.bagAt||0};
 }
 // Oude vorm (alleen "bag" en één tijd voor de hele tas) omzetten naar losse onderdelen
 function asSide(d){

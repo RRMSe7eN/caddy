@@ -66,7 +66,10 @@ function startShot(){
   const start=me(),h=curHole();let aim=null;
   if(h){const path=playPath(h,start,true),pin=pinOf(h);if(pin)path[path.length-1]=pin;
     const tgt=pointAlong(path,Math.max(30,+c.total||+c.carry));if(dist(start,tgt)>20)aim=brg(start,tgt);}
-  ui.shot={start,clubId:c.id,name:c.name,hole:ui.hole,t:Date.now(),aim};
+  // v3: ligging (van de kaart, anders je eigen keuze) en afstand tot de vlag op het moment van slaan (voor Strokes Gained)
+  const zone=h?zoneOf(start,h,course.feats):null,lie=SHOT_LIES.includes(zone)?zone:SHOT_LIES.includes(ui.lie)?ui.lie:null;
+  const pin=h?pinOf(h)||greenCenter(h):null,toPin=pin?r(dist(start,pin)):null;
+  ui.shot={start,clubId:c.id,name:c.name,hole:ui.hole,t:Date.now(),aim,lie,toPin};
   if(ui.saver&&typeof restartGps==="function")restartGps(); // besparingsmodus: tijdens de slag weer nauwkeurige GPS
   live.prompt=false;live.askedAt=null;live.track=[];ui.shotMsg=null;ui.lastShot=null;persist();render();
 }
@@ -78,7 +81,7 @@ function recordShot(q){
   if(s.aim!=null&&d>=20)shot.off=r(lateralOff(s.start,end,s.aim));
   bag.shots=(bag.shots||[]).concat([shot]).slice(-500);
   // Ook in de ronde, bij deze hole: telt mee voor je score (corrigeren kan bij Hole afronden)
-  addRoundShot(s.hole,{t:s.t,club:s.clubId,name:s.name,d,q});
+  addRoundShot(s.hole,{t:s.t,club:s.clubId,name:s.name,d,q,from:s.start,lie:s.lie,toPin:s.toPin});
   const side=shot.off==null||Math.abs(shot.off)<3?"":t(shot.off>0?"shot.offR":"shot.offL",{m:Math.abs(shot.off)});
   let learn=""; // kort, voor de melding
   // Leren: na 3 goede slagen wordt de totale afstand het gemiddelde van je laatste 10 goede slagen

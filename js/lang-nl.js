@@ -779,6 +779,8 @@ I18N.nl={
   "hi.none":"Nog geen. Een ronde wordt bewaard als je de laatste hole afrondt.",
   "hi.played":"Gespeeld met handicap {hi}, Course Rating {cr}, Slope {slope}: {ph} slagen, {pts} Stablefordpunten.",
   "hi.gpx":"Route naar Strava (GPX)",
+  "hi.detailed":{one:"{n} slag met details (ligging en afstand tot de vlag)",other:"{n} slagen met details (ligging en afstand tot de vlag)"},
+  "hi.noDetail":"Zonder slagdetails: alleen scores per hole.",
   "hi.del":"Ronde verwijderen",
   "hi.delSure":"Tik nogmaals: ronde definitief verwijderen",
   "su.saved":"Ronde opgeslagen",

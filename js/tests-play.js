@@ -70,6 +70,19 @@ test("Rondegeschiedenis bewaart strafslagen en slagen per hole (ook in een back-
   const txt=JSON.stringify({clubs:[],history:[{id:"r1",date:"2026-12-13",course:"T",holes:[{no:"1",par:4,score:5,putts:2,pen:1,shots:[{c:"Driver",d:210}]}]}]});
   const h=parseBackup(txt).history[0].holes[0];eq(h.pen,1,"straf");eq(h.shots[0].c,"Driver","club");eq(h.shots[0].d,210,"afstand");
 });
+test("v3: slag bewaart ligging en afstand tot de vlag; oude rondes en back-ups blijven geldig", () => {
+  round=newRound(3,"T",[4,4,4]);
+  addRoundShot(0,{t:1,name:"Driver",d:200,q:"good",from:[52,5],lie:"tee",toPin:380.4});addRoundShot(0,{t:2,name:"7-ijzer",d:140,q:"good",lie:"moeras",toPin:NaN});
+  const s=holeShots(0);eq(s[0].lie+"/"+s[0].toPin,"tee/380","details");ok(!("lie" in s[1])&&!("toPin" in s[1]),"onbekend valt weg");
+  eq(JSON.stringify(archShot(s[0])),'{"c":"Driver","d":200,"lie":"tee","toPin":380}',"kort bewaard in de ronde");
+  const txt=JSON.stringify({fmt:3,clubs:[],history:[{id:"r1",v:3,date:"2026-12-15",course:"T",holes:[{no:"1",par:4,score:4,shots:[{c:"Driver",d:200,lie:"tee",toPin:380},{c:"PW",d:90,lie:"x",toPin:"9"}]}]},
+    {id:"r0",date:"2026-12-01",course:"T",holes:[{no:"1",par:4,score:5,shots:[{c:"Driver",d:210}]}]}]});
+  const hs=parseBackup(txt).history;
+  eq(JSON.stringify(hs[0].holes[0].shots),'[{"c":"Driver","d":200,"lie":"tee","toPin":380},{"c":"PW","d":90}]',"back-up houdt details, schoont op");
+  eq(hs[0].v+"/"+hs[1].v,"3/null","versie per ronde");eq(hs[1].holes[0].shots[0].c,"Driver","oude ronde ongewijzigd");
+  eq(detailLine(hs[0]),"1 slag met details (ligging en afstand tot de vlag)","label");eq(detailLine(hs[1]),"Zonder slagdetails: alleen scores per hole.","oud");
+  eq(JSON.parse(backupText()).fmt,3,"back-up heeft versienummer");
+});
 
 /* ---------- Kaart zoomen ---------- */
 test("Kaart zoomen: venster blijft binnen de hole en het punt onder je vingers blijft staan", () => {

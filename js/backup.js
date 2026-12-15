@@ -4,7 +4,7 @@
 "use strict";
 
 function backupText(){
-  return JSON.stringify({clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
+  return JSON.stringify({fmt:3,clubs:bag.clubs, // fmt 3 = v3 (slag voor slag); back-ups zonder fmt (v2) worden net zo gelezenfav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
     hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},mates:bag.mates||[],
     mine:typeof collectMine==="function"?collectMine():{},history:roundHistory});
 }
@@ -16,6 +16,9 @@ function cleanShot(s){
   const off=numOr(s.off,-200,200);if(off!=null)o.off=Math.round(off);
   return o;
 }
+// Slag in een bewaarde ronde: club en meters, sinds v3 ook ligging en afstand tot de vlag (onbekende velden vallen weg)
+function cleanArchShot(x){const o={c:String(x&&x.c||"").slice(0,24),d:clampInt(x&&x.d,0,500,0)};
+  if(x&&SHOT_LIES.includes(x.lie))o.lie=x.lie;const p=numOr(x&&x.toPin,0,1000);if(p!=null)o.toPin=Math.round(p);return o;}
 // Course rating en slope per baan
 function cleanRatings(r){
   const out={};if(!r||typeof r!=="object")return out;
@@ -38,11 +41,11 @@ function parseBackup(text){
     rounds=d.history.filter(x=>x&&Array.isArray(x.holes)).slice(0,2000).map(x=>({
       id:String(x.id||("r"+Math.random().toString(36).slice(2))).slice(0,30),date:String(x.date||"").slice(0,10),
       course:String(x.course||"Ronde").slice(0,80),loop:String(x.loop||"").slice(0,40),
-      cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),game:cleanGame(x.game),
+      cr:numOr(x.cr,20,90),slope:x.slope!=null?clampInt(x.slope,55,155,null):null,hi:numOr(x.hi,-10,54),game:cleanGame(x.game),v:x.v!=null?clampInt(x.v,1,9,null):null, // v: 3 = slag voor slag (holeplay.js)
       holes:x.holes.slice(0,36).map(h=>({no:String(h&&h.no||"").slice(0,4),par:clampInt(h&&h.par,3,6,4),
         score:h&&h.score!=null?clampInt(h.score,1,20,null):null,putts:h&&h.putts!=null?clampInt(h.putts,0,10,null):null,
         fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null,
-        pen:h&&h.pen?clampInt(h.pen,0,10,0):0,shots:h&&Array.isArray(h.shots)?h.shots.slice(0,15).map(x=>({c:String(x&&x.c||"").slice(0,24),d:clampInt(x&&x.d,0,500,0)})):[]}))
+        pen:h&&h.pen?clampInt(h.pen,0,10,0):0,shots:h&&Array.isArray(h.shots)?h.shots.slice(0,15).map(cleanArchShot):[]}))
     })).map(x=>Object.assign(x,roundTotals(x.holes)));
   }
   return{bag:newBag,history:rounds,mine:cleanMine(d.mine)};

@@ -32,6 +32,11 @@ function collectMine(){const out={},p=LS+".mine.";storeKeys().filter(k=>k&&k.sta
 function restoreMine(m){Object.keys(m||{}).forEach(id=>{const k=LS+".mine."+id,cur=storeGet(k,{notes:{},tee:0});
   storeSet(k,JSON.stringify({notes:Object.assign({},cur.notes,m[id].notes),tee:m[id].tee||cur.tee||0}),true);});live.mine=null;}
 /* ===== holeplay.js ===== */
+/* v3 (slag voor slag): een slag in de ronde heeft club, afstand en goed/mis, en sinds 3.0 ook waar je stond (from),
+   de ligging (lie) en de afstand tot de vlag (toPin). Rondes van vóór 3.0 hebben die details niet; ze blijven zoals ze zijn. */
+const ROUND_V=3,SHOT_LIES=["tee","fairway","rough","deep","bunker","green"];
+// Pure (getest): slag zoals hij in een bewaarde ronde staat (kort: c = club, d = meters)
+function archShot(x){const o={c:x.name,d:x.d};if(SHOT_LIES.includes(x.lie))o.lie=x.lie;if(x.toPin!=null&&isFinite(x.toPin))o.toPin=Math.round(x.toPin);return o;}
 const holeShots=i=>{const h=round.holes[i];return h&&Array.isArray(h.shots)?h.shots:[];};
 // Gemeten slag toevoegen aan de ronde. Dezelfde slag (zelfde starttijd) nooit twee keer.
 function addRoundShot(i,s){
@@ -39,6 +44,8 @@ function addRoundShot(i,s){
   h.shots=Array.isArray(h.shots)?h.shots:[];
   if(h.shots.some(x=>x.t===s.t))return null;
   const shot={t:s.t,club:s.club,name:s.name,d:s.d,q:s.q};
+  // v3: waar je stond, ligging en afstand tot de vlag (alleen als bekend; oudere slagen hebben ze niet)
+  if(Array.isArray(s.from))shot.from=s.from;if(SHOT_LIES.includes(s.lie))shot.lie=s.lie;if(s.toPin!=null&&isFinite(s.toPin))shot.toPin=Math.round(s.toPin);
   h.shots.push(shot);
   return shot;
 }
