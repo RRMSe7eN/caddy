@@ -175,3 +175,8 @@ test("Baangegevens per hole: compleet met par, SI en green; hindernissen tellen 
   ok(!cc.list[1].ok&&cc.list[1].par==="est"&&cc.list[1].si==="none"&&cc.list[1].green==="none","hole 2: par geschat, SI en green ontbreken");
   eq([cc.ok,cc.par,cc.si,cc.green].join(","),"1,1,1,1","samenvatting");
 });
+
+test("Geen bereik: kaart in plaats van luchtfoto, na 2 minuten weer proberen", () => {
+  ok(photoDown(false,null,0)&&!photoDown(true,null,0)&&!photoDown(true,{n:1,at:0},1000),"offline of 2 mislukte tegels; 1 telt niet");
+  ok(photoDown(true,{n:2,at:0},60000)&&!photoDown(true,{n:2,at:0},121000),"na 2 minuten de foto opnieuw");
+});

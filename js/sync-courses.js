@@ -6,7 +6,7 @@
      apparaat komt de baan dan in ±1 s uit je cloud, in plaats van 10–60 s bij OpenStreetMap.
    Alleen banen waar je een ronde op begon; geen luchtfoto's of hellingen (te groot, en die zijn snel genoeg op te halen). */
 "use strict";
-const FIX_KINDS={t:".tfix.",g:".gfix.",f:".flips.",p:".parfix.",s:".sifix."}; // s = eigen strokeindex (coursedata.js)
+const FIX_KINDS={t:".tfix.",g:".gfix.",f:".flips.",p:".parfix.",s:".sifix.",h:".hzfix."}; // s = eigen strokeindex, h = eigen bunkers en water (coursedata.js)
 // Alle correcties van dit apparaat, per baan: {baan:{t,g,f,p}} (lege soorten weggelaten)
 function collectFixes(){
   const out={};
@@ -20,6 +20,8 @@ function cleanFixVal(v){
   if(typeof v==="boolean")return v;
   if(typeof v==="number"&&isFinite(v))return Math.max(-1000,Math.min(1000,v));
   if(Array.isArray(v)&&v.length===2&&v.every(n=>typeof n==="number"&&isFinite(n)&&Math.abs(n)<=180))return[v[0],v[1]];
+  const ll=q=>Array.isArray(q)&&q.length===2&&q.every(n=>typeof n==="number"&&isFinite(n)&&Math.abs(n)<=180);
+  if(v&&typeof v==="object"&&(v.t==="water"||v.t==="bunker")&&Array.isArray(v.p)){const p=v.p.filter(ll).slice(0,60).map(q=>[q[0],q[1]]);return p.length>2?{t:v.t,p}:undefined;} // eigen hindernis
   return undefined;
 }
 function cleanFixes(x){

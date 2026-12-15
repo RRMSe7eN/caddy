@@ -93,3 +93,16 @@ test("Samenvatting na de ronde: totaal, strafslagen en gemiddelde per club", () 
   Object.assign(e,roundTotals(e.holes));
   const s=roundSummary(e);eq(s.strokes,8,"slagen");eq(s.pen,1,"straf");eq(s.clubs.find(c=>c.name==="PW").avg,95,"PW gemiddeld");eq(s.diff,null,"zonder rating geen differential");
 });
+
+test("Eigen bunker of water: komt bij de hindernissen, verwijderen haalt hem weg, cloud schoont op", () => {
+  const fs=fakeStore(100000);
+  withStore(fs,()=>{
+    course={type:"way",id:"TESTHZ",name:"T",loops:["L"],feats:[{t:"bunker",pts:[[52,5],[52.0001,5],[52,5.0001]]}],holes:[],allHoles:[]};
+    const id=addOwnHz("water",[[52,5],[52.001,5],[52.001,5.001]]);
+    ok(course.feats.length===2&&course.feats[1].own===id&&course.feats[1].t==="water","toegevoegd als gewone hindernis");
+    applyOwnHz();eq(course.feats.length,2,"niet dubbel na opnieuw toepassen");
+    delOwnHz(id);ok(course.feats.length===1&&!course.feats[0].own,"verwijderd; de bunker van de kaart blijft");
+  });
+  const c=cleanFixVal({t:"water",p:[[52,5],[52.1,5],[52.1,5.1],["x",1]]});
+  ok(c&&c.p.length===3&&cleanFixVal({t:"lava",p:[[1,1],[2,2],[3,3]]})===undefined&&cleanFixVal({t:"bunker",p:[[1,1],[2,2]]})===undefined,"uit de cloud: alleen water of bunker met minstens 3 geldige punten");
+});

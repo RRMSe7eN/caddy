@@ -98,7 +98,7 @@ async function refreshFeats(){
   const pad=0.002,la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]);
   const A=`${(Math.min(...la)-pad).toFixed(5)},${(Math.min(...lo)-pad).toFixed(5)},${(Math.max(...la)+pad).toFixed(5)},${(Math.max(...lo)+pad).toFixed(5)}`;
   try{const j=await overpass(`[out:json][timeout:60];(${featQuery(A)});out geom;`,90000);
-    const f=parseFeats(j.elements);if(f.length&&course){course.feats=f;orientHoles(course.allHoles,f);syncHoles();course.v=8;saveCourse();softRender();}}catch(e){}
+    const f=parseFeats(j.elements);if(f.length&&course){course.feats=f;applyOwnHz();orientHoles(course.allHoles,f);syncHoles();course.v=8;saveCourse();softRender();}}catch(e){}
 }
 async function loadCourse(c){
   const cacheKey=LS+".c8."+c.type+c.id;

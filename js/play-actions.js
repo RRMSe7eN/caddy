@@ -5,6 +5,7 @@
 function playClick(t){
   const d=t.dataset;
   if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
+  if(hzClick(d))return true; // bunker of water tekenen en verwijderen (hieronder)
   if(holePickClick(t))return true; // holeplay.js: hole kiezen en terug
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
@@ -55,5 +56,16 @@ function playChange(el){
     persist();render();return true;}
   {const m=/^g(name|hcp)(\d+)$/.exec(el.id);if(m&&round.game&&round.game.players[+m[2]]){const p=round.game.players[+m[2]];
     if(m[1]==="name")p.name=el.value.trim().slice(0,20);else p.hi=decNum(el.value,-10,54);persist();return true;}} // geen render: zie playInput
+  return false;
+}
+// Eigen bunker of water (coursedata.js addOwnHz): starten vanuit "Klopt de hole niet?", tikken op de kaart (map.js), klaar of terug
+function hzClick(d){
+  if(d.act==="hzDraw"){live.drawHz={t:d.t==="water"?"water":"bunker",pts:[]};live.placeTee=live.placeGreen=live.placePin=false;live.tap=null;ui.tab="baan";closePanel();return true;}
+  if(d.act==="hzUndo"){if(live.drawHz){live.drawHz.pts.pop();render();}return true;}
+  if(d.act==="hzCancel"){live.drawHz=null;render();return true;}
+  if(d.act==="hzDone"){const z=live.drawHz;if(!z||z.pts.length<3)return true;const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
+    toast(z.t==="water"?"Water toegevoegd":"Bunker toegevoegd",{sub:"Onthouden voor deze baan",undo:()=>{delOwnHz(id);render();}});return true;}
+  if(d.hzdel){const id=d.hzdel,was=delOwnHz(id);render();
+    if(was)toast("Hindernis verwijderd",{undo:()=>{const x=hzFixes();x[id]=was;saveOwnHz(x);render();}});return true;}
   return false;
 }

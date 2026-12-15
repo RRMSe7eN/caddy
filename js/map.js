@@ -22,7 +22,7 @@ function mapSvg(h,g){
   const fill={fairway:"var(--map-fair)",green:"var(--map-green)",bunker:"var(--map-sand)",water:"var(--map-water)",tee:"var(--map-tee)",wood:"var(--map-wood)"};
   // Ingezoomd? Dan een kleiner venster (mapzoom.js); letters en stippen schalen mee met wat je ziet
   const vb=mapViewBox(x0,y0,w,hh),fs=vb.w/20;
-  const photo=ui.mapStyle!=="map"&&!ui.saver; // besparingsmodus: geen luchtfoto (scheelt data en batterij)
+  const photo=ui.mapStyle!=="map"&&!ui.saver&&!photoDown(navigator.onLine,live.tileFail,Date.now()); // geen bereik (photoDown hieronder) of besparingsmodus: geen luchtfoto (scheelt data en batterij)
   let out=`<svg id="mapsvg" viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${photo?"Luchtfoto":"Kaart"} van hole ${esc(holeName(h))}">
     <rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--map-rough)"/>`;
   if(photo){
@@ -71,6 +71,7 @@ function mapSvg(h,g){
   out+=hazardMarks(P,fs,live.adv,h); // afstand bij water en bunkers (map-wind.js)
   if(live.hzFlash&&Date.now()<live.hzFlash.until)live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" vector-effect="non-scaling-stroke"/>`;}); // aangetikt in Hindernissen
   out+=nextTeeLayer(P,fs,vb,box,it,ib,showMe?p:null,gc); // volgende tee (map-wind.js)
+  if(live.drawHz)out+=drawHzLayer(P,fs); // je bunker of water in wording (map-wind.js)
   if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){
@@ -84,10 +85,18 @@ function mapSvg(h,g){
   mapProj={c,s,o,kx,ky};
   return out;
 }
+// Geen bereik? Dan de getekende kaart in plaats van een lege of halve luchtfoto.
+// live.tileFail={n,at}: mislukte fototegels kort na elkaar (photoDown in mapzoom.js).
+document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="image"||!t.closest||!t.closest("#mapsvg"))return;
+  const now=Date.now(),f=live.tileFail&&now-live.tileFail.at<10000?live.tileFail:{n:0};live.tileFail={n:f.n+1,at:now};
+  if(live.tileFail.n===2){if(!live.tileToast){live.tileToast=true;toast("Geen bereik: kaart in plaats van luchtfoto",{kind:"info",sub:"De luchtfoto komt vanzelf terug"});}render();}},true);
+document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="image"&&live.tileFail){live.tileFail=null;live.tileToast=false;}},true);
+window.addEventListener("online",()=>{if(live.tileFail){live.tileFail=null;render();}});
 let mapProj=null;
 function mapTap(ev){
   const svg=document.getElementById("mapsvg");if(!svg||!mapProj||mapJustMoved())return; // na slepen/knijpen geen meting
   const pt2=mapLatLon(svg,ev.clientX,ev.clientY);
+  if(live.drawHz){if(live.drawHz.pts.length<60)live.drawHz.pts.push(pt2);render();return;} // bunker of water tekenen (play-actions.js)
   if(live.placePin){
     const h=curHole();
     if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}

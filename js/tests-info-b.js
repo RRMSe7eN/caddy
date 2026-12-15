@@ -100,4 +100,5 @@ Object.assign(TEST_INFO,{
 "Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is":"Ligt de volgende tee buiten beeld, dan staat er een pijltje aan de rand in de goede richting; ligt hij in beeld, dan zie je alleen een klein merkje.",
 "Strokeindex zelf invullen: jouw SI wint, wissen geeft die van de kaart terug":"Vul je bij een hole zelf de strokeindex in, dan gebruikt de app die. Wis je hem, dan komt die van de kaart terug. Onzinwaarden tellen niet.",
 "Baangegevens per hole: compleet met par, SI en green; hindernissen tellen niet mee":"Het overzicht per hole noemt een hole compleet als par, strokeindex en green bekend zijn. Water en bunkers worden geteld, maar ontbreken telt niet als fout: misschien ligt er niets.",
+"Geen bereik: kaart in plaats van luchtfoto, na 2 minuten weer proberen":"Laden de luchtfoto-stukjes niet (geen bereik), dan toont de app de getekende kaart. Na 2 minuten probeert hij de luchtfoto opnieuw.",
 });

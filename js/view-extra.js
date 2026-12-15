@@ -32,7 +32,9 @@ function holeFixBody(h){
     ${row("▢","Tee",h.tfix?"Door jou verplaatst":"Zoals op de kaart",b("placeTee","Verplaatsen")+(h.tfix?b("resetTee","Terugzetten",1):""))}
     ${row("◎","Green",h.gfix?"Door jou verplaatst":"Zoals op de kaart",b("placeGreen","Verplaatsen")+(h.gfix?b("resetGreen","Terugzetten",1):""))}
     ${row("⇅","Richting",flip?"Omgedraaid":"Tee en green zoals getekend",b("flipHole",flip?"Terugdraaien":"Omdraaien"))}
-    <div class="small">Na <b>Verplaatsen</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt. De app onthoudt het voor deze baan (en zet het in je cloud).</div>
+    ${row("≈","Bunker of water","Ontbreekt er een op de kaart? Teken hem zelf.",`<button type="button" class="pill" data-act="hzDraw" data-t="bunker">Bunker</button><button type="button" class="pill" data-act="hzDraw" data-t="water">Water</button>`)}
+    ${(course.feats||[]).filter(f=>f.own&&h.line&&featNearHole(f.pts,h.line,60)).map(f=>row(f.t==="water"?"≈":"◌",f.t==="water"?"Water":"Bunker","Door jou getekend",`<button type="button" class="pill ghost" data-hzdel="${esc(f.own)}">Verwijderen</button>`)).join("")}
+    <div class="small">Na <b>Verplaatsen</b> of <b>Bunker</b>/<b>Water</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt, of tik punten rond de hindernis. De app onthoudt het voor deze baan (en zet het in je cloud).</div>
     <button type="button" class="pill ghost bcall" data-panel="baancheck">Alle holes van deze baan bekijken ›</button>`;
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto

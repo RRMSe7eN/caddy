@@ -59,4 +59,5 @@ const TEST_INFO={
 "Trend: score t.o.v. par per 18 holes, oudste eerst; lopend gemiddelde":"De grafiek van je scores loopt van oud naar nieuw en is eerlijk voor 9 en 18 holes.",
 "Handicap: schaduw uit rondes, prognose na deze ronde, doel en voortgang":"De geschatte handicap en de voortgang naar je doel.",
 "Back-up bewaart notities, tee en handicapdoel (en schoont ze op)":"Alles wat je zelf instelt gaat mee in een back-up, en rare waarden worden opgeschoond.",
+"Eigen bunker of water: komt bij de hindernissen, verwijderen haalt hem weg, cloud schoont op":"Een bunker of water die je zelf tekent, telt mee als gewone hindernis op de kaart en in het advies. Verwijderen haalt alleen jouw tekening weg. Wat uit de cloud komt wordt gecontroleerd.",
 };

@@ -1,9 +1,12 @@
 /* Mijn Caddy - changelog.js
    Versiegeschiedenis: tik op "versie …" onderaan Tas (opent als overlay, overlay.js). Nieuwste bovenaan.
-   Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js).
+   Versie 1 staat onderaan als één samenvatting. Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js).
    Elke versie krijgt d: de dag als tekst (bijv. "16 december"); bij een nieuwe dag komt er een kopje met die datum. */
 "use strict";
 const CHANGELOG=[
+  {v:"2.8.1",d:"15 december",items:["Wat is er nieuw: versie 1 staat onderaan als één overzicht per onderdeel, in plaats van tientallen losse wijzigingen."]},
+  {v:"2.8.0",d:"15 december",items:["Bunker of water zelf tekenen: in Klopt de hole niet? kies je Bunker of Water en tik je punten rond de hindernis op de luchtfoto. Met Punt terug en Klaar, en ongedaan te maken.","Je tekening telt als gewone hindernis: op de luchtfoto en de 2D-kaart, in de gevarenlijst en in het clubadvies. Verwijderen kan in hetzelfde venster. Gaat mee naar je cloud."]},
+  {v:"2.7.1",d:"15 december",items:["Geen bereik? Laadt de luchtfoto niet, dan toont de kaart vanzelf de getekende 2D-kaart, met een korte melding. Na 2 minuten, of zodra je weer bereik hebt, komt de luchtfoto terug."]},
   {v:"2.7.0",d:"15 december",items:["Baangegevens per hole: per hole zie je of par, strokeindex en green van de kaart komen, door jou zijn aangepast, geschat zijn of ontbreken, plus hoeveel water en bunkers er op de kaart staan. Je opent het bij Wat speel je vandaag? of via Klopt de hole niet?.","Strokeindex zelf invullen per hole (1 t/m 18), net als par. Hij gaat mee naar je cloud en telt voor je Stableford-punten zodra elke hole er een heeft."]},
   {v:"2.6.3",d:"15 december",items:["Kaart: Groot heeft weer zijn eigen maat. Hij wisselt nu net als Hele hole: groot scherm aan = gele tekst, weer normaal = wit."]},
   {v:"2.6.2",d:"15 december",items:["Kaart: Hele hole staat nu boven Groot, en beide knoppen hebben dezelfde stijl. Actief = geel icoon en gele tekst.","Volgende tee: de tekst heeft een dunnere, lichtere rand en is subtieler."]},
@@ -25,77 +28,24 @@ const CHANGELOG=[
   {v:"2.0.2",d:"14–15 december",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
   {v:"2.0.1",d:"14–15 december",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
   {v:"2.0.0",d:"14–15 december",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
-  {v:"2026.12.14-57",items:["GPS-knop smaller. De knop Groot heet bij groot scherm Klein.","Kaart: Geschatte spreiding staat nu boven de ovaal en is beter leesbaar; de bronvermelding van de luchtfoto is kleiner en zonder donker vlak.","Gele balk korter: mik 5 m ← of → in plaats van links/rechts, zodat hij op één regel past.","Scorekaart: de spelvorm staat achter de titel (bijv. Scorekaart · Skins) en de punten-rij heet Stbl (Stableford-punten)."]},
-  {v:"2026.12.14-56",items:["Scorekaart: spelers met een korte naam die altijd past, zoals S2 of JJ.","Spelvorm: de uitleg gaat alleen over de spelvorm die je gekozen hebt.","Kaart: de knoppen onder Meer staan onder elkaar; pas als dat niet past een tweede kolom. De knop Groot staat nu linksonder, boven de zoomknoppen."]},
-  {v:"2026.12.14-55",items:["Kop platter, met klein het versienummer achter het logo (tik = wat is er nieuw).","Onderbalk iets lager; Instellingen heet nu Meer. Bij Meer › Onderbalk kies je Met icoon of Alleen woord.","Op de kaart een knop Groot: kop en onderbalk verdwijnen en je ziet alleen de kaart. Normaal zet ze terug; bij het openen van de app is het altijd gewoon."]},
-  {v:"2026.12.14-54",items:["Spelvorm: knop Uitleg spelvormen met per vorm hoe het werkt en met hoeveel spelers. Je ziet hoeveel spelers er zijn (bijv. 2 van 2–4). De knop heet nu + Speler 2 toevoegen (3, 4), of + Tegenstander toevoegen bij matchplay, en de nieuwe speler staat er al met handicap 54,0."]},
-  {v:"2026.12.14-53",items:["Banen in de buurt: sneller (je GPS-positie wordt meteen gebruikt) en betrouwbaarder (twee kaartbronnen tegelijk, de eerste resultaten staan er direct). Duidelijke melding: eerst Je locatie bepalen, dan Banen in de buurt zoeken; en een uitleg als locatie niet mag."]},
-  {v:"2026.12.14-52",items:["Spelvorm logischer: na het kiezen staat er een korte uitleg en geen lege Speler 2 meer. Een melding zegt dat je een speler moet toevoegen; met + Speler toevoegen verschijnt het invoerveld en staat de cursor erin. Lege rijen verdwijnen bij het sluiten."]},
-  {v:"2026.12.14-51",items:["Baanblad: tijdens het zoeken naar de website een duidelijke melding met draaiend rondje; Starttijd en Baangegevens wachten tot de website er is. Daarna zie je of de website gevonden is."]},
-  {v:"2026.12.14-50",items:[
-    "Kaart: een getikt punt krijgt dezelfde labels als het advies, bij de tee of je bal (tee-kleur) en bij je punt (geel).",
-    "Spelvorm: namen en handicaps worden bewaard terwijl je typt, zodat ✕ en + Speler altijd werken. Bovenaan staat Jij met je handicap.",
-    "Score van een flightgenoot wordt pas bewaard met Opslaan; met Wis maak je hem leeg. Je eigen score van een hole kun je ook wissen.",
-    "Baanblad: de website wordt ook bij het clubhuis gezocht, onthouden op dit apparaat en staat altijd vooraan."]},
-  {v:"2026.12.14-49",items:["Ronde › Wijzig opent nu Ronde wijzigen: alleen Holes kiezen, Andere baan en Over deze baan. Naar een hole springen en de hole corrigeren blijven bij Hole 1 ▾ op Baan."]},
-  {v:"2026.12.14-48",items:[
-    "Over deze baan: drie regels met een keuzelijst en een knop (Starttijd, Recensies, Baangegevens). De lijst past zich aan het land van de baan aan; de website van de club staat vooraan en je laatste keuze wordt onthouden.",
-    "Zoekvelden, notities, back-up en inlogvelden hebben een ✕ om ze in één keer leeg te maken. Korte getallen en namen worden bij tikken helemaal geselecteerd."]},
-  {v:"2026.12.14-47",items:[
-    "GPS en Scherm aan zonder tekst: vizier met meters, telefoon met bolletje. Het logo is weer groot.",
-    "Ronde zonder gekozen baan: een melding met Naar Baan, geen lege scorekaart meer. Statistieken en eerdere rondes blijven.",
-    "Strava: knop in Ronde opgeslagen en bij Afronden/Stoppen, niet meer tussen Spelvorm en Handicap.",
-    "Nieuwe spelvorm Scores: houd de slagen en punten van je hele flight bij. Flight, matchplay en skins staan nu op de scorekaart en de uitslag gaat mee met de ronde. Je flightgenoten worden onthouden."]},
-  {v:"2026.12.14-46",items:["GPS en Scherm aan staan weer naast het logo, ook op een smalle iPhone."]},
-  {v:"2026.12.14-45",items:[
-    "Achter GPS staat nu hoe precies je plek is: ±1 t/m ±9, daarboven ±9+ (bolletje geel). De knop verspringt niet.",
-    "Tik op een baan in de zoeklijst voor het baanblad: starttijd reserveren, Nexxchange, recensies (Google Maps, Leading Courses, golf.nl), jouw rondes daar en je eigen sterren en notitie.",
-    "Ook tijdens de ronde: Hole en ronde › Over deze baan."]},
-  {v:"2026.12.14-44",items:[
-    "Hole 1 ▾ is nu het menu Hole en ronde: naar een hole springen, de hole corrigeren, en onderaan Holes kiezen, Andere baan en Ronde afronden of stoppen.",
-    "Tik op Par · lengte onder de hole of op Wijzig naast de baannaam in Ronde: hetzelfde menu."]},
-  {v:"2026.12.14-43",items:[
-    "Tik op het weerknopje: een weervenster met in één zin of het droog blijft, en per uur de komende 4 uur (regenkans, wind met stoten, temperatuur). Verversen zit daarin.",
-    "Blauw druppeltje op het weerknopje als het regent of binnen het uur waarschijnlijk gaat regenen.",
-    "Onweer verwacht? Je krijgt één keer een duidelijke waarschuwing. Bij regen zegt het advies dat de bal minder uitrolt."]},
-  {v:"2026.12.14-42",items:[
-    "Bovenbalk verspringt niet meer: GPS en Scherm aan hebben een vaste tekst met een icoon en een bolletje. GPS: grijs = uit, geel knipperend = zoeken, groen = gevonden, rood = fout. Tik op GPS voor de nauwkeurigheid of wat er mis is."]},
-  {v:"2026.12.14-41",items:[
-    "Green: eerst tik je de vlag, daarna (als je wilt) de bal. Alleen de vlag zetten kan dus zonder bal.",
-    "Kortere knoplabels: Reken (Zelf rekenen) en Uitleg (Uitleg bij het advies)."]},
-  {v:"2026.12.14-40",items:[
-    "Green: snelknoppen Voor, Midden en Achter rechts naast de tekening zetten de vlag in één tik; precies tikken of slepen kan nog steeds.",
-    "De Vlag-keuze is weg uit Waarom dit advies?. Staat de vlag voor- of achterin, dan zegt het advies dat zelf (en mik toch op het midden).",
-    "In Rekenen blijft Vlagpositie staan, want daar is geen kaart."]},
-  {v:"2026.12.14-39",items:[
-    "Vlag en Green zijn één knop: zet de vlag in het Green-scherm. Zonder hellingdata zet de Green-knop de vlag meteen op de kaart.",
-    "Hole aanpassen staat nu onder Hole 1 ▾ (Klopt hole 1 niet?), niet meer tussen de kaartknoppen.",
-    "Scherm aan verspringt niet meer: een groen bolletje laat zien dat het aan staat.",
-    "Kaart › Lijnen: alleen nog Mikpunt (met de windboog) en Spreiding. Labels op de lijnen overal als afstand · club.",
-    "Water en bunkers die je kunt bereiken krijgen hun afstand op de kaart. Uitleg heet nu Waarom.",
-    "Knoppen op de kaart: drie groepen om te verslepen, zoals in de Tas. Nog eens op dezelfde kant tikken verandert de volgorde niet meer."]},
-  {v:"2026.12.14-38",items:[
-    "Kaartknoppen zijn nu 44 × 44, net als de pijlknoppen, en staan bovenaan: links onder het weer en rechts onder de knop naar de volgende hole. Meer klapt omlaag open.",
-    "Instellingen › Knoppen op de kaart: kies per knop Links, Rechts of Meer en de volgorde, met een voorbeeldtekening. Wijzig onder Meer brengt je daar ook.",
-    "Vlag, tee of green plaatsen: de uitleg staat nu onderin met Annuleren, in plaats van Ik sla nu. Het weer blijft staan.",
-    "Kortere labels die in de knop passen, zoals Gevaar voor Hindernissen."]},
-  {v:"2026.12.14-37",items:[
-    "Met GPS staat je afstand nu als platte strook direct onder Hole: groot getal in groen, met vlag of midden, hoogte en voor/achter.",
-    "Het weer staat altijd op dezelfde plek onder de pijlknop en verspringt niet meer. De kaart en de knoppen blijven vrij van de strook."]},
-  {v:"2026.12.14-36",items:[
-    "Nieuw app-icoon: bal, vluchtlijn en vlag op de green; strak en ook klein goed leesbaar.",
-    "Het icoon staat nu bovenaan de pagina (ook als groot favicon), zodat Safari het vindt voor favorieten en het beginscherm."]},
-  {v:"Eerder",items:[
-    "14 december (versies 1 t/m 35): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
-    "13 december (versies 7 en hoger): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
-    "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
-    "Inloggen met een maillink en synchroniseren tussen apparaten.",
-    "Hellingen van de green uit de hoogtekaart (AHN).",
-    "Skins (uiterlijk) en een opgeruimde indeling voor tijdens het spel."]}
+  {v:"1",items:[ // versie 1 (13 en 14 december) samengevat per onderdeel: [kop, subpunten…]
+    ["Baan kiezen","Zoeken op naam of plaats, of banen in de buurt via GPS","Holes, greens en hindernissen van OpenStreetMap, met doglegs","Baanblad: starttijd reserveren, recensies, website van de club, je eigen sterren en notitie"],
+    ["Holekaart","Luchtfoto of getekende kaart over het hele scherm, met je GPS-positie en afstand tot voor, midden en achter van de green","Tik op een punt voor afstand en club","Mikpunt, windboog en spreidingsovaal","Water en bunkers met carry-afstand","Knoppen op de kaart zelf indelen; Groot voor alleen de kaart"],
+    ["Hole corrigeren","Tee en green verplaatsen en de richting omdraaien, onthouden per baan"],
+    ["Clubadvies","Rekening met wind, temperatuur en regen","Waarom dit advies? legt het uit; zelf rekenen kan ook zonder kaart","Automatisch voorlezen"],
+    ["Green en putten","Vlag en bal plaatsen","Hellingen uit de hoogtekaart (AHN) en puttadvies"],
+    ["Weer","Weervenster met de komende uren: regenkans, wind en temperatuur","Regenmelding en onweerswaarschuwing"],
+    ["Tas","Je clubs met afstanden","Coach die je slagen bijhoudt"],
+    ["Ronde en scorekaart","Holes kiezen, ronde afronden of stoppen","Course rating en slope per tee","Stableford en geschatte handicap volgens WHS"],
+    ["Spelvormen","Scores van je flight, matchplay en skins op de scorekaart","Uitleg per spelvorm"],
+    ["Strava","Route per ronde als GPX"],
+    ["Opslaan en cloud","Werkt zonder internet, veilig opslaan en back-up","Inloggen met een maillink en synchroniseren tussen apparaten"],
+    ["Uiterlijk","App-pictogram","Licht, donker of automatisch","Skins","Onderbalk instelbaar in Meer"]]}
 ];
+// Versie 1 (v:"1") is één samenvatting: een kopje en per onderdeel een punt met subpunten ([kop, subpunten…])
+const clItem=t=>Array.isArray(t)?`<li><span><b>${esc(t[0])}</b><ul class="clsub">${t.slice(1).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></span></li>`:`<li><span>${esc(t)}</span></li>`;
 function changelogHtml(){
   return`<div class="changelog">
-    ${CHANGELOG.map((c,i)=>{const sv=/^\d+\.\d+\.\d+$/.test(c.v),day=c.d&&c.d!==(CHANGELOG[i-1]||{}).d,first=!sv&&(i===0||/^\d+\.\d+\.\d+$/.test(CHANGELOG[i-1].v)); // eerste oude datumversie: kopje Versie 1
-      return`${day?`<h3 class="clsep">${esc(c.d)}</h3>`:""}${first?`<h3 class="clsep">Versie 1 · tot en met 14 december</h3>`:""}<h3>${esc(sv?versionLabel(c.v):c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`;}).join("")}</div>`;
+    ${CHANGELOG.map((c,i)=>{const v1=c.v==="1",day=c.d&&c.d!==(CHANGELOG[i-1]||{}).d;
+      return`${day?`<h3 class="clsep">${esc(c.d)}</h3>`:""}${v1?`<h3 class="clsep">Versie 1 · 13 en 14 december</h3>`:`<h3>${esc(versionLabel(c.v))}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3>`}<ul class="tips">${c.items.map(clItem).join("")}</ul>`;}).join("")}</div>`;
 }
-

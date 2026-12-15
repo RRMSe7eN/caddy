@@ -37,6 +37,7 @@ function parDataInit(){
   const sx=siFixes();applyParData(course.allHoles,course.name,fx,sx);applyParData(course.holes,course.name,fx,sx);
   if(course.holes&&round.holes.length===course.holes.length&&(!round.course||round.course===course.name))
     course.holes.forEach((h,i)=>{round.holes[i].par=h.par;});
+  applyOwnHz(); // eigen bunkers en water (hieronder)
 }
 // Par van een hole corrigeren (geldt voor deze baan, ook volgende rondes)
 function setParFix(h,v){
@@ -135,3 +136,13 @@ function mergeNearby(a,b,here){
     if(i<0)out.push(c);else out[i]=Object.assign({},c,out[i],{place:out[i].place||c.place,cc:out[i].cc||c.cc});});
   return out.sort((x,y)=>x.km-y.km).slice(0,25);
 }
+/* Eigen hindernissen: een bunker of water die niet op de kaart staat, zelf getekend (map.js, play-actions.js).
+   Per baan {id:{t:"water"|"bunker",p:[[lat,lon],…]}}. Ze komen als gewone hindernis in course.feats (own = id),
+   dus de kaart, de gevarenlijst en het advies gebruiken ze vanzelf. Gaan mee naar je cloud (sync-courses.js). */
+const hzFixKey=()=>LS+".hzfix."+course.type+course.id;
+function hzFixes(){return storeGet(hzFixKey(),{})||{};}
+function applyOwnHz(){if(!course||!Array.isArray(course.feats))return;const x=hzFixes();
+  course.feats=course.feats.filter(f=>!f.own).concat(Object.keys(x).filter(id=>x[id]&&Array.isArray(x[id].p)&&x[id].p.length>2).map(id=>({t:x[id].t==="water"?"water":"bunker",pts:x[id].p,own:id})));}
+function saveOwnHz(x){storeSet(hzFixKey(),JSON.stringify(x),true);if(typeof syncSoon==="function")syncSoon("bag");applyOwnHz();saveCourse();}
+function addOwnHz(t,pts){const x=hzFixes(),id="h"+Date.now().toString(36);x[id]={t:t==="water"?"water":"bunker",p:pts.slice(0,60).map(q=>[rd6(q[0]),rd6(q[1])])};saveOwnHz(x);return id;}
+function delOwnHz(id){const x=hzFixes(),was=x[id];delete x[id];saveOwnHz(x);return was;}

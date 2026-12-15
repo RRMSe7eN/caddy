@@ -86,3 +86,5 @@ function edgePoint(b,T,px,py){
   const k=Math.min(dx?hw/Math.abs(dx):Infinity,dy?hh/Math.abs(dy):Infinity);
   return[cx+dx*k,cy+dy*k,Math.atan2(dy,dx)*180/Math.PI];
 }
+// Luchtfoto uit (map.js): offline, of 2 mislukte fototegels; na 2 minuten probeert de app de foto opnieuw
+const photoDown=(online,f,now)=>online===false||!!(f&&f.n>=2&&now-f.at<120000);

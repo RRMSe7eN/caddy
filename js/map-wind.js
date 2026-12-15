@@ -82,3 +82,11 @@ function nextTeeLayer(P,fs,vb,box,it,ib,p,gc){
   return out+`<g opacity="${done?1:.8}"><path d="M${f(-a)} ${f(-a*0.7)}L${f(a)} 0L${f(-a)} ${f(a*0.7)}Z" transform="translate(${f(e[0])} ${f(e[1])}) rotate(${e[2].toFixed(0)})" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/>`+
     `<text x="${f(tx)}" y="${f(ty)}" text-anchor="middle" font-size="${f(fs*0.55)}" font-family="Inter,system-ui,sans-serif" font-weight="600" fill="#fff" stroke="rgba(0,0,0,.4)" stroke-width="1.2" stroke-linejoin="round" paint-order="stroke" vector-effect="non-scaling-stroke">Tee ${esc(nt.no)} · ${Math.round(dist(from,nt.pt))} m</text></g>`;
 }
+// Bunker of water tekenen (play-actions.js): de punten die je tikte, en vanaf 3 punten het vlak
+function drawHzLayer(P,fs){
+  const d=live.drawHz;if(!d||!d.pts.length)return"";
+  const wt=d.t==="water",c=wt?"#7CC8FF":"#F3E2B3",V=d.pts.map(P),f=v=>v.toFixed(1);
+  const path=V.map((v,i)=>(i?"L":"M")+f(v[0])+" "+f(v[1])).join("")+(V.length>2?"Z":"");
+  return`<path d="${path}" fill="${V.length>2?(wt?"rgba(80,170,255,.3)":"rgba(243,226,179,.35)"):"none"}" stroke="${c}" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`+
+    V.map((v,i)=>`<circle cx="${f(v[0])}" cy="${f(v[1])}" r="${f(fs*(i===V.length-1?0.38:0.28))}" fill="${c}" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("");
+}
