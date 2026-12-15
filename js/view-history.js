@@ -45,7 +45,7 @@ function historyCard(){
           ${sf?`<div class="small">Gespeeld met handicap ${x.hi<0?"+"+nlNum(-x.hi):nlNum(x.hi)}, course rating ${nlNum(x.cr)}, slope ${x.slope}: ${sf.ph} slagen, ${sf.total} Stablefordpunten.</div>`:""}
           ${x.game?`<div class="small"><b>${esc(gameLine(x.game))}</b></div>`:""}
           ${trailOf(x.id)?`<button type="button" class="btn ghost" data-gpx="${esc(x.id)}">Route naar Strava (GPX)</button>`:""}
-          <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${armed?"Tik nogmaals om te verwijderen":"Ronde verwijderen"}</button>`:""}
+          <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${armed?"Tik nogmaals: ronde definitief verwijderen":"Ronde verwijderen"}</button>`:""}
       </div>`;}).join("")}</div>
   </section>`;
 }
@@ -59,7 +59,7 @@ function summaryCard(){
     <div class="small">${esc(e.course)} · ${esc(String(e.date).split("-").reverse().join("-"))} · ${s.played} van ${s.holes} holes</div>
     <div class="big"><div><b>${s.strokes}</b><span class="small">slagen</span></div><div><b>${vs}</b><span class="small">t.o.v. par</span></div><div><b>${s.sf!=null?s.sf:"–"}</b><span class="small">Stableford</span></div></div>
     <ul>
-      <li>Putts: ${s.putts!=null?nlNum(Math.round(s.putts*10)/10)+" per hole":"–"} · Greens in regulation: ${pct(s.gir)} · Fairways: ${pct(s.fw)}</li>
+      <li>Putts: ${s.putts!=null?nlNum(Math.round(s.putts*10)/10)+" per hole":"–"} · Greens op tijd (GIR): ${pct(s.gir)} · Fairways: ${pct(s.fw)}</li>
       <li>Strafslagen: ${s.pen}</li>
       <li>${s.diff!=null?`Score differential: <b>${nlNum(s.diff)}</b> (een schatting; de officiële handicap berekent je golfclub of de NGF)`:"Geen handicapberekening: vul course rating en slope in (Ronde › Handicap en slope), en speel 9 of 18 holes."}</li>
       ${s.clubs.length?`<li>Gemeten deze ronde: ${s.clubs.slice(0,6).map(c=>`${esc(c.name)} ${c.avg} m${c.n>1?` (${c.n}×)`:""}`).join(" · ")}</li>`:""}

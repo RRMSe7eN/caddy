@@ -103,7 +103,8 @@ function onViewClick(e){
   if(a==="takeSuggest"&&live.suggest!=null){goToHole(live.suggest);}
   if(a==="finishRound"){goToHole(null);}
   if(a==="sheetSave"){saveSheet();}
-  if(a==="sheetClear"&&ui.sheet){const h=round.holes[ui.sheet.from];if(h){h.score=null;h.putts=null;h.pen=0;h.fw=null;}ui.sheet=null;persist();render();toast("Score gewist",{kind:"info"});}
+  if(a==="sheetClear"&&ui.sheet){const h=round.holes[ui.sheet.from];const old=h?{score:h.score,putts:h.putts,pen:h.pen,fw:h.fw}:null;if(h){h.score=null;h.putts=null;h.pen=0;h.fw=null;}ui.sheet=null;persist();render();
+    toast("Score van deze hole gewist",{undo:old?()=>{Object.assign(h,old);persist();render();}:null});} // Herstel zet hem terug
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());
@@ -119,6 +120,9 @@ function onViewClick(e){
   if(a==="acctBack"){ui.acctStep=null;ui.acctMsg=null;ui.acctLink="";persist();render();}
   if(a==="syncNow")syncNow(); // knop: altijd ophalen en samenvoegen
   if(a==="syncChoice")syncChoose(t.dataset.v); // sync.js: keuze na inloggen
+  if(a==="switchChoice")switchChoose(t.dataset.v); // account.js: ander account dan de vorige keer
+  if(a==="signOutWipe")signOutWipe();
+  if(/^priv/.test(a||""))privClick(a); // account.js: wissen en account verwijderen
   if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
   if(a==="signOut"){ui.confirmSignOut=true;render();}
   if(a==="signOutNo"){ui.confirmSignOut=false;render();}

@@ -13,7 +13,7 @@ function gameResult(){
 }
 // Overlay Spelvorm: eerst de spelvorm, dan Jij en je flightgenoten, daaronder de knoppen om spelers toe te voegen.
 // Er staat geen lege speler klaar: "+ Speler toevoegen" maakt een rij en zet de cursor in het naamveld.
-const GAME_INFO={flight:"Houd de slagen en Stableford-punten van je flight bij. Ieder telt voor zich, met zijn eigen handicap.",
+const GAME_INFO={flight:"Houd de slagen en Stablefordpunten van je flight bij. Ieder telt voor zich, met zijn eigen handicap.",
   match:"Jij tegen één speler. Per hole wint de laagste nettoscore.",skins:"Per hole wint de laagste nettoscore. Bij gelijkspel schuift de skin door.",
   scramble:"Eén teamscore op je eigen scorekaart, met de teamhandicap volgens WHS."};
 function gameBody(){
@@ -48,7 +48,7 @@ function gameSummary(){
   if(x.mode==="skins")return`<div class="breakdown">${x.ps.map((p,i)=>`<span>${esc(p.name)}</span><span><b>${x.r.totals[i]}</b> skin${x.r.totals[i]===1?"":"s"}</span>`).join("")}</div>
     ${x.r.carry?`<div class="small">${x.r.carry} skin${x.r.carry>1?"s":""} schuift door naar de volgende hole.</div>`:""}`;
   const r=x.r;
-  return`<div class="noteline">Teamhandicap <b>${r.team}</b> (${r.pct.map(v=>Math.round(v*100)+"%").join(" + ")} van de playing handicaps, laagste eerst)${r.whs?"":" — voor 3 spelers heeft WHS geen regel; dit is een gangbare verdeling"}${r.net!=null?` · bruto ${r.gross}, netto <b>${r.net}</b> na ${r.played} hole${r.played>1?"s":""}`:""}</div>`;
+  return`<div class="noteline">Teamhandicap <b>${r.team}</b> (${r.pct.map(v=>Math.round(v*100)+"%").join(" + ")} van de speelhandicaps, laagste eerst)${r.whs?"":" — voor 3 spelers heeft WHS geen regel; dit is een gangbare verdeling"}${r.net!=null?` · bruto ${r.gross}, netto <b>${r.net}</b> na ${r.played} hole${r.played>1?"s":""}`:""}</div>`;
 }
 // Bij de hole (tabblad Ronde): scores van je flightgenoten en wie de hole won
 function gameHoleHtml(i){
@@ -92,7 +92,7 @@ const hasGameDraft=s=>!!(s&&s.gs&&Object.keys(s.gs).length);
 // Uitklapbare speluitleg met het aantal spelers per spelvorm (zonder JavaScript: <details>)
 // Uitklapbare uitleg van alleen de gekozen spelvorm, met het aantal spelers (zonder JavaScript: <details>)
 const GAME_HELP={
-  flight:["2 tot 4 spelers","Iedereen speelt voor zich. De app telt per speler de slagen en Stableford-punten, met ieders eigen handicap. Handig om de scorekaarten van je flight bij te houden."],
+  flight:["2 tot 4 spelers","Iedereen speelt voor zich. De app telt per speler de slagen en Stablefordpunten, met ieders eigen handicap. Handig om de scorekaarten van je flight bij te houden."],
   match:["precies 2 spelers","Jij tegen één tegenstander. Per hole wint de laagste nettoscore; gelijk is gedeeld. De stand is bijvoorbeeld 2 up. Wie meer holes voor staat dan er nog over zijn, heeft gewonnen."],
   skins:["2 tot 4 spelers (leukst met 3 of 4)","Elke hole is een skin waard. Alleen wie de hole alleen wint, met de laagste nettoscore, krijgt hem. Bij gelijkspel schuift de skin door naar de volgende hole."],
   scramble:["team van 2 tot 4 spelers","Iedereen slaat af, je kiest de beste bal en iedereen speelt vanaf daar verder. Je vult één teamscore in op je eigen scorekaart. De teamhandicap volgt WHS (bij 2 spelers 35% + 15%)."]};

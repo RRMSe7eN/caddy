@@ -5,7 +5,7 @@ let mapAttr="";
 function mapSvg(h,g){
   const gc=greenCenter(h),tee=h.line[0];
   const th=brg(tee,gc)*D,c=Math.cos(th),s=Math.sin(th);
-  const o=[(tee[0]+gc[0])/2,(tee[1]+gc[1])/2],kx=111320*Math.cos(o[0]*D),ky=110540;
+  const o=[(tee[0]+gc[0])/2,(tee[1]+gc[1])/2],kx=M_DEG*Math.cos(o[0]*D),ky=M_DEG;
   const P=pt=>{const x=(pt[1]-o[1])*kx,y=(pt[0]-o[0])*ky;return[x*c-y*s,-(x*s+y*c)];};
   const p=me();const showMe=g&&!g.far;
   // Knop Volgende tee (mapzoom.js peekPts): alleen green, jij en de volgende tee, met extra rand voor de knoppen opzij

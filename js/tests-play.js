@@ -106,3 +106,58 @@ test("Eigen bunker of water: komt bij de hindernissen, verwijderen haalt hem weg
   const c=cleanFixVal({t:"water",p:[[52,5],[52.1,5],[52.1,5.1],["x",1]]});
   ok(c&&c.p.length===3&&cleanFixVal({t:"lava",p:[[1,1],[2,2],[3,3]]})===undefined&&cleanFixVal({t:"bunker",p:[[1,1],[2,2]]})===undefined,"uit de cloud: alleen water of bunker met minstens 3 geldige punten");
 });
+test("Speelhandicap klopt ook bij 6 of 12 holes en op een par-3-baan; matchplay telt alleen gespeelde holes", () => {
+  eq(playingHcp(20, 72, 113, 48, 12), 13, "12 holes: twee derde van de handicap");
+  eq(playingHcp(20, 72, 113, 24, 6), 7, "6 holes: een derde");
+  eq(ratingFor(49.5, 18, 54), 49.5, "par-3-baan: course rating 49,5 blijft 49,5");
+  eq(playingHcp(30, 49.5, 80, 54, 18), 17, "par-3-baan");
+  eq(ratingFor(35.5, 9, 36), 35.5, "9-holeswaarde op de kaart blijft staan");
+  eq(gameHcp(18, {holes: Array(12).fill({par: 4})}), 12, "zonder course rating: ook naar verhouding");
+  const h = Array.from({length: 18}, () => ({par: 4})), rd = {holes: h};
+  const a = {scores: Array(18).fill(null)}, b = {scores: Array(18).fill(null)};
+  for (const i of [0, 1, 2, 3, 4, 5, 6, 7, 9]) { a.scores[i] = 3; b.scores[i] = 5; }
+  const m = matchPlay(rd, [a, b]);
+  eq(m.played, 9, "hole 9 is leeg: 9 holes gespeeld"); eq(m.left, 9, "nog 9 te gaan"); ok(!m.done, "nog niet beslist (9 up met 9 te gaan)");
+  const sd = scoreDiff({holes: h.map(x => ({par: 4, score: 20})), cr: 74, slope: 140});
+  eq(sd, 71, "zonder handicap telt per hole hooguit par + 5");
+});
+test("Eén maat voor meters, kapotte hole en time-out", () => {
+  near(dist(O, destPt(O, 0, 200)), 200, 0.05, "200 m noord meet ook 200 m");
+  near(dist(O, destPt(O, 90, 200)), 200, 0.05, "200 m oost meet ook 200 m");
+  const hs = [{no: "1", loop: "a", line: [[52, 5], [52.003, 5]], osm: true}];
+  orientHoles(hs, []); ok(Array.isArray(hs[0].osm) && hs[0].len > 300, "beschadigde kaartlijn wordt hersteld");
+  const f0 = window.fetch; let seen = null;
+  window.fetch = (u, o) => { seen = o; return Promise.resolve({ok: true}); };
+  try { fetchT("x", {method: "GET"}, 50); } finally { window.fetch = f0; }
+  ok(seen && seen.signal && seen.method === "GET", "verzoek krijgt een time-out mee");
+});
+test("Ander account op dit toestel: eerst vragen; wissen laat account en skin staan", () => {
+  const fs = fakeStore(1e6), acc0 = account, meta0 = Object.assign({}, syncMeta);
+  withStore(fs, () => {
+    ["", ".history", ".mine", ".tfix.osm1", ".account", ".skin", ".lastAcct"].forEach(k => fs.setItem(LS + k, '{"uid":"A","email":"anna@voorbeeld.nl"}'));
+    try {
+      account = {uid: "B", email: "bob@voorbeeld.nl"};
+      const m = afterSignIn();
+      ok(m.includes("Kies eerst"), "vraag bij ander account"); eq(syncMeta.switchFrom, "a…@voorbeeld.nl", "vorige gebruiker afgeschermd");
+      eq(lastAcct().uid, "A", "nog niet onthouden voor de keuze");
+      wipeLocal();
+      eq([...fs.m.keys()].sort().join(","), [LS + ".account", LS + ".lastAcct", LS + ".skin"].join(","), "alleen account, vorige-gebruiker en skin blijven");
+      syncMeta.switchFrom = null; rememberAcct(); eq(lastAcct().uid, "B", "nu B onthouden");
+      ok(afterSignIn().includes("gesynchroniseerd") && !syncMeta.switchFrom, "zelfde account: geen vraag");
+      ok(!otherAcct(null, "B"), "nooit eerder ingelogd: geen vraag (eigen gegevens)");
+    } finally { account = acc0; syncMeta = meta0; }
+  });
+});
+test("Account verwijderen kan alleen kort na inloggen (zoals Firebase eist)", () => {
+  const tok = t => "x." + btoa(JSON.stringify({auth_time: t})).replace(/=+$/, "") + ".y", now = 1765800000000;
+  near(loginAge(tok(now / 1000 - 60), now), 60000, 1, "1 minuut geleden ingelogd");
+  ok(loginAge(tok(now / 1000 - 60), now) <= RECENT_MS, "dan mag het meteen");
+  ok(loginAge(tok(now / 1000 - 3600), now) > RECENT_MS, "een uur geleden: eerst opnieuw inloggen");
+  eq(loginAge("kapot", now), Infinity, "onleesbare sleutel: opnieuw inloggen");
+});
+test("Teksten in het Nederlands: matchplay zegt Gelijk, geen all square", () => {
+  const h = Array.from({length: 18}, () => ({par: 4})), a = {scores: Array(18).fill(null)}, b = {scores: Array(18).fill(null)};
+  a.scores[0] = 4; b.scores[0] = 4;
+  const m = matchPlay({holes: h}, [a, b]);
+  ok(m.text.startsWith("Gelijk na 1 hole") && !/square/i.test(m.text), m.text);
+});

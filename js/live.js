@@ -63,7 +63,7 @@ async function ensureWeather(force){
   const before=live.wx&&live.wx.time;let out="new";
   live.wxBusy=true;softRender();
   try{
-    const res=await fetch(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_hours=6&wind_speed_unit=kmh&timezone=auto`);
+    const res=await fetchT(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_hours=6&wind_speed_unit=kmh&timezone=auto`);
     const j=await res.json();const c=j.current;
     live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time,code:c.weather_code,mm:c.precipitation,hours:wxHours(j.hourly,c.time)};
     stormCheck(live.wx);
@@ -97,7 +97,7 @@ async function ensureElev(){
       if(em==null||eg==null)throw new Error("geen meting");
       live.elevMe=em;live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=eg;live.elevSrc="ahn";
     }else{
-      const res=await fetch(`${METEO}elevation?latitude=${p[0].toFixed(5)},${gc[0].toFixed(5)}&longitude=${p[1].toFixed(5)},${gc[1].toFixed(5)}`);
+      const res=await fetchT(`${METEO}elevation?latitude=${p[0].toFixed(5)},${gc[0].toFixed(5)}&longitude=${p[1].toFixed(5)},${gc[1].toFixed(5)}`);
       const j=await res.json();
       if(Array.isArray(j.elevation)){live.elevMe=j.elevation[0];live.elevMeAt={pt:p,t:Date.now()};live.elevGreen[hole]=j.elevation[1];live.elevSrc="meteo";}
     }
@@ -131,7 +131,8 @@ function gpsInfo(){
   let front=dc,back=dc;
   if(h.green){front=Infinity;back=-Infinity;h.green.forEach(v=>{const a=dist(p,v)*Math.cos((brg(p,v)-bc)*D);if(a<front)front=a;if(a>back)back=a;});}
   const pin=pinOf(h);
-  return{center:dc,front:Math.max(0,front),back,bearing:bc,far:dc>650,pin:pin?dist(p,pin):null};
+  // shape: er is een green-vlak. Zonder vlak zijn voor en achter niet bekend (dan gelijk aan midden, niet tonen)
+  return{center:dc,front:Math.max(0,front),back,shape:!!(h.green&&h.green.length>2),bearing:bc,far:dc>650,pin:pin?dist(p,pin):null};
 }
 function checkTee(){
   if(!course)return;const p=me();if(!p)return;

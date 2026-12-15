@@ -21,7 +21,8 @@ function ok(cond, what){ if (!cond) throw new Error(what || "voorwaarde niet waa
 
 // Punt op n meter noord en e meter oost van een vast startpunt
 const O = [52, 5];
-const P = (n, e) => [O[0] + n / 110540, O[1] + e / (111320 * Math.cos(O[0] * Math.PI / 180))];
+// Zelfde meters per graad als de app (M_DEG uit util.js), zodat n en e echte meters zijn
+const P = (n, e) => [O[0] + n / M_DEG, O[1] + e / (M_DEG * Math.cos(O[0] * Math.PI / 180))];
 const square = (n, e, half) => [P(n - half, e - half), P(n - half, e + half), P(n + half, e + half), P(n + half, e - half), P(n - half, e - half)];
 
 // Een vaste testtas met nette tussenafstanden van ±10 m

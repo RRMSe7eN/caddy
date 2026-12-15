@@ -11,11 +11,11 @@
 "use strict";
 const GAME_MODES={flight:"Alleen scores",match:"Matchplay",skins:"Skins",scramble:"Scramble"};
 const GAME_MAX=4;
-// Playing handicap van een speler voor deze ronde; zonder course rating/slope: de index (bij 9 holes de helft)
+// Playing handicap van een speler voor deze ronde; zonder course rating/slope: de index naar verhouding van het aantal holes (9 holes = de helft)
 function gameHcp(hi,rd){
   if(hi==null)return 0;
   const n=rd.holes.length,par=rd.holes.reduce((a,h)=>a+h.par,0),ph=playingHcp(hi,rd.cr,rd.slope,par,n);
-  return ph!=null?ph:Math.round(n<=9?hi/2:hi);
+  return ph!=null?ph:Math.round(hi*n/18);
 }
 // Slagen per hole per speler, t.o.v. de laagste handicap in de groep
 function gameStrokes(rd,players){
@@ -25,19 +25,20 @@ function gameStrokes(rd,players){
 const netOf=(p,st,i)=>p.scores[i]==null?null:p.scores[i]-st[i];
 function matchPlay(rd,players){
   const [a,b]=players,st=gameStrokes(rd,[a,b]),n=rd.holes.length;
+  // played = aantal holes met een uitslag (een lege hole halverwege telt nog als "te gaan")
   let up=0,played=0,done=null;const res=[];
   for(let i=0;i<n;i++){
     const x=netOf(a,st[0],i),y=netOf(b,st[1],i);
     if(x==null||y==null||done){res.push(undefined);continue;}
-    played=i+1;const w=x<y?0:y<x?1:null;res.push(w);if(w===0)up++;else if(w===1)up--;
+    played++;const w=x<y?0:y<x?1:null;res.push(w);if(w===0)up++;else if(w===1)up--;
     if(Math.abs(up)>n-played)done={up:Math.abs(up),left:n-played};
   }
   const left=n-played,me=a.name||"Jij",them=b.name||"Tegenstander";
   let text;
   if(!played)text="Nog geen hole gespeeld.";
   else if(done)text=`${up>0?me:them} wint met ${done.left?`${done.up}&${done.left}`:`${done.up} up`}.`;
-  else if(!left)text=up===0?"Gelijkspel (all square).":`${up>0?me:them} wint met ${Math.abs(up)} up.`;
-  else text=up===0?`All square na ${played} hole${played>1?"s":""}.`:`${up>0?me:them} staat ${Math.abs(up)} up met ${left} te gaan${Math.abs(up)===left?" (dormie)":""}.`;
+  else if(!left)text=up===0?"Gelijkspel.":`${up>0?me:them} wint met ${Math.abs(up)} up.`;
+  else text=up===0?`Gelijk na ${played} hole${played>1?"s":""}.`:`${up>0?me:them} staat ${Math.abs(up)} up met ${left} te gaan${Math.abs(up)===left?" (dormie)":""}.`;
   return{holes:res,up,played,left,done:!!done||(!left&&played>0),text,strokes:st};
 }
 function skinsGame(rd,players){

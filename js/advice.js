@@ -42,7 +42,7 @@ function copyFromBaan(){
   const center=onHole?g.center:dist(from,gc);
   const fixed=pinOf(h);if(fixed)ui.pin="mid"; // vlag geplaatst: in Slag is de afstand dan tot die vlag
   const pin=ui.pin||"mid";
-  ui.dist=fixed?r(dist(from,fixed)):r(pin==="front"?(onHole?Math.min(g.center,g.front+5):center-6):pin==="back"?(onHole?Math.max(g.center,g.back-5):center+6):center);
+  ui.dist=fixed?r(dist(from,fixed)):r(pin==="front"?(onHole&&g.shape?Math.min(g.center,g.front+5):center-6):pin==="back"?(onHole&&g.shape?Math.max(g.center,g.back-5):center+6):center);
   ui.wdx=0;ui.wdy=0;
   if(live.wx&&live.wx.spd>=3){
     const b=brg(from,gc),rel=((live.wx.dir+180)-b)*D,s=live.wx.spd,head=-Math.cos(rel)*s,side=Math.sin(rel)*s,t=s*0.38;
@@ -131,8 +131,8 @@ function holeAdvice(h,g){
     let layFirst=false;
     if(onHole&&!atTee&&!blocker){const total=Math.max(plays,viaPath),rest=total-t1(c);
       if(rest>3&&rest<bag.fav-30){const want=total-bag.fav;const cc=pool.reduce((a,x)=>Math.abs(t1(x)-want)<Math.abs(t1(a)-want)?x:a,pool[0]);
-        if(t1(cc)<t1(c)){tips.push(`Met een ${esc(c.name)} hou je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Leg liever op met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
-    steps.push({lbl:layFirst?"Layup":onHole&&!atTee?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" (ligging)":""}`,dist:t1(c)});
+        if(t1(cc)<t1(c)){tips.push(`Met een ${esc(c.name)} houd je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Leg liever op met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
+    steps.push({lbl:layFirst?"Opleggen":onHole&&!atTee?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" (ligging)":""}`,dist:t1(c)});
     if(blocker&&!blocker.skip)tips.push(`${blocker.t==="water"?"Water":"Bunker"} ${blocker.side==="voor"?"op je lijn":blocker.side} op ${r(blocker.lo)}–${r(blocker.hi)} m: daarom ${esc(c.name)} in plaats van ${esc(first.name)}.`);
     // Vervolgslagen: layup naar je favoriete afstand als de green nog te ver is, daarna de approach
     let left=Math.max(plays,viaPath)-t1(c);
@@ -144,7 +144,7 @@ function holeAdvice(h,g){
         const want=left-bag.fav;let cc=maxC;
         if(want<tot(maxC)){cc=fwy.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,fwy[0]);}
         const dd=Math.min(tot(cc),left);
-        steps.push({lbl:"Layup",club:cc.name,txt:`±${r(dd)} m · laat ±${r(left-dd)} m over`,dist:dd});left-=dd;}
+        steps.push({lbl:"Opleggen",club:cc.name,txt:`±${r(dd)} m · laat ±${r(left-dd)} m over`,dist:dd});left-=dd;}
     }
   }
   // Waarom deze club: hoeveel meter wind, temperatuur en hoogte schelen, en wat dat in clubs betekent

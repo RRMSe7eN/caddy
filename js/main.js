@@ -27,7 +27,9 @@ async function finishLinkFromUrl(){
   const email=storedLoginEmail();
   if(!email){ui.acctStep="sent";ui.acctLink=location.href;ui.acctMsg={t:"Vul je e-mailadres in en tik op Inloggen."};render();return;}
   ui.acctBusy=true;render();
-  try{await signInWithCode(email,p.code);forgetCloud();ui.acctStep=null;ui.acctMsg={t:"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd."};syncNow();}
+  try{await signInWithCode(email,p.code);const m=afterSignIn();ui.acctStep=null;ui.acctMsg={t:m};
+    if(syncMeta.switchFrom)openPanel("account"); // ander account: de vraag meteen laten zien
+    syncNow();}
   catch(err){ui.acctMsg={err:true,t:netMsg(err)};}
   ui.acctBusy=false;persist();render();
 }
@@ -38,6 +40,7 @@ parDataInit(); // coursedata.js: par en SI van de scorekaart op een opgeslagen b
 ui.shotClub=null; // een clubkeuze van de vorige keer geldt niet meer: de keuzelijst volgt weer het advies
 loadHistory();
 loadAccount();
+if(account&&!lastAcct())rememberAcct(); // al ingelogd van vóór 2.10.0: dit account is de vorige gebruiker
 initSync();
 if(bag.needsClubSort){delete bag.needsClubSort;bag.manual=false;sortByClub();persist();}
 render();

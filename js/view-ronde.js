@@ -80,13 +80,13 @@ function scoreCardHtml(H,sf){
       <span class="lb">Par</span>${idx.map(i=>`<span>${H[i].par}</span>`).join("")}<span class="tt">${sum(idx.map(i=>H[i].par))}</span>
       <span class="lb">Score</span>${idx.map(i=>{const x=H[i],d=x.score!=null?x.score-x.par:null;
         return`<button type="button" data-hole="${i}" class="${d==null?"":d<0?"u":d>0?"o":"e"}${i===cur?" cur":""}" aria-label="Score hole ${esc(holeLabel(i))}">${x.score??"·"}</button>`;}).join("")}<span class="tt">${done.length?sum(done.map(i=>H[i].score)):"–"}</span>
-      ${sf?`<span class="lb" title="Stableford-punten">Stbl</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
+      ${sf?`<span class="lb" title="Stablefordpunten">Pnt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
       ${gameCardRows(idx)}
     </div>`;
   }
   return out;
 }
-// Handicap, course rating en slope invullen; daarna telt de app Stableford-punten (rekenwerk in handicap.js)
+// Handicap, course rating en slope invullen; daarna telt de app Stablefordpunten (rekenwerk in handicap.js)
 function hcpBody(sf){
   const rt=roundRating(),si=currentSi();
   const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de course rating":null,!rt.slope?"de slope":null].filter(Boolean);
@@ -101,7 +101,7 @@ function hcpBody(sf){
         <div class="stat"><b>${sf.ph}</b><span>Slagen op deze baan</span></div>
         <div class="stat"><b>${sf.played?sf.total:"–"}</b><span>Punten${sf.played?` na ${sf.played} hole${sf.played>1?"s":""}`:""}</span></div>
       </div>
-      <div class="small">Je speelt ${n} holes met ${sf.ph} slagen (playing handicap: handicap × slope ÷ 113 + course rating − par${n<=9?", bij 9 holes de halve handicap":""}). De slagen gaan eerst naar de moeilijkste holes${si.estimated?`. <b>Let op:</b> de moeilijkheid per hole (SI) staat niet op de kaart van deze baan; de app schat die op lengte. Wijkt het af van je scorekaart, dan kunnen de punten per hole iets anders zijn`:" (strokeindex van de baan)"}.</div>`
+      <div class="small">Je speelt ${n} holes met ${sf.ph} slagen (speelhandicap: handicap × slope ÷ 113 + course rating − par${n<=9?", bij 9 holes de halve handicap":""}). De slagen gaan eerst naar de moeilijkste holes${si.estimated?`. <b>Let op:</b> de moeilijkheid per hole (SI) staat niet op de kaart van deze baan; de app schat die op lengte. Wijkt het af van je scorekaart, dan kunnen de punten per hole iets anders zijn`:" (strokeindex van de baan)"}.</div>`
     :`<div class="small">Vul ${missing.join(", ").replace(/, ([^,]*)$/," en $1")} in, dan telt de app je Stablefordpunten per hole.</div>`}
     <div class="small">Course rating en slope staan op de scorekaart of de baanhandicaptabel bij jouw tee (geel, rood, …). De app onthoudt ze voor deze baan; 18-holeswaarden mogen ook bij 9 holes.</div>
   `;

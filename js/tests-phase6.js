@@ -99,7 +99,7 @@ test("Nieuwe versie herkennen", () => {
   ok(!versionNewer("2026.12.13-22","2026.12.13-22"),"zelfde versie");ok(!versionNewer("2026.12.13-9","2026.12.13-22"),"9 is lager dan 22, niet als tekst vergelijken");
 });
 test("Knoppen op de kaart: links, rechts of onder Meer", () => {
-  eq(JSON.stringify(sidesFrom()), '{"L":["layers"],"R":["green","hazards"]}', "nieuw: links Kaart, rechts Green en Gevaar");
+  eq(JSON.stringify(sidesFrom()), '{"L":["layers"],"R":["green","hazards"]}', "nieuw: links Kaart, rechts Green en Hindernis");
   eq(JSON.stringify(sidesFrom(undefined, ["calc", "green"], 2)), '{"L":[],"R":["calc","green"]}', "eerdere keuze blijft rechts");
   eq(JSON.stringify(sidesFrom(undefined, ["calc"])), '{"L":[],"R":["layers","calc"]}', "van vóór -34: Kaart erbij");
   eq(JSON.stringify(sidesFrom({ L: ["pin", "layers"], R: ["holefix", "green"] })), '{"L":["layers"],"R":["green"]}', "Vlag en Hole (weg sinds -39) vallen eruit");

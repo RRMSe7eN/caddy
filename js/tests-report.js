@@ -14,7 +14,7 @@ const TEST_GROUPS=[
   ["Kaart, GPS en route","🗺",/Afstand|[Rr]ichting|polygoon|Kaart|hertekenen|Besparingsmodus|Route|GPX|RD-|Waar sta je|komma/],
   ["Scherm en bediening","📱",/./]];
 function testGroup(name){return TEST_GROUPS.find(g=>g[2].test(name))[0];}
-(function show(){
+function showResults(){
   const pass=results.filter(r=>r.ok).length,fail=results.length-pass;
   const out=document.getElementById("out"),sum=document.getElementById("sum"),ver=document.getElementById("ver");
   if(ver)ver.textContent="Versie "+versionLabel(APP_VERSION);
@@ -36,4 +36,20 @@ function testGroup(name){return TEST_GROUPS.find(g=>g[2].test(name))[0];}
   document.getElementById("openAll").onclick=()=>out.querySelectorAll("details").forEach(d=>d.open=true);
   document.getElementById("closeAll").onclick=()=>out.querySelectorAll("details").forEach(d=>d.open=false);
   document.title=(fail?"✗ ":"✓ ")+"Mijn Caddy tests";
-})();
+}
+// Versie overal gelijk: config.js (APP_VERSION), sw.js en elke ?v= in index.html en tests.html. Vergeet je er één,
+// dan krijgt de iPhone een oud bestand uit de opslag van de service worker. Leest bestanden, dus pas daarna tonen.
+async function versionCheck(){
+  const read=async u=>{try{const r=await fetch(u+"?vc="+Date.now(),{cache:"no-store"});return r.ok?await r.text():"";}catch(e){return"";}};
+  const idx=await read("index.html"),sw=await read("sw.js");
+  test("Versienummer overal gelijk: app, service worker, index.html en tests.html",()=>{
+    ok(idx&&sw,"index.html of sw.js kon niet gelezen worden");
+    eq((sw.match(/const VERSION="([^"]+)"/)||[])[1],APP_VERSION,"versie in sw.js");
+    const own=[...document.querySelectorAll("script[src],link[href]")].map(e=>e.getAttribute("src")||e.getAttribute("href")).filter(u=>u.includes("?v="));
+    const all=own.map(u=>"tests.html "+u).concat((idx.match(/[\w./-]+\?v=[\w.]+/g)||[]).map(u=>"index.html "+u));
+    ok(all.length>100,`te weinig ?v= gevonden (${all.length})`);
+    const wrong=all.filter(u=>u.split("?v=")[1]!==APP_VERSION);
+    ok(!wrong.length,`oude versie bij ${wrong.length} bestand(en), bv. ${wrong.slice(0,3).join(", ")}`);
+  });
+}
+versionCheck().then(showResults);

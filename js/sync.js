@@ -112,8 +112,8 @@ function applyData(m){
 // query: bijv. "?currentDocument.updateTime=…" = alleen schrijven als de cloud nog zo is als wij hem kennen
 async function dbFetch(method,body,query,retried,path){
   const t=await idToken(retried);
-  const res=await fetch(FB_DB+"users/"+encodeURIComponent(account.uid)+(path||"")+(query||""),{method,
-    headers:body?{Authorization:"Bearer "+t,"Content-Type":"application/json"}:{Authorization:"Bearer "+t},body:body?JSON.stringify(body):undefined});
+  const res=await fetchT(FB_DB+"users/"+encodeURIComponent(account.uid)+(path||"")+(query||""),{method,
+    headers:body?{Authorization:"Bearer "+t,"Content-Type":"application/json"}:{Authorization:"Bearer "+t},body:body?JSON.stringify(body):undefined},20000);
   if(res.status===401&&!retried)return dbFetch(method,body,query,true,path);
   if(method==="GET"&&res.status===404)return null;
   const j=await res.json().catch(()=>({}));
@@ -121,7 +121,7 @@ async function dbFetch(method,body,query,retried,path){
     const st=j.error&&j.error.status;
     // Cloud is intussen veranderd (door een ander apparaat): geen fout, dan eerst ophalen en samenvoegen
     if(st==="FAILED_PRECONDITION"||st==="ALREADY_EXISTS"||res.status===409){const e=new Error("cloud veranderd");e.precondition=true;throw e;}
-    throw new Error(res.status===403?"Geen toegang tot de database. Staan de regels (Rules) in Firestore goed?":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":`Synchroniseren lukte niet (${res.status}).`);
+    throw new Error(res.status===403?"Geen toegang tot je gegevens in de cloud. Log uit en weer in. Helpt dat niet, controleer dan de regels (Rules) in Firestore.":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":`Synchroniseren lukte niet (fout ${res.status}). Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw.`);
   }
   return j;
 }
@@ -173,6 +173,8 @@ const countDiff=(a,b)=>{const n=itemDiff(a,b);return n.club+n.shot+n.mine+n.fix+
 // mode "push": eigen wijziging wegschrijven zonder eerst te lezen (lukt dat niet, dan alsnog volledig)
 async function syncNow(mode){
   if(!account)return;
+  if(live.deleting)return; // account wordt verwijderd (account.js)
+  if(syncMeta.switchFrom){setSync("ask");return;} // eerst kiezen: gegevens van een ander account wissen of samenvoegen
   if(syncBusy){syncAgain=true;return;}
   clearTimeout(syncTimer);syncBusy=true;setSync("busy");let r=null;
   try{
@@ -185,8 +187,7 @@ async function syncNow(mode){
     }
     if(!done)r=await fullSync();
     if(r!=="ask"){setSync("ok");live.syncAsk=null;if(typeof syncCourses==="function")syncCourses();} // sync-courses.js
-  }catch(e){setSync("err",e instanceof TypeError?"Geen verbinding. Je gegevens worden gesynchroniseerd zodra je weer internet hebt.":(e.message||"Synchroniseren lukte niet."));}
-  syncBusy=false;
+  }catch(e){setSync("err",e instanceof TypeError?"Geen verbinding. Je gegevens worden gesynchroniseerd zodra je weer internet hebt.":(e.message||"Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw."));}finally{syncBusy=false;} // altijd vrijgeven, ook na een fout
   if(syncAgain){syncAgain=false;syncTimer=setTimeout(()=>syncNow(),1500);}
 }
 // Keuze na inloggen (view-account.js): "cloud", "local" of "merge"

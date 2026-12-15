@@ -15,8 +15,8 @@ async function acctLogin(){
   const p=parseOobCode(ui.acctLink||"");
   if(!p){ui.acctMsg={err:true,t:"Dit lijkt geen inloglink. Kopieer de hele link uit de mail en plak hem hier."};render();return;}
   ui.acctBusy=true;ui.acctMsg=null;render();
-  try{await signInWithCode(ui.acctEmail!=null?ui.acctEmail:storedLoginEmail(),p.code);forgetCloud();
-    ui.acctStep=null;ui.acctLink="";ui.acctMsg={t:"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd."};persist();syncNow();}
+  try{await signInWithCode(ui.acctEmail!=null?ui.acctEmail:storedLoginEmail(),p.code);const m=afterSignIn();
+    ui.acctStep=null;ui.acctLink="";ui.acctMsg={t:m};persist();syncNow();}
   catch(err){ui.acctMsg={err:true,t:netMsg(err)};}
   ui.acctBusy=false;render();
 }

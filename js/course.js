@@ -13,7 +13,7 @@ function overpass(q,limitMs){
   return new Promise((ok,no)=>{
     let fails=0;
     tries.forEach(p=>p.then(({j,i})=>{clearTimeout(tm);ctls.forEach((c,k)=>{if(k!==i)c.abort();});ok(j);},
-      ()=>{if(++fails===tries.length){clearTimeout(tm);no(new Error("Kaartserver niet bereikbaar"));}}));
+      ()=>{if(++fails===tries.length){clearTimeout(tm);no(new Error("De kaartgegevens van OpenStreetMap zijn nu niet bereikbaar. Probeer het over een minuut opnieuw."));}}));
   });
 }
 // Banen in de buurt: is je GPS-positie vers, dan meteen; anders eerst je locatie (max. 12 s).
@@ -33,7 +33,7 @@ async function findNearby(){
     showCourseList();return;}
   if(!done())return;live.nearStep="list";showCourseList();
   const T={W:"way",R:"relation",N:"node"},add=l=>{if(!done())return;live.search=mergeNearby(live.search,l,here);showCourseList();};
-  const ph=fetch(`https://photon.komoot.io/api/?limit=15&lang=default&osm_tag=leisure:golf_course&lat=${here[0].toFixed(3)}&lon=${here[1].toFixed(3)}&q=golf`)
+  const ph=fetchT(`https://photon.komoot.io/api/?limit=15&lang=default&osm_tag=leisure:golf_course&lat=${here[0].toFixed(3)}&lon=${here[1].toFixed(3)}&q=golf`)
     .then(r=>r.json()).then(j=>add((j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
       return{type:T[p.osm_type]||"node",id:+p.osm_id,name:p.name||"Golfbaan",center:[c[1],c[0]],place:[p.city||p.county,p.country].filter(Boolean).join(", "),cc:String(p.countrycode||"").toUpperCase()};})));
   const op=overpass(`[out:json][timeout:20];nwr["leisure"="golf_course"](around:25000,${here[0]},${here[1]});out center tags;`,25000)
@@ -56,7 +56,7 @@ async function searchName(qs){
   try{
     // Photon (OpenStreetMap) zoekt al op een deel van de naam; dichtbij gelegen banen eerst
     const bias=here||(course&&course.center)||[52.2,5.3];
-    const res=await fetch(`https://photon.komoot.io/api/?limit=12&lang=default&osm_tag=leisure:golf_course&lat=${bias[0].toFixed(3)}&lon=${bias[1].toFixed(3)}&q=`+encodeURIComponent(qs));
+    const res=await fetchT(`https://photon.komoot.io/api/?limit=12&lang=default&osm_tag=leisure:golf_course&lat=${bias[0].toFixed(3)}&lon=${bias[1].toFixed(3)}&q=`+encodeURIComponent(qs));
     const j=await res.json();
     const T={W:"way",R:"relation",N:"node"};
     list=(j.features||[]).map(f=>{const p=f.properties,c=f.geometry.coordinates;
@@ -65,7 +65,7 @@ async function searchName(qs){
   }catch(e){}
   if(!list||!list.length){
     try{
-      const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&q="+encodeURIComponent(qs+" golf"));
+      const res=await fetchT("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=15&q="+encodeURIComponent(qs+" golf"));
       const j=await res.json();
       let l=j.filter(x=>x.type==="golf_course"||x.category==="leisure");if(!l.length)l=j;
       list=l.map(x=>({type:x.osm_type,id:+x.osm_id,name:x.name||x.display_name.split(",")[0],center:[+x.lat,+x.lon],

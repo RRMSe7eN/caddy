@@ -36,13 +36,13 @@ const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none
 const MAP_TOOLS=[
   // Green: hellingen, bal en vlag. Geen hellingdata (bijv. buiten NL)? Dan zet de knop meteen de vlag op de kaart.
   {id:"green",name:"Green en vlag",short:"Green",panel:"green",act:h=>greenLabel(h)?null:"placePin",show:h=>!!(h&&(h.green||h.line))},
-  {id:"hazards",name:"Hindernissen",short:"Gevaar",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
+  {id:"hazards",name:"Hindernissen",short:"Hindernis",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
   {id:"calc",name:"Zelf rekenen",short:"Reken",panel:"calc",show:()=>true},
   {id:"advice",name:"Uitleg bij het advies",short:"Uitleg",panel:"more",show:()=>true},
   {id:"note",name:"Notitie",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   {id:"layers",name:"Kaart",panel:"layers",show:()=>true}];
 const toolIds=()=>MAP_TOOLS.map(t=>t.id);
-// Pure (getest): welke knoppen links en rechts staan. Nieuw: links Kaart, rechts Green en Gevaar.
+// Pure (getest): welke knoppen links en rechts staan. Nieuw: links Kaart, rechts Green en Hindernis.
 // Van vóór versie -38 (één rij vaste knoppen, ui.pins): die blijven rechts staan, zodat je niets kwijtraakt.
 function sidesFrom(ts,pins,pinsV){
   const ids=toolIds(),seen=new Set(),clean=a=>(Array.isArray(a)?a:[]).filter(id=>ids.includes(id)&&!seen.has(id)&&seen.add(id)).slice(0,SIDE_MAX);

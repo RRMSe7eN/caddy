@@ -65,7 +65,7 @@ async function decodeAhnTiff(buf){
 async function fetchAhn(x0,y0,x1,y1){
   if(typeof DecompressionStream==="undefined")throw new Error("Deze browser kan de hoogtekaart niet uitpakken. Werk iOS bij naar 16.4 of nieuwer.");
   const q=`?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dtm_05m&FORMAT=image/tiff&SUBSET=x(${x0.toFixed(1)},${x1.toFixed(1)})&SUBSET=y(${y0.toFixed(1)},${y1.toFixed(1)})`;
-  const res=await fetch(AHN_WCS+q);
+  const res=await fetchT(AHN_WCS+q,{},20000);
   if(!res.ok)throw new Error(`Hoogtekaart niet beschikbaar (${res.status}).`);
   return decodeAhnTiff(await res.arrayBuffer());
 }

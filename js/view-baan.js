@@ -34,11 +34,13 @@ function viewBaan(){
     </div>
   </div>`;
 }
-// Platte strook onder Hole bovenaan (alleen met GPS op de hole): afstand groot en groen, daarnaast midden/vlag, hoogte en voor/achter
+// Platte strook onder Hole bovenaan (alleen met GPS op de hole): afstand groot en groen, daarnaast midden/vlag, hoogte en voor/achter.
+// Voor/achter alleen als de green als vlak op de kaart staat; anders zou het lijken alsof dat gemeten is.
 function distBox(h,g,el){
   if(!g||g.far)return""; // zonder GPS geen strook: lengte en par staan al onder Hole
-  const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"";
-  return`<div class="pdist" aria-label="${r(pin?g.pin:g.center)} meter tot ${pin?"de vlag":"het midden van de green"}, ${r(g.front)} tot de voorkant, ${r(g.back)} tot de achterkant"><b>${r(pin?g.pin:g.center)}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span><span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span></div>`;
+  const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"",m=r(pin?g.pin:g.center);
+  const fb=g.shape?`<span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span>`:`<span class="pd-long">geen green-vlak</span>`;
+  return`<div class="pdist" aria-label="${m} meter tot ${pin?"de vlag":"het midden van de green"}${g.shape?`, ${r(g.front)} tot de voorkant, ${r(g.back)} tot de achterkant`:""}"><b>${m}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span>${fb}</div>`;
 }
 // Iets aanwijzen op de kaart (vlag, tee of green): de gele kaart onderin wordt even een plaatsbalk met uitleg en
 // Annuleren, zodat je niet per ongeluk "Ik sla nu" tikt. Het weer en de knoppen bovenin blijven staan.

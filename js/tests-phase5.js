@@ -2,7 +2,7 @@
    Tests van versie -6: dogleg, puttadvies, voorleestekst en versiegeschiedenis. Ook versie -45: baanblad en GPS-nauwkeurigheid. */
 "use strict";
 // Punt op afstand m (meter) en kompasrichting b (graden) van p
-const offs=(p,m,b)=>[p[0]+m*Math.cos(b*D)/110540,p[1]+m*Math.sin(b*D)/(111320*Math.cos(p[0]*D))];
+const offs=(p,m,b)=>destPt(p,b,m);
 test("Dogleg: bocht herkennen, bomen op de rechte lijn, recht zonder bocht", () => {
   const tee=[52,5.9],c=offs(tee,150,0),g=offs(c,60,90); // 150 m noord, dan 60 m naar rechts
   const dl=doglegInfo([tee,c,g],g);ok(dl,"bocht gevonden");eq(dl.side,"rechts","eerst rechtdoor, dan naar rechts: dogleg rechts");near(dl.cornerM,150,1,"bocht op 150 m");

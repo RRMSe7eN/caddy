@@ -1,10 +1,10 @@
 /* Mijn Caddy - toast.js
    Korte melding bovenin die vanzelf verdwijnt (zoals bij iPhone-apps). Tik erop = meteen weg.
-   Eén korte regel (msg), eventueel een klein tweede regeltje (sub) en een knop "Terug" (undo).
+   Eén korte regel (msg), eventueel een klein tweede regeltje (sub) en een knop "Herstel" (undo).
    Staat buiten #view, zodat opnieuw tekenen hem niet weghaalt. */
 "use strict";
 let toastTimer=null,toastUndo=null;
-// opt: {kind:"ok"|"warn"|"info", sub:"tweede regel", undo:functie, btn:"knoptekst" (standaard Terug)}
+// opt: {kind:"ok"|"warn"|"info", sub:"tweede regel", undo:functie, btn:"knoptekst" (standaard Herstel)}
 function toast(msg,opt){
   opt=opt||{};let el=document.getElementById("toast");
   if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);
@@ -40,7 +40,7 @@ function versionNewer(a,b){
   return false;
 }
 async function onlineVersion(){
-  const res=await fetch("./index.html?vc="+Date.now(),{cache:"no-store"});if(!res.ok)throw new Error("http");
+  const res=await fetchT("./index.html?vc="+Date.now(),{cache:"no-store"},10000);if(!res.ok)throw new Error("http");
   const m=/config\.js\?v=([0-9.-]+)"/.exec(await res.text());return m?m[1]:null;
 }
 async function checkVersion(manual){

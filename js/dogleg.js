@@ -25,7 +25,7 @@ function doglegInfo(path,target){
 function treesBetween(a,b,feats){
   const L=dist(a,b);if(L<60||!feats)return false;
   const trees=feats.filter(f=>f.t==="wood"||f.t==="treerow"||f.t==="tree");if(!trees.length)return false;
-  const kx=111320*Math.cos(a[0]*D),ky=110540,xy=p=>[(p[1]-a[1])*kx,(p[0]-a[0])*ky];
+  const kx=M_DEG*Math.cos(a[0]*D),ky=M_DEG,xy=p=>[(p[1]-a[1])*kx,(p[0]-a[0])*ky];
   const segD=(p,q,r)=>{const dx=r[0]-q[0],dy=r[1]-q[1],l=dx*dx+dy*dy;let t=l?((p[0]-q[0])*dx+(p[1]-q[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-q[0]-t*dx,p[1]-q[1]-t*dy);};
   for(let m=30;m<=L-30;m+=5){
     const p=[a[0]+(b[0]-a[0])*m/L,a[1]+(b[1]-a[1])*m/L],P=xy(p);

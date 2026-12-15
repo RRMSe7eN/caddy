@@ -39,7 +39,7 @@ function strokesLost(hist,n){
   if(holes<9)return null;
   const k=18/holes,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const parts=[
-    {key:"long",name:"Lange spel (tot op de green)",v:lg*k},
+    {key:"long",name:"Lang spel (tot op de green)",v:lg*k},
     {key:"putt",name:"Putten",v:putt*k},
     {key:"pen",name:"Strafslagen",v:pen*k}
   ];

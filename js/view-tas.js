@@ -21,7 +21,7 @@ function pickerHtml(){
     ${cur?`<div class="label">Merk van ${esc(cur.name)}${cur.brand?` · nu ${esc(cur.brand)}`:""}</div><div class="chips" id="brandChips">${brandChips(cur)}</div>`:""}
     <div class="label">${cur?`${esc(cur.name)} wisselen voor`:"Tik op een club om toe te voegen"}</div>
     <div class="picklist" id="pickList" role="listbox">${pickOptions()}</div>
-    <div class="row">${cur?`<button class="btn ${ui.armed===cur.id?"warn":"ghost"}" type="button" data-del="${esc(cur.id)}">${ui.armed===cur.id?"Tik nogmaals om te verwijderen":"Club verwijderen"}</button>`:""}<button class="btn ghost" type="button" data-act="pickCancel" style="flex:1">Klaar</button></div>
+    <div class="row">${cur?`<button class="btn ${ui.armed===cur.id?"warn":"ghost"}" type="button" data-del="${esc(cur.id)}">${ui.armed===cur.id?"Tik nogmaals: club verwijderen":"Club verwijderen"}</button>`:""}<button class="btn ghost" type="button" data-act="pickCancel" style="flex:1">Klaar</button></div>
   </div>`;
 }
 function overviewHtml(){

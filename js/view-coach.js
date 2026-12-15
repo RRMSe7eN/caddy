@@ -4,7 +4,7 @@
 "use strict";
 const nl1=v=>v==null?"–":nlNum(Math.round(v*10)/10);
 const TREND_M={vs:["T.o.v. par","per 18 holes · lager is beter",false],putts:["Putts","per 18 holes · lager is beter",false],
-  diff:["Differential","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
+  diff:["Differentiaal","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
 function coachCard(){
   if(!history.length)return""; // zonder eerdere rondes valt er nog niets te coachen
   return`<section class="card coach"><h2>Coach</h2>${hcpBlock()}${lostBlock()}${trainBlock()}${trendBlock()}
@@ -36,7 +36,7 @@ function lostBlock(){
   const max=Math.max(1,...s.parts.map(p=>Math.abs(p.v))),tip=lostTip(s);
   return`<div class="label">Waar verlies je slagen? <span class="small">(t.o.v. par, per 18 holes, laatste ${s.rounds} ronde${s.rounds>1?"s":""})</span></div>
     <div class="lost">${s.parts.map(p=>`<span>${esc(p.name)}</span><span class="bar"><i style="width:${Math.max(2,Math.abs(p.v)/max*100).toFixed(0)}%"${s.worst&&s.worst.key===p.key?' class="worst"':""}></i></span><b>${p.v>=0?"+":"−"}${nl1(Math.abs(p.v))}</b>`).join("")}</div>
-    <div class="small">Samen ${s.total>=0?"+":"−"}${nl1(Math.abs(s.total))} t.o.v. par. Lange spel = slagen tot op de green boven par − 2; putten = boven 2 per hole.</div>
+    <div class="small">Samen ${s.total>=0?"+":"−"}${nl1(Math.abs(s.total))} t.o.v. par. Lang spel = slagen tot op de green boven par − 2; putten = boven 2 per hole.</div>
     ${tip?`<div class="noteline">💡 ${esc(tip)}</div>`:""}`;
 }
 function trendBlock(){

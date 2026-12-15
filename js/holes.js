@@ -10,7 +10,8 @@ function orientHoles(holes,feats){
   const greens=feats.filter(f=>f.t==="green").map(f=>f.pts),tees=feats.filter(f=>f.t==="tee").map(f=>f.pts);
   const near=(p,polys)=>{let m=150;polys.forEach(pg=>{const d=pg.length>2&&pip(p,pg)?0:dist(p,centroid(pg));if(d<m)m=d;});return m;};
   // Altijd vanaf de originele kaartlijn rekenen (eigen tee/green-plekken worden daarna toegepast)
-  holes.forEach(h=>{if(!h.line)return;if(!h.osm)h.osm=h.flipped?h.line.slice().reverse():h.line.slice();h.line=h.osm.slice();h.flipped=false;h.len=lineLen(h.line);});
+  // Beschadigde gegevens (bv. uit een oude cache) overslaan of herstellen in plaats van vastlopen
+  holes.forEach(h=>{if(!Array.isArray(h.line))return;if(!Array.isArray(h.osm)||h.osm.length<2)h.osm=h.flipped?h.line.slice().reverse():h.line.slice();h.line=h.osm.slice();h.flipped=false;h.len=lineLen(h.line);});
   const groups={};holes.forEach(h=>{if(h.line&&h.line.length>1)(groups[h.loop]=groups[h.loop]||[]).push(h);});
   Object.values(groups).forEach(hs=>{
     hs.sort((a,b)=>(parseInt(a.no,10)||99)-(parseInt(b.no,10)||99));

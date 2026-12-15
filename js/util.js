@@ -3,6 +3,8 @@
 "use strict";
 /* ================= Geo-hulpjes ================= */
 const D=Math.PI/180;
+// Meter per graad noord-zuid, dezelfde aarde als dist() hieronder (±111.195 m). Oost-west: M_DEG × cos(breedte).
+const M_DEG=6371000*D;
 function dist(a,b){const R=6371000,dLa=(b[0]-a[0])*D,dLo=(b[1]-a[1])*D;const s=Math.sin(dLa/2)**2+Math.cos(a[0]*D)*Math.cos(b[0]*D)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(s)));}
 function brg(a,b){const y=Math.sin((b[1]-a[1])*D)*Math.cos(b[0]*D);const x=Math.cos(a[0]*D)*Math.sin(b[0]*D)-Math.sin(a[0]*D)*Math.cos(b[0]*D)*Math.cos((b[1]-a[1])*D);return(Math.atan2(y,x)/D+360)%360;}
 function centroid(p){let n=p.length;if(n>2&&p[0][0]===p[n-1][0]&&p[0][1]===p[n-1][1])n--;let la=0,lo=0;for(let i=0;i<n;i++){la+=p[i][0];lo+=p[i][1];}return[la/n,lo/n];}
@@ -29,10 +31,16 @@ const sameName=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerC
 const nameKey=s=>String(s).toLowerCase().replace(/[°\s-]/g,""); // "LW 60" = "LW 60°" = "lw-60"
 function pip(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];
   if((a[0]>pt[0])!==(b[0]>pt[0])&&pt[1]<(b[1]-a[1])*(pt[0]-a[0])/(b[0]-a[0])+a[1])c=!c;}return c;}
-function destPt(p,bearingDeg,m){return[p[0]+m*Math.cos(bearingDeg*D)/110540,p[1]+m*Math.sin(bearingDeg*D)/(111320*Math.cos(p[0]*D))];}
+function destPt(p,bearingDeg,m){return[p[0]+m*Math.cos(bearingDeg*D)/M_DEG,p[1]+m*Math.sin(bearingDeg*D)/(M_DEG*Math.cos(p[0]*D))];}
 function pointAlong(path,m){
   let cum=0;
   for(let i=1;i<path.length;i++){const d=dist(path[i-1],path[i]);if(cum+d>=m&&d>0){const t=(m-cum)/d;return[path[i-1][0]+t*(path[i][0]-path[i-1][0]),path[i-1][1]+t*(path[i][1]-path[i-1][1])];}cum+=d;}
   return path[path.length-1];
 }
 function circlePoly(c,rad){const out=[];for(let i=0;i<=16;i++)out.push(destPt(c,i*22.5,rad));return out;}
+// fetch met time-out: bij zwak bereik na ms een fout in plaats van eindeloos wachten. Een time-out geeft een TypeError,
+// net als geen internet, zodat overal dezelfde melding "Geen verbinding" verschijnt.
+function fetchT(url,opts,ms){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);
+  return fetch(url,Object.assign({},opts,{signal:c.signal})).catch(e=>{throw c.signal.aborted?new TypeError("Time-out"):e;}).finally(()=>clearTimeout(t));
+}

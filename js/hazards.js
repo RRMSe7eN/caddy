@@ -11,7 +11,7 @@ function playPath(h,from,onHole){
 }
 // Water en bunkers op of naast je speellijn, met afstand langs de lijn vanaf jouw plek (c = hoekpunt het verst van de lijn, voor het label op de kaart)
 function hazardsAlong(path){
-  const o=path[0],kx=111320*Math.cos(o[0]*D),ky=110540;
+  const o=path[0],kx=M_DEG*Math.cos(o[0]*D),ky=M_DEG;
   const xy=p=>[(p[1]-o[1])*kx,(p[0]-o[0])*ky];
   const P=path.map(xy);const segs=[];let cum=0;
   for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len>0){segs.push({a,b,len,cum});cum+=len;}}
@@ -75,7 +75,7 @@ function hazardBody(a){
 // Pure (getest): ligt een vlak (water/bunker) bij deze hole? Een hoekpunt binnen maxM van de holelijn, of de lijn loopt erdoorheen (rechthoek eromheen)
 function featNearHole(pts,line,maxM){
   if(!pts||!pts.length||!line||line.length<2)return false;
-  const o=line[0],kx=111320*Math.cos(o[0]*Math.PI/180),xy=p=>[(p[1]-o[1])*kx,(p[0]-o[0])*111320];
+  const o=line[0],kx=M_DEG*Math.cos(o[0]*D),xy=p=>[(p[1]-o[1])*kx,(p[0]-o[0])*M_DEG];
   const L=line.map(xy),F=pts.map(xy);
   const seg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);};
   if(F.some(p=>L.slice(1).some((b,i)=>seg(p,L[i],b)<=maxM)))return true;

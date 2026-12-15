@@ -19,17 +19,18 @@ const AUTH_ERR={
   TOKEN_EXPIRED:"Je bent uitgelogd. Log opnieuw in.",
   INVALID_REFRESH_TOKEN:"Je bent uitgelogd. Log opnieuw in.",
   USER_NOT_FOUND:"Je bent uitgelogd. Log opnieuw in.",
-  UNAUTHORIZED_DOMAIN:"Dit webadres staat niet bij 'Authorized domains' in Firebase.",
-  INVALID_CONTINUE_URI:"Dit webadres staat niet bij 'Authorized domains' in Firebase.",
-  OPERATION_NOT_ALLOWED:"Inloggen met een e-maillink staat nog niet aan in Firebase (Authentication › Sign-in method)."
+  UNAUTHORIZED_DOMAIN:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres, of zet dit adres in Firebase bij Authorized domains.",
+  INVALID_CONTINUE_URI:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres, of zet dit adres in Firebase bij Authorized domains.",
+  OPERATION_NOT_ALLOWED:"Inloggen met een e-maillink staat uit. Zet het aan in Firebase (Authentication › Sign-in method), of gebruik de app zonder inloggen.",
+  CREDENTIAL_TOO_OLD_LOGIN_AGAIN:"Voor de veiligheid moet je net opnieuw zijn ingelogd. Log uit en weer in, en probeer het dan meteen nog eens."
 };
 function authErr(code){const k=String(code||"").split(/[ :]/)[0];return AUTH_ERR[k]||`Inloggen lukte niet (${k||"onbekende fout"}). Probeer het opnieuw.`;}
 // Zonder internet geeft fetch een TypeError: dan een duidelijke melding
-const netMsg=e=>e instanceof TypeError?"Geen internetverbinding. Probeer het opnieuw als je verbinding hebt.":(e&&e.message)||"Er ging iets mis.";
+const netMsg=e=>e instanceof TypeError?"Geen internetverbinding. Probeer het opnieuw als je verbinding hebt.":(e&&e.message)||"Dat lukte niet. Controleer je internet en probeer het opnieuw.";
 
 async function authPost(url,body,form){
-  const res=await fetch(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},
-    body:form?new URLSearchParams(body).toString():JSON.stringify(body)});
+  const res=await fetchT(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},
+    body:form?new URLSearchParams(body).toString():JSON.stringify(body)},20000);
   const j=await res.json().catch(()=>({}));
   if(!res.ok){const code=j.error&&j.error.message;const e=new Error(authErr(code));e.code=code;throw e;}
   return j;
@@ -80,3 +81,79 @@ async function idToken(force){
   }
 }
 function signOut(){account=null;saveAccount();}
+
+/* Wisselen van account op één toestel. We onthouden wie hier het laatst was ingelogd (lastAcct). Logt daarna iemand
+   anders in, dan eerst vragen: de gegevens van dit toestel wissen of samenvoegen? Zo komen rondes en notities van de
+   vorige gebruiker niet ongemerkt in de cloud van de nieuwe. Nooit eerder ingelogd: dat zijn je eigen gegevens. */
+const KEEP_KEYS=[".account",".loginEmail",".skin",".theme",".linkpref",".lastAcct"];
+const lastAcct=()=>storeGet(LS+".lastAcct",null);
+function rememberAcct(){if(account)storeSet(LS+".lastAcct",JSON.stringify({uid:account.uid,email:account.email}),true);}
+const otherAcct=(prev,uid)=>!!(prev&&prev.uid&&uid&&prev.uid!==uid);
+const maskMail=e=>{const[n,d]=String(e||"").split("@");return n&&d?n[0]+"…@"+d:"een ander account";};
+// Alle persoonlijke gegevens van dit toestel weg: tas, rondes, banen, correcties, route. Account, skin en thema blijven.
+function wipeLocal(){
+  storeKeys().filter(k=>(k===LS||k.startsWith(LS+"."))&&!KEEP_KEYS.some(s=>k===LS+s)).forEach(k=>{try{storeLS().removeItem(k);}catch(e){}});
+}
+// Na inloggen (alle inlogroutes). Geeft de melding voor het Account-blok.
+function afterSignIn(){
+  forgetCloud();
+  const prev=lastAcct();
+  if(otherAcct(prev,account.uid)){syncMeta.switchFrom=maskMail(prev.email);saveSyncMeta();
+    return"Je bent ingelogd. Kies eerst wat er met de gegevens op dit apparaat gebeurt.";}
+  rememberAcct();return"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd.";
+}
+// Keuze: "wipe" = dit apparaat leeg en alles uit je cloud halen; "merge" = samenvoegen met je account
+function switchChoose(v){
+  syncMeta.switchFrom=null;rememberAcct();
+  if(v==="wipe"){wipeLocal();syncMeta={bagAt:0,histHash:"",last:0,dirty:false,fresh:true,choice:"cloud"};saveSyncMeta();location.reload();return;}
+  saveSyncMeta();syncNow("full");
+}
+// Uitloggen en ook alles van dit apparaat wissen (bijvoorbeeld op een geleend of gedeeld toestel)
+function signOutWipe(){signOut();wipeLocal();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}location.reload();}
+
+/* Privacy (venster Privacy en gegevens, view-settings.js): alles op dit apparaat wissen, of je account en alles in
+   de cloud definitief verwijderen. Firebase verwijdert een account alleen als je kort geleden bent ingelogd. */
+const RECENT_MS=4*60000; // Firebase eist ±5 minuten; wij nemen wat marge
+// Wanneer ben je ingelogd? Staat in de sleutel zelf (auth_time, in seconden)
+function loginAge(tok,now){
+  try{const p=JSON.parse(atob(String(tok).split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return now-p.auth_time*1000;}catch(e){return Infinity;}
+}
+// Eerst de gegevens (daarvoor is het account nog nodig), dan het account. Gespeelde banen staan als losse documenten
+// onder users/<id>/courses; die gaan niet vanzelf mee, dus die eerst één voor één.
+async function deleteCloud(){
+  for(let round=0;round<20;round++){
+    const j=await dbFetch("GET",null,"?pageSize=300&mask.fieldPaths=at",false,"/courses");
+    const docs=(j&&j.documents)||[];if(!docs.length)break;
+    for(const d of docs)await dbFetch("DELETE",null,null,false,"/courses/"+encodeURIComponent(d.name.split("/").pop()));
+  }
+  await dbFetch("DELETE");
+}
+async function deleteAccount(){
+  const tok=await idToken();
+  if(loginAge(tok,Date.now())>RECENT_MS)return{relogin:true};
+  live.deleting=true; // geen synchronisatie meer die alles terugzet
+  try{
+    await deleteCloud();
+    try{await authPost(FB_AUTH+"delete?key="+FIREBASE.apiKey,{idToken:await idToken()});}
+    catch(e){return{err:"Je gegevens in de cloud zijn verwijderd en je bent uitgelogd, maar het account zelf niet: "+netMsg(e)};}
+    return{ok:true};
+  }finally{signOut();forgetCloud();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}live.deleting=false;}
+}
+// Alles van dit apparaat af, ook je account en het bewaarde e-mailadres. Skin en thema blijven.
+function wipeAll(){signOut();wipeLocal();[".lastAcct",".loginEmail",".account"].forEach(k=>{try{storeLS().removeItem(LS+k);}catch(e){}});location.reload();}
+// Knoppen in het privacyvenster (events.js)
+async function privClick(a){
+  if(a==="privWipe"||a==="privDel"){live.privAsk=a;live.privMsg=null;}
+  else if(a==="privNo")live.privAsk=null;
+  else if(a==="privWipeYes"){wipeAll();return;}
+  else if(a==="privRelogin"){const e=account&&account.email;signOut();forgetCloud();ui.acctEmail=e;live.privMsg=null;live.privAsk=null;openPanel("account");return;}
+  else if(a==="privDelYes"){
+    live.privBusy=true;render();
+    let r;try{r=await deleteAccount();}catch(e){r={err:netMsg(e)};}
+    live.privBusy=false;live.privAsk=null;
+    live.privMsg=r.ok?{t:"Je account en alles in de cloud zijn verwijderd. Op dit apparaat staan je gegevens nog; die kun je hieronder wissen."}
+      :r.relogin?{relogin:true,t:"Voor de veiligheid moet je net opnieuw zijn ingelogd. Log uit en weer in met een nieuwe link, en kies daarna binnen een paar minuten opnieuw Account verwijderen."}
+      :{err:true,t:r.err};
+  }
+  render();
+}

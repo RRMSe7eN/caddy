@@ -43,11 +43,11 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
 | `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
 | `js/sync-items.js` | Pure logica: tas, metingen, instellingen, baanbeoordelingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
-| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan zelf als eigen document (users/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;id| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;/courses/| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |lt;baan| `js/sync.js` | Tas en rondes synchroniseren met de cloud (Firebase Firestore), inclusief samenvoegen |gt;), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
+| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan ook als eigen document (`users/<id>/courses/<baan>`), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
 | `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
 | `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; menu Hole en ronde (Hole 1 ▾, Par · lengte): holes, "Klopt hole X niet?", Holes kiezen, Andere baan, Over deze baan, Ronde afronden of stoppen; vanaf Ronde › Wijzig alleen de ronde-knoppen |
 | `js/live.js` | GPS (met nauwkeurigheid ±1 t/m ±9+ achter de knop), weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
-| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen) | Ook: spreidingsovaal (shotSpread). |
+| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen), en de spreidingsovaal op de kaart |
 | `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
 | `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
@@ -76,8 +76,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
 | `js/view-slag.js` | Venster Zelf rekenen: afstand, wind en ligging zelf invullen (zonder GPS of holedata, of op de range) |
 | `js/view-ronde.js` | Zonder lopende ronde: melding "Nog geen ronde bezig"; Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
-| `js/view-history.js` |
-| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes | Ook: training deze week. |
+| `js/view-history.js` | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
+| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek en training deze week |
 | `js/view-game.js` | Uitleg spelvormen (gameHelp), aantal spelers per vorm; Spelvorm-venster zonder lege speler, lege rijen opruimen (gamePrune); Flightscores als concept tot Opslaan, Wis-knop; Flight- en spelvormrijen op de scorekaart, spelvorm bewaren bij de ronde; Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
@@ -100,7 +100,7 @@ Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp;
 
 ## Nieuwe versie uitbrengen
 
-1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken).
+1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken). Open daarna `tests.html`: de test "Versienummer overal gelijk" meldt het als je er één vergeten bent.
 2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
 3. Wacht tot bij het tabblad **Actions** van de repository een groen vinkje staat (meestal 1–5 minuten). Pas dan staat de nieuwe versie online.
 4. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.

@@ -15,12 +15,18 @@ function siRanks(holes){
   const ranks=[];order.forEach((o,n)=>{ranks[o.i]=n+1;});
   return{ranks,estimated:!known};
 }
-// Op de scorekaart staan meestal 18-holeswaarden. Speel je 9 holes, dan telt de helft (en andersom).
-function ratingFor(cr,n){return n<=9&&cr>=50?cr/2:n>9&&cr<50?cr*2:cr;}
-// Playing handicap: hoeveel slagen je krijgt op deze baan. WHS: index × slope/113 + (course rating − par). 9 holes: halve index.
+// Op de scorekaart staat meestal een 18-holeswaarde, soms een 9-holeswaarde. Welke het is zien we aan de par:
+// de course rating ligt dicht bij de par. Daarna omrekenen naar het aantal gespeelde holes (n).
+// Zonder par: de oude vuistregel (onder 50 = 9 holes).
+function ratingFor(cr,n,par){
+  const card=par>0?(Math.abs(cr-par*18/n)<=Math.abs(cr-par*9/n)?18:9):cr<50?9:18;
+  return cr*n/card;
+}
+// Playing handicap: hoeveel slagen je krijgt op deze baan. WHS: index × slope/113 + (course rating − par).
+// Minder of meer dan 18 holes: index en course rating naar verhouding (9 holes = de helft, 12 holes = twee derde).
 function playingHcp(hi,cr,slope,par,n){
   if(hi==null||!cr||!slope||!n)return null;
-  return Math.round((n<=9?hi/2:hi)*slope/113+(ratingFor(cr,n)-par));
+  return Math.round(hi*n/18*slope/113+(ratingFor(cr,n,par)-par));
 }
 // Slagen per hole: eerst op de moeilijkste holes. Plushandicap (negatief): slagen inleveren op de makkelijkste holes.
 function strokesPerHole(ph,ranks){
@@ -51,9 +57,11 @@ function scoreDiff(rd){
   const n=rd&&rd.holes?rd.holes.length:0;
   if(!(n===9||n===18)||!rd.cr||!rd.slope||rd.holes.some(h=>h.score==null))return null;
   if(n===9&&rd.hi==null)return null; // 9 holes kan alleen met een bekende handicap (zie hieronder)
-  const sf=roundStableford(Object.assign({},rd,{hi:rd.hi!=null?rd.hi:54}));
-  const ags=rd.holes.reduce((a,h,i)=>a+Math.min(h.score,h.par+2+sf.strokes[i]),0);
-  const diff=(113/rd.slope)*(ags-ratingFor(rd.cr,n));
+  const par=rd.holes.reduce((a,h)=>a+h.par,0);
+  // Zonder handicap (nog geen index) telt per hole hooguit par + 5 (WHS); anders netto double bogey
+  const sf=rd.hi!=null?roundStableford(rd):null;
+  const ags=rd.holes.reduce((a,h,i)=>a+Math.min(h.score,sf?h.par+2+sf.strokes[i]:h.par+5),0);
+  const diff=(113/rd.slope)*(ags-ratingFor(rd.cr,n,par));
   // 9 holes: aangevuld met de verwachte score voor de andere 9 holes (WHS-regel sinds 2024)
   return Math.round((n===18?diff:diff+0.52*rd.hi+1.197)*10)/10;
 }

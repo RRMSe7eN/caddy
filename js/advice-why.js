@@ -35,7 +35,7 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     if(direct&&pin&&Math.abs(pdep||0)>=4)lines.push(`Vlag ${pdep<0?"voor":"achter"} op de green (±${r(Math.abs(pdep))} m ${pdep<0?"voor":"achter"} het midden). Mik toch op het midden: ${pdep<0?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
     // Vlagpositie uit Rekenen (Voor/Achter, zonder gezette vlag): laat zien wat het op de vlag zou zijn
     if(direct&&!pin&&ui.pin&&ui.pin!=="mid"){
-      const fD=onHole&&g?(ui.pin==="front"?Math.min(g.center,g.front+5):Math.max(g.center,g.back-5)):(ui.pin==="front"?base-6:base+6);
+      const fD=onHole&&g&&g.shape?(ui.pin==="front"?Math.min(g.center,g.front+5):Math.max(g.center,g.back-5)):(ui.pin==="front"?base-6:base+6);
       const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;
       lines.push(`Vlag ${ui.pin==="front"?"voor":"achter"} op de green: tot de vlag is het ±${r(fD)} m${cF!==c1?` (een ${esc(cF.name)})`:""}. Mik toch op het midden: ${ui.pin==="front"?"te kort is bij een vlag voor meestal de grootste straf":"achter de green is het vaak lastig terugchippen"}.`);
     }
