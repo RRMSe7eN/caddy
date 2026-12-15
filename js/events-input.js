@@ -13,7 +13,7 @@ async function acctSend(){
 // Inloggen met de geplakte link uit de mail
 async function acctLogin(){
   const p=parseOobCode(ui.acctLink||"");
-  if(!p){ui.acctMsg={err:true,t:"Dit lijkt geen inloglink. Kopieer de hele link uit de mail en plak hem hier."};render();return;}
+  if(!p){ui.acctMsg={err:true,t:t("msg.notLink")};render();return;}
   ui.acctBusy=true;ui.acctMsg=null;render();
   try{await signInWithCode(ui.acctEmail!=null?ui.acctEmail:storedLoginEmail(),p.code);const m=afterSignIn();
     ui.acctStep=null;ui.acctLink="";ui.acctMsg={t:m};persist();syncNow();}
@@ -66,16 +66,16 @@ function applyPick(name,custom){
   const opt=custom?{name:String(name).trim().slice(0,24),carry:0,total:0}:CATALOG.find(x=>x.name===name);
   if(!opt||!opt.name)return;
   const est=custom?{carry:0,total:0}:estimate(opt);
-  let id;
+  let id,added=null;
   if(String(ui.picking).startsWith("new")){id="c"+Date.now().toString(36);const out=ui.picking==="new-out";
     bag.clubs.push({id,name:opt.name,carry:est.carry,total:est.total,brand:"",inBag:!out});
-    ui.swapMsg=`${opt.name} toegevoegd${out?" bij 'niet in mijn tas'":""}${est.carry?` met een geschatte carry van ${est.carry} m`:""}. Vul je eigen afstand in als die anders is.`;}
+    ui.swapMsg=["tas.added"+(out?"Out":"")+(est.carry?"Est":""),{club:opt.name,m:est.carry}];added=out?"tas.toastOut":"tas.toastIn";}
   else{const c=bag.clubs.find(x=>x.id===ui.picking);if(!c)return;id=c.id;const old=c.name,oldCarry=+c.carry;
     c.name=opt.name;if(!custom){c.carry=est.carry;c.total=est.total;}
     const diff=est.carry-oldCarry;
-    ui.swapMsg=`${old} vervangen door ${opt.name}${est.carry?`: geschat ${est.carry} m carry (${diff>0?diff+" m langer":diff<0?(-diff)+" m korter":"even ver"})`:""}. De lijst is bijgewerkt; pas de afstand aan als die anders is.`;}
+    ui.swapMsg=["tas.swapped"+(est.carry?(diff>0?"L":diff<0?"S":"E"):""),{old,club:opt.name,m:est.carry,d:Math.abs(diff)}];}
   bag.example=false;sortBag();ui.flash=id;ui.picking=null;ui.pickQ="";persist();render();
-  if(String(ui.swapMsg).includes("toegevoegd"))toast(`${opt.name} toegevoegd`,{kind:"ok",sub:ui.swapMsg.includes("niet in mijn tas")?"Niet in je tas":"In je tas"}); // toast.js
+  if(added)toast(t("tas.toastAdded",{club:clubLbl(opt.name)}),{kind:"ok",sub:t(added)}); // toast.js
   ui.flash=null;
 }
 view.addEventListener("keydown",e=>{

@@ -14,7 +14,7 @@ const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
 // Versie volgens major.minor.patch (vanaf 2.0.0; daarvoor datumversies zoals 2026.12.14-57). Bij elke upload ophogen:
 // major = grote verandering in gebruik of opslag, minor = nieuwe functie of zichtbare verbetering, patch = fout, tekst of kleine opmaak.
-const APP_VERSION="2.16.0";
+const APP_VERSION="2.20.0";
 // Zoals je hem ziet (getest): 2.0.0 → v2.0, 2.1.3 → v2.1.3; een oude datumversie blijft zoals hij was
 const versionLabel=v=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(v||""));return m?`v${m[1]}.${m[2]}${m[3]!=="0"?"."+m[3]:""}`:String(v||"");};
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
@@ -29,12 +29,13 @@ const BRANDS=["Titleist","TaylorMade","Callaway","Ping","Cobra","Mizuno","Srixon
 const newRound=(n,course,pars)=>({course:course||"",started:new Date().toISOString().slice(0,10),tid:Date.now().toString(36), // tid: route-id (trail.js)
   holes:Array.from({length:n||18},(_,i)=>({par:pars?pars[i]:4,score:null,putts:null,fw:null}))});
 const WINDS=[{k:"Licht",v:10,b:"2–3 Bft"},{k:"Matig",v:20,b:"4 Bft"},{k:"Stevig",v:30,b:"5 Bft"},{k:"Hard",v:45,b:"6+ Bft"}];
+WINDS.forEach((w,i)=>Object.defineProperty(w,"k",{get:()=>t("wk."+i)})); // naam van de windkracht in de gekozen taal
 // n = volledige naam, s = korte naam op de knoppen (past op één regel), f = hoeveel van je normale afstand
 const LIES={tee:{n:"Afslag",s:"Tee",f:1},fairway:{n:"Fairway",s:"Fairway",f:1},rough:{n:"Lichte rough",s:"Rough",f:.95},deep:{n:"Zware rough",s:"Diep",f:.85},bunker:{n:"Fairwaybunker",s:"Bunker",f:.9}};
 // Naam (n) en kort label (s) in de gekozen taal: lie.<code> en lie.<code>.s in lang-*.js
 Object.keys(LIES).forEach(k=>Object.defineProperties(LIES[k],{n:{get:()=>t("lie."+k)},s:{get:()=>t("lie."+k+".s")}}));
 const lieOpts=keys=>keys.map(k=>[k,LIES[k].s]); // voor seg("lie",…)
-const COMPASS=["N","NO","O","ZO","Z","ZW","W","NW"];
+const COMPASS=[];["N","NO","O","ZO","Z","ZW","W","NW"].forEach((d,i)=>Object.defineProperty(COMPASS,i,{get:()=>t("cmp."+d),enumerable:true})); // windrichting in de gekozen taal (N/NE/…)
 
 const CATALOG=[["Driver",200,220,"hout 1 wood"],["3-hout",180,195,"houten 3 wood fairway"],["4-hout",172,185,"houten 4 wood fairway"],["5-hout",168,180,"houten 5 wood fairway"],
   ["7-hout",158,168,"houten 7 wood fairway"],["9-hout",150,160,"houten 9 wood fairway"],

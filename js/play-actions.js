@@ -33,7 +33,7 @@ function playClick(btn){
   if(d.gmode!=null){const g=round.game=round.game||{players:[]};g.mode=d.gmode||null;persist();render();return true;}
   if(d.gmate!=null){const m=(bag.mates||[])[+d.gmate],ps=round.game.players=round.game.players||[],e=ps.findIndex(p=>(!(p.name||"").trim()||isDefaultPlayer(p.name))&&!(p.scores||[]).some(s=>s!=null));
     if(m){const np={name:m.name,hi:m.hi,scores:[]};if(e>=0)ps[e]=np;else ps.push(np);}persist();render();return true;} // lege rij invullen in plaats van erbij
-  if(d.gadd){const ps=round.game.players=round.game.players||[];ps.push({name:"Speler "+(ps.length+2),hi:DEFAULT_HI,scores:[]});persist();render();
+  if(d.gadd){const ps=round.game.players=round.game.players||[];ps.push({name:t("gm.playerN",{n:ps.length+2}),hi:DEFAULT_HI,scores:[]});persist();render();
     const el=document.getElementById("gname"+(ps.length-1));if(el)el.focus();return true;} // cursor meteen in het naamveld
   if(d.gdel!=null){round.game.players.splice(+d.gdel,1);persist();render();return true;}
   // Score van een flightgenoot: eerst een concept op het formulier (ui.sheet.gs); bewaard pas met Opslaan (gameDraftApply, view-game.js)
@@ -67,7 +67,7 @@ function hzClick(d){
   if(d.act==="hzDone"){const z=live.drawHz;if(!z||z.pts.length<3)return true;
     if(z.t==="green"){const h=curHole(),k=h.loop+"|"+h.no,was=grFixes()[k],wasFix=course.gfix&&course.gfix[k];setGreenDraw(h,z.pts);live.drawHz=null;render(); // green: zie coursedata.js
       toast(t("bt.greenDrawn"),{sub:t("place.remember"),undo:()=>{const x=grFixes();if(was)x[k]=was;else delete x[k];storeSet(grFixKey(),JSON.stringify(x),true);if(wasFix)setGreenFix(h,wasFix);else{orientHoles(course.allHoles,course.feats);syncHoles();saveCourse();}render();}});return true;}const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
-    toast(z.t==="water"?"Water toegevoegd":"Bunker toegevoegd",{sub:"Onthouden voor deze baan",undo:()=>{delOwnHz(id);render();}});return true;}
+    toast(t(z.t==="water"?"hz.addedWater":"hz.addedBunker"),{sub:t("hz.remembered"),undo:()=>{delOwnHz(id);render();}});return true;}
   if(d.hzdel){const id=d.hzdel,was=delOwnHz(id);render();
     if(was)toast(t("bt.hzDeleted"),{undo:()=>{const x=hzFixes();x[id]=was;saveOwnHz(x);render();}});return true;}
   return false;

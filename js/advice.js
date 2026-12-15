@@ -122,10 +122,10 @@ function holeAdvice(h,g){
         const ok=pool.filter(x=>x!==c&&t1(x)>=0.55*t1(first)&&t1(x)<t1(c)).filter(x=>{const rx=risk(x);return rx.pct!=null?rx.pct<=RISK_MAX:!inZone(x);});
         const nm=r0.worst?t(r0.worst.t==="water"?"risk.water":"risk.bunker")+" "+(r0.worst.side==="voor"?t("hz.onLine"):sideName(r0.worst.side)):t("risk.hazard");
         if(ok.length){const alt=ok[ok.length-1],ra=risk(alt);
-          tips.push(t("tip.riskAlt",{club:esc(c.name),n:outOf10(r0.pct),where:nm,alt:esc(alt.name)})+(ra.pct!=null?t("tip.riskSafe",{n:10-outOf10(ra.pct)}):"")+".");
+          tips.push(t("tip.riskAlt",{club:esc(clubLbl(c.name)),n:outOf10(r0.pct),where:nm,alt:esc(clubLbl(alt.name))})+(ra.pct!=null?t("tip.riskSafe",{n:10-outOf10(ra.pct)}):"")+".");
           c=alt;blocker={skip:true};}
-        else tips.push(t("tip.riskNone",{club:esc(c.name),n:outOf10(r0.pct),where:nm}));
-      }else if(inZone(c))tips.push(t("tip.riskOk",{shots:r0.n,club:esc(c.name),n:10-outOf10(r0.pct)}));
+        else tips.push(t("tip.riskNone",{club:esc(clubLbl(c.name)),n:outOf10(r0.pct),where:nm}));
+      }else if(inZone(c))tips.push(t("tip.riskOk",{shots:r0.n,club:esc(clubLbl(c.name)),n:10-outOf10(r0.pct)}));
     }else{
       blocker=inZone(c);
       if(blocker){const safe=pool.filter(x=>t1(x)<blocker.lo-10&&t1(x)>=0.55*t1(first));if(safe.length)c=safe[safe.length-1];else blocker=null;}
@@ -134,9 +134,9 @@ function holeAdvice(h,g){
     let layFirst=false;
     if(onHole&&!atTee&&!blocker){const total=Math.max(plays,viaPath),rest=total-t1(c);
       if(rest>3&&rest<bag.fav-30){const want=total-bag.fav;const cc=pool.reduce((a,x)=>Math.abs(t1(x)-want)<Math.abs(t1(a)-want)?x:a,pool[0]);
-        if(t1(cc)<t1(c)){tips.push(t("tip.layup",{club:esc(c.name),m:r(rest),alt:esc(cc.name),fav:bag.fav}));c=cc;layFirst=true;}}}
+        if(t1(cc)<t1(c)){tips.push(t("tip.layup",{club:esc(clubLbl(c.name)),m:r(rest),alt:esc(clubLbl(cc.name)),fav:bag.fav}));c=cc;layFirst=true;}}}
     steps.push({lbl:layFirst?"Lay-up":onHole&&!atTee?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" ("+t("adv.lie")+")":""}`,dist:t1(c)});
-    if(blocker&&!blocker.skip)tips.push(t("tip.blocker",{hz:t(blocker.t==="water"?"hz.water":"hz.bunker"),side:blocker.side==="voor"?t("hz.onLine"):sideName(blocker.side),lo:r(blocker.lo),hi:r(blocker.hi),club:esc(c.name),first:esc(first.name)}));
+    if(blocker&&!blocker.skip)tips.push(t("tip.blocker",{hz:t(blocker.t==="water"?"hz.water":"hz.bunker"),side:blocker.side==="voor"?t("hz.onLine"):sideName(blocker.side),lo:r(blocker.lo),hi:r(blocker.hi),club:esc(clubLbl(c.name)),first:esc(first.name)}));
     // Vervolgslagen: layup naar je favoriete afstand als de green nog te ver is, daarna de approach
     let left=Math.max(plays,viaPath)-t1(c);
     while(left>3&&steps.length<5){
@@ -168,7 +168,7 @@ function holeAdvice(h,g){
     else if(z.side==="voor"&&z.hi-z.lo<=60){
       // Automatisch: welke club komt er (met wind en temperatuur) veilig overheen, en welke blijft er veilig voor?
       const hc=hazardClubs(z.lo,z.hi,d>0?plays/d:1);
-      tips.push(t("tip.hzLine",{hz:nm,lo:r(z.lo),hi:r(z.hi),over:hc.over?t("tip.hzOver",{club:esc(hc.over.name)}):t("tip.hzOverNo"),under:hc.under?t("tip.hzUnder",{club:esc(hc.under.name)}):t("tip.hzUnderNo")}));}
+      tips.push(t("tip.hzLine",{hz:nm,lo:r(z.lo),hi:r(z.hi),over:hc.over?t("tip.hzOver",{club:esc(clubLbl(hc.over.name))}):t("tip.hzOverNo"),under:hc.under?t("tip.hzUnder",{club:esc(clubLbl(hc.under.name))}):t("tip.hzUnderNo")}));}
     else if(z.side==="voor")tips.push(t("tip.hzAlong",{hz:nm,lo:r(z.lo),hi:r(z.hi),where}));
     else tips.push(t("tip.hzSide",{hz:nm,side:sideName(z.side),lo:r(z.lo),hi:r(z.hi),where}));});
   // Eindadvies: één mikpunt met strategie, wind en je eigen neiging (aim.js); en de slag naar een getikt punt

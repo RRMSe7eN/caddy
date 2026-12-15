@@ -10,11 +10,11 @@ function leaveRound(){
   if(typeof saveCourse==="function")saveCourse();
 }
 function finishRoundNow(){
-  if(archiveRound()){ui.roundMsg="Ronde afgerond en opgeslagen bij Eerdere rondes.";ui.summary=true;}
+  if(archiveRound()){ui.roundMsg="rf.finished";ui.summary=true;} // sleutel; getoond via t()
   leaveRound();ui.tab="ronde";persist();render();window.scrollTo(0,0);
 }
 function stopRound(save){
-  if(save&&archiveRound())ui.roundMsg="Ronde opgeslagen bij Eerdere rondes.";else ui.roundMsg=null;
+  if(save&&archiveRound())ui.roundMsg="rf.saved";else ui.roundMsg=null;
   round=freshRound();ui.hole=0;leaveRound();ui.tab="baan";persist();render();window.scrollTo(0,0);
 }
 // Knoppen onderaan Ronde (play-actions.js roept dit aan)
@@ -30,12 +30,12 @@ function roundFlowClick(a){
 }
 // Het blok met Afronden en Stoppen (met bevestiging)
 function roundActions(played,n){
-  if(!roundRunning())return played?`<section class="card"><div class="small">${ui.roundMsg?`✓ ${esc(ui.roundMsg)} `:""}Start een nieuwe ronde op <b>Baan</b>.</div></section>`:"";
-  const box=(q,btns)=>`<section class="card"><div class="confirm" style="flex-direction:column;align-items:stretch"><span>${q}</span>${btns}<button class="btn ghost" type="button" data-act="flowNo">Annuleren</button></div></section>`;
+  if(!roundRunning())return played?`<section class="card"><div class="small">${ui.roundMsg?`✓ ${esc(/^rf\./.test(ui.roundMsg)?t(ui.roundMsg):ui.roundMsg)} `:""}${t("rf.newOnBaan")}</div></section>`:"";
+  const box=(q,btns)=>`<section class="card"><div class="confirm" style="flex-direction:column;align-items:stretch"><span>${q}</span>${btns}<button class="btn ghost" type="button" data-act="flowNo">${t("rf.cancel")}</button></div></section>`;
   const left=n-played;
-  if(ui.confirmFinish)return box(`Ronde afronden en opslaan?${left?` Nog ${left} hole${left>1?"s":""} zonder score; die tellen niet mee.`:""}`,`<button class="btn" type="button" data-act="finishYes">Afronden en opslaan</button>`);
-  if(ui.confirmStop)return box(played?`Ronde stoppen? Kies je Stoppen zonder opslaan, dan ben je de scores van ${played} hole${played>1?"s":""} kwijt.`:"Ronde stoppen?",played?`<button class="btn" type="button" data-act="stopSave">Opslaan tot hier (${played} hole${played>1?"s":""})</button><button class="btn warn" type="button" data-act="stopDrop">Stoppen zonder opslaan</button>`:`<button class="btn warn" type="button" data-act="stopDrop">Stoppen</button>`);
-  return`<section class="card" id="roundend"><div class="row">${played?`<button class="btn" type="button" data-act="finishAsk" style="flex:1">Ronde afronden</button>`:""}<button class="btn ghost" type="button" data-act="stopAsk" style="flex:1">Ronde stoppen</button></div>${trailPts().length>1?`<button type="button" class="linkbtn" data-panel="strava">Route tot nu naar Strava ›</button>`:""}</section>`;
+  if(ui.confirmFinish)return box(t("rf.finishQ")+(left?" "+t("rf.left",{n:left}):""),`<button class="btn" type="button" data-act="finishYes">${t("rf.finishSave")}</button>`);
+  if(ui.confirmStop)return box(played?t("rf.stopQLose",{n:played}):t("rf.stopQ"),played?`<button class="btn" type="button" data-act="stopSave">${t("rf.saveTo",{n:played})}</button><button class="btn warn" type="button" data-act="stopDrop">${t("rf.stopNoSave")}</button>`:`<button class="btn warn" type="button" data-act="stopDrop">${t("rf.stop")}</button>`);
+  return`<section class="card" id="roundend"><div class="row">${played?`<button class="btn" type="button" data-act="finishAsk" style="flex:1">${t("rf.finish")}</button>`:""}<button class="btn ghost" type="button" data-act="stopAsk" style="flex:1">${t("rf.stopRound")}</button></div>${trailPts().length>1?`<button type="button" class="linkbtn" data-panel="strava">${t("rf.strava")} ›</button>`:""}</section>`;
 }
 // Na de laatste hole: meteen afronden, of eerst vragen als er nog holes zonder score zijn
 function finishOrAsk(){

@@ -37,6 +37,12 @@ function tIn(lang,key,vars){
   return String(s).replace(/\{(\w+)\}/g,(m,k)=>vars&&vars[k]!=null?i18nVar(vars[k]):m);
 }
 const t=(key,vars)=>tIn(LANG,key,vars);
+// Clubnaam in beeld: opgeslagen blijft de Nederlandse standaardnaam ("5-ijzer", "3-hout", "Hybride 4"), de weergave
+// volgt de taal ("5-iron", "3-wood", "Hybrid 4"). Eigen namen (Driver, PW, "Mijn chipper") blijven zoals ze zijn.
+const CLUB_RX=[[/^(\d)-ijzer$/i,"club.iron"],[/^(\d)-hout$/i,"club.wood"],[/^hybride (\d)$/i,"club.hybrid"]];
+// Melding die als [sleutel, {plaatshouders}] is bewaard pas bij het tonen vertalen (taal wisselen gaat mee); oude tekst blijft tekst
+const msgText=m=>Array.isArray(m)?t(m[0],m[1]):String(m==null?"":m);
+const clubLbl=n=>{n=String(n==null?"":n);for(const[rx,k]of CLUB_RX){const m=n.trim().match(rx);if(m)return t(k,{d:m[1]});}return n;};
 
 // Getallen: zonder duizendtalpunt (zoals de app altijd deed), hooguit d decimalen
 const numFmts={};
@@ -51,6 +57,9 @@ const fmtFix=(v,d)=>{const n=+v;if(!isFinite(n))return"";const s=n.toFixed(d);re
 // Datum en tijd in de taal van de app (opts zoals bij toLocaleString)
 const fmtDate=(at,opts)=>{try{return new Date(at).toLocaleString(langInfo().locale,opts);}catch(e){return"";}};
 const fmtDayTime=at=>fmtDate(at,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+// Opgeslagen datum "2026-12-15" in beeld: nl 15-12(-2026), en 15/12(/2026). Middag, zodat de tijdzone de dag niet verschuift
+const fmtYmd=(d,year)=>{const p=String(d).split("-");if(p.length!==3)return String(d);
+  return fmtDate(new Date(+p[0],+p[1]-1,+p[2],12),year?{day:"2-digit",month:"2-digit",year:"numeric"}:{day:"2-digit",month:"2-digit"});};
 
 // Vaste teksten in index.html: data-i18n (tekst), data-i18n-aria (aria-label), data-i18n-title (title)
 function applyStaticText(root){

@@ -24,9 +24,9 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     const lines=[];
     lines.push(t(pin?"why.basePin":"why.baseMid",{m:r(base),from:t(direct?(onHole?"why.fromMe":"why.fromTee"):"why.fromPrev")})+" "+(parts.length?t("why.corr",{parts:parts.join(", "),m:r(playsA)}):t("why.noCorr")));
     const nw=n=>n===1?t("why.oneClub"):(t("why.nums").split(" ")[n-2]||n)+" "+t("why.clubs"); // twee, drie, vier clubs
-    if(diff>0)lines.push(t("why.more",{c0:esc(c0.name),n:nw(diff),c1:esc(c1.name)}));
-    else if(diff<0)lines.push(t("why.less",{c0:esc(c0.name),n:nw(-diff),c1:esc(c1.name)}));
-    else if(parts.length)lines.push(t("why.same",{c1:esc(c1.name)}));
+    if(diff>0)lines.push(t("why.more",{c0:esc(clubLbl(c0.name)),n:nw(diff),c1:esc(clubLbl(c1.name))}));
+    else if(diff<0)lines.push(t("why.less",{c0:esc(clubLbl(c0.name)),n:nw(-diff),c1:esc(clubLbl(c1.name))}));
+    else if(parts.length)lines.push(t("why.same",{c1:esc(clubLbl(c1.name))}));
     if(head>=5)lines.push(t("why.headTip"));
     else if(head<=-5)lines.push(t("why.tailTip"));
     if(temp<12)lines.push(t("why.coldTip"));
@@ -37,11 +37,11 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     if(direct&&!pin&&ui.pin&&ui.pin!=="mid"){
       const fD=onHole&&g&&g.shape?(ui.pin==="front"?Math.min(g.center,g.front+5):Math.max(g.center,g.back-5)):(ui.pin==="front"?base-6:base+6);
       const cF=pickClub(playsA*(fD/Math.max(base,1)),lfA).club;
-      lines.push(t(ui.pin==="front"?"why.setFront":"why.setBack",{m:r(fD),club:cF!==c1?" ("+t("why.aClub",{club:esc(cF.name)})+")":""})+" "+t(ui.pin==="front"?"why.midFront":"why.midBack"));
+      lines.push(t(ui.pin==="front"?"why.setFront":"why.setBack",{m:r(fD),club:cF!==c1?" ("+t("why.aClub",{club:esc(clubLbl(cF.name))})+")":""})+" "+t(ui.pin==="front"?"why.midFront":"why.midBack"));
     }
     const bits=[];if(Math.abs(wM)>=1)bits.push(t(head>0?"why.bHead":"why.bTail",{m:sgn(wM)}));if(Math.abs(tM)>=1)bits.push(t(temp<20?"why.bCold":"why.bWarm",{m:sgn(tM)}));
     if(Math.abs(el)>=1)bits.push(t("why.bElev",{m:sgn(el)}));if(lfA<1)bits.push(t("why.bLie",{pct:r((1-lfA)*100)}));
-    why={club:c1.name,diff,lines,short:whySummary(r(base),r(playsA),bits,diff,c0.name)};
+    why={club:c1.name,diff,lines,short:whySummary(r(base),r(playsA),bits,diff,clubLbl(c0.name))};
    }}
   return why;
 }

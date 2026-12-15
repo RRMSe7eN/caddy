@@ -8,9 +8,9 @@ function canSpeak(){return typeof window!=="undefined"&&"speechSynthesis" in win
 function speakText(h,a,holeNo){
   if(!a||!a.steps.length)return"";
 
-  const s0=a.steps[0],parts=[`Hole ${holeNo}, par ${h.par}.`,`${stepLbl(s0.lbl)} ${a.where}: ${s0.club}, ${plain(s0.txt)}.`];
+  const s0=a.steps[0],parts=[`Hole ${holeNo}, par ${h.par}.`,`${stepLbl(s0.lbl)} ${a.where}: ${clubLbl(s0.club)}, ${plain(s0.txt)}.`];
   if(a.aim&&a.aim.txt)parts.push(plain(a.aim.txt.head)+".");
-  if(a.steps.length>1)parts.push(t("sp.then")+": "+a.steps.slice(1).map(s=>`${s.club}, ${plain(s.txt)}`).join("; "+t("sp.then").toLowerCase()+" ")+".");
+  if(a.steps.length>1)parts.push(t("sp.then")+": "+a.steps.slice(1).map(s=>`${clubLbl(s.club)}, ${plain(s.txt)}`).join("; "+t("sp.then").toLowerCase()+" ")+".");
   const dog=(a.tips||[]).find(x=>/^Dogleg/.test(x));if(dog)parts.push(plain(dog));
   return parts.join(" ");
 }
@@ -27,7 +27,7 @@ function plain(s){return String(s||"").replace(/<[^>]+>/g,"").replace(/±/g,t("s
 function speakShortText(h,a,holeNo){
   if(!a||!a.steps.length)return"";
   const s0=a.steps[0],aim=a.aim&&a.aim.txt?" "+plain(a.aim.txt.head)+".":"";
-  return`Hole ${holeNo}. ${s0.club}, ${plain(s0.txt)}.${aim}`;
+  return`Hole ${holeNo}. ${clubLbl(s0.club)}, ${plain(s0.txt)}.${aim}`;
 }
 /* Automatisch voorlezen (Instellingen › Voorlezen): bij een andere hole en na elke gemeten slag.
    render() roept dit aan. Alleen als jij net iets aanraakte, want Safari laat spraak pas toe na een tik.
@@ -44,9 +44,9 @@ function speakAuto(byTap){
 }
 // Inhoud van de overlay "Voorlezen"
 function speakBody(){
-  const tg=(act,on,t)=>`<button type="button" class="setrow" data-act="${act}" aria-pressed="${!!on}"><span>${t}</span><span class="small">${on?"✓ aan":"uit"}</span></button>`;
-  return`${tg("speakAuto",ui.speakAuto,"Automatisch bij elke hole en slag")}
-    ${tg("speakShort",ui.speakShort,"Kort: club, afstand en mikpunt")}
-    <button class="btn ghost wide" type="button" data-act="speak">🔊 Probeer</button>
-    <div class="small">Met een <b>Ray-Ban Meta</b> of oortjes: koppel ze via Bluetooth aan je iPhone, dan hoor je het advies in je oor en hoef je niet op je telefoon te kijken. Je iPhone mag niet op stil staan.</div>`;
+  const tg=(act,on,l)=>`<button type="button" class="setrow" data-act="${act}" aria-pressed="${!!on}"><span>${l}</span><span class="small">${on?"✓ "+t("c.on").toLowerCase():t("c.off").toLowerCase()}</span></button>`;
+  return`${tg("speakAuto",ui.speakAuto,t("spk.auto"))}
+    ${tg("speakShort",ui.speakShort,t("spk.short"))}
+    <button class="btn ghost wide" type="button" data-act="speak">${t("spk.try")}</button>
+    <div class="small">${t("spk.info")}</div>`;
 }

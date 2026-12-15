@@ -3,11 +3,11 @@
 "use strict";
 /* ================= Live: GPS ================= */
 function startGps(){
-  if(!("geolocation" in navigator)){live.gpsErr="Deze browser heeft geen GPS.";render();return;}
+  if(!("geolocation" in navigator)){live.gpsErr="gps.noGeo";render();return;} // gpsErr is een sleutel: in beeld via t()
   if(live.watch!=null)return;
   live.gpsErr=null;
   live.watch=navigator.geolocation.watchPosition(onPos,err=>{
-    live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
+    live.gpsErr=err.code===1?"gps.denied":"gps.noSignal";
     live.gpsDenied=err.code===1;
     if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast(t("hdr.gpsLost"),{kind:"warn",sub:t("hdr.gpsLostSub")});}
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
@@ -40,7 +40,7 @@ function needRedraw(p,last,now,saver){
 // (vaste breedte, gpsAccText). Tik = korte melding met de precieze nauwkeurigheid of wat er mis is (gpsInfoToast).
 function gpsState(){
   if(live.pos&&Date.now()-live.pos.t<60000)return{k:"ok",t:t("hdr.gpsOk",{m:r(live.pos.acc)})};
-  if(live.gpsErr)return{k:"bad",t:live.gpsErr};
+  if(live.gpsErr)return{k:"bad",t:t(live.gpsErr)};
   if(live.watch!=null)return{k:"wait",t:t("hdr.gpsWait")};
   return{k:"",t:t("hdr.gpsOff")};
 }
@@ -71,7 +71,7 @@ async function ensureWeather(force){
     // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
     storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
     if(before&&before===c.time)out="same"; // het weerbureau meet eens per kwartier
-  }catch(e){live.wxErr="Weer ophalen lukte niet.";out="err";}
+  }catch(e){live.wxErr="wx.fail";out="err";}
   live.wxBusy=false;live.wxFlash=Date.now();softRender(); // wxFlash: knopje licht even op (view-baan.js wxChip)
   return out;
 }
@@ -155,13 +155,13 @@ function checkTee(){
 const WX_MIN_GAP=2*60000;
 // Pure tekst van de melding (getest): wat er gebeurde, en wat je nu weet
 function wxToastText(out,wx,ageMin){
-  const t=wx&&wx.time?String(wx.time).slice(11,16):"";
-  const sub=wx?`Wind ${Math.round(wx.spd)} km/u${wx.gust>=wx.spd+8?`, stoten ${Math.round(wx.gust)}`:""}`:"";
-  if(out==="new")return{msg:"Weer bijgewerkt",sub,kind:"ok"};
-  if(out==="same")return{msg:"Geen nieuwe meting",sub:t?`Laatste meting ${t}`:""};
-  if(out==="recent")return{msg:"Weer is net bijgewerkt",sub:ageMin<1?"Zojuist":`${Math.round(ageMin)} min geleden`};
-  if(out==="err")return{msg:"Geen verbinding",sub:wx?`Weer van ${Math.round(ageMin)} min geleden`:"Nog geen weer",kind:"warn"};
-  return{msg:"Nog geen weer",sub:"Volgt zodra je locatie bekend is"};
+  const tm=wx&&wx.time?String(wx.time).slice(11,16):"",ago=Math.round(ageMin);
+  const sub=wx?t("wx.wind",{kmh:Math.round(wx.spd)})+(wx.gust>=wx.spd+8?t("wx.gusts",{g:Math.round(wx.gust)}):""):"";
+  if(out==="new")return{msg:t("wx.updated"),sub,kind:"ok"};
+  if(out==="same")return{msg:t("wx.same"),sub:tm?t("wx.lastAt",{t:tm}):""};
+  if(out==="recent")return{msg:t("wx.recent"),sub:ageMin<1?t("wx.justNow"):t("wx.minAgo",{n:ago})};
+  if(out==="err")return{msg:t("wx.noConn"),sub:wx?t("wx.fromAgo",{n:ago}):t("wx.none"),kind:"warn"};
+  return{msg:t("wx.none"),sub:t("wx.whenLoc")};
 }
 async function wxTap(){
   if(live.wxBusy)return;
@@ -189,11 +189,11 @@ const wetHour=h=>h.pp>=50||h.mm>=0.3||wxKind(h.code)==="storm";
 const wetNow=w=>!!w&&((w.mm||0)>=0.1||["rain","snow","storm"].includes(wxKind(w.code)));
 // Pure (getest): één zin over droog of nat, voor bovenaan het weervenster
 function wxSummary(w){
-  const hs=(w&&w.hours)||[];if(!hs.length)return wetNow(w)?"Het regent nu":"Nu droog";
-  const st=hs.find(h=>wxKind(h.code)==="storm");if(st)return`Onweer verwacht rond ${st.t}`;
-  if(wetNow(w)){const d=hs.find(h=>h.pp<30&&h.mm<0.1);return d?`Het regent nu · droog vanaf ${d.t}`:"Het regent nu · de komende 4 uur nat";}
-  const wet=hs.find(wetHour);if(wet)return`Nu droog · vanaf ${wet.t} kans op regen (${r(wet.pp)}%)`;
-  const mx=Math.max(...hs.map(h=>h.pp));return mx>=30?`Droog de komende 4 uur · kleine kans op een bui (${r(mx)}%)`:"Droog de komende 4 uur";
+  const hs=(w&&w.hours)||[];if(!hs.length)return t(wetNow(w)?"wx.rainNow":"wx.dryNow");
+  const st=hs.find(h=>wxKind(h.code)==="storm");if(st)return t("wx.stormAt",{t:st.t});
+  if(wetNow(w)){const d=hs.find(h=>h.pp<30&&h.mm<0.1);return d?t("wx.rainDryAt",{t:d.t}):t("wx.rain4h");}
+  const wet=hs.find(wetHour);if(wet)return t("wx.dryRainAt",{t:wet.t,p:r(wet.pp)});
+  const mx=Math.max(...hs.map(h=>h.pp));return mx>=30?t("wx.dryShower",{p:r(mx)}):t("wx.dry4h");
 }
 // Druppeltje op het weerknopje: het regent nu of het komende uur waarschijnlijk wel
 const rainSoon=w=>!!w&&(wetNow(w)||!!(w.hours&&w.hours[0]&&wetHour(w.hours[0])));
@@ -201,5 +201,5 @@ const rainSoon=w=>!!w&&(wetNow(w)||!!(w.hours&&w.hours[0]&&wetHour(w.hours[0])))
 function stormCheck(w){
   const st=(w.hours||[]).find(h=>wxKind(h.code)==="storm")||(wxKind(w.code)==="storm"?{t:"nu"}:null);
   if(!st||live.stormSaid===st.t)return;live.stormSaid=st.t;
-  toast(st.t==="nu"?"Onweer bij de baan":`Onweer verwacht rond ${st.t}`,{kind:"warn",sub:"Zoek op tijd beschutting. Bij onweer moet je van de baan af."});
+  toast(st.t==="nu"?t("wx.stormHere"):t("wx.stormAt",{t:st.t}),{kind:"warn",sub:t("wx.stormSub")});
 }

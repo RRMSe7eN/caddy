@@ -58,8 +58,8 @@ function hazardText(z,k,hc){
   const sp=Math.abs(k-1)>=0.02?" "+t("hz.plays",{m:r0(z.hi*k)}):"";
   const dist=t(z.side==="voor"&&!z.green?"hz.startsEnds":"hz.fromTo",{lo:r0(z.lo),hi:r0(z.hi)})+sp;
   const tips=[];
-  if(hc&&hc.over)tips.push(t("hz.over",{club:hc.over.name}));
-  if(hc&&hc.under)tips.push(t("hz.under",{club:hc.under.name}));
+  if(hc&&hc.over)tips.push(t("hz.over",{club:clubLbl(hc.over.name)}));
+  if(hc&&hc.under)tips.push(t("hz.under",{club:clubLbl(hc.under.name)}));
   return{title:`${z.t==="water"?"💧":"⛱"} ${what} ${where}`,dist,tips:tips.join(" · ")};
 }
 function hazardBody(a){

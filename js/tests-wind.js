@@ -135,3 +135,53 @@ test("Talen: tips en voorlezen in het Engels", () => {
     eq(s, "Hole 1, par 4. Tee shot from the tee: Driver, about 210 m. Then: SW, about 48 m, flag.", "voorleestekst");
   } finally { LANG = was; }
 });
+
+test("Talen: Ronde in het Engels (scorenamen, matchplay, spelers, afronden)", () => {
+  const was = LANG; LANG = "en";
+  try {
+    eq([SCORE_NAMES["-1"], SCORE_NAMES["2"], SCORE_NAMES["-3"]].join(","), "Birdie,Double,Albatross", "scorenamen");
+    eq(GAME_MODES.match + "/" + GAME_MODES.flight, "Matchplay/Scores", "spelvormen");
+    const rd = gRd(), a = pl("You", 0, Array(18).fill(null)), b = pl("Kees", 0, Array(18).fill(null));
+    eq(matchPlay(rd, [a, b]).text, "No holes played yet.", "nog niets");
+    a.scores[0] = 4; b.scores[0] = 4; eq(matchPlay(rd, [a, b]).text, "All square after 1 hole.", "all square");
+    a.scores[1] = 3; b.scores[1] = 4; eq(matchPlay(rd, [a, b]).text, "You are 1 up with 16 to play.", "stand");
+    eq(pName("Speler 3") + "|" + pName("Piet"), "Player 3|Piet", "standaardnaam vertaald, eigen naam niet");
+    ok(isDefaultPlayer("Player 2"), "Engelse standaardnaam herkend");
+    eq(gamePlayers(rd, 10, [{ name: "Speler 2", hi: 54 }]).map(p => p.name).join(","), "You,Player 2", "spelers");
+    eq(gameText("scramble", [], { team: 7, net: 65 }), "Scramble: team handicap 7, net 65", "uitslagregel");
+    eq(t("rf.left", { n: 2 }) + " " + t("sh.strokes", { n: 1 }), "2 holes still have no score; they won't count. 1 stroke", "meervoud");
+  } finally { LANG = was; }
+  eq(SCORE_NAMES["2"] + "/" + pName("Speler 3"), "Dubbel/Speler 3", "terug naar Nederlands");
+});
+test("Talen: Tas in het Engels (clubnamen, tasadvies, wind)", () => {
+  const was = LANG; LANG = "en";
+  try {
+    eq(["5-ijzer", "3-hout", "Hybride 4", "Driver", "PW", "Mijn chipper"].map(clubLbl).join(","), "5-iron,3-wood,Hybrid 4,Driver,PW,Mijn chipper", "clubnamen");
+    testBag(); neutral(); testCourse(9);
+    const adv = bagAdvice(), c8 = adv.take.find(x => x.c.name === "8-ijzer");
+    ok(c8 && /approach on holes? \d/.test(c8.why), "tasadvies: " + (c8 && c8.why));
+    eq(bag.clubs.find(c => c.name === "8-ijzer").name, "8-ijzer", "opgeslagen naam blijft Nederlands");
+    eq(WINDS[1].k + "/" + COMPASS[1] + "/" + COMPASS[2], "Moderate/NE/E", "windkracht en kompas");
+    LANG = "nl"; eq(clubLbl("5-ijzer") + "/" + WINDS[1].k + "/" + COMPASS[1], "5-ijzer/Matig/NO", "Nederlands ongewijzigd");
+  } finally { LANG = was; }
+});
+test("Talen: meldingen, weer en account in het Engels", () => {
+  const was = LANG; LANG = "en";
+  try {
+    const hs = [{ t: "15:00", pp: 10, mm: 0, code: 1 }, { t: "16:00", pp: 60, mm: 0.5, code: 61 }];
+    eq(wxSummary({ code: 1, mm: 0, hours: hs }), "Dry now · chance of rain from 16:00 (60%)", "weer in één zin");
+    eq(wxToastText("same", { time: "2026-12-15T10:15", spd: 14, gust: 24 }, 3).msg + "|" + wxToastText("err", null, 0).sub, "No new reading|No weather yet", "weermelding");
+    eq(syncCountText({ club: 2, shot: 1, rounds: 1 }), "2 changes to your clubs, 1 measurement, 1 round", "synchronisatie");
+    eq(authErr("EXPIRED_OOB_CODE"), "This link has expired. Request a new link.", "inlogfout");
+    eq(SKINS[1].name + "/" + THEMES[2][1] + "/" + t("gps.denied"), "Bright sunlight/Dark/Safari isn't allowed to use your location.", "skin, thema en GPS");
+    LANG = "nl"; eq(SKINS[1].name + "/" + authErr("EXPIRED_OOB_CODE"), "Fel zonlicht/Deze link is verlopen. Vraag een nieuwe link aan.", "Nederlands ongewijzigd");
+  } finally { LANG = was; }
+});
+test("Talen: datums en vensterknoppen volgen de taal", () => {
+  const was = LANG;
+  try {
+    LANG = "nl"; eq(fmtYmd("2026-12-05") + " " + fmtYmd("2026-12-05", true) + " " + t("msg.thisVer"), "05-12 05-12-2026 deze versie", "Nederlands");
+    LANG = "en"; eq(fmtYmd("2026-12-05") + " " + fmtYmd("2026-12-05", true) + " " + t("msg.checkVer"), "05/12 05/12/2026 Check for a new version", "Engels");
+    eq(fmtYmd("onbekend"), "onbekend", "geen datum blijft zoals hij is");
+  } finally { LANG = was; }
+});

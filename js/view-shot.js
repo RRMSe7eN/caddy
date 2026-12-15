@@ -15,12 +15,12 @@ function playCard(adv){
   const s=ui.shot;
   if(s&&live.prompt){
     const d=r(dist(s.start,live.askedAt||me()));
-    return`<div class="pcard" role="alert"><div class="pc-top"><span>${t("shot.ask")} <b>${esc(s.name)} · ${d} m</b></span></div>
+    return`<div class="pcard" role="alert"><div class="pc-top"><span>${t("shot.ask")} <b>${esc(clubLbl(s.name))} · ${d} m</b></span></div>
       <div class="pc-btns three"><button class="btn" type="button" data-act="shotGood">👍 ${t("shot.good")}</button><button class="btn" type="button" data-act="shotBad">👎 ${t("shot.bad")}</button><button class="btn ghost" type="button" data-act="shotNo">${t("shot.no")}</button></div></div>`;
   }
   if(s){
     const d=gpsFresh()?r(dist(s.start,me())):null;
-    return`<div class="pcard"><div class="pc-top"><span>${t("shot.n",{n:nextShotNo(ui.hole)})} · <b>${esc(s.name)}</b> · ${d!=null?t("shot.walked",{m:d}):t("shot.waitGps")}</span></div>
+    return`<div class="pcard"><div class="pc-top"><span>${t("shot.n",{n:nextShotNo(ui.hole)})} · <b>${esc(clubLbl(s.name))}</b> · ${d!=null?t("shot.walked",{m:d}):t("shot.waitGps")}</span></div>
       <div class="pc-btns"><button class="btn" type="button" data-act="shotHere">${t("shot.here")}</button><button class="btn ghost" type="button" data-act="shotCancel" aria-label="${t("shot.stop")}">✕</button></div></div>`;
   }
   const clubs=shotClubs(),sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
@@ -30,10 +30,10 @@ function playCard(adv){
 }
 // Eén regel: club (tik = kiezen), het advies erachter (of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
 function playTop(a,clubs,sel,name,go){
-  const pick=clubs.length?`<label class="clubpick"><b>${esc(name)}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:"";
+  const pick=clubs.length?`<label class="clubpick"><b>${esc(clubLbl(name))}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(clubLbl(c.name))}</option>`).join("")}</select></label>`:"";
   if(!a)return`<div class="pc-top">${pick}<span>${t("shot.noAdvice")}</span>${go}</div>`;
   const tp=live.tap&&a.tap,s0=a.steps[0],advClub=tp?tp.club:s0.club;
-  const other=name&&advClub&&name!==advClub?" · "+t("shot.advClub",{club:esc(advClub)}):"";
+  const other=name&&advClub&&name!==advClub?" · "+t("shot.advClub",{club:esc(clubLbl(advClub))}):"";
   let txt;
   const own=!tp&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
   if(op)txt=`${op.first.m} m${op.first.over?" · "+t("shot.tooFar",{m:op.first.over}):op.next?" · "+t("shot.left",{m:op.next.left}):""}`; // eigen club: wat jij ermee haalt (plan-draw.js)

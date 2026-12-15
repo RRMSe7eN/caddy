@@ -48,7 +48,7 @@ function trendBlock(){
   let lo=Math.min(...vs),hi=Math.max(...vs);if(m==="vs"){lo=Math.min(lo,0);hi=Math.max(hi,0);}if(hi-lo<2){hi+=1;lo-=1;}
   const X=i=>L+(pts.length===1?0:i*(W-L-R)/(pts.length-1)),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
   const line=a=>a.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
-  const last=pts[pts.length-1],fmt=d=>{const p=String(d).split("-");return p.length===3?`${p[2]}-${p[1]}`:d;};
+  const last=pts[pts.length-1],fmt=d=>fmtYmd(d);
   const ticks=[hi,lo].map(v=>`<text x="${L-4}" y="${(Y(v)+3).toFixed(1)}" text-anchor="end">${nl1(v)}</text>`).join("");
   const svg=`<svg class="trendchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("co.chartAria",{what:lbl,n:pts.length}))}">
     <line x1="${L}" x2="${W-R}" y1="${Y(hi)}" y2="${Y(hi)}" class="grid"/><line x1="${L}" x2="${W-R}" y1="${Y(lo)}" y2="${Y(lo)}" class="grid"/>

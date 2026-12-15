@@ -98,6 +98,16 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 
 Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
 
+## Talen
+
+De app is Nederlands (standaard) en Engels. Je kiest de taal bij Meer › Taal / Language; de keuze wordt onthouden en wisselen gaat zonder herladen.
+
+- Teksten staan in `js/lang-nl.js` en `js/lang-en.js`, met precies dezelfde sleutels. In de code: `t("sleutel", {plaatshouders})`.
+- Ontbreekt een sleutel, dan toont de app de Nederlandse tekst en noteert de sleutel in `I18N_MISSING`; een technische sleutel komt nooit in beeld.
+- Opgeslagen gegevens (clubs, spelvormen, windrichtingen) blijven intern Nederlands; alleen de weergave wordt vertaald. Back-ups en rondes werken dus in beide talen.
+- Bewust niet vertaald: baan- en lusnamen van OpenStreetMap, zelf getypte namen, de oude versiegeschiedenis, de meldtekst van Probleem melden en de testpagina.
+- Een taal toevoegen: kopieer `js/lang-en.js` naar bijvoorbeeld `js/lang-de.js`, vertaal de teksten, voeg de taal toe aan `LANGS` in `js/i18n.js` en laad het bestand in `index.html` en `tests.html`. De test "elke tekstsleutel bestaat" controleert of er niets ontbreekt.
+
 ## Nieuwe versie uitbrengen
 
 1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken). Open daarna `tests.html`: de test "Versienummer overal gelijk" meldt het als je er één vergeten bent.

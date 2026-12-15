@@ -14,7 +14,7 @@ function toast(msg,opt){
   const kind=opt.kind||(opt.undo?"undo":"info"),icon={ok:"✓",warn:"!",undo:"✕",info:"i"}[kind];
   const ms=opt.undo?5000:Math.min(6000,Math.max(2600,(msg.length+(opt.sub||"").length)*60));
   el.className="toast "+kind;el.style.setProperty("--t",ms+"ms");
-  el.innerHTML=`<i class="ti" aria-hidden="true">${icon}</i><span class="tx"><b>${esc(msg)}</b>${opt.sub?`<small>${esc(opt.sub)}</small>`:""}</span>${toastUndo?`<button type="button" data-undo>${esc(opt.btn||"Herstel")}</button>`:""}<s class="tbar" aria-hidden="true"></s>`;
+  el.innerHTML=`<i class="ti" aria-hidden="true">${icon}</i><span class="tx"><b>${esc(msg)}</b>${opt.sub?`<small>${esc(opt.sub)}</small>`:""}</span>${toastUndo?`<button type="button" data-undo>${esc(opt.btn||t("msg.undo"))}</button>`:""}<s class="tbar" aria-hidden="true"></s>`;
   void el.offsetWidth;el.classList.add("show"); // opnieuw laten inschuiven, ook als er al een melding stond
   clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,ms);
 }
@@ -23,7 +23,7 @@ function hideToast(){const el=document.getElementById("toast");if(el)el.classLis
 function scoreToast(i){
   const h=round.holes[i];if(!h||h.score==null)return;
   const d=h.score-h.par,sf=typeof roundStableford==="function"?roundStableford(hcpRound()):null,pt=sf&&sf.points?sf.points[i]:null;
-  toast(`Hole ${holeLabel(i)} · ${h.score} slagen`,{kind:"ok",sub:`${(SCORE_NAMES[d]||("+"+d)).toLowerCase()}${pt!=null?` · ${pt} punt${pt===1?"":"en"}`:""}`});
+  toast(`Hole ${holeLabel(i)} · ${t("sh.strokes",{n:h.score})}`,{kind:"ok",sub:`${(SCORE_NAMES[d]||("+"+d)).toLowerCase()}${pt!=null?" · "+t("sh.points",{n:pt}):""}`});
 }
 /* ===== Voorheen version-check.js (eerst in changelog.js; hier omdat het de melding "Nieuwe versie · Bijwerken" gebruikt) ===== */
 /* Mijn Caddy - version-check.js
@@ -49,13 +49,13 @@ async function checkVersion(manual){
   vcAt=Date.now();
   try{
     const v=await onlineVersion();
-    if(v&&versionNewer(v,APP_VERSION))toast("Nieuwe versie",{kind:"info",sub:versionLabel(v),btn:"Bijwerken",undo:()=>location.reload()});
-    else if(manual)toast("Je hebt de nieuwste versie",{kind:"ok",sub:versionLabel(APP_VERSION)});
-  }catch(e){if(manual)toast("Geen verbinding",{kind:"warn",sub:"Probeer het straks opnieuw"});}
+    if(v&&versionNewer(v,APP_VERSION))toast(t("msg.newVersion"),{kind:"info",sub:versionLabel(v),btn:t("msg.update"),undo:()=>location.reload()});
+    else if(manual)toast(t("msg.latest"),{kind:"ok",sub:versionLabel(APP_VERSION)});
+  }catch(e){if(manual)toast(t("wx.noConn"),{kind:"warn",sub:t("msg.tryLater")});}
 }
 function versionTools(){
-  return`<div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 12px"><button type="button" class="btn ghost" data-act="checkVersion">Controleren op nieuwe versie</button>
-    <a class="pill" href="tests.html" target="_blank" rel="noopener">Testpagina (controle) ›</a></div>`;
+  return`<div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 12px"><button type="button" class="btn ghost" data-act="checkVersion">${t("msg.checkVer")}</button>
+    <a class="pill" href="tests.html" target="_blank" rel="noopener">${t("msg.testPage")} ›</a></div>`;
 }
 if(document.getElementById("view")){ // alleen in de app, niet op de testpagina
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion(false);});

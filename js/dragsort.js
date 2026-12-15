@@ -42,9 +42,10 @@ function endDrag(){
   if(!drag)return;
   if(drag.tools){drag.row.classList.remove("dragging");view.classList.remove("is-dragging");drag=null;toolsCommit();render();return;}
   drag.row.classList.remove("dragging");view.classList.remove("is-dragging");
-  const moved=drag.row.parentElement.dataset.section!==drag.from,name=drag.row.querySelector(".cn").textContent;
+  const moved=drag.row.parentElement.dataset.section!==drag.from,id=drag.row.dataset.id;
   drag=null;commitOrder();
-  if(moved)ui.swapMsg=bag.clubs.find(c=>c.name===name&&c.inBag!==false)?`${name} zit nu in je tas.`:`${name} staat nu bij 'niet in mijn tas'.`;
+  const mc=bag.clubs.find(c=>c.id===id); // op id, niet op de getoonde naam (die is vertaald)
+  if(moved&&mc)ui.swapMsg=[mc.inBag!==false?"tas.nowIn":"tas.nowOut",{club:mc.name}];
   render();
 }
 view.addEventListener("pointerup",endDrag);

@@ -23,7 +23,7 @@ function mapSvg(h,g){
   // Ingezoomd? Dan een kleiner venster (mapzoom.js); letters en stippen schalen mee met wat je ziet
   const vb=mapViewBox(x0,y0,w,hh),fs=vb.w/20;
   const photo=ui.mapStyle!=="map"&&!ui.saver&&!photoDown(navigator.onLine,live.tileFail,Date.now()); // geen bereik (photoDown hieronder) of besparingsmodus: geen luchtfoto (scheelt data en batterij)
-  let out=`<svg id="mapsvg" viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${photo?"Luchtfoto":"Kaart"} van hole ${esc(holeName(h))}">
+  let out=`<svg id="mapsvg" viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${t(photo?"msg.mapPhoto":"msg.mapPlain",{hole:esc(holeName(h))})}">
     <rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--map-rough)"/>`;
   if(photo){
     // Luchtfoto-tegels (Web Mercator) onder de gedraaide kaart leggen
@@ -78,7 +78,7 @@ function mapSvg(h,g){
     const A=P(from),B=P(live.tap);
     const d1=dist(from,live.tap),d2=dist(live.tap,pin||gc);
     out+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${B[0]}" y1="${B[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${(()=>{const tc=tapClubs(),txt=(d,c)=>c?`${d} · ${c}`:String(d);return mapLabel(A,txt(r(d1),tc.first),showMe?"":"tee",fs)+mapLabel(B,txt(r(d2),tc.next),"appr",fs);})()}`; // plan-draw.js: zelfde labels als het advies
+      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${(()=>{const tc=tapClubs(),txt=(d,c)=>c?`${d} · ${clubLbl(c)}`:String(d);return mapLabel(A,txt(r(d1),tc.first),showMe?"":"tee",fs)+mapLabel(B,txt(r(d2),tc.next),"appr",fs);})()}`; // plan-draw.js: zelfde labels als het advies
   }
   if(showMe){const M=P(p);out+=`<circle cx="${M[0]}" cy="${M[1]}" r="${Math.min(live.pos.acc,60)}" fill="var(--map-me)" opacity=".15"/><circle cx="${M[0]}" cy="${M[1]}" r="${fs*0.45}" fill="var(--map-me)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;}
   out+="</svg>";
@@ -99,12 +99,12 @@ function mapTap(ev){
   if(live.drawHz){if(live.drawHz.pts.length<60)live.drawHz.pts.push(pt2);render();return;} // bunker of water tekenen (play-actions.js)
   if(live.placePin){
     const h=curHole();
-    if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de plek van de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
+    if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=t("msg.pinFar",{m:r(dist(pt2,greenCenter(h)))});render();return;}
     setPin(ui.hole,pt2);live.placePin=false;live.pinMsg=null;render();return;
   }
   if(live.placeGreen||live.placeTee){const h=curHole(),k=h.loop+"|"+h.no,tee=live.placeTee,fx=tee?course.tfix:course.gfix,was=fx&&fx[k]?fx[k].slice():null,set=tee?setTeeFix:setGreenFix;
     set(h,pt2);live.placeGreen=live.placeTee=false;render();
-    toast(tee?"Tee verplaatst":"Green verplaatst",{sub:"Onthouden voor deze baan",undo:()=>{set(h,was);render();}});return;}
+    toast(t(tee?"msg.teeMoved":"msg.greenMoved"),{sub:t("hz.remembered"),undo:()=>{set(h,was);render();}});return;}
   live.tap=pt2;ui.shotClub=null;render(); // nieuw punt: de club volgt weer het advies (naar dit punt)
 }
 // Green zelf neerzetten: onthouden per baan en hole

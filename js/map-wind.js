@@ -26,7 +26,7 @@ function windLayers(P,fs,m){
 function windBadge(){
   const w=live.wx;if(!w||!mapProj||!(w.spd>=1))return"";
   const th=Math.atan2(mapProj.s,mapProj.c)/DEG,rot=((w.dir+180)-th+720)%360;
-  return`<div class="windbadge" aria-label="Wind ${Math.round(w.spd)} km/u"><i style="transform:rotate(${rot.toFixed(0)}deg)">↑</i><b>${Math.round(w.spd)}</b><span>km/u</span></div>`;
+  return`<div class="windbadge" aria-label="${t("sl.wind")} ${Math.round(w.spd)} ${t("u.kmh")}"><i style="transform:rotate(${rot.toFixed(0)}deg)">↑</i><b>${Math.round(w.spd)}</b><span>${t("u.kmh")}</span></div>`;
 }
 function layerPills(){
   const b=(k,l)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${l}</button>`;

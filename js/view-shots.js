@@ -5,28 +5,28 @@ function measuredCard(){
   if(!(bag.shots||[]).length)return""; // nog niets gemeten: kaart weg (uitleg staat bij "Ik sla nu" op Baan)
   const rows=bag.clubs.map(c=>({c,st:clubStats(c)})).filter(x=>x.st.n);
   return`<section class="card">
-    <div class="row" style="justify-content:space-between"><h2>Gemeten met GPS</h2>
-      <button class="pill" type="button" data-act="autoLearn" aria-pressed="${bag.autoLearn!==false}">${bag.autoLearn!==false?"✓ Tas leert mee":"Tas leert niet mee"}</button></div>
+    <div class="row" style="justify-content:space-between"><h2>${t("ms.title")}</h2>
+      <button class="pill" type="button" data-act="autoLearn" aria-pressed="${bag.autoLearn!==false}">${t(bag.autoLearn!==false?"ms.learnOn":"ms.learnOff")}</button></div>
     ${rows.length?`<div class="breakdown" style="grid-template-columns:1fr auto auto;gap:6px 12px">
-      ${rows.map(({c,st})=>`<span>${esc(c.name)}</span><span class="small">${st.good} goed · ${st.bad} mislukt</span><span>${st.avg?r(st.avg)+" m":"–"}</span>`).join("")}</div>
-      <div class="small">Gemiddelde totale afstand van je laatste 10 goede slagen. Mislukte slagen tellen niet mee. ${bag.autoLearn!==false?"Na 3 goede slagen past de app de afstand van die club automatisch aan.":"Automatisch bijwerken staat uit."}</div>
-      <button class="btn ghost" type="button" data-act="clearShots">${ui.confirmShots?"Tik nogmaals: alle metingen definitief verwijderen":"Alle metingen verwijderen"}</button>`
+      ${rows.map(({c,st})=>`<span>${esc(clubLbl(c.name))}</span><span class="small">${t("ms.goodBad",{g:st.good,b:st.bad})}</span><span>${st.avg?r(st.avg)+" m":"–"}</span>`).join("")}</div>
+      <div class="small">${t("ms.avgInfo")} ${t(bag.autoLearn!==false?"ms.autoOn":"ms.autoOff")}</div>
+      <button class="btn ghost" type="button" data-act="clearShots">${t(ui.confirmShots?"ms.clearAgain":"ms.clear")}</button>`
     :""}
   </section>`;
 }
 // Spreiding per club (rekenwerk in spread.js): plaatje met je slagen en in woorden hoe ver en hoe recht
 function spreadCard(){
   const rows=bag.clubs.filter(c=>!/putter/i.test(c.name)).map(c=>({c,sp:clubSpread(c)})).filter(x=>x.sp.n>=SPREAD_SHOW);
-  const intro=`Vanaf ${SPREAD_SHOW} gemeten slagen met een club zie je hier hoe ver en hoe recht je ermee slaat. Vanaf ${SPREAD_USE} slagen houdt het advies op Baan er rekening mee, bijvoorbeeld bij water naast de fairway.`;
-  if(!rows.length)return(bag.shots||[]).length?`<section class="card"><h2>Spreiding per club</h2><div class="small">${intro} Slagen van vóór 12 december 2026 tellen hier niet mee: toen werd de richting nog niet bewaard.</div></section>`:"";
+  const intro=t("sp.intro",{a:SPREAD_SHOW,b:SPREAD_USE});
+  if(!rows.length)return(bag.shots||[]).length?`<section class="card"><h2>${t("sp.title")}</h2><div class="small">${intro} ${t("sp.old")}</div></section>`:"";
   const m=v=>r(Math.abs(v));
-  const side=v=>Math.abs(v)<3?"recht":`${m(v)} m ${v>0?"rechts":"links"}`;
-  return`<section class="card"><h2>Spreiding per club</h2>
-    <div class="small">Elke stip is een slag: links/rechts van je lijn en verder/korter dan je gemiddelde. Het vlak = waar 8 van de 10 slagen landen. Rode stippen zijn mislukte slagen.</div>
+  const side=v=>Math.abs(v)<3?t("sp.straight"):t(v>0?"sp.mR":"sp.mL",{m:m(v)});
+  return`<section class="card"><h2>${t("sp.title")}</h2>
+    <div class="small">${t("sp.legend")}</div>
     <div class="spread">${rows.map(({c,sp})=>`<div class="spread-row">${spreadPlot(sp)}<div>
-      <b>${esc(c.name)}</b> <span class="small">${sp.n} slagen</span>
-      <div class="small">Lengte ${r(sp.dLo)}–${r(sp.dHi)} m (gemiddeld ${r(sp.avgD)})</div>
-      <div class="small">Breedte van ${side(sp.latLo)} tot ${side(sp.latHi)}${Math.abs(sp.avgOff)>=5?` · gaat meestal naar <b>${sp.avgOff>0?"rechts":"links"}</b>`:""}</div>
+      <b>${esc(clubLbl(c.name))}</b> <span class="small">${t("sp.shots",{n:sp.n})}</span>
+      <div class="small">${t("sp.len",{lo:r(sp.dLo),hi:r(sp.dHi),avg:r(sp.avgD)})}</div>
+      <div class="small">${t("sp.width",{a:side(sp.latLo),b:side(sp.latHi)})}${Math.abs(sp.avgOff)>=5?t("sp.mostly",{side:t(sp.avgOff>0?"side.rechts":"side.links")}):""}</div>
     </div></div>`).join("")}</div>
     <div class="small">${intro}</div>
   </section>`;
@@ -34,7 +34,7 @@ function spreadCard(){
 function spreadPlot(sp){
   const M=Math.max(20,...sp.shots.map(s=>Math.max(Math.abs(s.off),Math.abs(s.d-sp.avgD))))*1.15;
   const y=v=>-(v-sp.avgD); // boven = verder
-  return`<svg class="spreadsvg" viewBox="${-M} ${-M} ${2*M} ${2*M}" role="img" aria-label="Spreiding: ${r(sp.dLo)} tot ${r(sp.dHi)} meter">
+  return`<svg class="spreadsvg" viewBox="${-M} ${-M} ${2*M} ${2*M}" role="img" aria-label="${t("sp.aria",{lo:r(sp.dLo),hi:r(sp.dHi)})}">
     <line x1="0" y1="${-M}" x2="0" y2="${M}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
     <line x1="${-M}" y1="0" x2="${M}" y2="0" stroke="var(--muted)" stroke-width="1" stroke-dasharray="1 3" vector-effect="non-scaling-stroke" opacity=".6"/>
     <rect x="${sp.latLo}" y="${y(sp.dHi)}" width="${Math.max(1,sp.latHi-sp.latLo)}" height="${Math.max(1,sp.dHi-sp.dLo)}" rx="${M*0.08}" fill="var(--green)" opacity=".45"/>

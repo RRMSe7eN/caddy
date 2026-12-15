@@ -8,26 +8,14 @@ function saveAccount(){if(account)storeSet(LS+".account",JSON.stringify(account)
 function storedLoginEmail(){try{return storeLS().getItem(LS+".loginEmail")||"";}catch(e){return"";}}
 
 // Foutcodes van Firebase in gewone taal
-const AUTH_ERR={
-  INVALID_OOB_CODE:"Deze link is al gebruikt of klopt niet. Vraag een nieuwe link aan.",
-  EXPIRED_OOB_CODE:"Deze link is verlopen. Vraag een nieuwe link aan.",
-  INVALID_EMAIL:"Dit e-mailadres klopt niet.",
-  MISSING_EMAIL:"Vul je e-mailadres in.",
-  TOO_MANY_ATTEMPTS_TRY_LATER:"Te veel pogingen. Probeer het over een paar minuten opnieuw.",
-  QUOTA_EXCEEDED:"Er zijn vandaag te veel inlogmails verstuurd. Probeer het morgen opnieuw.",
-  USER_DISABLED:"Dit account is uitgeschakeld.",
-  TOKEN_EXPIRED:"Je bent uitgelogd. Log opnieuw in.",
-  INVALID_REFRESH_TOKEN:"Je bent uitgelogd. Log opnieuw in.",
-  USER_NOT_FOUND:"Je bent uitgelogd. Log opnieuw in.",
-  UNAUTHORIZED_DOMAIN:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres.",
-  INVALID_CONTINUE_URI:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres.",
-  OPERATION_NOT_ALLOWED:"Inloggen met een e-maillink is nu niet mogelijk. Gebruik de app zonder inloggen; je gegevens blijven op dit apparaat.",
-  CREDENTIAL_TOO_OLD_LOGIN_AGAIN:"Voor de veiligheid moet je net opnieuw zijn ingelogd. Log uit en weer in, en probeer het dan meteen nog eens."
-};
-// Melding bij een inlogfout. De technische code komt alleen in het foutlogboek (Meer › Probleem melden), niet in beeld.
-function authErr(code){const k=String(code||"").split(/[ :]/)[0];if(typeof logError==="function")logError("Inloggen: "+(k||"onbekende fout"),"account.js");return AUTH_ERR[k]||"Inloggen lukte niet. Probeer het opnieuw.";}
+// Foutcode → sleutel auth.<naam> in lang-*.js (tekst in de gekozen taal)
+const AUTH_ERR={INVALID_OOB_CODE:"used",EXPIRED_OOB_CODE:"expired",INVALID_EMAIL:"badEmail",MISSING_EMAIL:"noEmail",
+  TOO_MANY_ATTEMPTS_TRY_LATER:"tooMany",QUOTA_EXCEEDED:"quota",USER_DISABLED:"disabled",TOKEN_EXPIRED:"loggedOut",
+  INVALID_REFRESH_TOKEN:"loggedOut",USER_NOT_FOUND:"loggedOut",UNAUTHORIZED_DOMAIN:"domain",INVALID_CONTINUE_URI:"domain",
+  OPERATION_NOT_ALLOWED:"notAllowed",CREDENTIAL_TOO_OLD_LOGIN_AGAIN:"tooOld"};// Melding bij een inlogfout. De technische code komt alleen in het foutlogboek (Meer › Probleem melden), niet in beeld.
+function authErr(code){const k=String(code||"").split(/[ :]/)[0];if(typeof logError==="function")logError("Inloggen: "+(k||"onbekende fout"),"account.js");return t(AUTH_ERR[k]?"auth."+AUTH_ERR[k]:"auth.fail");}
 // Zonder internet geeft fetch een TypeError: dan een duidelijke melding
-const netMsg=e=>e instanceof TypeError?"Geen internetverbinding. Probeer het opnieuw als je verbinding hebt.":(e&&e.message)||"Dat lukte niet. Controleer je internet en probeer het opnieuw.";
+const netMsg=e=>e instanceof TypeError?t("auth.offline"):(e&&e.message)||t("auth.netFail");
 
 async function authPost(url,body,form){
   const res=await fetchT(url,{method:"POST",headers:{"Content-Type":form?"application/x-www-form-urlencoded":"application/json"},
@@ -42,7 +30,7 @@ const appUrl=()=>location.origin+location.pathname;
 
 async function sendLoginLink(email){
   email=String(email||"").trim().toLowerCase();
-  if(!validEmail(email))throw new Error(AUTH_ERR.INVALID_EMAIL);
+  if(!validEmail(email))throw new Error(t("auth.badEmail"));
   await authPost(FB_AUTH+"sendOobCode?key="+FIREBASE.apiKey,{requestType:"EMAIL_SIGNIN",email,continueUrl:appUrl(),canHandleCodeInApp:true});
   storeSet(LS+".loginEmail",email,false);
   return email;
@@ -60,7 +48,7 @@ function parseOobCode(text,depth){
 }
 async function signInWithCode(email,code){
   email=String(email||"").trim().toLowerCase();
-  if(!validEmail(email))throw new Error("Vul eerst het e-mailadres in waarnaar de link is gestuurd.");
+  if(!validEmail(email))throw new Error(t("auth.emailFirst"));
   const j=await authPost(FB_AUTH+"signInWithEmailLink?key="+FIREBASE.apiKey,{email,oobCode:code});
   account={email:j.email||email,uid:j.localId,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};
   saveAccount();
@@ -69,7 +57,7 @@ async function signInWithCode(email,code){
 }
 // Geldige sleutel voor de database. Een sleutel is een uur geldig; daarna halen we met de refresh-token een nieuwe.
 async function idToken(force){
-  if(!account)throw new Error("Niet ingelogd.");
+  if(!account)throw new Error(t("auth.notIn"));
   if(!force&&account.idToken&&account.exp>Date.now()+60000)return account.idToken;
   try{
     const j=await authPost(FB_TOKEN+"?key="+FIREBASE.apiKey,{grant_type:"refresh_token",refresh_token:account.refreshToken},true);
@@ -90,7 +78,7 @@ const KEEP_KEYS=[".account",".loginEmail",".skin",".theme",".lang",".linkpref","
 const lastAcct=()=>storeGet(LS+".lastAcct",null);
 function rememberAcct(){if(account)storeSet(LS+".lastAcct",JSON.stringify({uid:account.uid,email:account.email}),true);}
 const otherAcct=(prev,uid)=>!!(prev&&prev.uid&&uid&&prev.uid!==uid);
-const maskMail=e=>{const[n,d]=String(e||"").split("@");return n&&d?n[0]+"…@"+d:"een ander account";};
+const maskMail=e=>{const[n,d]=String(e||"").split("@");return n&&d?n[0]+"…@"+d:t("swa.other");};
 // Alle persoonlijke gegevens van dit toestel weg: tas, rondes, banen, correcties, route. Account, skin en thema blijven.
 function wipeLocal(){
   storeKeys().filter(k=>(k===LS||k.startsWith(LS+"."))&&!KEEP_KEYS.some(s=>k===LS+s)).forEach(k=>{try{storeLS().removeItem(k);}catch(e){}});
@@ -100,8 +88,8 @@ function afterSignIn(){
   forgetCloud();
   const prev=lastAcct();
   if(otherAcct(prev,account.uid)){syncMeta.switchFrom=maskMail(prev.email);saveSyncMeta();
-    return"Je bent ingelogd. Kies eerst wat er met de gegevens op dit apparaat gebeurt.";}
-  rememberAcct();return"Je bent ingelogd. Je gegevens worden nu gesynchroniseerd.";
+    return t("auth.inChoose");}
+  rememberAcct();return t("auth.inSync");
 }
 // Keuze: "wipe" = dit apparaat leeg en alles uit je cloud halen; "merge" = samenvoegen met je account
 function switchChoose(v){
@@ -136,7 +124,7 @@ async function deleteAccount(){
   try{
     await deleteCloud();
     try{await authPost(FB_AUTH+"delete?key="+FIREBASE.apiKey,{idToken:await idToken()});}
-    catch(e){return{err:"Je gegevens in de cloud zijn verwijderd en je bent uitgelogd, maar het account zelf niet: "+netMsg(e)};}
+    catch(e){return{err:t("auth.delPartial")+" "+netMsg(e)};}
     return{ok:true};
   }finally{signOut();forgetCloud();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}live.deleting=false;}
 }
@@ -152,8 +140,8 @@ async function privClick(a){
     live.privBusy=true;render();
     let r;try{r=await deleteAccount();}catch(e){r={err:netMsg(e)};}
     live.privBusy=false;live.privAsk=null;
-    live.privMsg=r.ok?{t:"Je account en alles in de cloud zijn verwijderd. Op dit apparaat staan je gegevens nog; die kun je hieronder wissen."}
-      :r.relogin?{relogin:true,t:"Voor de veiligheid moet je net opnieuw zijn ingelogd. Log uit en weer in met een nieuwe link, en kies daarna binnen een paar minuten opnieuw Account verwijderen."}
+    live.privMsg=r.ok?{t:t("auth.deleted")}
+      :r.relogin?{relogin:true,t:t("auth.delRelogin")}
       :{err:true,t:r.err};
   }
   render();

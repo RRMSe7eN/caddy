@@ -9,7 +9,8 @@
    - Alleen scores (flight, 2–4 spelers): ieder telt voor zich met zijn volle playing handicap; slagen, t.o.v. par en Stableford.
    Een ronde: rd = hcpRound() → {holes:[{par,score,si}],cr,slope}. Spelers: [{name,hi,scores:[…]}], speler 0 = jij. */
 "use strict";
-const GAME_MODES={flight:"Scores",match:"Matchplay",skins:"Skins",scramble:"Scramble"};
+// Weergavenaam per spelvorm (gm.mode.<code> in lang-*.js); de codes zelf blijven gelijk
+const GAME_MODES={};["flight","match","skins","scramble"].forEach(k=>Object.defineProperty(GAME_MODES,k,{get:()=>t("gm.mode."+k),enumerable:true}));
 const GAME_MAX=4;
 // Playing handicap van een speler voor deze ronde; zonder course rating/slope: de index naar verhouding van het aantal holes (9 holes = de helft)
 function gameHcp(hi,rd){
@@ -33,12 +34,12 @@ function matchPlay(rd,players){
     played++;const w=x<y?0:y<x?1:null;res.push(w);if(w===0)up++;else if(w===1)up--;
     if(Math.abs(up)>n-played)done={up:Math.abs(up),left:n-played};
   }
-  const left=n-played,me=a.name||"Jij",them=b.name||"Tegenstander";
+  const left=n-played,me=a.name||t("gm.you"),them=b.name||t("gm.opp"),who=up>0?me:them,M=who===t("gm.you")?"Me":""; // "You are" i.p.v. "You is"
   let text;
-  if(!played)text="Nog geen hole gespeeld.";
-  else if(done)text=`${up>0?me:them} wint met ${done.left?`${done.up}&${done.left}`:`${done.up} up`}.`;
-  else if(!left)text=up===0?"Gelijkspel.":`${up>0?me:them} wint met ${Math.abs(up)} up.`;
-  else text=up===0?`Gelijk na ${played} hole${played>1?"s":""}.`:`${up>0?me:them} staat ${Math.abs(up)} up met ${left} te gaan${Math.abs(up)===left?" (dormie)":""}.`;
+  if(!played)text=t("gm.noHole");
+  else if(done)text=t("gm.wins"+M,{who,res:done.left?`${done.up}&${done.left}`:`${done.up} up`});
+  else if(!left)text=up===0?t("gm.halved"):t("gm.wins"+M,{who,res:`${Math.abs(up)} up`});
+  else text=up===0?t("gm.allSq",{n:played}):t("gm.up"+M,{who,up:Math.abs(up),left})+(Math.abs(up)===left?" (dormie)":"")+".";
   return{holes:res,up,played,left,done:!!done||(!left&&played>0),text,strokes:st};
 }
 function skinsGame(rd,players){
@@ -60,7 +61,7 @@ function scrambleHcp(rd,players){
 }
 // Spelers van deze ronde: jij (scores van je scorekaart) + je flightgenoten
 function gamePlayers(rd,myHi,others){
-  return[{name:"Jij",hi:myHi,scores:rd.holes.map(h=>h.score)}].concat((others||[]).map((p,k)=>({name:p.name||"Speler "+(k+2),hi:p.hi,scores:rd.holes.map((_,i)=>p.scores&&p.scores[i]!=null?p.scores[i]:null)})));
+  return[{name:t("gm.you"),hi:myHi,scores:rd.holes.map(h=>h.score)}].concat((others||[]).map((p,k)=>({name:p.name?pName(p.name):t("gm.playerN",{n:k+2}),hi:p.hi,scores:rd.holes.map((_,i)=>p.scores&&p.scores[i]!=null?p.scores[i]:null)})));
 }
 // Alleen scores (flight): ieder voor zich, met de volle playing handicap. Per speler: bruto, t.o.v. par, holes, Stableford (ook per hole).
 function flightGame(rd,players){
@@ -72,15 +73,17 @@ function flightGame(rd,players){
 }
 // Eén regel uitslag om bij de bewaarde ronde te zetten (Eerdere rondes, samenvatting)
 function gameText(mode,ps,r){
-  const nm=p=>p.name||"Speler";
-  if(mode==="match")return"Matchplay tegen "+nm(ps[1])+": "+r.text;
+  const nm=p=>p.name||t("gm.player");
+  if(mode==="match")return t("gm.txtMatch",{who:nm(ps[1])})+": "+r.text;
   if(mode==="skins")return"Skins: "+ps.map((p,i)=>`${nm(p)} ${r.totals[i]}`).join(", ");
-  if(mode==="scramble")return`Scramble: teamhandicap ${r.team}${r.net!=null?`, netto ${r.net}`:""}`;
+  if(mode==="scramble")return t("gm.txtScr",{team:r.team})+(r.net!=null?t("gm.txtNet",{net:r.net}):"");
   return"Flight: "+r.rows.filter(x=>x.played).map(x=>`${nm(x)} ${x.gross} (${x.pts} pt)`).join(", ");
 }
 // Vaste flightgenoten: nieuwste eerst, geen dubbele namen, hooguit 8 (bag.mates, gaat mee in back-up en cloud)
 // Vooraf ingevulde naam ("Speler 2" t/m "Speler 4"): niet onthouden en mag door een eerdere speler vervangen worden
-const isDefaultPlayer=n=>/^Speler [2-9]$/.test(String(n||"").trim());
+const isDefaultPlayer=n=>/^(?:Speler|Player) [2-9]$/.test(String(n||"").trim());
+// Een vooraf ingevulde naam ("Speler 2") tonen in de gekozen taal; eigen namen blijven zoals ze zijn
+const pName=n=>isDefaultPlayer(n)?t("gm.playerN",{n:String(n).trim().slice(-1)}):n;
 const DEFAULT_HI=54;
 // Aantal spelers per spelvorm, jijzelf meegeteld
 const GAME_COUNT={flight:[2,4],match:[2,2],skins:[2,4],scramble:[2,4]};

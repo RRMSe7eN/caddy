@@ -88,12 +88,12 @@ function trainingTips(hist,clubs,shots){
   const sp=clubs.map(c=>({c,s:clubSpread(c,shots)})).filter(x=>x.s.n>=SPREAD_USE);
   const side=sp.filter(x=>Math.abs(x.s.avgOff)>=6).sort((a,b)=>Math.abs(b.s.avgOff)-Math.abs(a.s.avgOff))[0];
   if(side){const lr=sideName(side.s.avgOff>0?"rechts":"links");
-    out.push({w:Math.abs(side.s.avgOff)/8,t:t("tr.dir",{club:side.c.name}),d:t("tr.dir.d",{club:side.c.name,m:Math.round(Math.abs(side.s.avgOff)),side:lr,n:side.s.n})});}
+    out.push({w:Math.abs(side.s.avgOff)/8,t:t("tr.dir",{club:clubLbl(side.c.name)}),d:t("tr.dir.d",{club:clubLbl(side.c.name),m:Math.round(Math.abs(side.s.avgOff)),side:lr,n:side.s.n})});}
   const len=sp.map(x=>({...x,w:x.s.dHi-x.s.dLo})).filter(x=>x.w>=30).sort((a,b)=>b.w-a.w)[0];
-  if(len)out.push({w:len.w/30,t:t("tr.len",{club:len.c.name}),d:t("tr.len.d",{club:len.c.name,lo:Math.round(len.s.dLo),hi:Math.round(len.s.dHi),m:Math.round(len.w)})});
+  if(len)out.push({w:len.w/30,t:t("tr.len",{club:clubLbl(len.c.name)}),d:t("tr.len.d",{club:clubLbl(len.c.name),lo:Math.round(len.s.dLo),hi:Math.round(len.s.dHi),m:Math.round(len.w)})});
   const bagC=clubs.filter(c=>c.inBag!==false&&+c.carry>0&&!/putter/i.test(c.name)).sort((a,b)=>a.carry-b.carry);
   for(let i=1;i<bagC.length;i++){const g=bagC[i].carry-bagC[i-1].carry;
-    if(g>=25){out.push({w:g/25,t:t("tr.gap"),d:t("tr.gap.d",{a:bagC[i-1].name,am:bagC[i-1].carry,b:bagC[i].name,bm:bagC[i].carry,g,mid:Math.round((bagC[i].carry+bagC[i-1].carry)/2)})});break;}}
+    if(g>=25){out.push({w:g/25,t:t("tr.gap"),d:t("tr.gap.d",{a:clubLbl(bagC[i-1].name),am:bagC[i-1].carry,b:clubLbl(bagC[i].name),bm:bagC[i].carry,g,mid:Math.round((bagC[i].carry+bagC[i-1].carry)/2)})});break;}}
   const st=roundStats(hist);
   if(st&&st.fwN>=10){const L=st.fwLeft,R=st.fwRight;
     if(Math.max(L,R)>=4&&Math.max(L,R)>=2*Math.min(L,R))out.push({w:Math.max(L,R)/st.fwN*3,t:t("tr.fw"),d:t(L>R?"tr.fw.dL":"tr.fw.dR",{a:Math.max(L,R),b:Math.min(L,R)})});}

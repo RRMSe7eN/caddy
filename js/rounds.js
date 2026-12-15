@@ -1,6 +1,8 @@
 /* Mijn Caddy - rounds.js
    Eerdere rondes: een voltooide ronde bewaren, terugkijken en verwijderen. Opgeslagen op dit apparaat. */
 "use strict";
+// Naam per score t.o.v. par (sc.m3 … sc.p3 in lang-*.js)
+const SCORE_NAMES={};[-3,-2,-1,0,1,2,3].forEach(d=>Object.defineProperty(SCORE_NAMES,String(d),{get:()=>t("sc."+(d<0?"m":"p")+Math.abs(d)),enumerable:true}));
 // roundHistory = de lijst afgeronde rondes, nieuwste eerst (opslag en back-up noemen het veld nog "history").
 let roundHistory=[];
 // Verwijderde rondes onthouden (alleen het id), zodat ze bij synchroniseren niet terugkomen van een ander apparaat

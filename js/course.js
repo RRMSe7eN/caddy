@@ -13,7 +13,7 @@ function overpass(q,limitMs){
   return new Promise((ok,no)=>{
     let fails=0;
     tries.forEach(p=>p.then(({j,i})=>{clearTimeout(tm);ctls.forEach((c,k)=>{if(k!==i)c.abort();});ok(j);},
-      ()=>{if(++fails===tries.length){clearTimeout(tm);no(new Error("De kaartgegevens van OpenStreetMap zijn nu niet bereikbaar. Probeer het over een minuut opnieuw."));}}));
+      ()=>{if(++fails===tries.length){clearTimeout(tm);no(new Error(t("msg.osmDown")));}}));
   });
 }
 // Banen in de buurt: is je GPS-positie vers, dan meteen; anders eerst je locatie (max. 12 s).
@@ -29,7 +29,7 @@ async function findNearby(){
     else{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:12000,maximumAge:300000}));
       onPos(p);here=[p.coords.latitude,p.coords.longitude];}
   }catch(e){if(!done())return;live.searching=false;
-    live.search={err:e&&e.code===1?"Safari mag je locatie niet gebruiken. Zet locatie aan (Instellingen › Privacy › Locatievoorzieningen › Safari-websites) of zoek op naam.":"Je locatie kon niet bepaald worden. Probeer het buiten nog eens, of zoek op naam."};
+    live.search={err:t(e&&e.code===1?"msg.locDenied":"msg.locFail")};
     showCourseList();return;}
   if(!done())return;live.nearStep="list";showCourseList();
   const T={W:"way",R:"relation",N:"node"},add=l=>{if(!done())return;live.search=mergeNearby(live.search,l,here);showCourseList();};
@@ -40,7 +40,7 @@ async function findNearby(){
     .then(j=>add(j.elements.map(e=>({type:e.type,id:e.id,name:e.tags&&e.tags.name||"Golfbaan zonder naam",center:[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)]}))));
   await Promise.allSettled([ph,op]);
   if(!done())return;live.searching=false;
-  if(!live.search)live.search={err:"Zoeken lukte niet. Controleer je internet en probeer opnieuw."};
+  if(!live.search)live.search={err:t("msg.searchFail")};
   showCourseList();
 }
 let searchSeq=0,searchTimer=null;
@@ -70,7 +70,7 @@ async function searchName(qs){
       let l=j.filter(x=>x.type==="golf_course"||x.category==="leisure");if(!l.length)l=j;
       list=l.map(x=>({type:x.osm_type,id:+x.osm_id,name:x.name||x.display_name.split(",")[0],center:[+x.lat,+x.lon],
         place:x.display_name.split(",").slice(1,3).join(",").trim(),cc:String(x.address&&x.address.country_code||"").toUpperCase(),km:here?dist(here,[+x.lat,+x.lon])/1000:null}));
-    }catch(e){if(!list)list={err:"Zoeken lukte niet. Controleer je internet en probeer opnieuw."};}
+    }catch(e){if(!list)list={err:t("msg.searchFail")};}
   }
   if(seq!==searchSeq)return; // er is intussen verder getypt
   live.search=list;live.searching=false;showCourseList();
@@ -103,7 +103,7 @@ async function refreshFeats(){
 async function loadCourse(c){
   const cacheKey=LS+".c8."+c.type+c.id;
   try{const cached=storeGet(cacheKey,null);if(cached&&Array.isArray(cached.allHoles)){applyCourse(cached);return;}}catch(e){}
-  live.loadMsg="Holes van "+c.name+" ophalen. Daarna staat de baan op dit apparaat.";live.loadT0=Date.now();live.loadStep=1;render();loadTicker();
+  live.loadMsg=t("msg.loadHoles",{name:c.name});live.loadT0=Date.now();live.loadStep=1;render();loadTicker();
   // Eerst in je eigen cloud kijken (sync-courses.js): al eens gespeeld op een ander apparaat? Dan in ±1 s klaar.
   if(typeof cloudCourse==="function"&&account){const fc=await cloudCourse(c.type+c.id);
     if(fc){storeSet(cacheKey,JSON.stringify(fc),false);applyCourse(fc);return;}}
@@ -153,7 +153,7 @@ async function loadCourse(c){
     const data={v:8,bbox:A,type:c.type,id:c.id,name:c.name,center:c.center,allHoles:holes,loops,feats,holes:quick?holes:[],picked:quick};
     storeSet(cacheKey,JSON.stringify(data),false);
     applyCourse(data);
-  }catch(e){live.loadMsg=null;live.search={err:"Holes ophalen lukte niet (kaartserver druk of geen internet). Probeer het zo nog eens."};render();}
+  }catch(e){live.loadMsg=null;live.search={err:t("msg.holesFail")};render();}
 }
 function applyCourse(data){
   course=JSON.parse(JSON.stringify(data));

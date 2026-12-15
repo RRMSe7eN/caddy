@@ -65,7 +65,7 @@ function suggestLine(){
 function gpsLine(g){
   if(g&&!g.far)return"";
   if(g)return""; // ver van de hole: staat in het venster Meer (view-shot.js moreBody)
-  return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):t("baan.gpsForDist")}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">${t("baan.how")}</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">${t("baan.gpsOn")}</button>`:`<button class="btn ghost" type="button" data-panel="calc">${t("tool.calc")}</button>`}</div>`;
+  return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(t(live.gpsErr)):t("baan.gpsForDist")}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">${t("baan.how")}</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">${t("baan.gpsOn")}</button>`:`<button class="btn ghost" type="button" data-panel="calc">${t("tool.calc")}</button>`}</div>`;
 }
 // Linksboven: wind (pijl ten opzichte van de hole), stoten en temperatuur. Tik = weervenster (weatherBody, "wx"); druppel = regen op komst.
 // Tijdens ophalen draait er een rondje; daarna licht het knopje even op (ook bij automatisch verversen).
@@ -73,7 +73,7 @@ function wxChip(){
   const w=live.wx,old=live.wxAt&&Date.now()-live.wxAt>3600000,age=live.wxFlash?Date.now()-live.wxFlash:9e9;
   const gust=w&&w.gust>=w.spd+8?r(w.gust):null; // flinke windstoten: erbij in de knop
   const cls=live.wxBusy?" busy":age<1200?" fresh":"";
-  return`<button type="button" class="pbtn wxchip${cls}" data-act="wxTap" ${age<1200?`style="animation-delay:-${age}ms"`:""} aria-label="Weer en de komende 4 uur${w&&rainSoon(w)?", regen op komst":""}${w?`: wind ${r(w.spd)} km/u${gust?`, stoten ${gust}`:""}, ${r(w.temp)} graden`:""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>weer</small>`}${live.wxBusy?`<i class="wxspin" aria-hidden="true"></i>`:""}${rainSoon(w)?`<em class="pbadge rain" aria-hidden="true">${ico("drop")}</em>`:""}</button>`;
+  return`<button type="button" class="pbtn wxchip${cls}" data-act="wxTap" ${age<1200?`style="animation-delay:-${age}ms"`:""} aria-label="${t("wx.chip")}${w&&rainSoon(w)?t("wx.chipRain"):""}${w?t("wx.chipNow",{kmh:r(w.spd),temp:r(w.temp),g:gust?t("wx.gusts",{g:gust}):""}):""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${t("wx.short")}</small>`}${live.wxBusy?`<i class="wxspin" aria-hidden="true"></i>`:""}${rainSoon(w)?`<em class="pbadge rain" aria-hidden="true">${ico("drop")}</em>`:""}</button>`;
 }
 
 // Baan ophalen (course.js): 2 stappen bij OpenStreetMap. De kaartserver zegt niet hoe ver hij is, dus de balk is een
@@ -90,16 +90,16 @@ function loadCard(){
 function loadTicker(){clearInterval(live.loadIv);live.loadIv=setInterval(()=>{if(!live.loadMsg){clearInterval(live.loadIv);return;}if(ui.tab==="baan"&&!ui.panel)render();},1000);}
 // Weervenster (tik op het weerknopje): droog of nat in één zin, dan nu + de komende 4 uur per uur
 function weatherBody(){
-  const w=live.wx;if(!w)return`<div class="small">${live.wxBusy?"Weer wordt opgehaald…":esc(live.wxErr||"Nog geen weer. Zet GPS aan of kies een baan.")}</div>`;
+  const w=live.wx;if(!w)return`<div class="small">${live.wxBusy?t("wx.loading"):esc(t(live.wxErr||"wx.noneYet"))}</div>`;
   const arrow=d=>`<i class="wxar" style="transform:rotate(${r((d+180)%360)}deg)" aria-hidden="true">↑</i>`,dir=d=>COMPASS[Math.round(d/45)%8];
-  const row=(t,x,now)=>`<tr${now?' class="now"':""}><th>${t}</th><td class="wxk">${ico(wxKind(x.code))}</td>
-    <td>${x.pp!=null?`${r(x.pp)}%${x.mm>=0.1?` <small>${x.mm.toFixed(1).replace(".",",")} mm</small>`:""}`:x.mm>=0.1?`${x.mm.toFixed(1).replace(".",",")} mm`:"droog"}</td>
+  const row=(l,x,now)=>`<tr${now?' class="now"':""}><th>${l}</th><td class="wxk">${ico(wxKind(x.code))}</td>
+    <td>${x.pp!=null?`${r(x.pp)}%${x.mm>=0.1?` <small>${fmtFix(x.mm,1)} mm</small>`:""}`:x.mm>=0.1?`${fmtFix(x.mm,1)} mm`:t("wx.dryCell")}</td>
     <td>${arrow(x.dir)} ${r(x.spd)}${x.gust>=x.spd+8?` <small>↯${r(x.gust)}</small>`:""} <small>${dir(x.dir)}</small></td><td>${r(x.temp)}°</td></tr>`;
   const at=live.wxAt?new Date(live.wxAt).toTimeString().slice(0,5):"";
   return`<div class="wxsum${wetNow(w)||(w.hours||[]).some(wetHour)?" wet":""}">${esc(wxSummary(w))}</div>
-    <table class="wxtab"><thead><tr><th></th><th></th><th>Regen</th><th>Wind km/u</th><th>Temp</th></tr></thead>
-    <tbody>${row("Nu",w,true)}${(w.hours||[]).map(h=>row(h.t,h)).join("")}</tbody></table>
-    ${(w.hours||[]).length?"":`<div class="small">De verwachting per uur komt bij de volgende keer verversen.</div>`}
-    <div class="small">${live.wxAt&&Date.now()-live.wxAt>3600000?"<b>Verouderd</b> (geen internet?): het windadvies is minder zeker. ":""}Bijgewerkt ${at} · bron Open-Meteo. Regen = kans op regen in dat uur. ↯ = windstoten.</div>
-    <button type="button" class="btn ghost" data-act="wxRefresh" ${live.wxBusy?"disabled":""}>${live.wxBusy?"Bezig…":"Verversen"}</button>`;
+    <table class="wxtab"><thead><tr><th></th><th></th><th>${t("wx.colRain")}</th><th>${t("wx.colWind")}</th><th>${t("wx.colTemp")}</th></tr></thead>
+    <tbody>${row(t("wx.now"),w,true)}${(w.hours||[]).map(h=>row(h.t,h)).join("")}</tbody></table>
+    ${(w.hours||[]).length?"":`<div class="small">${t("wx.hourlyLater")}</div>`}
+    <div class="small">${live.wxAt&&Date.now()-live.wxAt>3600000?t("wx.stale")+" ":""}${t("wx.foot",{at})}</div>
+    <button type="button" class="btn ghost" data-act="wxRefresh" ${live.wxBusy?"disabled":""}>${live.wxBusy?t("pv.busy"):t("wx.refresh")}</button>`;
 }

@@ -56,7 +56,7 @@ function onViewClick(e){
   if(btn.dataset.theme){setTheme(btn.dataset.theme);render();return;} // skins.js
   // Opgeslagen baan verwijderen: meteen weg, met "Ongedaan maken" in de melding (toast.js)
   if(btn.dataset.forget){const id=btn.dataset.forget,c=savedCourses().find(x=>x.id===id),keys=[LS+".c8."+id,LS+".slope."+id],snap=keys.map(k=>[k,storeLS().getItem(k)]);
-    if(forgetCourse(id)){render();toast(`${c?c.name:"Baan"} verwijderd`,{undo:()=>{snap.forEach(([k,v])=>{if(v!=null)storeLS().setItem(k,v);});render();}});}return;}
+    if(forgetCourse(id)){render();toast(t("msg.courseDel",{name:c?c.name:t("nav.course")}),{undo:()=>{snap.forEach(([k,v])=>{if(v!=null)storeLS().setItem(k,v);});render();}});}return;}
   if(btn.dataset.set){
     const k=btn.dataset.set,v=btn.dataset.val,h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     if(k==="par")h.par=+v;
@@ -77,7 +77,7 @@ function onViewClick(e){
     persist();render();return;
   }
   if(btn.dataset.move){const c=bag.clubs.find(x=>x.id===btn.dataset.move);if(c){c.inBag=c.inBag===false;ui.flash=c.id;
-      ui.swapMsg=c.inBag?`${c.name} zit nu in je tas.`:`${c.name} staat nu bij 'niet in mijn tas'.`;persist();}
+      ui.swapMsg=[c.inBag?"tas.nowIn":"tas.nowOut",{club:c.name}];persist();}
     ui.picking=null;render();ui.flash=null;return;}
   if(btn.dataset.setbrand!=null){const c=bag.clubs.find(x=>x.id===ui.picking);if(c){c.brand=btn.dataset.setbrand;ui.flash=c.id;persist();}ui.picking=null;ui.pickQ="";render();ui.flash=null;return;}
   if(btn.dataset.picking){openPicker(ui.picking===btn.dataset.picking?null:btn.dataset.picking);return;}
@@ -104,7 +104,7 @@ function onViewClick(e){
   if(a==="finishRound"){goToHole(null);}
   if(a==="sheetSave"){saveSheet();}
   if(a==="sheetClear"&&ui.sheet){const h=round.holes[ui.sheet.from];const old=h?{score:h.score,putts:h.putts,pen:h.pen,fw:h.fw}:null;if(h){h.score=null;h.putts=null;h.pen=0;h.fw=null;}ui.sheet=null;persist();render();
-    toast("Score van deze hole gewist",{undo:old?()=>{Object.assign(h,old);persist();render();}:null});} // Herstel zet hem terug
+    toast(t("msg.scoreCleared"),{undo:old?()=>{Object.assign(h,old);persist();render();}:null});} // Herstel zet hem terug
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());
@@ -129,14 +129,14 @@ function onViewClick(e){
   if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
   if(a==="signOut"){ui.confirmSignOut=true;render();}
   if(a==="signOutNo"){ui.confirmSignOut=false;render();}
-  if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:"Je bent uitgelogd. Je gegevens staan nog op dit apparaat."};render();}
+  if(a==="signOutYes"){signOut();forgetCloud();ui.confirmSignOut=false;ui.acctStep=null;live.sync=null;ui.acctMsg={t:t("msg.signedOut")};render();}
   if(a==="shotStart")startShot();
   if(a==="shotGood")recordShot("good");
   if(a==="shotBad")recordShot("bad");
   if(a==="shotNo"){live.prompt=false;render();}
   if(a==="shotHere"){if(me()){live.askedAt=me();live.prompt=true;}render();}
   if(a==="shotCancel"){ui.shot=null;live.prompt=false;live.askedAt=null;persist();render();}
-  if(a==="applyBagAdvice"){const adv=bagAdvice();if(adv){bag.clubs.forEach(c=>{c.inBag=adv.keepIds.has(c.id);});ui.swapMsg=`Je tas staat klaar voor ${course.name}: ${adv.take.length} clubs mee.`;persist();render();window.scrollTo(0,0);}}
+  if(a==="applyBagAdvice"){const adv=bagAdvice();if(adv){bag.clubs.forEach(c=>{c.inBag=adv.keepIds.has(c.id);});ui.swapMsg=["tas.applied",{course:course.name,n:adv.take.length}];persist();render();window.scrollTo(0,0);}}
   if(a==="autoLearn"){bag.autoLearn=bag.autoLearn===false;persist();render();}
   if(a==="clearShots"){if(ui.confirmShots){bag.shots=[];ui.confirmShots=false;persist();}else ui.confirmShots=true;render();}
   if(a==="flipHole"){const h=curHole();const m=h&&course.allHoles&&course.allHoles.find(x=>x.loop===h.loop&&x.no===h.no);if(m){course.flips=course.flips||{};const k=h.loop+"|"+h.no;
@@ -162,17 +162,17 @@ function onViewClick(e){
   if(a==="sortCarry"){bag.manual=true;sortByCarry();persist();render();}
   if(a==="resetBag"){ui.confirmReset=true;render();}
   if(a==="resetBagNo"){ui.confirmReset=false;render();}
-  if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg="Je begint opnieuw met de voorbeeldtas.";persist();render();window.scrollTo(0,0);}
+  if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg=["tas.resetDone"];persist();render();window.scrollTo(0,0);}
   if(a==="prevHole"){setHole(ui.hole-1);render();}
   if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
-    const done=()=>{m.textContent="Gekopieerd";toast("Gekopieerd",{kind:"ok",sub:"Plak het in Notities"});};
-    try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent="Tekst geselecteerd, kies Kopiëren";});}catch(err){ta.select();m.textContent="Tekst geselecteerd, kies Kopiëren";}}
+    const done=()=>{m.textContent=t("msg.copied");toast(t("msg.copied"),{kind:"ok",sub:t("msg.pasteNotes")});};
+    try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent=t("msg.selected");});}catch(err){ta.select();m.textContent=t("msg.selected");}}
   if(a==="restore"){const m=document.getElementById("bkMsg");
     try{const res=parseBackup(document.getElementById("backup").value);
       bag=res.bag;sortBag();
       if(res.history){roundHistory=res.history;saveHistory();}
       if(res.mine)restoreMine(res.mine);
-      persist();render();document.getElementById("bkMsg").textContent="Tas hersteld";}
-    catch(err){m.textContent="Deze tekst is geen geldige back-up.";}}
+      persist();render();document.getElementById("bkMsg").textContent=t("msg.bagRestored");}
+    catch(err){m.textContent=t("msg.badBackup");}}
 }

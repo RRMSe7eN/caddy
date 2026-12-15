@@ -104,16 +104,16 @@ function courseCountry(c,tags){
 // Platforms zonder vaste pagina per club: zoeken op de baannaam binnen die site (geen gegokte adressen).
 function courseOptions(c,tags,cc){
   const L=courseLinks(c.name,c.place,tags),g=s=>"https://www.google.com/search?q="+encodeURIComponent(s),site=(d)=>g(c.name+" site:"+d);
-  const web=L.web?[{id:"web",t:"Website van de club",u:L.web}]:[],lc={id:"lc",t:"Leading Courses",u:site("leadingcourses.com")};
+  const web=L.web?[{id:"web",t:t("ci.clubSite"),u:L.web}]:[],lc={id:"lc",t:"Leading Courses",u:site("leadingcourses.com")};
   const book=[...web,
     ...(cc==="NL"?[{id:"nexx",t:"Nexxchange",u:L.nexx}]:[]),
     ...(cc==="DE"||cc==="AT"||cc==="CH"?[{id:"pcc",t:"PC CADDIE",u:"https://www.pccaddie.de/"}]:[]),
     ...(cc==="GB"||cc==="IE"?[{id:"gnuk",t:"GolfNow",u:site("golfnow.co.uk")}]:cc==="US"?[{id:"gnus",t:"GolfNow",u:site("golfnow.com")}]:[]),
-    lc,{id:"gs",t:"Golfscape",u:site("golfscape.com")},{id:"gq",t:"Zoeken via Google",u:g(c.name+" starttijd reserveren")}];
+    lc,{id:"gs",t:"Golfscape",u:site("golfscape.com")},{id:"gq",t:t("ci.google"),u:g(c.name+" "+t("ci.bookQ"))}];
   const rev=[{id:"maps",t:"Google Maps",u:L.maps},lc,{id:"ta",t:"Tripadvisor",u:"https://www.tripadvisor.com/Search?q="+encodeURIComponent(c.name)}];
   const osm=c.type&&c.id?[{id:"osm",t:"OpenStreetMap",u:`https://www.openstreetmap.org/${c.type==="rel"?"relation":c.type}/${+c.id}`}]:[];
   const nat=cc==="NL"?[{id:"gnl",t:"golf.nl",u:L.golfnl}]:cc==="DE"?[{id:"gde",t:"golf.de",u:site("golf.de")}]:[];
-  const info=L.web?[...web,...nat,lc,...osm]:[...nat,lc,...osm,{id:"gq",t:"Zoeken via Google",u:g(c.name+" golf")}];
+  const info=L.web?[...web,...nat,lc,...osm]:[...nat,lc,...osm,{id:"gq",t:t("ci.google"),u:g(c.name+" golf")}];
   return{book,rev,info,phone:L.phone,holes:L.holes};
 }
 // Gegevens van de club samenvoegen (pure logica, getest): eerst de baan zelf; ontbreken website of telefoon,

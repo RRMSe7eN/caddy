@@ -86,8 +86,8 @@ function itemDiff(before,after){
 }
 // Korte tekst voor een melding of de status: "2 clubs, 5 metingen, 1 notitie"
 function syncCountText(n){
-  if(!n)return"";const p=[],w=(x,a,b)=>{if(x)p.push(x+" "+(x===1?a:b));};
-  w(n.club,"wijziging in je clubs","wijzigingen in je clubs");w(n.shot,"meting","metingen");w(n.mine,"notitie of tee","notities of tees");w(n.fix,"hole-correctie","hole-correcties");
-  if(n.rounds)w(n.rounds,"ronde","rondes");if(n.other)w(n.other,"instelling","instellingen");
+  if(!n)return"";const p=[],w=(x,k)=>{if(x)p.push(t("cnt."+k,{n:x}));};
+  w(n.club,"club");w(n.shot,"shot");w(n.mine,"mine");w(n.fix,"fix");
+  if(n.rounds)w(n.rounds,"rounds");if(n.other)w(n.other,"other");
   return p.join(", ");
 }

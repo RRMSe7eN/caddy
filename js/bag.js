@@ -5,7 +5,7 @@ const allWithCarry=()=>bag.clubs.filter(c=>+c.carry>0&&c.inBag!==false).slice().
 // Een club die duidelijk korter gaat dan een club die normaal veel korter is (bijv. 3-hout korter dan je PW) is waarschijnlijk een foute meting
 function outliers(){
   const out={};
-  const typ=c=>{const t=CATALOG.find(x=>sameName(x.name,c.name));return t?t.carry:null;};
+  const typ=c=>{const k=CATALOG.find(x=>sameName(x.name,c.name));return k?k.carry:null;};
   const ib=bag.clubs.filter(c=>c.inBag!==false);
   ib.forEach(a=>{const ta=typ(a);if(!ta||!(+a.carry>0))return;
     const beat=ib.filter(b=>{const tb=typ(b);return b!==a&&tb&&tb<=ta-20&&+b.carry>+a.carry+5;}).sort((x,y)=>typ(x)-typ(y));
@@ -25,7 +25,7 @@ function sortByCarry(){bag.clubs.sort((x,y)=>(+y.carry||-1)-(+x.carry||-1));}
 function sortBag(){if(!bag.manual)sortByClub();}
 function estimate(opt){
   // Schat de afstand van een nieuwe club op basis van hoe ver jij met je huidige clubs slaat t.o.v. een gemiddelde speler
-  const ratios=bag.example?[]:bag.clubs.map(c=>{const t=CATALOG.find(x=>sameName(x.name,c.name));return t&&t.carry>0&&+c.carry>0?c.carry/t.carry:null;}).filter(Boolean).sort((a,b)=>a-b);
+  const ratios=bag.example?[]:bag.clubs.map(c=>{const k=CATALOG.find(x=>sameName(x.name,c.name));return k&&k.carry>0&&+c.carry>0?c.carry/k.carry:null;}).filter(Boolean).sort((a,b)=>a-b);
   const f=ratios.length?ratios[Math.floor(ratios.length/2)]:1;
   return{carry:r(opt.carry*f),total:r(opt.total*f)};
 }
@@ -57,7 +57,7 @@ function trimOutliers(ds){
   return{keep:ds.filter(d=>Math.abs(d-med)<=tol),out:ds.filter(d=>Math.abs(d-med)>tol)};
 }
 function startShot(){
-  if(!live.pos||live.pos.acc>30){toast("GPS nog niet nauwkeurig",{kind:"warn",sub:"Wacht even en probeer opnieuw"});return;}
+  if(!live.pos||live.pos.acc>30){toast(t("shot.gpsWeak"),{kind:"warn",sub:t("shot.gpsWait")});return;}
   // De club die in de keuzelijst staat: je eigen keuze, anders het advies (live.shotSel, gezet door playCard in view-shot.js)
   const c=bag.clubs.find(x=>x.id===(ui.shotClub||live.shotSel))||shotClubs()[0];if(!c)return;
   ui.shotClub=null; // na deze slag volgt de lijst weer het advies
@@ -79,8 +79,7 @@ function recordShot(q){
   bag.shots=(bag.shots||[]).concat([shot]).slice(-500);
   // Ook in de ronde, bij deze hole: telt mee voor je score (corrigeren kan bij Hole afronden)
   addRoundShot(s.hole,{t:s.t,club:s.clubId,name:s.name,d,q});
-  const side=shot.off==null||Math.abs(shot.off)<3?"":`, ${Math.abs(shot.off)} m ${shot.off>0?"rechts":"links"} van je lijn`;
-  let msg=`${s.name}: ${d} m${side}, ${q==="good"?"goede slag":"mislukte slag"} opgeslagen.`;
+  const side=shot.off==null||Math.abs(shot.off)<3?"":t(shot.off>0?"shot.offR":"shot.offL",{m:Math.abs(shot.off)});
   let learn=""; // kort, voor de melding
   // Leren: na 3 goede slagen wordt de totale afstand het gemiddelde van je laatste 10 goede slagen
   const c=bag.clubs.find(x=>x.id===s.clubId);
@@ -88,13 +87,11 @@ function recordShot(q){
     const st=clubStats(c);
     if(st.good>=3&&st.avg){const old=+c.total||+c.carry,ratio=+c.total>0&&+c.carry>0?c.carry/c.total:0.93;
       c.total=r(st.avg);c.carry=r(st.avg*ratio);
-      if(c.total!==old)learn=`Totaal nu ${c.total} m (was ${old})`;
-      if(c.total!==old)msg+=` ${c.name} bijgewerkt: totaal ${old} → ${c.total} m (gemiddelde van ${st.good} goede slagen${st.out?`; ${st.out} uitschieter${st.out>1?"s":""} niet meegeteld`:""}).`;}
-    else if(c)msg+=` Nog ${3-st.good} goede slag${3-st.good>1?"en":""} met deze club, dan past de app je afstand aan.`;
+      if(c.total!==old)learn=t("shot.learn",{m:c.total,old});}
   }
   ui.lie="fairway"; // nieuwe plek: ligging opnieuw kiezen als die anders is
   ui.lastShot=null;ui.shot=null;live.prompt=false;live.askedAt=null;live.track=[];live.lastZone=null;persist();render();
-  toast(`${s.name} · ${d} m bewaard`,{kind:q==="good"?"ok":"info",sub:learn||[side.replace(/^, /,""),q==="good"?"":"mislukte slag"].filter(Boolean).join(" · ")}); // toast.js
+  toast(t("shot.saved",{club:clubLbl(s.name),m:d}),{kind:q==="good"?"ok":"info",sub:learn||[side,q==="good"?"":t("sh.bad")].filter(Boolean).join(" · ")}); // toast.js
   if(ui.saver&&typeof restartGps==="function")restartGps();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */
@@ -104,7 +101,7 @@ function bagAdvice(){
   const tot=c=>+c.total||+c.carry;
   // Alle clubs die je hebt (ook "niet in mijn tas"), zonder putter en zonder duidelijk foute metingen
   const all=bag.clubs.filter(c=>+c.carry>0&&!/putter/i.test(c.name));
-  const typ=c=>{const t=CATALOG.find(x=>sameName(x.name,c.name));return t?t.carry:null;};
+  const typ=c=>{const k=CATALOG.find(x=>sameName(x.name,c.name));return k?k.carry:null;};
   const odd=new Set(all.filter(a=>{const ta=typ(a);return ta&&all.some(b=>{const tb=typ(b);return b!==a&&tb&&tb<=ta-20&&+b.carry>+a.carry+5;});}).map(c=>c.id));
   const cand=all.filter(c=>!odd.has(c.id)).sort((a,b)=>a.carry-b.carry);
   if(!cand.length)return null;
@@ -138,9 +135,9 @@ function bagAdvice(){
   let list=bag.clubs.filter(c=>keep.has(c.id));
   if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee.length+u.layup.length+u.appr.length:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
   const keepIds=new Set(list.map(c=>c.id));
-  const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return"putten";if(!u)return c.id===cand[0].id?"bunker en chippen rond de green":"vult een gat tussen je afstanden";
-    const hs=a=>`hole${a.length>1?"s":""} ${a.join(", ")}`;
-    const p=[];if(u.tee.length)p.push(u.tee.length>4?`afslag op ${u.tee.length} holes`:`afslag op ${hs(u.tee)}`);if(u.layup.length)p.push(`lay-up op ${hs(u.layup)}`);if(u.appr.length)p.push(`approach op ${hs(u.appr)}`);return p.join(" · ");};
-  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:odd.has(c.id)?"gemeten afstand klopt waarschijnlijk niet (korter dan clubs die normaal korter zijn)":+c.carry>0?"niet nodig op deze holes":"geen afstand ingevuld"}));
+  const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return t("ba.putt");if(!u)return t(c.id===cand[0].id?"ba.short":"ba.gap");
+    const hs=a=>t("ba.holes",{n:a.length,h:a.join(", ")});
+    const p=[];if(u.tee.length)p.push(u.tee.length>4?t("ba.teeN",{n:u.tee.length}):t("ba.tee",{h:hs(u.tee)}));if(u.layup.length)p.push(t("ba.lay",{h:hs(u.layup)}));if(u.appr.length)p.push(t("ba.appr",{h:hs(u.appr)}));return p.join(" · ");};
+  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:t(odd.has(c.id)?"ba.odd":+c.carry>0?"ba.notNeeded":"ba.noDist")}));
   return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
 }

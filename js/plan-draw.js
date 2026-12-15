@@ -37,8 +37,8 @@ function planSvg(plan,P,fs){
   const op=own&&ownPlan(pathLen(plan.path),own);
   if(op){ // eigen club: eigen lijn
     const Q=P(pointBeyond(plan.path,op.first.m));
-    lines+=line(prev,Q,false);marks+=dot(Q)+label(prev,`${r(op.first.m)} · ${op.first.club}${op.first.over?` (${op.first.over} m te ver)`:""}`,"tee");
-    if(op.next){const G=P(plan.gc);lines+=line(Q,G,true);marks+=label(Q,`${r(op.next.left)} · ${op.next.club}`,"appr");}
+    lines+=line(prev,Q,false);marks+=dot(Q)+label(prev,`${r(op.first.m)} · ${clubLbl(op.first.club)}${op.first.over?` (${t("shot.tooFar",{m:op.first.over})})`:""}`,"tee");
+    if(op.next){const G=P(plan.gc);lines+=line(Q,G,true);marks+=label(Q,`${r(op.next.left)} · ${clubLbl(op.next.club)}`,"appr");}
     return{lines,marks};
   }
   const L=pathLen(plan.path);let pm=0;
@@ -48,7 +48,7 @@ function planSvg(plan,P,fs){
     const seg=r((mk.last?L:mk.m)-pm);pm=mk.m;
     if(dim){prev=Q;return;}
     if(!mk.last)marks+=dot(Q);
-    marks+=label(prev,`${seg} · ${mk.club}`,mk.no===1?"tee":appr?"appr":""); // zelfde vorm als bij een getikt punt: afstand · club
+    marks+=label(prev,`${seg} · ${clubLbl(mk.club)}`,mk.no===1?"tee":appr?"appr":""); // zelfde vorm als bij een getikt punt: afstand · club
     prev=Q;
   });
   return{lines,marks};

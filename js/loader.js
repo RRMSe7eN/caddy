@@ -9,6 +9,8 @@
 "use strict";
 (function(){
   const t0=performance.now(),down=new Set(),ran=new Set(),bad=new Set(),errs=[];let done=false,box=null,tick=0;
+  // Dit scherm draait vóór i18n.js: eigen mini-woordenlijst, taal uit dezelfde opslag (caddy.v2.lang, i18n.js)
+  const EN=(()=>{try{return localStorage.getItem("caddy.v2.lang")==="en";}catch(e){return false;}})(),L=(nl,en)=>EN?en:nl;
   // Lettertype van Google: niet laten wachten (eerder hield dit de eerste weergave op). Alleen als de pagina het toestaat
   // (de app wel, de testpagina niet: die mag alleen eigen bestanden laden)
   const font=document.createElement("link");font.rel="stylesheet";
@@ -34,10 +36,10 @@
   function build(){
     if(box)return;const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
     box=document.createElement("div");box.id="boot";box.setAttribute("role","status");box.setAttribute("aria-live","polite");
-    box.innerHTML=`<div class="bx"><h2>Mijn <span>Caddy</span></h2><div class="st">De app wordt geladen…</div>
+    box.innerHTML=`<div class="bx"><h2>Mijn <span>Caddy</span></h2><div class="st">${L("De app wordt geladen…","Loading the app…")}</div>
       <div class="bar"><i></i></div><div class="row"><b class="pc">0%</b><span class="eta"></span></div>
       <div class="row"><span class="cnt"></span><span class="now"></span></div>
-      <details><summary>Toon onderdelen</summary><ul></ul></details><div class="errs"></div></div>`;
+      <details><summary>${L("Toon onderdelen","Show parts")}</summary><ul></ul></details><div class="errs"></div></div>`;
     document.documentElement.appendChild(box);
   }
   // Pure rekenwerk (ook los te testen): procent en resttijd. Binnenhalen telt 80%, uitvoeren 20%.
@@ -52,25 +54,25 @@
     if(!box)return;const list=mods(),n=list.length,ms=performance.now()-t0;
     const nD=list.filter(m=>(down.has(m)||ran.has(m))&&!bad.has(m)).length,nR=list.filter(m=>ran.has(m)).length,s=bootStats(n,nD,nR,ms);
     box.querySelector(".bar i").style.width=s.pct+"%";box.querySelector(".pc").textContent=s.pct+"%";
-    box.querySelector(".eta").textContent=done?"":s.eta===null?"":s.eta<1?"bijna klaar":`nog ±${s.eta} s`;
-    box.querySelector(".cnt").textContent=`${nD} van ${n} onderdelen binnen`;
+    box.querySelector(".eta").textContent=done?"":s.eta===null?"":s.eta<1?L("bijna klaar","almost done"):L(`nog ±${s.eta} s`,`±${s.eta} s to go`);
+    box.querySelector(".cnt").textContent=L(`${nD} van ${n} onderdelen binnen`,`${nD} of ${n} parts loaded`);
     const next=list.find(m=>!ran.has(m));box.querySelector(".now").textContent=next&&!done?next+".js":"";
     const ul=box.querySelector("ul");if(box.querySelector("details").open||errs.length)
       ul.innerHTML=list.map(m=>bad.has(m)?`<li class="bad">✕ ${m}</li>`:`<li class="${ran.has(m)?"ok":down.has(m)?"dl":""}">${ran.has(m)?"✓":down.has(m)?"↓":"·"} ${m}</li>`).join("");
   }
   function fail(text){
     errs.push(text);build();box.classList.add("err");
-    box.querySelector(".st").textContent="Het starten is niet gelukt";
-    box.querySelector(".errs").innerHTML=`<div class="msg"></div><button type="button">Opnieuw laden</button>`;
+    box.querySelector(".st").textContent=L("Het starten is niet gelukt","The app couldn't start");
+    box.querySelector(".errs").innerHTML=`<div class="msg"></div><button type="button">${L("Opnieuw laden","Reload")}</button>`;
     box.querySelector(".msg").textContent=errs.slice(0,4).join(" · ")+(errs.length>4?` (+${errs.length-4})`:"")+
-      ". Wordt de app net bijgewerkt? Wacht een paar minuten en laad opnieuw.";
+      L(". Wordt de app net bijgewerkt? Wacht een paar minuten en laad opnieuw.",". Is the app being updated? Wait a few minutes and reload.");
     box.querySelector(".errs button").onclick=()=>location.reload();show();
   }
   // Binnen: via de lijst met gedownloade bestanden van de browser. Uitgevoerd: het load-event van het script.
   try{new PerformanceObserver(l=>{for(const e of l.getEntries()){const m=nameOf(e.name);if(m)down.add(m);}}).observe({type:"resource",buffered:true});}catch(e){}
   document.addEventListener("load",e=>{const m=e.target&&e.target.tagName==="SCRIPT"&&nameOf(e.target.src);if(m){ran.add(m);if(!tick)tick=requestAnimationFrame(()=>{tick=0;show();});}},true);
-  document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="SCRIPT"){const m=nameOf(t.src);if(m){bad.add(m);fail(`${m}.js kon niet geladen worden`);}}},true);
-  window.addEventListener("error",e=>{if(done)return;const f=nameOf(e.filename);fail(`Fout${f?` in ${f}.js`:""}: ${e.message}`);});
+  document.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="SCRIPT"){const m=nameOf(t.src);if(m){bad.add(m);fail(L(`${m}.js kon niet geladen worden`,`${m}.js couldn't be loaded`));}}},true);
+  window.addEventListener("error",e=>{if(done)return;const f=nameOf(e.filename);fail(`${L("Fout","Error")}${f?` in ${f}.js`:""}: ${e.message}`);});
   const iv=setInterval(show,150);
   // Body bestaat nog niet als dit script draait; zodra het kan, het scherm klaarzetten (onzichtbaar tot 0,35 s)
   if(document.body)build();else document.addEventListener("readystatechange",build,{once:true});

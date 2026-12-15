@@ -25,7 +25,7 @@ async function finishLinkFromUrl(){
   window.history.replaceState(null,"",appUrl());
   ui.tab="set";
   const email=storedLoginEmail();
-  if(!email){ui.acctStep="sent";ui.acctLink=location.href;ui.acctMsg={t:"Vul je e-mailadres in en tik op Inloggen."};render();return;}
+  if(!email){ui.acctStep="sent";ui.acctLink=location.href;ui.acctMsg={t:t("msg.emailThenLogin")};render();return;}
   ui.acctBusy=true;render();
   try{await signInWithCode(email,p.code);const m=afterSignIn();ui.acctStep=null;ui.acctMsg={t:m};
     if(syncMeta.switchFrom)openPanel("account"); // ander account: de vraag meteen laten zien

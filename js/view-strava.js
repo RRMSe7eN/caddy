@@ -6,25 +6,25 @@
 function stravaDesc(){
   const played=round.holes.filter(h=>h.score!=null),strokes=played.reduce((a,h)=>a+h.score,0);
   const par=played.reduce((a,h)=>a+(h.par||0),0),sf=roundStableford(hcpRound());
-  const parts=[played.length?`${played.length} holes, ${strokes} slagen (${strokes-par>=0?"+":""}${strokes-par})`:""];
-  if(sf&&sf.played)parts.push(`${sf.total} Stablefordpunten`);
+  const parts=[played.length?t("stv.desc",{h:played.length,s:strokes,vs:(strokes-par>=0?"+":"")+(strokes-par)}):""];
+  if(sf&&sf.played)parts.push(t("stv.sf",{n:sf.total}));
   return parts.filter(Boolean).join(", ")+" · Mijn Caddy";
 }
 function stravaBody(){
   const pts=trailPts(),st=trailStats(pts);
-  if(st.n<2)return`<div class="small">Nog geen route. Zet GPS aan tijdens je ronde, dan legt de app je looproute vast (alleen op dit apparaat).</div>`;
-  const km=st.km.toFixed(1).replace(".",","),u=Math.floor(st.min/60),m=st.min%60;
+  if(st.n<2)return`<div class="small">${t("stv.none")}</div>`;
+  const km=fmtFix(st.km,1),u=Math.floor(st.min/60),m=st.min%60;
   return`<div class="stats" style="grid-template-columns:repeat(2,1fr)">
-      <div class="stat"><b>${km}</b><span>km gelopen</span></div>
-      <div class="stat"><b>${u?u+"u"+String(m).padStart(2,"0"):m+" min"}</b><span>onderweg</span></div></div>
-    <button class="btn wide" type="button" data-act="gpxShare">Route delen (GPX)</button>
-    <ol class="steps small"><li>Bewaar het bestand in Bestanden.</li><li>Ga op strava.com naar <b>Uploaden › Bestand</b> en kies het.</li><li>Zet de sport op <b>Golf</b> als Strava dat niet al doet.</li></ol>
-    <div class="small" id="gpxMsg" aria-live="polite">Na het afronden kun je de route ook later nog delen bij Eerdere rondes (de laatste ${TRAIL_KEEP}).</div>`;
+      <div class="stat"><b>${km}</b><span>${t("stv.km")}</span></div>
+      <div class="stat"><b>${u?u+t("stv.h")+String(m).padStart(2,"0"):m+" min"}</b><span>${t("stv.time")}</span></div></div>
+    <button class="btn wide" type="button" data-act="gpxShare">${t("stv.share")}</button>
+    <ol class="steps small"><li>${t("stv.s1")}</li><li>${t("stv.s2")}</li><li>${t("stv.s3")}</li></ol>
+    <div class="small" id="gpxMsg" aria-live="polite">${t("stv.later",{n:TRAIL_KEEP})}</div>`;
 }
 // Bewaarde ronde (Eerdere rondes): naam en beschrijving uit de geschiedenis
 function gpxShareRound(id){
   const x=roundHistory.find(h=>h.id===id),pts=trailOf(id);if(!x||!pts)return;
-  gpxShare(pts,`Golf ${x.course}`,`${x.played} holes, ${x.strokes} slagen (${x.vs>0?"+":""}${x.vs}) · Mijn Caddy`,x.date);
+  gpxShare(pts,`Golf ${x.course}`,t("stv.desc",{h:x.played,s:x.strokes,vs:(x.vs>0?"+":"")+x.vs})+" · Mijn Caddy",x.date);
 }
 // Delen via het deelmenu van de iPhone; lukt dat niet, dan gewoon downloaden. Zonder pts: de lopende ronde.
 async function gpxShare(pts,name,desc,date){
@@ -36,5 +36,5 @@ async function gpxShare(pts,name,desc,date){
   }catch(e){if(e&&e.name==="AbortError")return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/gpx+xml"}));a.download=fn;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
-  if(msg)msg.textContent="Bestand bewaard: "+fn;
+  if(msg)msg.textContent=t("stv.saved",{fn});
 }

@@ -106,7 +106,7 @@ function applyData(m){
   const n=itemDiff(before,itemsNow());
   // Vangnet: tas veranderd door de cloud? Vorige versie bewaren, met Herstel in de melding
   if(n.club||n.shot){storeSet(LS+".prevBag",JSON.stringify({at:Date.now(),text:oldBag}),true);
-    toast("Tas bijgewerkt uit de cloud",{kind:"info",sub:syncCountText(n),undo:undoCloudBag});}
+    toast(t("msg.bagFromCloud"),{kind:"info",sub:syncCountText(n),undo:undoCloudBag});}
   return n;
 }
 // query: bijv. "?currentDocument.updateTime=…" = alleen schrijven als de cloud nog zo is als wij hem kennen
@@ -122,7 +122,7 @@ async function dbFetch(method,body,query,retried,path){
     // Cloud is intussen veranderd (door een ander apparaat): geen fout, dan eerst ophalen en samenvoegen
     if(st==="FAILED_PRECONDITION"||st==="ALREADY_EXISTS"||res.status===409){const e=new Error("cloud veranderd");e.precondition=true;throw e;}
     if(typeof logError==="function")logError("Synchroniseren: HTTP "+res.status,"sync.js"); // code alleen in het foutlogboek
-    throw new Error(res.status===403?"Geen toegang tot je gegevens in de cloud. Log uit en weer in. Helpt dat niet, meld het via Meer › Probleem melden.":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":"Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw.");
+    throw new Error(t(res.status===403?"msg.sync403":res.status===429?"msg.sync429":"msg.syncFail"));
   }
   return j;
 }
@@ -188,7 +188,7 @@ async function syncNow(mode){
     }
     if(!done)r=await fullSync();
     if(r!=="ask"){setSync("ok");live.syncAsk=null;if(typeof syncCourses==="function")syncCourses();} // sync-courses.js
-  }catch(e){setSync("err",e instanceof TypeError?"Geen verbinding. Je gegevens worden gesynchroniseerd zodra je weer internet hebt.":(e.message||"Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw."));}finally{syncBusy=false;} // altijd vrijgeven, ook na een fout
+  }catch(e){setSync("err",e instanceof TypeError?t("msg.syncOffline"):(e.message||t("msg.syncFail")));}finally{syncBusy=false;} // altijd vrijgeven, ook na een fout
   if(syncAgain){syncAgain=false;syncTimer=setTimeout(()=>syncNow(),1500);}
 }
 // Keuze na inloggen (view-account.js): "cloud", "local" of "merge"
@@ -196,5 +196,5 @@ function syncChoose(v){syncMeta.choice=v;if(v==="merge")syncMeta.fresh=false;sav
 // Terug na "Tas bijgewerkt uit de cloud": vorige tas terugzetten (wordt daarna weer gewoon gesynchroniseerd)
 function undoCloudBag(){
   const p=storeGet(LS+".prevBag",null);if(!p||!p.text)return;
-  try{const res=parseBackup(p.text);bag=res.bag;sortBag();if(res.mine)restoreMine(res.mine);persist();render();toast("Vorige tas teruggezet",{kind:"ok"});}catch(e){}
+  try{const res=parseBackup(p.text);bag=res.bag;sortBag();if(res.mine)restoreMine(res.mine);persist();render();toast(t("msg.prevBag"),{kind:"ok"});}catch(e){}
 }

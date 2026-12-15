@@ -26,7 +26,7 @@ function storeSet(key,val,important){
   try{storeLS().setItem(key,val);if(important&&live.storeErr){live.storeErr=null;if(typeof softRender==="function")softRender();}return true;}
   catch(e){
     if(storeFree(key)){try{storeLS().setItem(key,val);if(important)live.storeErr=null;return true;}catch(e2){}}
-    if(important){live.storeErr="Dit apparaat kon niet alles bewaren: de opslag voor deze app is vol. Verwijder opgeslagen banen bij Meer › Opgeslagen banen, of maak een back-up.";
+    if(important){live.storeErr=t("msg.storeFull");
       if(typeof softRender==="function")softRender();}
     return false;
   }
