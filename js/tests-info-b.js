@@ -96,4 +96,6 @@ Object.assign(TEST_INFO,{
 "Green stap voor stap: eerst vlag, dan bal, dan alleen slepen":"Op de green zet je eerst de vlag (de bal hoeft niet), dan de bal; als bal en vlag er staan, verplaats je ze alleen nog door te slepen.",
 "Knoppen op de kaart: verplaatsen, volgorde en hooguit 4 per kant":"In Instellingen zet je elke knop links, rechts of onder Meer; nog eens dezelfde kant kiezen verandert niets, en per kant passen er hooguit 4.",
 "Luchtfoto: alleen hindernissen bij deze hole":"Op de luchtfoto worden alleen water en bunkers van de hole die je speelt omlijnd, niet die van holes ernaast.",
+"Volgende tee: begin van de volgende hole, niets bij laatste hole of zonder holelijn":"De app wijst naar het begin van de volgende hole in je ronde. Op de laatste hole, of als die hole niet is ingetekend, toont hij niets in plaats van te gokken.",
+"Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is":"Ligt de volgende tee buiten beeld, dan staat er een pijltje aan de rand in de goede richting; ligt hij in beeld, dan zie je alleen een klein merkje.",
 });

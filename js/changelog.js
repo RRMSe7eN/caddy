@@ -3,6 +3,7 @@
    Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
 "use strict";
 const CHANGELOG=[
+  {v:"2.5.0",items:["Volgende tee op de kaart: een klein gestippeld rondje met het holenummer, of buiten beeld een pijltje aan de rand met de afstand.","Sta je bij de green of heb je je score ingevuld, dan komt er een dunne stippellijn naar de volgende tee en het knopje Volgende tee: de kaart toont dan green én tee samen. Het is een richting, geen looproute. Met Hole ga je terug."]},
   {v:"2.4.0",items:["Kaartknoppen linksonder (Groot, +, −, Hole) zijn één vaste groep in dezelfde stijl als weer en Kaart, en worden nooit meer doorzichtig.","Nieuwe knop Hole (vlag in een kader): met één tik weer de hele hole in beeld. Ben je ingezoomd, dan licht hij geel op. Hij verandert alleen het beeld, verder niets, en staat ook op kleine iPhones."]},
   {v:"2.3.1",items:["Terug naar hole 1: een strak terug-icoon in dezelfde stijl als de andere knoppen."]},
   {v:"2.3.0",items:["Gele balk: verandert de mikrichting of de afstand, dan glanst de pijlvorm één keer in die richting (van rechts naar links bij links mikken). Met Verminder beweging aan blijft hij stil."]},
@@ -97,14 +98,8 @@ const CHANGELOG=[
     "Hole aanpassen: de knop Par 4 was te smal; de drie par-knoppen zijn nu even breed."]},
   {v:"2026.12.14-31",items:[
     "Knoppen op de kaart: per knop een rij; vastgezette knoppen zijn groen met \"✓ Vast op de kaart\", de rest staat \"Onder Meer\". Bovenaan zie je hoeveel er vast staan (bijv. 2 van 3)."]},
-  {v:"2026.12.14-30",items:[
-    "Uitleg advies: bij Waarom en Het mikpunt staat de kern in één regel; tik erop voor de volledige uitleg.",
-    "Zelf rekenen is compacter: vlagpositie, ligging, wind, hoogte en temperatuur staan samen onder Omstandigheden, dicht in één regel. De berekening klap je uit onder het advies.",
-    "Je tee: de tee van deze hole verplaatsen kan nu direct vanuit dat venster.",
-    "Uitgeklapte stukken blijven open als het scherm ververst.",
-    "Tekst rechtgezet: notities gaan (als je bent ingelogd) ook naar je cloud."]},
   {v:"Eerder",items:[
-    "14 december (versies 1 t/m 29): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
+    "14 december (versies 1 t/m 30): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
     "13 december (versies 7 en hoger): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",

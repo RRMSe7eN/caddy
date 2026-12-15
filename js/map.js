@@ -8,8 +8,9 @@ function mapSvg(h,g){
   const o=[(tee[0]+gc[0])/2,(tee[1]+gc[1])/2],kx=111320*Math.cos(o[0]*D),ky=110540;
   const P=pt=>{const x=(pt[1]-o[1])*kx,y=(pt[0]-o[0])*ky;return[x*c-y*s,-(x*s+y*c)];};
   const p=me();const showMe=g&&!g.far;
-  const pts=[...h.line,...(h.green||[]),...(showMe?[p]:[])].map(P);
-  let x0=Math.min(...pts.map(q=>q[0]))-30,x1=Math.max(...pts.map(q=>q[0]))+30,y0=Math.min(...pts.map(q=>q[1]))-30,y1=Math.max(...pts.map(q=>q[1]))+30;
+  // Knop Volgende tee (mapzoom.js peekPts): alleen green, jij en de volgende tee, met extra rand voor de knoppen opzij
+  const pk=peekPts(),mg=pk.length?70:30,pts=(pk.length?[...(h.green||[gc]),...(showMe?[p]:[]),...pk]:[...h.line,...(h.green||[]),...(showMe?[p]:[])]).map(P);
+  let x0=Math.min(...pts.map(q=>q[0]))-mg,x1=Math.max(...pts.map(q=>q[0]))+mg,y0=Math.min(...pts.map(q=>q[1]))-30,y1=Math.max(...pts.map(q=>q[1]))+30;
   // Randen (swipe.js): bovenin hole en afstand, onderin het paneel. De hole past in het stuk daartussen.
   const box=document.getElementById("map"),it=box?+box.dataset.it||0:0,ib=box?+box.dataset.ib||0:0;
   const vis=box?Math.max(120,box.clientHeight-it-ib):0,ar=box&&vis?box.clientWidth/vis:0.65;
@@ -69,6 +70,7 @@ function mapSvg(h,g){
   // Windlijnen en mikpunt (map-wind.js): voor je getikte punt als dat er is, anders voor de slag uit het advies
   out+=hazardMarks(P,fs,live.adv,h); // afstand bij water en bunkers (map-wind.js)
   if(live.hzFlash&&Date.now()<live.hzFlash.until)live.hzFlash.pts.forEach(p=>{out+=`<path class="hzflash" d="${path(p)}Z" vector-effect="non-scaling-stroke"/>`;}); // aangetikt in Hindernissen
+  out+=nextTeeLayer(P,fs,vb,box,it,ib,showMe?p:null,gc); // volgende tee (map-wind.js)
   if(plan){const m=plan.tapShot||ownAim(plan)||plan.aim;out+=spreadLayer(P,fs,m)+windLayers(P,fs,m);} // eigen club: balvlucht en ovaal gaan mee
   const from=showMe?p:tee;
   if(live.tap){

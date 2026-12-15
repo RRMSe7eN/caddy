@@ -81,3 +81,13 @@ view.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest("[d
 // Alleen in de app (de testpagina heeft geen scherm)
 if(typeof view!=="undefined")bindMapGestures();
 const mapJustMoved=()=>live.mapMovedAt&&Date.now()-live.mapMovedAt<450;
+// Volgende tee (holeplay.js): na de knop Volgende tee past ook die tee in het beeld; Hole zet het terug
+const peekPts=()=>{const nt=live.peekTee===mapKey()&&nextTeeOf(ui.hole);return nt?[nt.pt]:[];};
+// Punt aan de rand van het zichtbare stuk kaart (b) in de richting van T, met px/py marge; null als T in beeld is.
+// Geeft [x, y, hoek in graden] voor het pijltje naar de volgende tee.
+function edgePoint(b,T,px,py){
+  const cx=b.x+b.w/2,cy=b.y+b.h/2,dx=T[0]-cx,dy=T[1]-cy,hw=Math.max(1,b.w/2-px),hh=Math.max(1,b.h/2-py);
+  if(Math.abs(dx)<=hw&&Math.abs(dy)<=hh)return null;
+  const k=Math.min(dx?hw/Math.abs(dx):Infinity,dy?hh/Math.abs(dy):Infinity);
+  return[cx+dx*k,cy+dy*k,Math.atan2(dy,dx)*180/Math.PI];
+}

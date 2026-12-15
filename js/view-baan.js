@@ -17,14 +17,14 @@ function viewBaan(){
   const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
     <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}
-      <div class="mapzoom" role="group" aria-label="Kaartbediening">${fullBtn()}<button type="button" class="zst" data-act="mapIn" aria-label="Inzoomen" title="Inzoomen">${ico("plus")}</button><button type="button" class="zst" data-act="mapOut" aria-label="Uitzoomen" title="Uitzoomen">${ico("minus")}</button><button type="button" class="zfit${live.mapView?" act":""}" data-act="mapFit" aria-label="Hele hole in beeld" title="Hele hole in beeld">${ico("fit")}<small>Hole</small></button></div>
+      <div class="mapzoom" role="group" aria-label="Kaartbediening">${fullBtn()}<button type="button" class="zst" data-act="mapIn" aria-label="Inzoomen" title="Inzoomen">${ico("plus")}</button><button type="button" class="zst" data-act="mapOut" aria-label="Uitzoomen" title="Uitzoomen">${ico("minus")}</button><button type="button" class="zfit${live.mapView||live.peekTee===mapKey()?" act":""}" data-act="mapFit" aria-label="Hele hole in beeld" title="Hele hole in beeld">${ico("fit")}<small>Hole</small></button></div>
       <span class="attr">${esc(mapAttr)}</span></div>
     <div class="ptop">
       <button type="button" class="pbtn" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="Hole ${esc(holeNo)}: tik om een andere hole te kiezen">Hole ${esc(holeNo)}<small>▾</small></button>
         <button type="button" class="plbl" data-act="pickHoles" aria-label="Hole en ronde: holes kiezen, andere baan, afronden">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · 2e keer":""}</button></div>
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="Laatste hole: score invullen en ronde opslaan">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="Volgende hole: score invullen en verder">›</button>`}
-      ${distBox(h,g,el)}${placing()?"":backHoleHtml()}
+      ${distBox(h,g,el)}${placing()?"":backHoleHtml()||nextTeePill()}
     </div>
     <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
     ${mapToolsHtml(h,adv)}

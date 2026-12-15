@@ -1,5 +1,6 @@
 /* Mijn Caddy - map-wind.js
    Windlijnen op de holekaart (foto én kaart, dezelfde projectie P uit map.js):
+   Ook het merkje en pijltje naar de volgende tee (nextTeeLayer).
    Mikpunt: groen gestippeld = waar je op richt, met een groen richtpunt, plus een lichte oranje boog = hoe de wind de bal meeneemt
    met een groen richtpunt. Plus de windpijl in de hoek en het verslepen van je punt op de kaart.
    Daarnaast de spreidingsovaal rond je landingsplek (spreadLayer). */
@@ -67,4 +68,17 @@ function hazardMarks(P,fs,a,h){
   return rows.filter(z=>z.lo<=reach).map(z=>{const v=away(z.c),t=String(Math.round(z.lo)),w=fs*(t.length*0.42+0.6),h=fs*0.95;
     return`<g aria-hidden="true"><rect x="${(v[0]-w/2).toFixed(1)}" y="${(v[1]-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${(h/2).toFixed(1)}" fill="${z.t==="water"?"#1E5FA8":"#B88A3E"}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
       <text x="${v[0].toFixed(1)}" y="${(v[1]+fs*0.24).toFixed(1)}" font-size="${(fs*0.66).toFixed(1)}" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="700" fill="#fff">${t}</text></g>`;}).join("");
+}
+// Volgende tee: klein gestippeld rondje met het holenummer, of buiten beeld een pijltje aan de rand met nummer en afstand.
+// Hole bijna klaar (score of je staat bij de green)? Dan ook een dunne stippellijn erheen: een richting, géén looproute,
+// want looppaden kent de app niet. Het staat op de echte plek, dus zoomen en schuiven verplaatsen het niet.
+function nextTeeLayer(P,fs,vb,box,it,ib,p,gc){
+  const nt=nextTeeOf(ui.hole);if(!nt)return"";
+  const T=P(nt.pt),done=nearDone(ui.hole,p,gc),from=p||gc,F=P(from),k=box&&box.clientWidth?vb.w/box.clientWidth:vb.w/375,f=v=>v.toFixed(1);
+  let out=done?`<line x1="${f(F[0])}" y1="${f(F[1])}" x2="${f(T[0])}" y2="${f(T[1])}" stroke="#fff" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7" vector-effect="non-scaling-stroke"/>`:"";
+  const e=edgePoint({x:vb.x,y:vb.y+it*k,w:vb.w,h:vb.h-(it+ib)*k},T,62*k,16*k);
+  if(!e)return out+`<g opacity="${done?1:.7}"><circle cx="${f(T[0])}" cy="${f(T[1])}" r="${f(fs*0.6)}" fill="rgba(12,20,15,.55)" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><text x="${f(T[0])}" y="${f(T[1]+fs*0.22)}" text-anchor="middle" font-size="${f(fs*0.6)}" font-family="Inter,system-ui,sans-serif" font-weight="700" fill="#fff">${esc(nt.no)}</text></g>`+(done?`<text x="${f(T[0])}" y="${f(T[1]+fs*1.35)}" text-anchor="middle" font-size="${f(fs*0.55)}" font-family="Inter,system-ui,sans-serif" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.65)" stroke-width="3" paint-order="stroke">Volgende tee</text>`:"");
+  const a=fs*0.42,r=e[2]*Math.PI/180,tx=e[0]-Math.cos(r)*fs*1.5,ty=e[1]-Math.sin(r)*fs*0.9+fs*0.2;
+  return out+`<g opacity="${done?1:.8}"><path d="M${f(-a)} ${f(-a*0.7)}L${f(a)} 0L${f(-a)} ${f(a*0.7)}Z" transform="translate(${f(e[0])} ${f(e[1])}) rotate(${e[2].toFixed(0)})" fill="#fff" stroke="rgba(0,0,0,.5)" stroke-width="1" vector-effect="non-scaling-stroke"/>`+
+    `<text x="${f(tx)}" y="${f(ty)}" text-anchor="middle" font-size="${f(fs*0.55)}" font-family="Inter,system-ui,sans-serif" font-weight="700" fill="#fff" stroke="rgba(0,0,0,.65)" stroke-width="3" paint-order="stroke">Tee ${esc(nt.no)} · ${Math.round(dist(from,nt.pt))} m</text></g>`;
 }

@@ -140,3 +140,19 @@ test("Gele balk: glans op de pijlvorm alleen bij een nieuwe richting", () => {
   const st = {};
   eq([aimShine(st, "L5", 1000), aimShine(st, "L5", 1500), aimShine(st, "L5", 2000), aimShine(st, "R5", 2100), aimShine(st, null, 2200), aimShine(st, "R5", 2300)].join(","), "0,500,,0,,0", "nieuw = glans, daarna stil; weg en terug = opnieuw");
 });
+
+test("Volgende tee: begin van de volgende hole, niets bij laatste hole of zonder holelijn", () => {
+  const t1=[52,5],t2=[52.003,5],t3=[52.006,5];
+  course={name:"T",loops:["L"],picked:true,feats:[],holes:[{loop:"L",no:"1",line:[t1,t2]},{loop:"L",no:"2",line:[t2,t3]},{loop:"L",no:"3"}]};
+  round.holes=[{score:null},{score:4},{score:null}];
+  const a=nextTeeOf(0);ok(a&&a.no==="2"&&a.pt===t2,"na hole 1: tee van hole 2");
+  ok(nextTeeOf(1)===null&&nextTeeOf(2)===null,"hole 3 zonder holelijn en de laatste hole: niets");
+  ok(!nearDone(0,null,t3)&&nearDone(1,null,t3)&&nearDone(0,offs(t3,20,0),t3),"bijna klaar: score ingevuld of binnen 40 m van de green");
+});
+
+test("Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is", () => {
+  const b={x:0,y:0,w:100,h:200};
+  ok(edgePoint(b,[50,100],10,10)===null&&edgePoint(b,[85,20],10,10)===null,"in beeld: geen pijltje");
+  eq(edgePoint(b,[200,100],10,10).map(v=>Math.round(v)).join(","),"90,100,0","rechts erbuiten: rechterrand, pijl naar rechts");
+  eq(edgePoint(b,[50,-300],10,10).map(v=>Math.round(v)).join(","),"50,10,-90","boven erbuiten: bovenrand, pijl omhoog");
+});
