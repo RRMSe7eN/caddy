@@ -33,7 +33,7 @@ function loopPicker(){
     ${k?`<div class="small">${k>1?t("lp.playRange",{n:k,a:esc(lbl(a-1)),b:esc(lbl(b-1))}):t("lp.playOne",{a:esc(lbl(a-1))})}</div>`:""}
     ${k?startHcpHtml(hs.slice(a-1,b)):""}
     ${k?bcLine(hs.slice(a-1,b)):""}
-    <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>${t("lp.start")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>
+    <button class="btn wide" type="button" data-act="startLoops" ${k?"":offAttr("lp.whyOff")}>${t("lp.start")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>
   </section>`;
 }
 function courseListHtml(){

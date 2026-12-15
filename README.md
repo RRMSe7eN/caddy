@@ -28,7 +28,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/config.js` | Versie (major.minor.patch vanaf 2.0.0, versionLabel toont v2.0); Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
 | `js/i18n.js` | Meertaligheid: tekst opzoeken met t("sleutel", {plaatshouders}), meervoud, getallen en datums per taal, taal kiezen en onthouden (eerste keer: taal van het apparaat), terugval via Engels naar Nederlands, woordenboeken van extra talen pas laden als je ze kiest |
 | `js/lang-nl.js` / `js/lang-en.js` | Woordenboeken Nederlands (standaard) en Engels, met dezelfde sleutels. Uitzondering op de groottegrens: alleen teksten, geen logica |
-| `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
+| `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten; offAttr (grijze knop die zegt waarom), loadScript (script pas laden als het nodig is) |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
 | `js/platform.js` | Eén laag voor alles wat per apparaat verschilt: GPS, voorlezen, delen, kopiëren, scherm aan, opslag, internet. Straks in de echte app (Capacitor) vervangt `Plat.use({...})` alleen die onderdelen |
@@ -79,12 +79,13 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
+| `js/tour.js` | Uitleg en rondleidingen (Meer): 7 rondleidingen die stap voor stap aanwijzen wat waar staat (donker scherm, uitgelicht onderdeel, ballon met Terug/Volgende/Stoppen), wisselt zelf van tab, slaat stappen zonder onderdeel over, ✓ bij gedaan. Wijst alleen aan. Wordt pas geladen als je hem opent (prefetch in index.html voor offline); in de console controleert tourCheck() of elke stap zijn onderdeel vindt |
 | `js/map-tools.js` | Knop Groot / Normaal (fullBtn); Kaart wisselt luchtfoto ↔ kaart (MAP_VIEWS, klaar voor een derde weergave); Mikpunt en Spreiding aan/uit; niets verborgen = Wijzig in plaats van Meer; Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening (keuze Links/Rechts/Verborgen) |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer bovenin). Nieuwste bovenaan; versie 1 en 2 als ingeklapte samenvatting. Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up; de lijst bij Club toevoegen / wisselen (voorheen picker-options.js) |
-| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Volledig / Compact), taalkeuze als lijst (langBody); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Volledig / Compact), taalkeuze als lijst (langBody), regel Uitleg en rondleidingen, op het welkomstscherm Rondleiding in 1 minuut; Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen. Onderaan slepen om te sorteren (was dragsort.js): clubs in de Tas en de knoppen op de kaart |
 | `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |

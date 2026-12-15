@@ -9,6 +9,7 @@ function settingsCard(){
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
   return`<section class="card settings"><h2>${t("set.title")}</h2>
     ${row("lang",t("set.language"),esc(langInfo().name))}
+    ${row("tours",t("set.tours"),t("set.toursSub"))}
     ${row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional"))}
     ${canSpeak()?row("speak",t("pn.speak"),t(ui.speakAuto?"set.auto":"set.onAsk")):""}
     ${row("skin",t("pn.skin"),esc(sk.name))}
@@ -77,6 +78,7 @@ function welcomeCard(){
       <li><b>${t("wel.before")}</b><br><span class="small">${t("wel.beforeInfo")}</span>
         <button class="btn ghost wide" type="button" data-panel="account">${t("pn.login")}</button></li>
     </ol>
+    <button class="btn ghost wide" type="button" data-act="tour" data-val="intro">${t("wel.tour")}</button>
     <button class="btn wide" type="button" data-act="welcomeDone">${t("wel.go")}</button>
   </section>`;
 }

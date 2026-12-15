@@ -40,6 +40,7 @@ function onViewClick(e){
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
   if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;live.panelStack=[];render();return;}
   const btn=e.target.closest("button");if(!btn||btn.disabled)return;
+  if(btn.getAttribute("aria-disabled")==="true"){if(btn.dataset.why)toast(t(btn.dataset.why),{kind:"info",sub:btn.dataset.whysub?t(btn.dataset.whysub):""});return;} // grijs: zeg waarom (util.js offAttr)
   if(playClick(btn))return; // fase 2: play-actions.js
   if(btn.dataset.hist){ui.histOpen=ui.histOpen===btn.dataset.hist?null:btn.dataset.hist;ui.armedRound=null;render();return;}
   if(btn.dataset.delround){const id=btn.dataset.delround;if(ui.armedRound===id){deleteRound(id);ui.armedRound=null;ui.histOpen=null;}else ui.armedRound=id;render();return;}

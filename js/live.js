@@ -44,6 +44,16 @@ function gpsState(){
   if(live.watch!=null)return{k:"wait",t:t("hdr.gpsWait")};
   return{k:"",t:t("hdr.gpsOff")};
 }
+// Pure (getest): waarom "Ik sla nu" nog niet kan, als [melding, uitleg] (tekstsleutels); null = het kan.
+// Een slag meten kan alleen vanaf je echte plek: GPS moet aan staan en een meting van de laatste minuut hebben.
+function goWhy(pos,now,err,watching){
+  if(pos&&now-pos.t<60000)return null;
+  if(err==="gps.denied")return["gps.denied","go.deniedSub"];
+  if(err==="gps.noGeo")return["gps.noGeo","go.noGeoSub"];
+  if(pos||err)return["go.stale","go.staleSub"];
+  if(watching)return["go.wait","go.waitSub"];
+  return["go.off","go.offSub"];
+}
 // Pure (getest): de korte nauwkeurigheid achter GPS
 const gpsAccText=acc=>acc==null||!isFinite(acc)?"–":acc>9.5?"9+":"±"+Math.max(1,Math.round(acc)); // "9+" zonder ±: smaller
 function gpsPill(){

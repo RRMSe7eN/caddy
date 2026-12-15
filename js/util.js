@@ -44,3 +44,14 @@ function fetchT(url,opts,ms){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);
   return fetch(url,Object.assign({},opts,{signal:c.signal})).catch(e=>{throw c.signal.aborted?new TypeError("Time-out"):e;}).finally(()=>clearTimeout(t));
 }
+// Knop die er grijs uitziet maar wel reageert: tik = korte melding waarom (events.js). why/sub = tekstsleutels.
+// Zo weet je wat je moet doen, in plaats van een knop die niets doet.
+const offAttr=(why,sub)=>`aria-disabled="true" data-why="${why}"${sub?` data-whysub="${sub}"`:""}`;
+// Een script pas laden als het nodig is (bijv. tour.js). Eén keer per bestand; mislukt = false (dan later opnieuw proberen)
+const scriptsLoading={};
+function loadScript(src){
+  if(typeof document==="undefined")return Promise.resolve(false);
+  return scriptsLoading[src]=scriptsLoading[src]||new Promise(ok=>{const s=document.createElement("script");s.src=src;
+    s.onload=()=>ok(true);s.onerror=()=>{delete scriptsLoading[src];s.remove();ok(false);};document.head.appendChild(s);});
+}
+const tourSrc=()=>"js/tour.js?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");

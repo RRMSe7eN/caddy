@@ -11,7 +11,7 @@ function statsCard(){
   const D=s.dist,tot=s.holes;
   const parts=[["e",t("st.eagle"),D.eagle],["b","Birdie",D.birdie],["p","Par",D.par],["o","Bogey",D.bogey],["d",t("st.double"),D.double]];
   const fmt=d=>fmtYmd(d);
-  return`<section class="card"><h2>${t("st.title")}</h2>
+  return`<section class="card" data-tour="stats"><h2>${t("st.title")}</h2>
     <div class="small">${t("st.rounds",{n:s.rounds})} · ${s.holes} holes. ${t("st.per18")}</div>
     <div class="stats">
       <div class="stat"><b>${vs(s.avgVsPer18)}</b><span>${t("st.avg18")}</span></div>
@@ -32,10 +32,10 @@ function statsCard(){
 }
 // Eerdere rondes: datum, baan, score; uitklappen voor de scorekaart; verwijderen met twee keer tikken
 function historyCard(){
-  if(!roundHistory.length)return`<section class="card"><h2>${t("hi.title")}</h2><div class="small">${t("hi.none")}</div></section>`;
+  if(!roundHistory.length)return`<section class="card" data-tour="hist"><h2>${t("hi.title")}</h2><div class="small">${t("hi.none")}</div></section>`;
   const fmt=d=>fmtYmd(d,true);
   const vsTxt=v=>v===0?"E":(v>0?"+":"−")+Math.abs(v);
-  return`<section class="card"><h2>${t("hi.title")} (${roundHistory.length})</h2>
+  return`<section class="card" data-tour="hist"><h2>${t("hi.title")} (${roundHistory.length})</h2>
     <div class="hist">${roundHistory.map(x=>{const open=ui.histOpen===x.id,armed=ui.armedRound===x.id,sf=roundStableford(x);
       return`<div class="hist-row">
         <button type="button" class="hist-main" data-hist="${esc(x.id)}" aria-expanded="${open}">

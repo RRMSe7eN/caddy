@@ -51,7 +51,34 @@ test("Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda", 
   ok(h.includes('data-panel="hazards"') && h.includes('data-fold="map"'), "hindernissen en kaartlegenda");
   eq((h.match(/class="lgsw"/g) || []).length, 5, "vijf lijnen uitgelegd");
 });
+test("Grijze knop zegt waarom: Ik sla nu zonder vers GPS", () => {
+  const now = 1e6;
+  eq(goWhy({ t: now - 5000 }, now, null, true), null, "verse meting: knop werkt");
+  eq(goWhy(null, now, null, false).join(","), "go.off,go.offSub", "GPS uit");
+  eq(goWhy(null, now, null, true)[0], "go.wait", "GPS zoekt nog");
+  eq(goWhy(null, now, "gps.denied", false)[0], "gps.denied", "Safari mag niet");
+  eq(goWhy({ t: now - 90000 }, now, null, true)[0], "go.stale", "meting ouder dan een minuut");
+  eq(goWhy(null, now, "gps.noSignal", true)[0], "go.stale", "geen signaal");
+  const a = offAttr("go.off", "go.offSub");
+  ok(a.includes('aria-disabled="true"') && a.includes('data-why="go.off"') && !a.includes(" disabled"), "reageert wel (geen echte disabled)");
+});
+test("Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdeel worden overgeslagen", () => {
+  const miss = tourKeys().filter(k => Object.keys(LANGS).some(l => I18N[l] && I18N[l][k] == null));
+  eq(miss.join(","), "", "alle teksten aanwezig");
+  ok(TOURS.every(T => T.steps.every(s => s.c || /^[#.\[]/.test(s.sel))), "doelen zijn vaste kenmerken (id, klasse, data-…)");
+  const st = [{ sel: "a" }, { sel: "b" }, { c: 1 }, { sel: "d" }], has = j => j !== 1;
+  eq(tourStep(st, 0, 1, has), 2, "ontbrekend onderdeel overgeslagen");
+  eq(tourStep(st, 3, 1, has), 4, "na de laatste: klaar");
+  eq(tourStep(st, 2, -1, has), 0, "terug slaat ook over");
+  eq(tourStep(st, 0, -1, has), -1, "vóór het begin");
+  eq(tourDoneList(["intro", "intro", "xx"], "bag").join(","), "intro,bag", "gedaan: geen dubbele of onbekende");
+  const keep = ui.tourDone; ui.tourDone = ["bag"];
+  try { const h = toursBody(); eq((h.match(/data-act="tour"/g) || []).length, TOURS.length, "lijst met alle rondleidingen"); ok(/✓ /.test(h), "✓ bij gedaan"); }
+  finally { ui.tourDone = keep; }
+});
 Object.assign(TEST_INFO, {
+  "Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdeel worden overgeslagen": "Elke rondleiding heeft voor elke stap een tekst in elke taal. Staat een onderdeel er (nog) niet, dan slaat de rondleiding die stap over.",
+  "Grijze knop zegt waarom: Ik sla nu zonder vers GPS": "Tik je op een grijze Ik sla nu, dan zegt een korte melding waarom: GPS uit, nog zoeken, geen toestemming of geen vers signaal.",
   "Talen: taal van het apparaat, ontbrekende tekst eerst in het Engels": "De eerste keer kiest de app de taal van je iPhone als die er is. Ontbreekt een tekst in een taal, dan zie je Engels, en pas daarna Nederlands.",
   "Advies in elke taal: pijl, speelt-als en hindernistips uit gegevens, niet uit tekst": "De pijl bij het mikpunt en de hindernistips komen uit de berekening zelf, zodat ze in elke nieuwe taal blijven werken.",
   "Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is": "Staan alle knoppen links of rechts, dan zie je Wijzig in plaats van Meer. Kaart wisselt tussen luchtfoto en kaart; bij batterij sparen alleen kaart.",

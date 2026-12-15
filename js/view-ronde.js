@@ -37,7 +37,7 @@ function scoreSheet(){
     ${h.par>3?`<div class="label">${t("sh.fwQ")}</div><div class="seg">${[["left","← "+t("sh.left")],["hit","Fairway"],["right",t("sh.right")+" →"]].map(([v,l])=>`<button type="button" data-sheet="fw" data-val="${v}" aria-pressed="${s.fw===v}">${l}</button>`).join("")}</div>`:""}
     ${gameHoleHtml(s.from)}
     ${stand?`<div class="small" style="text-align:center">${score!=null?t("sh.stand")+": ":""}${stand}</div>`:""}
-    <button class="btn wide" type="button" data-act="sheetSave" ${score==null&&!(s.to==="stay"&&hasGameDraft(s))?"disabled":""}>${score!=null?t("sh.strokes",{n:score})+" · ":""}${score==null&&s.to==="stay"?t("sh.save"):nextLbl}</button>${h.score!=null?`<button type="button" class="linkbtn sheetclr" data-act="sheetClear">${t("sh.clear")}</button>`:""}
+    <button class="btn wide" type="button" data-act="sheetSave" ${score==null&&!(s.to==="stay"&&hasGameDraft(s))?offAttr("sh.whyOff"):""}>${score!=null?t("sh.strokes",{n:score})+" · ":""}${score==null&&s.to==="stay"?t("sh.save"):nextLbl}</button>${h.score!=null?`<button type="button" class="linkbtn sheetclr" data-act="sheetClear">${t("sh.clear")}</button>`:""}
     ${s.to==="stay"?"":`<button class="btn ghost wide" type="button" data-act="sheetSkip">${t(s.to==null?"sh.notYet":"sh.later")}</button>`}
   </div>`;
 }

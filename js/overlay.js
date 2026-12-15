@@ -20,6 +20,8 @@ const PANELS={
   green:{label:holeLbl,title:()=>t("pn.green"),body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
   game:{label:()=>t("pl.thisRound"),title:()=>t("pn.game"),body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>t("pl.thisRound"),title:()=>t("pn.hcp"),body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
+  // Uitleg en rondleidingen (tour.js, pas geladen als je dit venster opent)
+  tours:{label:()=>t("pl.settings"),title:()=>t("set.tours"),body:()=>typeof toursBody==="function"?toursBody():(loadScript(tourSrc()).then(ok=>{if(ok&&ui.panel==="tours")render();else if(!ok)toast(t("set.langFail"),{kind:"warn"});}),`<div class="small">${t("pv.busy")}</div>`)},
   lang:{label:()=>t("pl.settings"),title:()=>t("set.language"),body:()=>langBody()},                 // view-settings.js
   speak:{label:()=>t("pl.settings"),title:()=>t("pn.speak"),body:()=>speakBody()},               // speak.js
   strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // trail.js
