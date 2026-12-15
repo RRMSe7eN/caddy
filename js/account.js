@@ -26,7 +26,7 @@ async function authPost(url,body,form){
 }
 const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||"").trim());
 // Waar de link in de mail naartoe verwijst: deze pagina, zonder ?… en #…
-const appUrl=()=>location.origin+location.pathname;
+const appUrl=()=>Plat.isApp()?WEB_URL:location.origin+location.pathname; // in de app: de website (platform.js), daar kopieer je de link
 
 async function sendLoginLink(email){
   email=String(email||"").trim().toLowerCase();

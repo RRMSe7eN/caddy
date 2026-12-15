@@ -140,3 +140,17 @@ test("Strokes Gained over je laatste rondes: zwakste onderdeel, putlengte en tra
   eq(sgHole({par:4,score:4,putts:2,p1:3,len:380,shots:[{lie:"tee",toPin:380},{lie:"fairway",toPin:150}]},0).arg,0,"volledig gemeten: rond de green telt als 0");
   const keep=bag.hcp;bag.hcp=0;try{eq(trainingTips([R("a",6),R("b",6)],[],[])[0].t,"Korte putts","coach kiest de oefening bij het zwakste onderdeel");}finally{bag.hcp=keep;}
 });
+test("Echte app (Capacitor): betere onderdelen alleen als de plug-in er is; GPS en opslag in dezelfde vorm als de browser", () => {
+  eq(Object.keys(platNative(undefined)).length, 0, "in Safari: niets vervangen"); eq(Object.keys(platNative({ Plugins: {} })).length, 0, "app zonder plug-ins: niets vervangen");
+  eq(Plat.isApp(), false, "deze testpagina is geen app"); eq(appUrl().startsWith(location.origin), true, "website: inloglink naar dit adres");
+  let cb = null; const BG = { addWatcher: (o, f) => { cb = f; return Promise.resolve("w1"); }, removeWatcher: () => {} };
+  const p = platNative({ Plugins: { BackgroundGeolocation: BG, KeepAwake: { keepAwake: () => Promise.resolve(), allowSleep: () => {} } } });
+  ok(p.geoWatch && p.geoClear && p.wakeOn && !p.speak && !p.store, "alleen GPS en scherm aan vervangen");
+  let got = null, err = null; const h = p.geoWatch(x => { got = x; }, e => { err = e; }, { enableHighAccuracy: true });
+  cb({ latitude: 52.1, longitude: 5.2, accuracy: 4, time: 1000 }); eq(got.coords.latitude + "," + got.coords.accuracy + "," + got.timestamp, "52.1,4,1000", "positie in browservorm");
+  cb(null, { code: "NOT_AUTHORIZED", message: "nee" }); eq(err.code, 1, "geen toestemming = code 1, net als in Safari");
+  p.geoClear(h); ok(h.dead, "stoppen werkt ook vóór de plug-in klaar is");
+  eq(platNeedsRestore([], ["caddy.v2", "x"], "caddy."), true, "lege opslag, reservekopie aanwezig: terugzetten");
+  eq(platNeedsRestore(["caddy.v2"], ["caddy.v2"], "caddy."), false, "opslag staat er nog: niets doen");
+  eq(platNeedsRestore([], [], "caddy."), false, "eerste keer: niets terug te zetten");
+});

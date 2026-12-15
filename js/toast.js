@@ -45,6 +45,8 @@ async function onlineVersion(){
   const m=/config\.js\?v=([0-9.-]+)"/.exec(await res.text());return m?m[1]:null;
 }
 async function checkVersion(manual){
+  // In de echte app zit de code in de app zelf: nieuwe versies komen via TestFlight of de App Store, niet door herladen
+  if(Plat.isApp()){if(manual)toast(t("msg.appUpdates"),{kind:"info",sub:versionLabel(APP_VERSION)});return;}
   if(!manual&&Date.now()-vcAt<VC_GAP)return;
   vcAt=Date.now();
   try{

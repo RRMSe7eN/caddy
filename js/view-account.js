@@ -32,7 +32,7 @@ function accountCard(){
     ${emailField}
     <button class="btn wide" type="button" data-act="linkLogin" ${busy?"disabled":""}>${busy?t("pv.busy"):t("pn.login")}</button>
     <button class="btn ghost wide" type="button" data-act="acctBack">${t("acc.back")}</button>
-    <div class="small">${t("acc.safari")}</div>
+    <div class="small">${t(Plat.isApp()?"acc.inApp":"acc.safari")}</div>
   </section>`;
   return`<section class="card"><h2>${t("pn.login")} <span class="small">${t("acc.optional")}</span></h2>
     <div class="small">${t("acc.intro")}</div>

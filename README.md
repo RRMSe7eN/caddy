@@ -31,7 +31,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten; offAttr (grijze knop die zegt waarom), loadScript (script pas laden als het nodig is) |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
-| `js/platform.js` | Eén laag voor alles wat per apparaat verschilt: GPS, voorlezen, delen, kopiëren, scherm aan, opslag, internet. Straks in de echte app (Capacitor) vervangt `Plat.use({...})` alleen die onderdelen |
+| `js/platform.js` | Eén laag voor alles wat per apparaat verschilt: GPS, voorlezen, delen, kopiëren, scherm aan, opslag, internet. In de echte app (Capacitor) vervangt `platNative()` alleen de onderdelen met een plug-in (zie Van website naar app); WEB_URL voor de inloglink |
 | `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren. Onderaan ook het uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
@@ -139,6 +139,41 @@ service cloud.firestore {
   }
 }
 ```
+
+
+## Van website naar app (fase 4)
+
+De website blijft de basis. Een iPhone-app is dezelfde code, verpakt met [Capacitor](https://capacitorjs.com). Alles wat per apparaat verschilt zit in `js/platform.js`; in de app vervangt `platNative()` alleen de onderdelen waarvoor een plug-in aanwezig is. Op de website gebeurt er niets anders.
+
+**Al klaar (3.13.0, stap 4a)**
+
+| In de app | Plug-in | Wat het oplevert |
+|---|---|---|
+| GPS | `@capacitor-community/background-geolocation` | Afstanden en Strava-route ook met het scherm uit |
+| Voorlezen | `@capacitor-community/text-to-speech` | Stemmen van de iPhone, ook op slot |
+| Delen | `@capacitor/share` + `@capacitor/filesystem` | GPX-bestand en tekst via het deelmenu |
+| Kopiëren | `@capacitor/clipboard` | Back-up en meldingen kopiëren |
+| Scherm aan | `@capacitor-community/keep-awake` | iPhone gaat niet op slot tijdens de ronde |
+| Opslag | `@capacitor/preferences` | Reservekopie die iOS nooit opruimt; teruggezet als de gewone opslag leeg is |
+
+- Inloggen: de link in de mail gaat naar de website (`WEB_URL`). In de app kopieer je hem en plak je hem in het inlogscherm.
+- Updates: in de app geen herlaad-melding; nieuwe versies via TestFlight of de App Store.
+- Getest met nep-plug-ins (test "Echte app (Capacitor)"); nog niet op een echte iPhone.
+
+**Nog te doen (stap 4b en verder, met een Mac of een macOS-bouwserver in de cloud)**
+
+1. Nieuwe map buiten deze repo, met Node.js: `npm init -y`, dan `npm i @capacitor/core @capacitor/ios` en `npm i -D @capacitor/cli`, plus de plug-ins uit de tabel.
+2. De websitebestanden (zonder README, tests en `.git`) in een map `www` zetten.
+3. `capacitor.config.json`:
+   ```json
+   { "appId": "nl.mijncaddy.app", "appName": "Mijn Caddy", "webDir": "www" }
+   ```
+4. `npx cap add ios`, dan `npx cap sync ios` en `npx cap open ios` (Xcode).
+5. In `ios/App/App/Info.plist`: `NSLocationWhenInUseUsageDescription`, `NSLocationAlwaysAndWhenInUseUsageDescription` (uitleg waarom: afstanden en je route), en bij `UIBackgroundModes` het item `location`.
+6. In Xcode je Apple-account kiezen (gratis: 7 dagen op je eigen iPhone; betaald: TestFlight en App Store) en op je iPhone draaien.
+
+Nog na te gaan voor publicatie: de voorwaarden van de satellietfoto buiten Nederland (Esri), en de lettertypen (Google Fonts) liever meeleveren in de app.
+
 
 ## Veiligheid en privacy
 

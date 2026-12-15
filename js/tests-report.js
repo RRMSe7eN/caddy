@@ -80,6 +80,7 @@ if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
   "Kaartwolk: dezelfde 300 ballen als de berekening, gekleurd naar ligging": "De stipjes op de kaart zijn precies de ballen waarmee de app het mikpunt kiest. Zo zie je zelf waarom: op het gekozen mikpunt vallen er minder in het water dan op de vlag.",
   "Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit": "In POV (bèta) is de kaart gekanteld. Tik je erop, dan rekent de app terug naar de juiste plek op de baan, zodat afstand en advies kloppen.",
   "Strava-route: Normaal (15 m) of Nauwkeurig (8 m), ingepakt bewaren, samenvoegen en terugzetten": "Je looproute wordt klein bewaard (±1 m nauwkeurig), zodat de laatste 5 routes ook via de cloud en in de tekstback-up mee kunnen. Van twee apparaten worden ze netjes samengevoegd.",
+  "Echte app (Capacitor): betere onderdelen alleen als de plug-in er is; GPS en opslag in dezelfde vorm als de browser": "Voorbereiding op de iPhone-app: daar gebruikt de app GPS met het scherm uit, de stemmen van de iPhone en opslag die nooit wordt opgeruimd. Op de website verandert er niets.",
   "Weerknop: bolletje alleen als er iets valt, met 1 druppel, 3 druppels of bliksem": "Bij droog weer geen bolletje. Komt er regen, dan zie je één druppel, bij harde regen drie, en bij onweer een bliksemschicht.",
   "Back-up: heen en terug geeft dezelfde tas en rondes": "Wat je als tekst bewaart, komt bij terugzetten precies zo terug: clubs, metingen, favoriete afstand en rondes."
 });
