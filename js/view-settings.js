@@ -7,31 +7,29 @@ function viewSettings(){return settingsCard();}
 function settingsCard(){
   const row=(p,l,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${l}</span><span class="small">${v} ›</span></button>`;
   const sw=(attr,on,l,sub)=>`<button type="button" class="setrow setsw" ${attr} role="switch" aria-checked="${!!on}"><span>${l}${sub?`<small>${sub}</small>`:""}</span><i class="sw" aria-hidden="true"></i></button>`;
-  const grp=k=>`<h3 class="setgrp">${t("set.g."+k)}</h3>`;
+  // Per groep een eigen vlak, met het kopje erboven (zoals Instellingen op de iPhone)
+  const grp=(k,body)=>`<h3 class="setgrp" id="sg-${k}">${t("set.g."+k)}</h3><div class="card setcard" role="group" aria-labelledby="sg-${k}">${body}</div>`;
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
   const speak=canSpeak()?`${sw('data-act="speakAuto"',ui.speakAuto,t("set.spkAuto"),t("spk.auto"))}
     ${ui.speakAuto?sw('data-act="speakShort"',ui.speakShort,t("set.spkShort"),t("spk.short")):""}
     <button type="button" class="setrow" data-act="speak"><span>${t("set.spkTry")}</span></button>
     <p class="small setinfo">${t("spk.info")}</p>`:"";
-  return`<section class="card settings"><h2>${t("set.title")}</h2>
-    ${grp("acct")}
-    ${row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional"))}
-    ${grp("play")}
-    ${speak}
+  const nav=ui.navStyle==="labels";
+  // Titel alleen voor VoiceOver: onderin staat Meer al gemarkeerd
+  return`<section class="settings"><h2 class="vh">${t("set.title")}</h2>
+    ${grp("acct",row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional")))}
+    ${grp("play",`${speak}
     ${sw('data-saver="1"',ui.saver,t("saver.title"),t("saver.sub"))}
-    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}
-    ${grp("look")}
-    ${row("lang",t("set.language"),esc(langInfo().name))}
+    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}`)}
+    ${grp("look",`${row("lang",t("set.language"),esc(langInfo().name))}
     ${row("skin",t("pn.skin"),esc(sk.name))}
-    <div class="setrow setseg"><span>${t("set.navbar")}</span><div class="seg" role="group" aria-label="${t("set.navbar")}">${[["both",t("set.navBoth")],["labels",t("set.navLabels")]].map(([v,l])=>`<button type="button" data-act="navStyle" data-val="${v}" aria-pressed="${(ui.navStyle==="labels")===(v==="labels")}">${l}</button>`).join("")}</div></div>
-    ${grp("data")}
-    ${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
+    ${sw(`data-act="navStyle" data-val="${nav?"both":"labels"}"`,nav,t("set.navCompact"),t("set.navSub"))}`)}
+    ${grp("data",`${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
     ${row("backup",t("pn.backup"),t("set.asText"))}
-    ${row("privacy",t("pn.privacy"),t("set.privSub"))}
-    ${grp("help")}
-    ${row("tours",t("set.tours"),t("set.toursSub"))}
+    ${row("privacy",t("pn.privacy"),t("set.privSub"))}`)}
+    ${grp("help",`${row("tours",t("set.tours"),t("set.toursSub"))}
     <button type="button" class="setrow" data-act="repOpen"><span>${t("pn.report")}</span><span class="small">${t("set.repSub")} ›</span></button>
-    ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}
+    ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}`)}
     <div class="madeby">${t("set.madeBy")}</div>
   </section>`;
 }

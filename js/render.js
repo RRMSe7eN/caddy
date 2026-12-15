@@ -32,10 +32,10 @@ function render(){
   {const ss2=view.querySelector(".sheet");if(ss2&&sst&&sst[1]&&ss2.classList.contains("panel")===sst[0]&&!ss2.classList.contains("anim"))ss2.scrollTop=sst[1];}
   document.body.classList.toggle("navlabels",ui.navStyle==="labels"); // onderbalk met alleen woorden
   document.body.classList.toggle("full",!!live.full&&ui.tab==="baan"&&!!document.getElementById("play")); // groot scherm
+  lockScroll(!!ui.sheet||!!ui.panel); // eerst: een vastgezette pagina (paneel open) geeft verkeerde maten aan fitPlay
   if(typeof fitPlay==="function")fitPlay(); // swipe.js
   if(typeof fitToolList==="function")fitToolList(); // map-tools.js: knoppen onder Meer onder elkaar
   if(typeof speakAuto==="function")speakAuto(live.inTap); // speak.js
-  lockScroll(!!ui.sheet||!!ui.panel);
   if(fid){const n=document.getElementById(fid);if(n){n.focus({preventScroll:true});if(sel)try{n.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
 }
 // Achtergrond vastzetten zolang de score-overlay openstaat (iPhone: overflow:hidden alleen is niet genoeg)

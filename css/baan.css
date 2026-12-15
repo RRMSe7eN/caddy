@@ -116,3 +116,6 @@ button.hzitem.water{border-left-color:#6FA8DC}
 /* Probleem melden (view-settings.js): soorten in twee kolommen, voorbeeld van de tekst die gedeeld wordt */
 .seg.wrap{grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg.wrap button{min-height:44px;line-height:1.2;white-space:normal}
 .reppre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px;max-height:220px;overflow:auto;color:var(--muted)}
+/* Perspectief (achter de bal): kaart gekanteld vanaf de onderrand, lucht boven de horizon (map.js, mapzoom.js) */
+.map.persp{background:linear-gradient(180deg,#5d8fbf,#a9c9e2 28%,#d8e6ee 42%)}
+.map svg[data-persp]{position:absolute;left:0;bottom:0;transform-origin:50% 100%}

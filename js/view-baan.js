@@ -16,7 +16,7 @@ function viewBaan(){
   const adv=holeAdvice(h,g);live.adv=adv; // live.adv: voor de overlays Waarom en Hindernissen
   const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
-    <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}
+    <div class="map${live.mapView?" zoomed":""}${perspOn()?" persp":""}" id="map">${mapSvg(h,g)}
       <div class="mapzoom" role="group" aria-label="${t("baan.zoomAria")}"><button type="button" class="zfit${live.mapView||live.peekTee===mapKey()?" act":""}" data-act="mapFit" aria-label="${t("baan.fitAria")}" title="${t("baan.fitAria")}">${ico("fit")}<small>${t("baan.fit")}</small></button>${fullBtn()}</div>
       <span class="attr">${esc(mapAttr)}</span></div>
     <div class="ptop">

@@ -31,6 +31,8 @@ function adviceMore(a,noLie){
     <div class="folds">
     ${w?`<details class="fold" data-fold="why"${foldOpen("why")}><summary><h3>${t(w.club!==s0.club?"am.whyAppr":"am.why",{club:esc(clubLbl(w.club))})}${w.diff?` (${w.diff>0?"+":"−"}${t("am.nClub",{n:Math.abs(w.diff)})})`:""}</h3><span class="small">${esc(w.short||"")}</span></summary>${w.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:""}
     ${a.aim?`<details class="fold" data-fold="aim"${foldOpen("aim")}><summary><h3>${t("am.aim")}</h3>${aimLine(a.aim)}</summary>${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}</details>`:""}
+    ${a.aim&&a.aim.mc?mcFold(a.aim.mc,foldOpen("mc")):""}
+    ${a.mcTee?teeFold(a.mcTee,foldOpen("mct")):""}
     ${tp.own.length?`<details class="fold" data-fold="tips"${foldOpen("tips")}><summary><h3>${t("am.tips")} <small>${t("am.tipsN",{n:tp.own.length})}</small></h3><span class="small one">${esc(plain(tp.own[0]))}</span></summary><ul class="tips">${tp.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul></details>`:""}
     ${nh?`<button type="button" class="fold foldlink" data-panel="hazards"><h3>⚠ ${t("am.hzHead",{n:nh})}</h3><span class="small">${t("am.hzSub")}</span></button>`:""}
     ${mapLegend()}

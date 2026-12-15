@@ -50,14 +50,19 @@
 /* Groen adviesvlak blijft groen, ook in een venster (Zelf rekenen) */
 .sheet.panel .card.result{background:var(--green);color:var(--green-ink);border-radius:14px;padding:14px;margin:12px 0}
 /* Meer: kopjes per groep en schakelaars (view-settings.js settingsCard). Hele regel = tikvlak (min. 48 px) */
-.setgrp{margin:20px 2px 0;padding-bottom:4px;font:700 12px/1.2 var(--body,system-ui);letter-spacing:.08em;text-transform:uppercase;opacity:.7;border-bottom:1px solid var(--line)}
-.settings h2+.setgrp{margin-top:8px}
+/* Elke groep een eigen vlak; het kopje staat er los boven, zonder lijn. Lijntjes alleen tussen regels binnen een vlak */
+.settings{display:flex;flex-direction:column}
+.setgrp{margin:22px 14px 6px;font:700 12px/1.2 var(--body,system-ui);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.settings h2+.setgrp{margin-top:2px}
+.card.setcard{gap:0;padding:0 14px}
+.setcard>.setrow:last-child{border-bottom:0}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 .setrow>span:first-child{min-width:0}
 .setsw small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px;line-height:1.3}
 .sw{flex:0 0 auto;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(128,128,128,.35);box-shadow:inset 0 0 0 1px rgba(128,128,128,.5);transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
 .setsw[aria-checked="true"] .sw{background:var(--green);box-shadow:none}
 .setsw[aria-checked="true"] .sw::after{transform:translateX(20px)}
-.setinfo{margin:8px 2px 4px;line-height:1.4}
+.setinfo{margin:0;padding:10px 2px 12px;line-height:1.4;border-bottom:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
-.settings .setseg .seg button{min-height:44px} /* Onderbalk: knoppen minstens 44 px */
+

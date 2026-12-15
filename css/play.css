@@ -133,3 +133,10 @@ button[aria-disabled="true"]{opacity:.45;cursor:default}
 button.pbtn.tool.on,button.pbtn.tool.on[aria-pressed="true"]{background:rgba(12,20,15,.78);color:var(--flag)}button.pbtn.tool.on small{opacity:1}
 /* Bolletje met aantal (Hindernis): rustig donker met geel cijfer en randje; regen blijft blauw */
 .pbadge:not(.rain){background:rgba(12,20,15,.82);color:var(--flag);box-shadow:0 0 0 1.5px var(--flag)}
+/* Waarom hier mikken (aimbest.js mcFold): links / midden / rechts vergeleken */
+.mctab{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px;font-variant-numeric:tabular-nums}
+.mctab th,.mctab td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.mctab th:first-child{text-align:left;font-weight:600}.mctab thead th{font-weight:600;font-size:12px;opacity:.75}
+.mctab tr.on th,.mctab tr.on td{font-weight:700;color:var(--green)}
+.mctab th small{display:block;font-size:11px;font-weight:400;opacity:.75}
+.pbtn.tool small.wr{white-space:normal;text-overflow:clip} /* Perspec-tief: met een zacht streepje over twee regels */

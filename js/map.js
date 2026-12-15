@@ -12,8 +12,11 @@ function mapSvg(h,g){
   const pk=peekPts(),mg=pk.length?70:30,pts=(pk.length?[...(h.green||[gc]),...(showMe?[p]:[]),...pk]:[...h.line,...(h.green||[]),...(showMe?[p]:[])]).map(P);
   let x0=Math.min(...pts.map(q=>q[0]))-mg,x1=Math.max(...pts.map(q=>q[0]))+mg,y0=Math.min(...pts.map(q=>q[1]))-30,y1=Math.max(...pts.map(q=>q[1]))+30;
   // Randen (swipe.js): bovenin hole en afstand, onderin het paneel. De hole past in het stuk daartussen.
-  const box=document.getElementById("map"),it=box?+box.dataset.it||0:0,ib=box?+box.dataset.ib||0:0;
-  const vis=box?Math.max(120,box.clientHeight-it-ib):0,ar=box&&vis?box.clientWidth/vis:0.65;
+  const box=document.getElementById("map"),pv=!!(perspOn()&&box&&box.clientHeight),H0=box?box.clientHeight:0;
+  let it=box?+box.dataset.it||0:0,ib=box?+box.dataset.ib||0:0,bh=H0;
+  if(!box)live.playKey=null; // nog geen kaartvak (je kwam van een ander tabblad): fitPlay tekent zo opnieuw met de echte maten
+  if(pv){const q=perspIns(H0,it,ib);it=q.it;ib=q.ib;bh=q.hv;} // perspectief: rekenen in de hogere, gekantelde kaart (mapzoom.js)
+  const vis=box?Math.max(120,bh-it-ib):0,ar=box&&vis?box.clientWidth/vis:0.65;
   let w=x1-x0,hh=y1-y0;
   if(w/hh<ar){const nw=hh*ar;x0-=(nw-w)/2;w=nw;}else{const nh=w/ar;y0-=(nh-hh)/2;hh=nh;}
   if(box&&vis&&(it||ib)){const k=hh/vis;y0-=it*k;hh+=(it+ib)*k;}
@@ -23,7 +26,7 @@ function mapSvg(h,g){
   // Ingezoomd? Dan een kleiner venster (mapzoom.js); letters en stippen schalen mee met wat je ziet
   const vb=mapViewBox(x0,y0,w,hh),fs=vb.w/20;
   const photo=ui.mapStyle!=="map"&&!ui.saver&&!photoDown(Plat.online(),live.tileFail,Date.now()); // geen bereik (photoDown hieronder) of besparingsmodus: geen luchtfoto (scheelt data en batterij)
-  let out=`<svg id="mapsvg" viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${t(photo?"msg.mapPhoto":"msg.mapPlain",{hole:esc(holeName(h))})}">
+  let out=`<svg id="mapsvg"${pv?` data-persp="1" style="height:${(perspK()*100).toFixed(1)}%;transform:perspective(${Math.round(PERSP.p*H0)}px) rotateX(${PERSP.a}deg)"`:""} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${t(photo?"msg.mapPhoto":"msg.mapPlain",{hole:esc(holeName(h))})}">
     <rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--map-rough)"/>`;
   if(photo){
     // Luchtfoto-tegels (Web Mercator) onder de gedraaide kaart leggen

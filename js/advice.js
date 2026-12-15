@@ -82,6 +82,7 @@ function holeAdvice(h,g){
   const path=playPath(h,from,onHole&&!atTee);if(pin)path[path.length-1]=pin;
   const hz=hazardsAlong(path);
   const viaPath=lineLen(path)*(plays/Math.max(d,1)); // lengte langs de bocht, met dezelfde correcties
+  let mcT=null; // fase 3b (aimbest.js teeBestFor): club en mikpunt van de eerste slag uit de Monte Carlo-berekening
   const tips=[],steps=[],hzTips=[],hzPush=s=>{tips.push(s);hzTips.push(s);}; // hzTips: tips die alleen een hindernis opsommen (view-advice.js laat ze weg)
   // Met GPS op de hole rekent alles vanaf jouw plek (ook na je afslag); anders vanaf de tee
   const where=t(onHole&&!atTee?"adv.fromMe":"adv.fromTee");
@@ -110,11 +111,14 @@ function holeAdvice(h,g){
     if(dl){c=cornerClub(pool,dl,t1,plays/Math.max(d,1));
       tips.push(t(dl.trees?"tip.doglegTrees":"tip.dogleg",{side:sideName(dl.side),m:r(dl.cornerM)}));}
     const first=c;
+    if(!dl&&typeof teeBestFor==="function")mcT=teeBestFor(h,path,gc,pool,t1,Math.max(plays,viaPath),first);
     // Hindernis op landingsafstand (±10 m): op je lijn, of water binnen 15 m naast je lijn
     const inZone=x=>hz.find(z=>!z.green&&z.lo-10<t1(x)&&z.hi+10>t1(x)&&(z.side==="voor"||(z.t==="water"&&z.close<15)));
     let blocker=null;
     // Heb je met deze club genoeg slagen gemeten, dan rekent de app met je eigen spreiding (lengte én links/rechts):
     // hoeveel van je slagen zouden hier in een hindernis eindigen? Anders de vaste vuistregel (±10 m).
+    // Met kaartgegevens kiest de Monte Carlo-berekening de club (die telt spreiding, water, bunkers en rough mee)
+    if(mcT){c=mcT.club;if(c!==first){tips.push(mcT.tip);blocker={skip:true};}}else{
     const f=lf/(d>0?plays/d:1),risk=x=>shotRisk(x,hz,f);
     const r0=risk(c);
     if(r0.pct!=null){
@@ -129,7 +133,7 @@ function holeAdvice(h,g){
     }else{
       blocker=inZone(c);
       if(blocker){const safe=pool.filter(x=>t1(x)<blocker.lo-10&&t1(x)>=0.55*t1(first));if(safe.length)c=safe[safe.length-1];else blocker=null;}
-    }
+    }}
     // Vanaf de fairway: blijft er na de langste slag maar een lastig halve-slagje over? Leg dan op naar je favoriete afstand
     let layFirst=false;
     if(onHole&&!atTee&&!blocker){const total=Math.max(plays,viaPath),rest=total-t1(c);
@@ -172,8 +176,8 @@ function holeAdvice(h,g){
     else if(z.side==="voor")hzPush(t("tip.hzAlong",{hz:nm,lo:r(z.lo),hi:r(z.hi),where}));
     else hzPush(t("tip.hzSide",{hz:nm,side:sideName(z.side),lo:r(z.lo),hi:r(z.hi),where}));});
   // Eindadvies: één mikpunt met strategie, wind en je eigen neiging (aim.js); en de slag naar een getikt punt
-  const ctx={from,path,pin,gc,elev,lf,onHole,atTee,steps,hz,plan:lastPlan};
+  const ctx={from,path,pin,gc,elev,lf,onHole,atTee,steps,hz,plan:lastPlan,mcT};
   const aim=adviceAim(ctx),tap=tapShot(ctx);lastPlan.aim=aim;lastPlan.tapShot=tap;
   // k: hoeveel langer (of korter) de slagen spelen door wind en temperatuur, voor de hindernislijst
-  return{steps,tips:tips.slice(0,5),hzTips,why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap};
+  return{steps,tips:tips.slice(0,5),hzTips,why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap,mcTee:mcT&&steps[0]&&steps[0].club===mcT.club.name?mcT:null};
 }

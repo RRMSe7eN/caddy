@@ -6,9 +6,9 @@
    Iconen: eigen lijntekeningen (ICON), zodat ze op elk apparaat hetzelfde uitzien. */
 "use strict";
 const SIDE_MAX=4,SIDES_DEFAULT={L:["layers","aim","spread"],R:["green","hazards"]};
-// Kaartweergaven waar de knop Kaart doorheen wisselt (later misschien een derde, bijv. "pov": achter de bal)
-const MAP_VIEWS=["photo","map"];
-const mapViewNow=()=>ui.mapStyle==="map"||ui.saver?"map":"photo"; // batterij sparen: altijd kaart
+// Kaartweergaven waar de knop doorheen wisselt
+const MAP_VIEWS=["photo","map","persp"]; // Satelliet, Standaard, Perspectief (achter de bal; mapzoom.js)
+const mapViewNow=()=>ui.mapStyle==="persp"?"persp":ui.mapStyle==="map"||ui.saver?"map":"photo"; // batterij sparen: geen satelliet
 // Pure (getest): beschikbare weergaven; bij Batterij sparen geen luchtfoto
 const mapViews=saver=>MAP_VIEWS.filter(v=>!(saver&&v==="photo"));
 const layerOn=k=>(ui.mapLayers==null?"as":ui.mapLayers).includes(k); // a = mikpunt (met windboog), s = spreidingsovaal (map-wind.js tekent ze)
@@ -48,7 +48,7 @@ const MAP_TOOLS=[
   {id:"calc",panel:"calc",show:()=>true},
   {id:"note",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   // Kaart: elke tik de volgende weergave (luchtfoto ↔ kaart); het label zegt wat je nu ziet
-  {id:"layers",act:"mapView",show:()=>true,label:()=>t(mapViewNow()==="map"?"tool.layers":"pn.photo")},
+  {id:"layers",act:"mapView",show:()=>true,label:()=>t({map:"tool.layers",persp:"tool.persp"}[mapViewNow()]||"pn.photo")},
   // Mikpunt (met windboog) en spreidingsovaal aan/uit (map-wind.js layerOn)
   {id:"aim",act:"layerA",show:()=>true,on:()=>layerOn("a")},
   {id:"spread",act:"layerS",show:()=>true,on:()=>layerOn("s")}];
@@ -87,7 +87,7 @@ function sideMove(s,id,dir){
 function toolBtn(o,h,a){
   const b=o.badge&&o.badge(h,a),act=typeof o.act==="function"?o.act(h):o.act,stop=act==="placePin"&&live.placePin,on=stop||!!(o.on&&o.on());
   const label=stop?t("tool.stop"):o.label?o.label():o.short||o.name;
-  return`<button type="button" class="pbtn tool${on&&!stop?" on":""}" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small${label.length>8?` class="lg"`:""}>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
+  return`<button type="button" class="pbtn tool${on&&!stop?" on":""}" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small${label.includes("\u00ad")?` class="lg wr"`:label.length>8?` class="lg"`:""}>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
 }
 // Eén kolom vaste knoppen (links of rechts); alleen knoppen die er nu toe doen (geen green = geen Green-knop)
 function toolCol(side,h,a){

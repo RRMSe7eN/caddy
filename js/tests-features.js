@@ -27,13 +27,15 @@ test("Spreiding: lengte en breedte van 8 op de 10 slagen", () => {
   eq(sp.n, 10, "aantal"); near(sp.avgOff, 4.5, 0.01, "gemiddeld naar rechts"); ok(sp.latLo < -5 && sp.latHi > 15, "breedte");
   eq(clubSpread(bag.clubs[1]).n, 0, "5-ijzer zonder slagen");
 });
-test("Slim advies: Driver gaat 4 van de 10 keer in het water rechts → 5-ijzer", () => {
+test("Slim advies: Driver 4 van de 10 keer ver rechts → mik links, weinig water", () => {
   testBag(); neutral(); longHoleWithWaterRight();
   bag.shots = [];
   eq(holeAdvice(curHole(), null).steps[0].club, "Driver", "zonder metingen: vuistregel, water 15 m naast de lijn = Driver");
   bag.shots = driverShots([25, 28, 30, 22, 0, -5, 5, 3, -8, 2]);
   const a = holeAdvice(curHole(), null);
-  eq(a.steps[0].club, "5-ijzer", "met je spreiding"); ok(a.tips.some(t => t.includes("4 van de 10")), "uitleg met 4 van de 10");
+  // v3.9 (Monte Carlo): de app mikt al links voor je neiging en nog wat verder weg van het water; dan wint de Driver
+  eq(a.steps[0].club, "Driver", "met je spreiding: Driver"); ok(/links/.test(a.aim.txt.head), "en links mikken");
+  ok(a.mcTee && a.mcTee.best.water <= 0.1, "zo nog hooguit 1 van de 10 in het water");
   bag.shots = driverShots([0, 2, -3, 5, -6, 4, 1, -2, 3, 0]);
   eq(holeAdvice(curHole(), null).steps[0].club, "Driver", "rechte Driver: gewoon Driver");
 });
@@ -123,4 +125,16 @@ test("Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagi
   eq(applySkin("bestaat-niet"), "klassiek", "onbekend = klassiek"); ok(!document.documentElement.dataset.skin, "klassiek heeft geen data-skin");
   eq(applySkin("neon"), "neon", "neon"); eq(document.documentElement.dataset.skin, "neon", "pagina krijgt neon");
   applySkin("klassiek");
-});
+});test("Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit", () => {
+  const H = 541, k = perspK();
+  ok(k > 1.5 && k < 2.5, "kaart ongeveer 1,9 keer zo hoog");
+  near(perspFwd(0, -H * k, H)[1], -H, 0.01, "bovenrand van de hoge kaart komt precies bovenin het scherm");
+  eq(JSON.stringify(perspFwd(0, 0, H)), "[0,0]", "onderrand blijft op zijn plek");
+  [[0, -100], [80, -300], [-150, -900], [120, -H * k]].forEach(([X, Y]) => {
+    const s = perspFwd(X, Y, H), b = perspInv(s[0], s[1], H);
+    near(b[0], X, 1e-6, "terug opzij (" + X + "," + Math.round(Y) + ")"); near(b[1], Y, 1e-6, "terug omhoog");
+  });
+  ok(Math.abs(perspFwd(100, -900, H)[0]) < 100, "verder weg is kleiner (horizon)");
+  const q = perspIns(H, 120, 140);
+  ok(q.hv > H && q.it > 120 && q.ib > 140 && q.ib < 220, "randen omgerekend: in de gekantelde kaart groter, want daar is alles ingekort");
+});

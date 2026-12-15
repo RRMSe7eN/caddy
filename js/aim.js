@@ -1,6 +1,8 @@
 /* Mijn Caddy - aim.js
    Het eindadvies voor de slag die je nu slaat: club, speelt-als en één mikpunt waarin strategie (weg van
    hindernissen bij de green), wind en je eigen neiging met deze club samen zijn verwerkt (wind.js › shotModel).
+   Bij de approach komt de strategie uit aimbest.js (Monte Carlo: waar land je met de minste slagen); zonder green
+   of kaartgegevens de oude vuistregel (STRAT_M naar de veilige kant).
    Heb je een punt op de kaart getikt of versleept, dan rekent het ook de slag naar dát punt door. */
 "use strict";
 const STRAT_M=4; // zoveel meter mik je naar de veilige kant van de green als er aan één kant een hindernis ligt
@@ -12,13 +14,25 @@ function adviceAim(ctx){
   // Doel van deze slag: de vlag/green bij de approach, anders het landingspunt uit het slagenplan
   let target=ctx.pin||ctx.gc,doel=ctx.pin?"pin":"mid"; // code voor aimText (aim.to.* in lang-*.js)
   if(!appr&&ctx.plan&&ctx.plan.marks[0]&&!ctx.plan.marks[0].last){target=pointAlong(ctx.path,ctx.plan.marks[0].m);doel="land";}
-  let strat=0;
-  if(appr){const gs=ctx.hz.filter(z=>z.green),L=gs.some(z=>z.side==="links"),R=gs.some(z=>z.side==="rechts");strat=L&&!R?STRAT_M:R&&!L?-STRAT_M:0;}
   const c=playable().find(x=>x.name===s0.club),sp=c?clubSpread(c):null;
   const spread=sp&&sp.n>=SPREAD_USE&&Math.abs(sp.avgOff)>=3?sp.avgOff:0;
-  const m=shotModel(ctx.from,target,{wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,elev:appr?ctx.elev:0,ageMin:wxAgeMin(),
-    acc:ctx.onHole&&live.pos?live.pos.acc:null,strat,spread});
-  return Object.assign(m,{club:s0.club,doel,txt:aimText(m,doel),spreadN:spread?sp.n:0});
+  const opts={wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,elev:appr?ctx.elev:0,ageMin:wxAgeMin(),acc:ctx.onHole&&live.pos?live.pos.acc:null,spread};
+  let strat=0,mc=null;
+  if(appr){
+    mc=c?approachBest(ctx,target,c,opts):null;
+    if(mc)strat=mc.x;
+    else{const gs=ctx.hz.filter(z=>z.green),L=gs.some(z=>z.side==="links"),R=gs.some(z=>z.side==="rechts");strat=L&&!R?STRAT_M:R&&!L?-STRAT_M:0;}
+  }else if(ctx.mcT&&doel==="land"&&ctx.mcT.club.name===s0.club)strat=ctx.mcT.x; // afslag/lange slag: mikpunt uit aimbest.js teeBest
+  const m=shotModel(ctx.from,target,{...opts,strat});
+  return Object.assign(m,{club:s0.club,doel,txt:aimText(m,doel),spreadN:spread?sp.n:0,mc});
+}
+// Slimste landingsplek bij de approach (aimbest.js); null = geen green of kaartgegevens
+function approachBest(ctx,target,c,opts){
+  if(typeof aimBestMemo!=="function"||!course||!course.feats||!target)return null;
+  const h=typeof curHole==="function"?curHole():null,m0=shotModel(ctx.from,target,opts),sp=shotSpread(c,m0.d);
+  const hcp=sgRef(),shcp=bag.hcp!=null?+bag.hcp:18,f5=p=>p[0].toFixed(5)+","+p[1].toFixed(5); // 5 decimalen = ±1 m
+  const key=[course.id,course.feats.length,f5(ctx.from),f5(target),c.name,hcp,shcp,Math.round(m0.band),sp.own?sp.n:0,h&&h.green?h.green.length:0].join("|");
+  return aimBestMemo({from:ctx.from,pin:target,green:h&&h.green,feats:course.feats,sp,hcp,shcp,band:m0.band},key);
 }
 // Slag naar het getikte/versleepte punt op de kaart: welke club en waar mik je
 function tapShot(ctx){

@@ -29,7 +29,25 @@ function zoomAround(base,cur,z,px,py){
 function setMapView(v){live.mapView=v&&v.z>1.01?v:null;}
 /* ---------- Gebaren (alleen DOM; het rekenwerk hierboven is te testen) ---------- */
 const mapPtrs=new Map();let mapG=null;
-function svgPoint(svg,x,y){const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());}
+/* Perspectief (achter de bal): de kaart kantelt naar achteren rond de onderrand, met een horizon bovenin.
+   De iPhone kantelt zelf (CSS); hier alleen het rekenwerk om een tik terug te rekenen naar de kaart (getest). */
+const PERSP={a:35,p:2}; // kanteling in graden; kijkafstand in schermhoogtes
+const perspOn=()=>ui.mapStyle==="persp";
+// Zoveel keer hoger moet de kaart zijn om na het kantelen tot de bovenrand te reiken
+function perspK(){const a=PERSP.a*DEG;return PERSP.p/(PERSP.p*Math.cos(a)-Math.sin(a));}
+// Kaartpunt → scherm en terug. X opzij, Y omhoog (negatief), beide vanaf het midden van de onderrand; H = schermhoogte van de kaart
+function perspFwd(X,Y,H){const a=PERSP.a*DEG,P=PERSP.p*H,f=P/(P-Y*Math.sin(a));return[X*f,Y*Math.cos(a)*f];}
+function perspInv(dx,dy,H){const a=PERSP.a*DEG,P=PERSP.p*H,Y=dy*P/(P*Math.cos(a)+dy*Math.sin(a)),f=P/(P-Y*Math.sin(a));return[dx/f,Y];}
+// Randen op het scherm (bovenin it, onderin ib) → in de hogere, gekantelde kaart (hv)
+function perspIns(H,it,ib){const hv=H*perspK();return{hv,it:hv+perspInv(0,-(H-it),H)[1],ib:-perspInv(0,-ib,H)[1]};}
+function svgPoint(svg,x,y){
+  if(svg.dataset.persp){ // gekanteld: zelf terugrekenen (getScreenCTM kent de kanteling niet in elke browser)
+    const r=svg.parentNode.getBoundingClientRect(),W=svg.clientWidth,Hv=svg.clientHeight,q=perspInv(x-r.left-W/2,y-r.bottom,r.height),u=q[0]+W/2,v=Hv+q[1];
+    const b=svg.viewBox.baseVal,s=Math.min(W/b.width,Hv/b.height);
+    return{x:b.x+(u-(W-b.width*s)/2)/s,y:b.y+(v-(Hv-b.height*s)/2)/s};
+  }
+  const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());
+}
 function applyBox(svg,b){svg.setAttribute("viewBox",`${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}`);}
 function bindMapGestures(){
 view.addEventListener("pointerdown",e=>{

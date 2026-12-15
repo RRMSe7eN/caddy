@@ -28,8 +28,10 @@ test("Advies in elke taal: pijl, speelt-als en hindernistips uit gegevens, niet 
   eq(tp.own.join("|") + " / " + tp.hz, "Eigen tip / 1", "opsomming herkend via lijst");
 });
 test("Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is", () => {
-  eq(mapViews(false).join(","), "photo,map", "luchtfoto en kaart");
-  eq(mapViews(true).join(","), "map", "batterij sparen: geen luchtfoto");
+  eq(mapViews(false).join(","), "photo,map,persp", "satelliet, standaard en perspectief");
+  eq(mapViews(true).join(","), "map,persp", "batterij sparen: geen satelliet");
+  const ms = ui.mapStyle, ts = ui.toolSides; ui.mapStyle = "persp"; ui.toolSides = { L: ["layers"], R: [] }; const lab = toolCol("L", {}, null); ui.mapStyle = ms; ui.toolSides = ts;
+  ok(/class="lg wr">Perspec­/.test(lab), "knop Perspectief breekt netjes af over twee regels");
   const keep = ui.toolSides, keepO = ui.toolsOpen;
   try {
     ui.toolsOpen = false;
@@ -76,12 +78,15 @@ test("Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdee
   try { const h = toursBody(); eq((h.match(/data-act="tour"/g) || []).length, TOURS.length, "lijst met alle rondleidingen"); ok(/✓ /.test(h), "✓ bij gedaan"); }
   finally { ui.tourDone = keep; }
 });
-test("Meer: vijf groepen, schakelaars in de lijst, geen venster Voorlezen", () => {
+test("Meer: vijf groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen", () => {
   const keep = { a: ui.speakAuto, s: ui.saver };
   try {
     ui.speakAuto = false; ui.saver = true;
     const h = settingsCard();
     eq((h.match(/class="setgrp"/g) || []).length, 5, "vijf kopjes");
+    eq((h.match(/class="card setcard"/g) || []).length, 5, "elke groep een eigen vlak");
+    ok(/<h2 class="vh">/.test(h), "titel Instellingen alleen voor VoiceOver");
+    ok(/data-act="navStyle" data-val="labels" role="switch" aria-checked="false"/.test(h), "onderbalk compact is een schakelaar (uit)");
     ok(/data-saver="1" role="switch" aria-checked="true"/.test(h), "batterij sparen is een schakelaar die aan staat");
     ok(!/data-panel="speak"/.test(h) && !PANELS.speak, "geen apart venster voor voorlezen");
     ok(!/data-act="speakShort"/.test(h), "kort voorlezen pas zichtbaar als voorlezen aan staat");
@@ -91,12 +96,79 @@ test("Meer: vijf groepen, schakelaars in de lijst, geen venster Voorlezen", () =
     ok(tourOf("more").steps.every(s => !s.sel || h.includes(s.sel.replace(/^\[|\]$/g, "").split("=")[0])), "rondleiding Instellingen vindt elk onderdeel");
   } finally { ui.speakAuto = keep.a; ui.saver = keep.s; }
 });
+test("Slimste mikpunt (Monte Carlo): weg van water, op de vlag als niets in de weg ligt", () => {
+  const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * DEG))];
+  const sq = (x, y, w, h) => [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)];
+  const from = P(0, 0), pin = P(0, 140), green = sq(-12, 128, 24, 24), est = { own: false, n: 0, a: 9.8, b: 11.2 };
+  const fw = { t: "fairway", pts: sq(-15, 0, 30, 125) };
+  const base = { from, pin, green, sp: est, hcp: 18, band: 0 };
+  const waterR = aimBest({ ...base, feats: [fw, { t: "water", pts: sq(13, 110, 30, 60) }] });
+  const waterL = aimBest({ ...base, feats: [fw, { t: "water", pts: sq(-43, 110, 30, 60) }] });
+  const none = aimBest({ ...base, feats: [fw] });
+  ok(waterR && waterR.x < 0, "water rechts: links van de vlag landen (" + (waterR && waterR.x) + " m)");
+  ok(waterL && waterL.x > 0, "water links: rechts van de vlag landen");
+  eq(waterR.x, -waterL.x, "gespiegeld = even ver de andere kant op");
+  ok(waterR.best.water < waterR.mid.water && waterR.best.e < waterR.mid.e, "minder water en minder slagen dan op de vlag");
+  eq(none.x, 0, "geen hindernis: op de vlag");
+  eq(aimBest({ ...base, feats: [fw, { t: "water", pts: sq(13, 110, 30, 60) }] }).x, waterR.x, "zelfde situatie = zelfde mikpunt (vaste ballen)");
+  const tight = aimBest({ ...base, sp: { own: true, n: 12, a: 4, b: 4 }, feats: [fw, { t: "water", pts: sq(13, 110, 30, 60) }] });
+  ok(Math.abs(tight.x) <= Math.abs(waterR.x) && tight.own, "rechte slagen (eigen spreiding): minder ver opzij nodig");
+  ok(abSigma(est, 30, 0).sl > abSigma(est, 5, 0).sl, "geschatte spreiding groeit met de handicap");
+  eq(aimBest({ ...base, green: null, feats: [fw] }), null, "geen green op de kaart: geen berekening (oude vuistregel)");
+  const cmp = abCompare(waterR);
+  eq(cmp.length, 3, "uitleg: links, midden, rechts"); eq(cmp.filter(q => q.chosen).length, 1, "één gekozen mikpunt");
+  const h = mcFold(waterR, "");
+  ok(/data-fold="mc"/.test(h) && (h.match(/<tr/g) || []).length === 4 && /✓/.test(h), "uitklapblok met tabel en ✓");
+  eq(mcFold(none, ""), "", "niets bij de green: geen uitklapblok");
+  const t0 = performance.now(); abZ = null; aimBest({ ...base, feats: [fw, { t: "water", pts: sq(13, 110, 30, 60) }] });
+  ok(performance.now() - t0 < 300, "snel genoeg (" + Math.round(performance.now() - t0) + " ms)");
+});
+test("Slimste afslag (Monte Carlo): hybride als de driver in het water komt, weg van water opzij", () => {
+  const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * DEG))];
+  const sq = (x, y, w, h) => [P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)];
+  const est = d => ({ own: false, n: 0, a: 0.07 * d, b: 0.08 * d });
+  const clubs = [["Driver", 230], ["Hybride 4", 190], ["7-ijzer", 140]].map(([name, d]) => ({ name, d, sp: est(d) }));
+  const path = [P(0, 0), P(0, 360)], fw = { t: "fairway", pts: sq(-15, 20, 30, 320) }, green = sq(-12, 350, 24, 24);
+  const base = { path, to: P(0, 362), green, clubs, hcp: 18 };
+  const cross = teeBest({ ...base, feats: [fw, { t: "water", pts: sq(-60, 205, 120, 35) }] });
+  eq(cross.pick, "Hybride 4", "water dwars op 205–240 m: hybride blijft ervoor");
+  ok(cross.first.water > 0.3 && cross.best.water < 0.1, "driver vaak in het water, hybride zelden");
+  const none = teeBest({ ...base, feats: [fw] });
+  eq(none.pick, "Driver", "niets in de weg: driver (verder = minder slagen)"); eq(none.x, 0, "en op de lijn");
+  const sideR = teeBest({ ...base, feats: [fw, { t: "water", pts: sq(16, 150, 50, 130) }] });
+  const sideL = teeBest({ ...base, feats: [fw, { t: "water", pts: sq(-66, 150, 50, 130) }] });
+  ok(sideR.x < 0 || sideR.pick !== "Driver", "water rechts: links mikken of korter");
+  eq(sideR.x, -sideL.x, "gespiegeld"); eq(sideR.pick, sideL.pick, "zelfde club gespiegeld");
+  ok(sideR.best.water < sideR.rows[0].water || sideR.best.e < sideR.rows[0].e + 1e-9, "minder water of minder slagen");
+  const h = teeFold(cross, "");
+  ok(/data-fold="mct"/.test(h) && (h.match(/<tr/g) || []).length === 4 && /✓/.test(h), "uitklapblok met club, mikpunt en ✓");
+  eq(teeFold(none, ""), "", "niets te kiezen: geen uitklapblok");
+  eq(teeBest({ ...base, clubs: [] }), null, "geen clubs: geen berekening");
+});
+test("Kaartscherm: hoogte klopt ook als de pagina nog vastgezet of gescrold is (rondleiding vanuit Meer)", () => {
+  const box = document.createElement("div"), p = document.createElement("div"), b = document.body;
+  box.style.cssText = "position:absolute;left:0;top:0;width:10px;height:10px;visibility:hidden";
+  p.id = "play"; box.appendChild(p);
+  const had = b.classList.contains("locked"), oldTop = b.style.top, oldPlaying = b.classList.contains("playing"), oldR = live.refitting, oldK = live.playKey;
+  live.refitting = true; // niet opnieuw tekenen (render bestaat hier niet)
+  const tabs = document.querySelector("nav.tabs"), want = Math.max(320, Math.round(innerHeight - p.offsetTop - (tabs ? tabs.offsetHeight : 0)));
+  try {
+    b.prepend(box); fitPlay(); const free = p.style.height;
+    b.style.position = "fixed"; b.style.width = "100%"; b.style.top = "-800px"; b.classList.add("locked"); fitPlay(); const locked = p.style.height;
+    eq(free, want + "px", "zonder vastzetten");
+    eq(locked, free, "vastgezet met 800 px gescrold: zelfde hoogte (was 800 px te hoog)");
+  } finally { box.remove(); b.classList.toggle("locked", had); b.style.top = oldTop; b.style.position = ""; b.style.width = ""; b.classList.toggle("playing", oldPlaying); live.refitting = oldR; live.playKey = oldK; }
+});
 Object.assign(TEST_INFO, {
-  "Meer: vijf groepen, schakelaars in de lijst, geen venster Voorlezen": "Meer is ingedeeld in Account, Op de baan, Weergave, Gegevens en Hulp en info. Aan/uit zet je direct in de lijst; regels met › openen een venster.",
+  "Slimste afslag (Monte Carlo): hybride als de driver in het water komt, weg van water opzij": "Bij de afslag en lange slagen vergelijkt de app per club en mikpunt 300 denkbeeldige ballen. Ligt er water op driverafstand, dan wint een kortere club; water opzij betekent de andere kant op mikken.",
+  "Slimste mikpunt (Monte Carlo): weg van water, op de vlag als niets in de weg ligt": "Bij de approach slaat de app in gedachten 300 ballen per mikpunt met jouw spreiding en kiest de plek met de minste verwachte slagen. Ligt er water naast de green, dan mik je de andere kant op; ligt er niets, dan op de vlag.",
+  "Meer: vijf groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen": "Meer is ingedeeld in vlakken: Account, Op de baan, Weergave, Gegevens en Hulp en info. Aan/uit zet je direct in de lijst; regels met › openen een venster.",
   "Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdeel worden overgeslagen": "Elke rondleiding heeft voor elke stap een tekst in elke taal. Staat een onderdeel er (nog) niet, dan slaat de rondleiding die stap over.",
   "Grijze knop zegt waarom: Ik sla nu zonder vers GPS": "Tik je op een grijze Ik sla nu, dan zegt een korte melding waarom: GPS uit, nog zoeken, geen toestemming of geen vers signaal.",
   "Talen: taal van het apparaat, ontbrekende tekst eerst in het Engels": "De eerste keer kiest de app de taal van je iPhone als die er is. Ontbreekt een tekst in een taal, dan zie je Engels, en pas daarna Nederlands.",
   "Advies in elke taal: pijl, speelt-als en hindernistips uit gegevens, niet uit tekst": "De pijl bij het mikpunt en de hindernistips komen uit de berekening zelf, zodat ze in elke nieuwe taal blijven werken.",
-  "Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is": "Staan alle knoppen links of rechts, dan zie je Wijzig in plaats van Meer. Kaart wisselt tussen luchtfoto en kaart; bij batterij sparen alleen kaart.",
-  "Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda": "Bovenaan het plan; waarom, mikpunt, tips, hindernissen en wat je op de kaart ziet klap je uit."
+  "Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is": "Staan alle knoppen links of rechts, dan zie je Wijzig in plaats van Meer. De kaartknop wisselt tussen Satelliet, Standaard en Perspectief; bij batterij sparen zonder Satelliet.",
+  "Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit": "In Perspectief is de kaart gekanteld. Tik je erop, dan rekent de app terug naar de juiste plek op de baan, zodat afstand en advies kloppen.",
+  "Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda": "Bovenaan het plan; waarom, mikpunt, tips, hindernissen en wat je op de kaart ziet klap je uit.",
+  "Kaartscherm: hoogte klopt ook als de pagina nog vastgezet of gescrold is (rondleiding vanuit Meer)": "Start je een rondleiding vanaf een omlaag gescrolde pagina, dan past het kaartscherm toch precies boven de onderbalk en zie je de gele kaart meteen."
 });

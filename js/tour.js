@@ -34,12 +34,15 @@ const tourDoneList=(a,id)=>[...new Set([...(Array.isArray(a)?a:[]),...(id?[id]:[
 
 let tourNow=null,tourTimer=null;
 const tourEl=s=>{if(!s||!s.sel)return null;for(const q of s.sel.split(",")){const e=document.querySelector(q);if(e&&e.getClientRects().length)return e;}return null;};
-function tourTab(T,s){const tab=s.tab||T.tab;if(tab&&ui.tab!==tab){ui.tab=tab;render();}}
+// Ander tabblad: eerst naar boven scrollen en dan pas tekenen (zoals de onderbalk), anders rekent het kaartscherm met
+// de oude scrollstand van bijv. Meer en valt de gele kaart onder het scherm
+function tourTab(T,s){const tab=s.tab||T.tab;if(tab&&ui.tab!==tab){ui.tab=tab;window.scrollTo(0,0);render();}}
 function tourStart(id){
   const T=tourOf(id);if(!T)return;
   if(ui.panel){ui.panel=null;live.panelStack=[];}if(ui.sheet)ui.sheet=null;
+  if(lockY!=null)lockY=0; // paneel dicht: terug naar boven, niet naar de oude scrollstand van Meer
   if(T.tab&&ui.tab!==T.tab)ui.tab=T.tab;
-  render();window.scrollTo(0,0);
+  window.scrollTo(0,0);render();window.scrollTo(0,0);
   tourNow={id,i:-1};
   if(T.need&&!T.need()){tourNow.msg="tour."+id+".need";tourShow();return;}
   tourGo(1);

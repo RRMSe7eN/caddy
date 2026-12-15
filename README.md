@@ -53,13 +53,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
 | `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden. Ook (voorheen hazard-view.js): venster Hindernissen in gewone zinnen |
 | `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart. Bovenaan de doglegs (was dogleg.js): herkent de bocht en bomen op de rechte lijn |
-| `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt. Onderaan het slagenplan op de kaart (was plan-draw.js): labels "afstand · club", eigen club een eigen lijn. Ook het blok "Naar je punt op de kaart" in Uitleg (tapBlock): club, afstand, mikpunt en wat er daarna over is |
+| `js/aimbest.js` | Slimste mikpunt (Monte Carlo): per mikpunt (en bij de afslag per club) 300 denkbeeldige ballen met jouw spreiding; de keuze met de minste verwachte slagen wint. Plus de uitklapblokken Waarom hier mikken en Waarom deze club en dit mikpunt |
+| `js/aim.js` | Eindadvies: één mikpunt (strategie uit aimbest.js + wind + eigen neiging) en de slag naar je getikte punt. Onderaan het slagenplan op de kaart (was plan-draw.js): labels "afstand · club", eigen club een eigen lijn. Ook het blok "Naar je punt op de kaart" in Uitleg (tapBlock): club, afstand, mikpunt en wat er daarna over is |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
 | `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen; vlag voor of achter op de green = tip om op het midden te mikken |
 | `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, je punt verslepen en de afstand bij water en bunkers op de kaart |
-| `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
+| `js/map.js` | Holekaart (Satelliet, Standaard of Perspectief) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
-| `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
+| `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend); rekenwerk voor Perspectief (kantelen en een tik terugrekenen) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = weervenster met de komende 4 uur; blauw druppeltje = regen op komst), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer. Is je bal hier?: ook de ligging kiezen (voorstel van de kaart). Uitleg met een punt op de kaart: eerst jouw punt, dan het advies van de app |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
@@ -85,7 +86,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer bovenin). Nieuwste bovenaan; versie 1 en 2 als ingeklapte samenvatting. Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up; de lijst bij Club toevoegen / wisselen (voorheen picker-options.js) |
-| `js/view-settings.js` | Tabblad Meer in vijf groepen (Account, Op de baan, Weergave, Gegevens, Hulp en info) met schakelaars voor voorlezen en batterij sparen, keuze onderbalk (Volledig / Compact), taalkeuze als lijst (langBody), regel Uitleg en rondleidingen, op het welkomstscherm Rondleiding in 1 minuut; Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/view-settings.js` | Tabblad Meer in vijf vlakken (Account, Op de baan, Weergave, Gegevens, Hulp en info) met schakelaars voor voorlezen, batterij sparen en onderbalk compact, taalkeuze als lijst (langBody), regel Uitleg en rondleidingen, op het welkomstscherm Rondleiding in 1 minuut; Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen. Onderaan slepen om te sorteren (was dragsort.js): clubs in de Tas en de knoppen op de kaart |
 | `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |

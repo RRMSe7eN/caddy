@@ -107,7 +107,7 @@ function swapText(m){
 // Inhoud van de overlay "Back-up en herstel"
 function backupBody(){
   return`
-    <div class="small">${t("bk.intro")}</div>
+    <div class="small">${t("bk.intro")}</div><div class="flagline soft small"><i></i><div>${t("bk.noRoutes",{n:TRAIL_KEEP})}</div></div>
     ${ui.confirmReset?`<div class="confirm"><span>${t("bk.resetQ")}</span><button class="btn warn" type="button" data-act="resetBagYes">${t("bk.resetYes")}</button><button class="btn ghost" type="button" data-act="resetBagNo">${t("c.cancel")}</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">${t("bk.reset")}</button>`}
     <div class="label">${t("bk.asText")}</div>

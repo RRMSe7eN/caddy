@@ -22,7 +22,7 @@ Object.assign(TEST_INFO,{
 "Vlag 6 m achter het midden: advies rekent tot de vlag (7-ijzer in plaats van 8-ijzer)":"Zet je de vlag, dan rekent het advies tot de vlag en niet tot het midden van de green.",
 "Spreiding: links/rechts van je lijn wordt goed gemeten":"Je gemeten slagen laten zien of je vaak links of rechts eindigt.",
 "Spreiding: lengte en breedte van 8 op de 10 slagen":"De ovaal op de kaart toont waar 8 van je 10 slagen landen.",
-"Slim advies: Driver gaat 4 van de 10 keer in het water rechts → 5-ijzer":"Met je eigen spreiding kiest de app een veiligere club als water te vaak in bereik is.",
+"Slim advies: Driver 4 van de 10 keer ver rechts → mik links, weinig water":"Met je eigen spreiding mikt de app zo dat water zelden in bereik komt.",
 "RD-coördinaten: Amersfoort (Onze Lieve Vrouwetoren) = 155000, 463000, en terug":"Omrekenen naar de Nederlandse kaartcoördinaten, nodig voor de hoogtekaart.",
 "Hoogtekaart uitpakken: 'floating point predictor' geeft de getallen terug":"De hoogtekaart van de green wordt goed ingelezen.",
 "Helling: vlak dat 2% naar het oosten afloopt":"De helling van een green wordt goed berekend.",

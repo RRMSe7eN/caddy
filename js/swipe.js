@@ -42,7 +42,11 @@ function fitPlay(){
   document.body.classList.toggle("playing",!!p);
   if(!p)return;
   const tabs=document.querySelector("nav.tabs"); // minimaal 320 px (was 420): op een laag scherm blijft de gele kaart zo boven de onderbalk
-  const hgt=Math.max(320,Math.round(window.innerHeight-(p.getBoundingClientRect().top+window.scrollY)-(tabs?tabs.offsetHeight:0)));
+  // Bovenrand ten opzichte van de pagina (niet van het scherm): klopt ook als de scrollstand nog niet is bijgewerkt,
+  // en ook als de pagina vastgezet is omdat er een paneel openstaat (body.locked schuift dan omhoog met style.top)
+  const b=document.body,lk=b.classList.contains("locked")?-(parseFloat(b.style.top)||0):0;
+  const top=p.getBoundingClientRect().top-document.documentElement.getBoundingClientRect().top+lk;
+  const hgt=Math.max(320,Math.round(window.innerHeight-top-(tabs?tabs.offsetHeight:0)));
   p.style.height=hgt+"px";
   const dock=document.getElementById("pdock"),map=document.getElementById("map"),pt=p.getBoundingClientRect().top;
   // Bovenrand van de vrije kaart: onder het afstandsblok, en onder het pilletje (Volgende tee / Hele hole) als dat er staat
