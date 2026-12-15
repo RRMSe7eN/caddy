@@ -79,7 +79,7 @@
 .qa-top{position:relative;padding-right:46px}
 .qa-top .speak{position:absolute;top:0;right:0;font-size:18px;padding:6px 10px}
 /* Clubnamen en korte labels nooit over twee regels (een koppelteken zoals in 9-ijzer is anders een afbreekpunt) */
-.breakdown b,.plan b,.qa-top b,.shotlist b,.minibar b,.club-name,.gplayer,.holepickgrid button,.verlink u{white-space:nowrap}
+.breakdown b,.plan b,.qa-top b,.shotlist b,.club-name,.gplayer,.holepickgrid button,.verlink u{white-space:nowrap}
 /* Versie onderaan Tas: een rustige regel die de overlay opent */
 .verlink{display:block;width:100%;text-align:center;color:var(--muted);font-size:13px;padding:14px 8px;background:none;border:0}
 .changelog h3{margin:14px 0 4px;font-size:15px}.changelog h3:first-child{margin-top:0}

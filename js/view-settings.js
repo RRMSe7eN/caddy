@@ -1,5 +1,5 @@
 /* Mijn Caddy - view-settings.js
-   Tabblad Meer (instellingen): account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up en versie.
+   Tabblad Meer (instellingen): account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, privacy en versie. Ook de welkomstkaart voor de eerste keer.
    Elke regel opent een venster (overlay.js); de inhoud staat in de bestanden die daar genoemd worden. */
 "use strict";
 function viewSettings(){return settingsCard();}
@@ -17,6 +17,7 @@ function settingsCard(){
     ${row("storage","Opgeslagen banen",n===1?"1 baan":n+" banen")}
     ${row("backup","Back-up en herstel","als tekst bewaren")}
     ${row("privacy","Privacy en gegevens","wat staat waar, wissen")}
+    <button type="button" class="setrow" data-act="repOpen"><span>Probleem melden</span><span class="small">klopt er iets niet? ›</span></button>
     ${row("changelog","Versie "+esc(versionLabel(APP_VERSION)),"wat is er nieuw?")}
     <div class="madeby">Mijn Caddy · gemaakt door R.M. · © 2026</div>
   </section>`;
@@ -58,4 +59,51 @@ function privacyBody(){
     ${account?(ask==="privDel"?confirm(`Account ${esc(account.email)} en alles in de cloud definitief verwijderen? Dit kan niet ongedaan worden gemaakt. Op dit apparaat blijven je gegevens staan; die kun je daarna apart wissen.`,"privDelYes","Definitief verwijderen")
       :`<button class="btn ghost wide" type="button" data-act="privDel">Account en cloudgegevens verwijderen</button>`):""}
   </section>`;
+}
+
+/* Welkomstkaart bij de eerste keer (boven Kies je baan, view-baan.js): handicap, je tas en inloggen op één plek.
+   Verdwijnt na "Aan de slag", of vanzelf zodra je een baan, ronde of account hebt. */
+const showWelcome=()=>!ui.welcomeDone&&!account&&!course&&bag.example&&!(typeof history!=="undefined"&&history.length);
+function welcomeCard(){
+  if(!showWelcome())return"";
+  return`<section class="card welcome"><h2>Welkom bij Mijn Caddy</h2>
+    <div class="small">Drie dingen om mee te beginnen. Alles kun je later nog aanpassen.</div>
+    <ol class="steps">
+      <li><label class="field"><span class="label">Je handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="bijv. 24,5"></label>
+        <span class="small">Voor je Stablefordpunten en de slagen die je per hole krijgt. Geen handicap? Maak het veld leeg.</span></li>
+      <li><b>Je tas</b><br><span class="small">Er staat een voorbeeldtas klaar. Zet er je eigen clubs en afstanden in, dan klopt het clubadvies.</span>
+        <button class="btn ghost wide" type="button" data-act="welcomeTas">Naar mijn tas</button></li>
+      <li><b>Al eerder gebruikt?</b><br><span class="small">Log in om je tas, rondes en banen van een ander apparaat op te halen. Niet verplicht.</span>
+        <button class="btn ghost wide" type="button" data-panel="account">Inloggen</button></li>
+    </ol>
+    <button class="btn wide" type="button" data-act="welcomeDone">Aan de slag: kies je baan</button>
+  </section>`;
+}
+
+/* Venster "Probleem melden": de app maakt een tekst, jij kiest of en met wie je hem deelt (deelmenu of kopiëren).
+   Er gaat niets vanzelf weg; geen e-mailadres, account of locatie. Tekst: reportText in toast.js. */
+const REP_KINDS=[["baan","Baan of hole klopt niet"],["advies","Advies of afstand"],["app","App doet iets raars"],["anders","Anders"]];
+function openReport(kind){live.report={kind:kind||"app",note:"",errs:true,from:ui.panel||ui.tab};openPanel("report");}
+function reportNow(){
+  const rp=live.report||{kind:"app",note:"",errs:true},h=course&&typeof curHole==="function"?curHole():null;
+  const tabs={baan:"Baan",ronde:"Ronde",tas:"Tas",set:"Meer"},from=rp.from&&PANELS[rp.from]?PANELS[rp.from].title():tabs[rp.from]||rp.from||"";
+  return reportText({v:APP_VERSION,kind:(REP_KINDS.find(k=>k[0]===rp.kind)||REP_KINDS[2])[1],where:from,
+    course:course?course.name:"",hole:h?`hole ${h.no}${h.par?` (par ${h.par}${h.len?`, ${r(h.len)} m`:""})`:""}`:"",
+    device:`${innerWidth}×${innerHeight}${matchMedia("(display-mode: standalone)").matches?", vanaf beginscherm":""}`,note:rp.note,errs:rp.errs?errLog():null});
+}
+function reportBody(){
+  const r=live.report||(live.report={kind:"app",note:"",errs:true,from:"set"}),n=errLog().length;
+  return`<section class="card"><div class="small">Klopt er iets niet? Beschrijf het kort. De app maakt er een tekst van die je zelf deelt, bijvoorbeeld per mail of bericht. Er gaat niets vanzelf weg.</div>
+    <div class="field"><span class="label">Soort probleem</span><div class="seg wrap" role="group">${REP_KINDS.map(([v,t])=>`<button type="button" data-act="repKind" data-v="${v}" aria-pressed="${r.kind===v}">${t}</button>`).join("")}</div></div>
+    <label class="field"><span class="label">Wat gebeurde er?</span><textarea id="repNote" rows="4" maxlength="1000" placeholder="Bijv. hole 7 staat achterstevoren, of de afstand tot de green klopt niet">${esc(r.note||"")}</textarea></label>
+    <button type="button" class="pill" data-act="repErrs" aria-pressed="${!!r.errs}">${r.errs?"✓ ":""}Laatste fouten meesturen (${n})</button>
+    <div class="label" style="margin-top:10px">Dit wordt gedeeld</div><pre id="repPrev" class="reppre">${esc(reportNow())}</pre>
+    <div class="row">${navigator.share?`<button class="btn" type="button" data-act="repShare" style="flex:1">Delen…</button>`:""}<button class="btn ghost" type="button" data-act="repCopy" style="flex:1">Kopiëren</button></div>
+  </section>`;
+}
+async function reportSend(how){
+  const text=reportNow();
+  if(how==="share"&&navigator.share){try{await navigator.share({title:"Mijn Caddy · probleem",text});}catch(e){}return;} // Annuleren in het deelmenu is geen fout
+  try{await navigator.clipboard.writeText(text);toast("Gekopieerd. Plak het in een mail of bericht.",{kind:"ok"});}
+  catch(e){toast("Kopiëren lukte niet. Selecteer de tekst en kopieer hem zelf.",{kind:"warn"});}
 }

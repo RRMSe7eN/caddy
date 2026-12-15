@@ -6,8 +6,8 @@ let history=[];
 // Verwijderde rondes onthouden (alleen het id), zodat ze bij synchroniseren niet terugkomen van een ander apparaat
 let deletedRounds=[];
 function loadHistory(){
-  try{const h=JSON.parse(localStorage.getItem(LS+".history")||"[]");if(Array.isArray(h))history=h;}catch(e){history=[];}
-  try{const d=JSON.parse(localStorage.getItem(LS+".deleted")||"[]");if(Array.isArray(d))deletedRounds=d;}catch(e){deletedRounds=[];}
+  try{const h=storeGet(LS+".history",[]);if(Array.isArray(h))history=h;}catch(e){history=[];}
+  try{const d=storeGet(LS+".deleted",[]);if(Array.isArray(d))deletedRounds=d;}catch(e){deletedRounds=[];}
 }
 function saveHistory(){
   storeSet(LS+".history",JSON.stringify(history),true);storeSet(LS+".deleted",JSON.stringify(deletedRounds),true);

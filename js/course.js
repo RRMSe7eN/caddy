@@ -102,7 +102,7 @@ async function refreshFeats(){
 }
 async function loadCourse(c){
   const cacheKey=LS+".c8."+c.type+c.id;
-  try{const cached=JSON.parse(localStorage.getItem(cacheKey)||"null");if(cached&&Array.isArray(cached.allHoles)){applyCourse(cached);return;}}catch(e){}
+  try{const cached=storeGet(cacheKey,null);if(cached&&Array.isArray(cached.allHoles)){applyCourse(cached);return;}}catch(e){}
   live.loadMsg="Holes van "+c.name+" ophalen. Daarna staat de baan op dit apparaat.";live.loadT0=Date.now();live.loadStep=1;render();loadTicker();
   // Eerst in je eigen cloud kijken (sync-courses.js): al eens gespeeld op een ander apparaat? Dan in ±1 s klaar.
   if(typeof cloudCourse==="function"&&account){const fc=await cloudCourse(c.type+c.id);
@@ -159,9 +159,9 @@ function applyCourse(data){
   course=JSON.parse(JSON.stringify(data));
   live.elevGreen={};live.tap=null;live.suggest=null;live.search=null;live.wx=null;live.wxAt=0;live.loadMsg=null;
   ui.loopSel=course.loops&&course.loops.length===1?[course.loops[0]]:[];
-  try{course.flips=JSON.parse(localStorage.getItem(LS+".flips."+course.type+course.id)||"null")||{};}catch(e){course.flips={};}
-  try{course.gfix=JSON.parse(localStorage.getItem(LS+".gfix."+course.type+course.id)||"null")||{};}catch(e){course.gfix={};}
-  try{course.tfix=JSON.parse(localStorage.getItem(LS+".tfix."+course.type+course.id)||"null")||{};}catch(e){course.tfix={};}
+  try{course.flips=storeGet(LS+".flips."+course.type+course.id,null)||{};}catch(e){course.flips={};}
+  try{course.gfix=storeGet(LS+".gfix."+course.type+course.id,null)||{};}catch(e){course.gfix={};}
+  try{course.tfix=storeGet(LS+".tfix."+course.type+course.id,null)||{};}catch(e){course.tfix={};}
   if(Object.keys(course.flips).length||Object.keys(course.gfix).length||Object.keys(course.tfix).length)syncHoles();
   parDataInit(); // coursedata.js: par en SI van de scorekaart, eigen correcties
   if(course.picked)startRound();

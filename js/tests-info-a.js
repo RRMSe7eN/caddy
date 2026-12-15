@@ -68,4 +68,5 @@ const TEST_INFO={
 "Ander account op dit toestel: eerst vragen; wissen laat account en skin staan":"Logt iemand anders in op hetzelfde toestel, dan vraagt de app eerst of de gegevens van de vorige gebruiker gewist of toegevoegd moeten worden. Zo komen rondes en notities van een ander niet ongemerkt in jouw cloud.",
 "Account verwijderen kan alleen kort na inloggen (zoals Firebase eist)":"Firebase verwijdert een account alleen als je net bent ingelogd. De app controleert dat vooraf, zodat er niet eerst je cloudgegevens verdwijnen en daarna het account blijft staan.",
 "Teksten in het Nederlands: matchplay zegt Gelijk, geen all square":"Controleert dat de uitslag van een matchplay in gewoon Nederlands staat, volgens de woordenlijst van de app.",
+"Probleem melden: foutlogboek houdt de laatste 20, tekst zonder persoonlijke gegevens":"Bij Probleem melden maakt de app een tekst die je zelf deelt. Die bevat versie, scherm, baan en hole, je toelichting en eventueel de laatste fouten, maar nooit je e-mailadres, account of sleutel.",
 };

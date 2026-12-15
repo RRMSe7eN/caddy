@@ -3,9 +3,9 @@
    Op dit apparaat bewaren we alleen e-mailadres, gebruikers-id en de sleutels (tokens) van Firebase. Geen wachtwoorden. */
 "use strict";
 let account=null; // {email, uid, idToken, refreshToken, exp}
-function loadAccount(){try{const a=JSON.parse(localStorage.getItem(LS+".account")||"null");account=a&&a.uid&&a.refreshToken?a:null;}catch(e){account=null;}}
+function loadAccount(){try{const a=storeGet(LS+".account",null);account=a&&a.uid&&a.refreshToken?a:null;}catch(e){account=null;}}
 function saveAccount(){if(account)storeSet(LS+".account",JSON.stringify(account),true);else storeDel(LS+".account");}
-function storedLoginEmail(){try{return localStorage.getItem(LS+".loginEmail")||"";}catch(e){return"";}}
+function storedLoginEmail(){try{return storeLS().getItem(LS+".loginEmail")||"";}catch(e){return"";}}
 
 // Foutcodes van Firebase in gewone taal
 const AUTH_ERR={
@@ -43,7 +43,7 @@ async function sendLoginLink(email){
   email=String(email||"").trim().toLowerCase();
   if(!validEmail(email))throw new Error(AUTH_ERR.INVALID_EMAIL);
   await authPost(FB_AUTH+"sendOobCode?key="+FIREBASE.apiKey,{requestType:"EMAIL_SIGNIN",email,continueUrl:appUrl(),canHandleCodeInApp:true});
-  try{localStorage.setItem(LS+".loginEmail",email);}catch(e){}
+  storeSet(LS+".loginEmail",email,false);
   return email;
 }
 // Haalt de inlogcode (oobCode) uit een geplakte link. De link in de mail verwijst soms door via een andere link
@@ -63,7 +63,7 @@ async function signInWithCode(email,code){
   const j=await authPost(FB_AUTH+"signInWithEmailLink?key="+FIREBASE.apiKey,{email,oobCode:code});
   account={email:j.email||email,uid:j.localId,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000};
   saveAccount();
-  try{localStorage.removeItem(LS+".loginEmail");}catch(e){}
+  try{storeLS().removeItem(LS+".loginEmail");}catch(e){}
   return account;
 }
 // Geldige sleutel voor de database. Een sleutel is een uur geldig; daarna halen we met de refresh-token een nieuwe.

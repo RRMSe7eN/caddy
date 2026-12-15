@@ -1,7 +1,8 @@
 /* Mijn Caddy - toast.js
    Korte melding bovenin die vanzelf verdwijnt (zoals bij iPhone-apps). Tik erop = meteen weg.
    Eén korte regel (msg), eventueel een klein tweede regeltje (sub) en een knop "Herstel" (undo).
-   Staat buiten #view, zodat opnieuw tekenen hem niet weghaalt. */
+   Staat buiten #view, zodat opnieuw tekenen hem niet weghaalt.
+   Onderaan: een klein foutlogboek op dit apparaat en de tekst voor "Probleem melden" (view-settings.js). */
 "use strict";
 let toastTimer=null,toastUndo=null;
 // opt: {kind:"ok"|"warn"|"info", sub:"tweede regel", undo:functie, btn:"knoptekst" (standaard Herstel)}
@@ -59,4 +60,28 @@ function versionTools(){
 if(document.getElementById("view")){ // alleen in de app, niet op de testpagina
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkVersion(false);});
   setTimeout(()=>checkVersion(false),4000); // even na het openen, als GPS en weer al bezig zijn
+}
+
+/* Foutlogboek: de laatste 20 fouten van de app, alleen op dit apparaat. Gaat nooit vanzelf weg; alleen mee als je
+   zelf een probleem meldt en het vinkje aan laat. Alleen bestandsnaam, regel en foutmelding: geen gegevens van jou. */
+const ERRLOG_MAX=20;
+function errLogAdd(list,msg,src,line,now){
+  const file=String(src||"").split("/").pop().split("?")[0];
+  const e={at:now,msg:String(msg||"onbekende fout").replace(/^Uncaught /,"").slice(0,150),src:file?file+(line?":"+line:""):""};
+  const l=(Array.isArray(list)?list:[]).filter(x=>!(x.msg===e.msg&&x.src===e.src)); // dezelfde fout niet 20 keer
+  return l.concat([e]).slice(-ERRLOG_MAX);
+}
+const errLog=()=>typeof storeGet==="function"?storeGet(LS+".errlog",[]):[];
+function logError(msg,src,line){try{storeSet(LS+".errlog",JSON.stringify(errLogAdd(errLog(),msg,src,line,Date.now())),false);}catch(e){}}
+window.addEventListener("error",e=>{if(e&&e.message)logError(e.message,e.filename,e.lineno);});
+window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;logError(r&&r.message||String(r),r&&r.stack&&(/\/([\w.-]+\.js)/.exec(r.stack)||[])[1],null);});
+// Tekst voor Probleem melden. o: {v,kind,where,course,hole,device,note,errs:[…]|null}
+function reportText(o){
+  const t=at=>new Date(at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const L=["Mijn Caddy · probleem melden","Versie: "+o.v,"Soort: "+o.kind,"Scherm: "+o.where];
+  if(o.course)L.push("Baan: "+o.course+(o.hole?" · "+o.hole:""));
+  if(o.device)L.push("Apparaat: "+o.device);
+  L.push("","Wat er gebeurde:",String(o.note||"").trim()||"(nog niets ingevuld)");
+  if(o.errs)L.push("",o.errs.length?`Laatste fouten (${o.errs.length}):`:"Geen fouten in het logboek.",...o.errs.slice(-5).map(e=>"- "+[t(e.at),e.src,e.msg].filter(Boolean).join(" ")));
+  return L.join("\n");
 }

@@ -51,12 +51,6 @@ function aimHtml(m,key){
   if(!m)return"";
   return`${aimLine(m)}<details class="why" data-key="${key||"aimwhy"}"><summary>Hoe is dit mikpunt bepaald?</summary>${aimWhy(m).map(l=>`<p>${l}</p>`).join("")}</details>`;
 }
-function tapHtml(t){
-  if(!t)return"";
-  return`<div class="qa tapshot"><div class="qa-top"><span class="label">Naar je punt op de kaart</span><b>${t.club?esc(t.club):"–"}</b>
-    <span class="small">${Math.round(t.d)} m · speelt als ${Math.round(t.plays)} m${t.alt?` · of ${esc(t.alt)}`:""}${t.short?" · buiten bereik":""}</span></div>
-    ${aimHtml(t,"tapwhy")}<div class="small">Sleep de oranje stip om je punt te verplaatsen; tik erop om hem weg te halen.</div></div>`;
-}
 // Mikaanwijzing kort voor één regel (getest): "Mik ±4 m links van het midden van de green" → "mik 4 m ←" (pijltje: korter, past op één regel)
 function shortAim(head){
   const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");

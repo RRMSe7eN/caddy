@@ -161,3 +161,14 @@ test("Teksten in het Nederlands: matchplay zegt Gelijk, geen all square", () => 
   const m = matchPlay({holes: h}, [a, b]);
   ok(m.text.startsWith("Gelijk na 1 hole") && !/square/i.test(m.text), m.text);
 });
+test("Probleem melden: foutlogboek houdt de laatste 20, tekst zonder persoonlijke gegevens", () => {
+  let l = [];
+  for (let i = 0; i < 25; i++) l = errLogAdd(l, "fout " + i, "https://x.github.io/caddy/js/map.js?v=2", 41, 1765800000000 + i);
+  eq(l.length, 20, "maximaal 20"); eq(l[19].msg, "fout 24", "nieuwste achteraan"); eq(l[0].src, "map.js:41", "alleen bestandsnaam en regel");
+  eq(errLogAdd(l, "fout 24", "map.js", 41, 1).length, 20, "dezelfde fout niet dubbel");
+  const t = reportText({v: "2.13.0", kind: "Baan of hole klopt niet", where: "Baan", course: "Testbaan", hole: "hole 7", note: "staat achterstevoren", errs: l});
+  ok(t.includes("Versie: 2.13.0") && t.includes("Baan: Testbaan · hole 7") && t.includes("staat achterstevoren"), "kern staat erin");
+  ok(t.includes("Laatste fouten (20)") && t.split("\n- ").length - 1 === 5, "hooguit 5 fouten in de tekst");
+  ok(!/@|uid|token/i.test(t), "geen e-mail, account of sleutel");
+  ok(!reportText({v: "1", kind: "Anders", where: "Meer", errs: null}).includes("fouten"), "zonder vinkje geen fouten");
+});

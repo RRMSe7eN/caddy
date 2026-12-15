@@ -27,9 +27,9 @@ function applyParData(holes,name,fixes,sfx){
 }
 /* Opslag van je eigen correcties, per baan (zoals tee/green verplaatsen) */
 const parFixKey=()=>LS+".parfix."+course.type+course.id;
-function parFixes(){try{return JSON.parse(localStorage.getItem(parFixKey())||"{}")||{};}catch(e){return{};}}
+function parFixes(){try{return storeGet(parFixKey(),{})||{};}catch(e){return{};}}
 const siFixKey=()=>LS+".sifix."+course.type+course.id;
-function siFixes(){try{return JSON.parse(localStorage.getItem(siFixKey())||"{}")||{};}catch(e){return{};}}
+function siFixes(){try{return storeGet(siFixKey(),{})||{};}catch(e){return{};}}
 // Bij het laden van een baan en na een correctie: kaart, holes van de ronde en de par in je scorekaart gelijk trekken
 function parDataInit(){
   if(!course||!course.allHoles)return;

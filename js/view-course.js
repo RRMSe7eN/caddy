@@ -48,7 +48,7 @@ function courseListHtml(){
 function chooser(){
   return`<section class="card">
     <h2>Kies je baan</h2>
-    ${!account&&bag.example?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Inloggen</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
+    ${!account&&bag.example&&!showWelcome()?`<div class="flagline soft"><i></i><div>Gebruik je Mijn Caddy al op een ander apparaat? <button type="button" class="linkbtn" data-panel="account">Inloggen</button> om je tas, rondes en gespeelde banen op te halen.</div></div>`:""}
     <label class="field"><span class="label">Zoek op naam of plaats</span>
       <span class="clearwrap"><input id="q" type="search" placeholder="Bijv. Kennemer of Zandvoort" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" value="${esc(ui.courseQ??live.lastQ??"")}"><button type="button" class="clearx" data-clearfor="q" aria-label="Veld leegmaken">✕</button></span></label>
     <button class="btn ghost wide" type="button" data-act="nearby">Of: toon banen bij mij in de buurt</button>
@@ -84,7 +84,7 @@ function openCourseInfo(c,pick){
   live.cinfo=Object.assign({},c,{pick:!!pick});
   const k=courseKey(c);live.cinfoTags=live.cinfoTags||{};
   if(!(k in live.cinfoTags)){ // eerder opgehaald? Dan staat de website er meteen (30 dagen bewaard op dit apparaat)
-    try{const x=JSON.parse(localStorage.getItem(LS+".cinfo."+k)||"null");if(x&&Date.now()-x.at<30*864e5)live.cinfoTags[k]=x.tags;}catch(e){}}
+    try{const x=storeGet(LS+".cinfo."+k,null);if(x&&Date.now()-x.at<30*864e5)live.cinfoTags[k]=x.tags;}catch(e){}}
   if(k in live.cinfoTags){openPanel("cinfo");return;}
   live.cinfoTags[k]=null;openPanel("cinfo"); // bezig met ophalen
   const t=c.type==="way"?"way":c.type==="node"?"node":"rel";
@@ -96,7 +96,7 @@ function openCourseInfo(c,pick){
 // Drie keuzeregels: lijst per land (courseOptions, coursedata.js) en een knop die de gekozen site in Safari opent.
 // Je laatste keuze per soort en land wordt onthouden (alleen op dit apparaat).
 const CI_ROWS=[["book","Starttijd","Reserveer"],["rev","Recensies","Bekijk"],["info","Baangegevens","Open"]];
-function ciPrefs(){try{return JSON.parse(localStorage.getItem(LS+".linkpref")||"{}")||{};}catch(e){return{};}}
+function ciPrefs(){try{return storeGet(LS+".linkpref",{})||{};}catch(e){return{};}}
 function cinfoLinksHtml(){
   const c=live.cinfo,tg=(live.cinfoTags||{})[courseKey(c)],cc=courseCountry(c,tg),O=courseOptions(c,tg,cc),pf=ciPrefs();
   const facts=[c.place,c.km!=null?nlNum(Math.round(c.km*10)/10)+" km":"",O.holes?O.holes+" holes":""].filter(Boolean).join(" · ");

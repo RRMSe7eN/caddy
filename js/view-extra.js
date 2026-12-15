@@ -35,7 +35,8 @@ function holeFixBody(h){
     ${row("≈","Bunker of water","Ontbreekt er een op de kaart? Teken hem zelf.",`<button type="button" class="pill" data-act="hzDraw" data-t="bunker">Bunker</button><button type="button" class="pill" data-act="hzDraw" data-t="water">Water</button>`)}
     ${(course.feats||[]).filter(f=>f.own&&h.line&&featNearHole(f.pts,h.line,60)).map(f=>row(f.t==="water"?"≈":"◌",f.t==="water"?"Water":"Bunker","Door jou getekend",`<button type="button" class="pill ghost" data-hzdel="${esc(f.own)}">Verwijderen</button>`)).join("")}
     <div class="small">Na <b>Verplaatsen</b>, <b>Tekenen</b>, <b>Bunker</b> of <b>Water</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt. Bij <b>Tekenen</b>, <b>Bunker</b> of <b>Water</b> tik je punten rond de green of hindernis. De app onthoudt het voor deze baan (en zet het in je cloud).</div>
-    <button type="button" class="pill ghost bcall" data-panel="baancheck">Alle holes van deze baan bekijken ›</button>`;
+    <button type="button" class="pill ghost bcall" data-panel="baancheck">Alle holes van deze baan bekijken ›</button>
+    <button type="button" class="pill ghost bcall" data-act="repOpen" data-v="baan">Iets anders mis? Probleem melden ›</button>`;
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto
 function saverCard(){

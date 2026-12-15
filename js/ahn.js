@@ -75,7 +75,7 @@ let slopeStore={},slopeStoreId=null;
 const slopeKey=h=>{const g=h.green||[];return[h.loop,h.no,g.length,g[0]?g[0].map(v=>v.toFixed(5)).join(","):"",h.gfix?h.gfix.join(","):""].join("|");};
 function slopeCache(){
   const id=course?course.type+course.id:"";
-  if(slopeStoreId!==id){slopeStoreId=id;try{slopeStore=JSON.parse(localStorage.getItem(LS+".slope."+id)||"{}")||{};}catch(e){slopeStore={};}}
+  if(slopeStoreId!==id){slopeStoreId=id;try{slopeStore=storeGet(LS+".slope."+id,{})||{};}catch(e){slopeStore={};}}
   return slopeStore;
 }
 function saveSlopeCache(){storeSet(LS+".slope."+slopeStoreId,JSON.stringify(slopeStore),false);}

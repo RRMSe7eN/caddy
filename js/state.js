@@ -11,17 +11,17 @@ const live={pos:null,gpsErr:null,watch:null,wx:null,wxAt:0,wxErr:null,elevMe:nul
   search:null,searching:false,loadMsg:null,tap:null,suggest:null};
 
 const LS="caddy.v2";
-function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s){if(s.bag&&Array.isArray(s.bag.clubs))bag=s.bag;
+function loadLocal(){try{const s=storeGet(LS,null);if(s){if(s.bag&&Array.isArray(s.bag.clubs))bag=s.bag;
   // Een tas die al op dit apparaat staat blijft altijd bewaard
   if(!bag.orderV){bag.orderV=1;bag.needsClubSort=true;}
   if(s.round&&Array.isArray(s.round.holes))round=s.round;if(s.ui)Object.assign(ui,s.ui,{armed:null,confirmNew:false,confirmCourse:false});}
-  const c=JSON.parse(localStorage.getItem(LS+".course")||"null");if(c&&Array.isArray(c.holes)&&c.v>=2){course=c;
+  const c=storeGet(LS+".course",null);if(c&&Array.isArray(c.holes)&&c.v>=2){course=c;
     // Opgeslagen baan: richting van de holes alsnog corrigeren
     if(course.v<8&&Array.isArray(course.feats)&&course.allHoles){
-      try{course.flips=JSON.parse(localStorage.getItem(LS+".flips."+course.type+course.id)||"null")||{};course.gfix=JSON.parse(localStorage.getItem(LS+".gfix."+course.type+course.id)||"null")||{};course.tfix=JSON.parse(localStorage.getItem(LS+".tfix."+course.type+course.id)||"null")||{};}catch(e){}
+      try{course.flips=storeGet(LS+".flips."+course.type+course.id,null)||{};course.gfix=storeGet(LS+".gfix."+course.type+course.id,null)||{};course.tfix=storeGet(LS+".tfix."+course.type+course.id,null)||{};}catch(e){}
       orientHoles(course.allHoles,course.feats);syncHoles();
-      try{localStorage.setItem(LS+".flips."+course.type+course.id,JSON.stringify(course.flips||{}));}catch(e){}
-      if(course.v>=3)course.v=8;try{localStorage.setItem(LS+".course",JSON.stringify(course));}catch(e){}}}}catch(e){}}
+      storeSet(LS+".flips."+course.type+course.id,JSON.stringify(course.flips||{}),false);
+      if(course.v>=3)course.v=8;storeSet(LS+".course",JSON.stringify(course),false);}}}catch(e){}}
 // Tijdelijke schermtoestand (bevestigingen, meldingen, open lijsten) wordt niet bewaard
 function saveLocal(){try{const {toolsOpen,summary,armedForget,armed,confirmNew,confirmCourse,chooser,picking,pickQ,swapMsg,flash,brandFor,brandQ,confirmReset,backupOpen,shotMsg,confirmShots,sheet,sheetAnim,panel,panelAnim,histOpen,armedRound,roundMsg,acctLink,acctMsg,acctBusy,confirmSignOut,startHcpEdit,confirmFinish,confirmStop,...keep}=ui;storeSet(LS,JSON.stringify({bag,round,ui:keep}),true);}catch(e){}}
 function saveCourse(){if(course)storeSet(LS+".course",JSON.stringify(course),true);else storeDel(LS+".course");}

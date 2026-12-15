@@ -23,7 +23,7 @@
   --green:#FF3EA5;--green-ink:#12061F;--green-soft:#33163F;--flag:#2EE6F0;--flag-ink:#12061F;--warn:#FF7A45;
   --map-line:#2EE6F0;--map-me:#FFE45C;--display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;color-scheme:dark}
 :root[data-skin="neon"] body{background:linear-gradient(180deg,#2A0B45 0,#12061F 260px) fixed}
-:root[data-skin="neon"] h1,:root[data-skin="neon"] .yard .c b,:root[data-skin="neon"] .qa-top b,:root[data-skin="neon"] .minibar b{
+:root[data-skin="neon"] h1,:root[data-skin="neon"] .yard .c b,:root[data-skin="neon"] .qa-top b{
   color:#FF3EA5;text-shadow:0 0 12px rgba(255,62,165,.55)}
 :root[data-skin="neon"] h1 span{color:#2EE6F0;text-shadow:0 0 12px rgba(46,230,240,.6)}
 :root[data-skin="neon"] .card{box-shadow:0 0 0 1px rgba(255,62,165,.12),0 8px 24px rgba(0,0,0,.35)}

@@ -27,6 +27,7 @@ function openPicker(id){
 }
 view.addEventListener("input",e=>{
   const el=e.target;
+  if(el.id==="repNote"&&live.report){live.report.note=el.value;const p=document.getElementById("repPrev");if(p)p.textContent=reportNow();return;} // Probleem melden
   if(playInput(el))return;
   if(el.id==="course"){round.course=el.value.slice(0,80);persist();return;}
   if(el.id==="cinfoNote"&&live.cinfo){setReview(live.cinfo,null,el.value);return;} // baanblad (view-course.js)

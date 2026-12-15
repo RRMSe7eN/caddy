@@ -15,7 +15,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 |---|---|
 | `index.html` | Pagina, beveiligingsregels (Content Security Policy) en de volgorde van de scripts |
 | `icons/` + `manifest.webmanifest` | App-pictogram (iPhone: `apple-touch-icon.png` 180×180) en app-gegevens voor het beginscherm |
-| `css/styles.css` | Alle opmaak, licht en donker thema |
+| `css/styles.css` | Basis van de opmaak: kleuren, licht en donker thema, kaarten, knoppen, velden en tabbalk |
+| `css/screens.css` | Opmaak per scherm: eerdere rondes, score-venster, Baan, statistieken, spreiding, handicap en green |
 | `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
 | `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
 | `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |

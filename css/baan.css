@@ -107,3 +107,8 @@ button.hzitem.water{border-left-color:#6FA8DC}
 .bcall{margin-top:10px;width:100%}
 .bcline{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:14px;text-align:left}
 .bcline.miss{border-color:var(--flag)}
+/* Welkomstkaart bij de eerste keer (view-settings.js) */
+.welcome ol.steps{gap:14px;margin:4px 0}.welcome ol.steps li .btn{margin-top:6px}.welcome ol.steps .field{margin-bottom:2px}
+/* Probleem melden (view-settings.js): soorten in twee kolommen, voorbeeld van de tekst die gedeeld wordt */
+.seg.wrap{grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg.wrap button{min-height:44px;line-height:1.2}
+.reppre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px;max-height:220px;overflow:auto;color:var(--muted)}

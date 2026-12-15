@@ -122,6 +122,9 @@ function onViewClick(e){
   if(a==="syncChoice")syncChoose(t.dataset.v); // sync.js: keuze na inloggen
   if(a==="switchChoice")switchChoose(t.dataset.v); // account.js: ander account dan de vorige keer
   if(a==="signOutWipe")signOutWipe();
+  if(a==="repOpen")openReport(t.dataset.v);if(a==="repShare"||a==="repCopy")reportSend(a==="repShare"?"share":"copy"); // view-settings.js
+  if((a==="repKind"||a==="repErrs")&&live.report){if(a==="repKind")live.report.kind=t.dataset.v;else live.report.errs=!live.report.errs;render();}
+  if(a==="welcomeDone"||a==="welcomeTas"){ui.welcomeDone=true;if(a==="welcomeTas")ui.tab="tas";persist();render();} // view-settings.js
   if(/^priv/.test(a||""))privClick(a); // account.js: wissen en account verwijderen
   if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
   if(a==="signOut"){ui.confirmSignOut=true;render();}

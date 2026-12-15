@@ -27,6 +27,7 @@ const PANELS={
   storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-settings.js
   backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
   privacy:{label:()=>"Instellingen",title:()=>"Privacy en gegevens",body:()=>privacyBody()}, // view-settings.js
+  report:{label:()=>"Instellingen",title:()=>"Probleem melden",body:()=>reportBody()}, // view-settings.js
   overview:{label:()=>"Mijn tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
   more:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>moreBody()},
   calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js

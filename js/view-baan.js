@@ -5,7 +5,7 @@
 "use strict";
 function viewBaan(){
   if(live.loadMsg)return loadCard();
-  if(!course||ui.chooser)return chooser();
+  if(!course||ui.chooser)return welcomeCard()+chooser(); // welkomstkaart: view-settings.js
   const h=curHole();
   const top=`<section class="card coursebar"><div style="min-width:0"><span class="label">Baan</span><b>${esc(course.name)}</b></div>${courseSwitch()}</section>`;
   if(course.picked===false)return top+loopPicker();
@@ -67,8 +67,6 @@ function gpsLine(g){
   if(g)return""; // ver van de hole: staat in het venster Meer (view-shot.js moreBody)
   return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(live.gpsErr):"Zet GPS aan voor afstanden."}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">Hoe?</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">GPS aan</button>`:`<button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button>`}</div>`;
 }
-// Geen balkje meer nodig: hole en afstand blijven altijd in beeld (render.js roept dit nog aan)
-function bindMini(){document.body.classList.remove("show-minibar");}
 // Linksboven: wind (pijl ten opzichte van de hole), stoten en temperatuur. Tik = weervenster (weatherBody, "wx"); druppel = regen op komst.
 // Tijdens ophalen draait er een rondje; daarna licht het knopje even op (ook bij automatisch verversen).
 function wxChip(){
