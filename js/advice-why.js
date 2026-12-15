@@ -18,7 +18,7 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     const diff=pl.indexOf(c1)-pl.indexOf(c0);
     const parts=[];
     if(Math.abs(wM)>=1)parts.push(`${head>0?"tegenwind":"meewind"} ${r(Math.abs(head))} km/u ${sgn(wM)} m`);
-    if(Math.abs(tM)>=1)parts.push(`${temp<20?"koude":"warme"} lucht (${r(temp)}°C) ${sgn(tM)} m`);
+    if(Math.abs(tM)>=1)parts.push(`${temp<20?"koude":"warme"} lucht (${r(temp)} °C) ${sgn(tM)} m`);
     if(Math.abs(el)>=1)parts.push(`green ${Math.abs(r(el))} m ${el>0?"hoger":"lager"} ${sgn(el)} m`);
     if(lfA<1)parts.push(`ligging (${LIES[lie].n.toLowerCase()}) ${r((1-lfA)*100)}% minder ver`);
     const lines=[];

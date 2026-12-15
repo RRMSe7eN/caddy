@@ -79,7 +79,7 @@ test("Tik op een club in de clublijst wordt geen hole-wissel", () => {
 });
 test("Hindernissen in gewone zinnen", () => {
   const w=hazardText({t:"water",side:"voor",lo:45,hi:215,green:false},1.1,{over:{name:"Driver"},under:{name:"9-ijzer"}});
-  eq(w.title,"💧 Water op je lijn","titel");eq(w.dist,"Begint op 45 m · over na 215 m (speelt 237 m)","afstanden apart, niet aan elkaar");
+  eq(w.title,"💧 Water op je lijn","titel");eq(w.dist,"Begint op 45 m · eindigt op 215 m (speelt 237 m)","afstanden apart, niet aan elkaar");
   eq(w.tips,"Erover: Driver · Ervoor blijven: 9-ijzer","clubs");
   const b=hazardText({t:"bunker",side:"rechts",lo:10,hi:14,green:false},1,{});
   eq(b.title,"⛱ Bunker rechts van je lijn","zijkant");eq(b.dist,"Van 10 tot 14 m","geen 1014");eq(b.tips,"","geen club bekend");

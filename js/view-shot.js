@@ -46,7 +46,7 @@ function playTop(a,clubs,sel,name,go){
 // Venster "Meer" (⋯ rechtsonder op de kaart): wat niet al in de gele kaart staat
 function moreBody(){
   const a=live.adv,h=curHole(),g=gpsInfo();
-  const far=g&&g.far?`<div class="small">Je bent ${(g.center/1000).toFixed(1)} km van deze green; live afstanden verschijnen zodra je op de hole staat.</div>`:"";
+  const far=g&&g.far?`<div class="small">Je bent ${nlNum(Math.round(g.center/100)/10)} km van deze green; live afstanden verschijnen zodra je op de hole staat.</div>`:"";
   const speak=a&&canSpeak()?`<button type="button" class="pill speak" data-act="speak">🔊 Advies voorlezen</button>`:"";
   return`${far}${speak}${live.tap&&a&&a.tap?`<h3>Naar je punt op de kaart</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">Geen advies voor deze hole.</div>`}`; // knoppen voor de hole: map-tools.js
 }

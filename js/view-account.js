@@ -63,7 +63,7 @@ function syncAskHtml(){
 function syncInfoHtml(){
   const i=live.syncInfo,p=storeGet(LS+".prevBag",null);let t="";
   if(i){const got=syncCountText(Object.assign({},i.got||{},{rounds:i.rounds}));
-    t=`Laatste keer: ${got?"opgehaald "+got:"niets nieuws opgehaald"}${i.pushed?" · je wijziging weggeschreven":i.sentN?` · ${i.sentN} wijziging${i.sentN===1?"":"en"} weggeschreven`:""}.`;}
+    t=`Laatste keer: ${got?"opgehaald "+got:"niets nieuws opgehaald"}${i.pushed?" · je wijziging opgeslagen in de cloud":i.sentN?` · ${i.sentN} wijziging${i.sentN===1?"":"en"} opgeslagen in de cloud`:""}.`;}
   const when=p&&p.at?new Date(p.at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
   return(t?`<div class="small">${esc(t)}</div>`:"")+(p&&p.text?`<button class="btn ghost wide" type="button" data-act="undoCloudBag">↶ Tas van vóór ${esc(when)} terugzetten</button>`:"");
 }

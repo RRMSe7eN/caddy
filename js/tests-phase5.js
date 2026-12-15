@@ -148,6 +148,8 @@ test("Volgende tee: begin van de volgende hole, niets bij laatste hole of zonder
   const a=nextTeeOf(0);ok(a&&a.no==="2"&&a.pt===t2,"na hole 1: tee van hole 2");
   ok(nextTeeOf(1)===null&&nextTeeOf(2)===null,"hole 3 zonder holelijn en de laatste hole: niets");
   ok(!nearDone(0,null,t3)&&nearDone(1,null,t3)&&nearDone(0,offs(t3,20,0),t3),"bijna klaar: score ingevuld of binnen 40 m van de green");
+  const p33=offs(t2,33,180);eq(nextTeeText(a,p33,false),"Volgende tee (hole 2) · 33 m","tekst ruim");eq(nextTeeText(a,p33,false,true),"Tee hole 2 · 33 m","tekst kort");
+  eq(nextTeeText(a,p33,true,true),"Tee hole 2 · 33 m van green","zonder GPS: vanaf de green");eq(nextTeeText(a,null,false),"Volgende tee (hole 2)","geen plek: geen afstand");eq(nextTeeText(null,p33),"","geen volgende tee: niets");
 });
 
 test("Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is", () => {

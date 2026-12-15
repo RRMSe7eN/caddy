@@ -24,7 +24,7 @@ function trainingTips(hist,clubs,shots){
   if(len)out.push({w:len.w/30,t:`Lengte met je ${len.c.name}`,d:`8 van de 10 slagen met je ${len.c.name} landen tussen ${Math.round(len.s.dLo)} en ${Math.round(len.s.dHi)} m: ${Math.round(len.w)} m verschil. Sla 15 ballen op 80% kracht naar één doel; een rustige zwaai geeft een vaste lengte.`});
   const bagC=clubs.filter(c=>c.inBag!==false&&+c.carry>0&&!/putter/i.test(c.name)).sort((a,b)=>a.carry-b.carry);
   for(let i=1;i<bagC.length;i++){const g=bagC[i].carry-bagC[i-1].carry;
-    if(g>=25){out.push({w:g/25,t:"Afstand tussen je clubs",d:`Tussen je ${bagC[i-1].name} (${bagC[i-1].carry} m) en ${bagC[i].name} (${bagC[i].carry} m) zit ${g} m. Oefen een driekwart zwaai met je ${bagC[i].name} voor ±${Math.round((bagC[i].carry+bagC[i-1].carry)/2)} m: 15 ballen, en meet waar ze landen.`});break;}}
+    if(g>=25){out.push({w:g/25,t:"Afstand tussen je clubs",d:`Tussen je ${bagC[i-1].name} (${bagC[i-1].carry} m) en ${bagC[i].name} (${bagC[i].carry} m) zit ${g} m. Oefen een driekwartzwaai met je ${bagC[i].name} voor ±${Math.round((bagC[i].carry+bagC[i-1].carry)/2)} m: 15 ballen, en meet waar ze landen.`});break;}}
   const st=roundStats(hist);
   if(st&&st.fwN>=10){const L=st.fwLeft,R=st.fwRight;
     if(Math.max(L,R)>=4&&Math.max(L,R)>=2*Math.min(L,R))out.push({w:Math.max(L,R)/st.fwN*3,t:"Afslag rechtdoor",d:`Je mist de fairway vooral ${L>R?"links":"rechts"} (${Math.max(L,R)}× tegen ${Math.min(L,R)}×). Mik op de range op de ${L>R?"rechter":"linker"}kant van je doel en sla 20 afslagen; tel hoeveel er binnen een denkbeeldige fairway van 30 m blijven.`});}

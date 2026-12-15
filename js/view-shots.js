@@ -18,7 +18,7 @@ function measuredCard(){
 function spreadCard(){
   const rows=bag.clubs.filter(c=>!/putter/i.test(c.name)).map(c=>({c,sp:clubSpread(c)})).filter(x=>x.sp.n>=SPREAD_SHOW);
   const intro=`Vanaf ${SPREAD_SHOW} gemeten slagen met een club zie je hier hoe ver en hoe recht je ermee slaat. Vanaf ${SPREAD_USE} slagen houdt het advies op Baan er rekening mee, bijvoorbeeld bij water naast de fairway.`;
-  if(!rows.length)return(bag.shots||[]).length?`<section class="card"><h2>Spreiding per club</h2><div class="small">${intro} Slagen van vóór versie 2026.12.12-11 tellen hier niet mee: toen werd de richting nog niet bewaard.</div></section>`:"";
+  if(!rows.length)return(bag.shots||[]).length?`<section class="card"><h2>Spreiding per club</h2><div class="small">${intro} Slagen van vóór 12 december 2026 tellen hier niet mee: toen werd de richting nog niet bewaard.</div></section>`:"";
   const m=v=>r(Math.abs(v));
   const side=v=>Math.abs(v)<3?"recht":`${m(v)} m ${v>0?"rechts":"links"}`;
   return`<section class="card"><h2>Spreiding per club</h2>

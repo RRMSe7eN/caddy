@@ -5,7 +5,7 @@
 const SKINS=[
   {id:"klassiek",name:"Klassiek",txt:"Groen; licht of donker kies je hieronder",bar:"#1E5E39"},
   {id:"zon",name:"Fel zonlicht",txt:"Extra contrast, goed leesbaar in de zon",bar:"#000000"},
-  {id:"neon",name:"Neon Sunset",txt:"Retro-jaren-80: paars, roze en cyaan",bar:"#1A0B2E"},
+  {id:"neon",name:"Neon Sunset",txt:"Jaren-80-retro: paars, roze en cyaan",bar:"#1A0B2E"},
   {id:"clubhouse",name:"Clubhouse",txt:"Crème, marine en goud",bar:"#14213D"}
 ];
 const SKIN_KEY=LS+".skin";

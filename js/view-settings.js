@@ -72,7 +72,7 @@ function welcomeCard(){
       <li><label class="field"><span class="label">Je handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="bijv. 24,5"></label>
         <span class="small">Voor je Stablefordpunten en de slagen die je per hole krijgt. Geen handicap? Maak het veld leeg.</span></li>
       <li><b>Je tas</b><br><span class="small">Er staat een voorbeeldtas klaar. Zet er je eigen clubs en afstanden in, dan klopt het clubadvies.</span>
-        <button class="btn ghost wide" type="button" data-act="welcomeTas">Naar mijn tas</button></li>
+        <button class="btn ghost wide" type="button" data-act="welcomeTas">Naar Mijn Tas</button></li>
       <li><b>Al eerder gebruikt?</b><br><span class="small">Log in om je tas, rondes en banen van een ander apparaat op te halen. Niet verplicht.</span>
         <button class="btn ghost wide" type="button" data-panel="account">Inloggen</button></li>
     </ol>

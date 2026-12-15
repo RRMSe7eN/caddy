@@ -16,14 +16,14 @@ function viewSlag(){
   if(!pick)res=`<section class="card result"><div>Voeg eerst clubs met afstanden toe in de tas.</div></section>`;
   else{
     const tips=[];
-    if(pick.short)tips.push(`Buiten bereik met één slag. Leg op zodat je je favoriete afstand van ${bag.fav} m overhoudt.`);
+    if(pick.short)tips.push(`Buiten bereik met één slag. Speel een lay-up zodat je je favoriete afstand van ${bag.fav} m overhoudt.`);
     if(Math.abs(pc.drift)>=2)tips.push(`De wind duwt je bal ~${r(Math.abs(pc.drift))} m naar ${pc.drift>0?"rechts":"links"}: mik zoveel ${pc.drift>0?"links":"rechts"} van je doel.`);
     if(w.head>15)tips.push("Tegenwind: neem liever een club extra en zwaai rustig. Hard slaan geeft meer spin en de bal klimt.");
     if(ui.pin==="front")tips.push("Vlag voor op de green: te kort is vaak de grootste straf. Speel naar het midden.");
     if(ui.pin==="back")tips.push("Vlag achter: lang gaan is zelden goed. Midden green laat een makkelijke putt over.");
     if(ui.lie==="bunker")tips.push("Fairwaybunker: sta stevig, bal iets naar achteren en raak eerst de bal.");
     if(ui.lie==="deep")tips.push("Zware rough: met een wedge terug naar de fairway is vaak de slimste slag.");
-    if(ui.lie==="rough")tips.push("Lichte rough kan een 'flier' geven: minder spin, meer uitrol.");
+    if(ui.lie==="rough")tips.push("Lichte rough kan een flyer geven: minder spin, meer uitrol.");
     if(pick.alt)tips.push(`Tussen twee clubs? Een rustige ${esc(pick.club.name)} is betrouwbaarder dan een geforceerde ${esc(pick.alt.name)}.`);
     if(getTemp()<10)tips.push("Koud: de bal komt minder ver. Er is al voor gecorrigeerd.");
 
@@ -40,7 +40,7 @@ function viewSlag(){
         <span>Doel (${ui.pin==="mid"?"vlag":"midden green"})</span><span>${r(center)} m</span>
         <span>Wind · ${windName(w)}${w.kmh>=3?" "+r(w.kmh)+" km/u":""}</span><span>${sgn(pc.wind)} m</span>
         <span>Hoogteverschil</span><span>${sgn(pc.elev)} m</span>
-        <span>Temperatuur ${r(getTemp())}°C</span><span>${sgn(pc.temp)} m</span>
+        <span>Temperatuur ${r(getTemp())} °C</span><span>${sgn(pc.temp)} m</span>
         <span>Ligging · ${LIES[ui.lie]?LIES[ui.lie].n:"Fairway"}</span><span>${lieF<1?"−"+r((1-lieF)*100)+"% carry":"normaal"}</span>
       </div></details>
       ${tips.length?`<ul class="tips">${tips.slice(0,2).map(t=>`<li><span>${t}</span></li>`).join("")}</ul>`:""}
@@ -62,7 +62,7 @@ function viewSlag(){
   const lie=`<div class="field"><span class="label">Ligging</span>${seg("lie",lieOpts(Object.keys(LIES)),ui.lie)}</div>`;
   // Alles wat het advies bijstuurt in één uitklapblok; dicht zie je in één regel wat er nu staat
   const pinN={front:"Vlag voor",mid:"Vlag midden",back:"Vlag achter"}[ui.pin||"mid"],wNow=windVec();
-  const sumLine=[pinN,LIES[ui.lie]?LIES[ui.lie].n:"Fairway",wNow.kmh>=3?`${windName(wNow)} ${r(wNow.kmh)} km/u`:"geen wind",`${sgn(+ui.elev||0)} m`,`${r(getTemp())}°C`].join(" · ");
+  const sumLine=[pinN,LIES[ui.lie]?LIES[ui.lie].n:"Fairway",wNow.kmh>=3?`${windName(wNow)} ${r(wNow.kmh)} km/u`:"geen wind",`${sgn(+ui.elev||0)} m`,`${r(getTemp())} °C`].join(" · ");
   const cond=`<details class="fold condfold" data-fold="calcCond"${foldOpen("calcCond")}><summary><h3>Omstandigheden</h3><span class="small">${esc(sumLine)}</span></summary>
     <div class="field"><span class="label">Vlagpositie</span>${seg("pin",[["front","Voor"],["mid","Midden"],["back","Achter"]],ui.pin||"mid")}</div>${lie}
     <div class="field"><span class="label">Wind · ↑ = mee, naar de vlag</span>

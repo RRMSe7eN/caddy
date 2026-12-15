@@ -11,7 +11,7 @@ function pickOptions(){
   let html=hits.map(o=>{const c=own(o);
     if(c){ // heb je al: bij toevoegen meteen naar de goede sectie kunnen verplaatsen
       const wrong=adding&&(out?c.inBag!==false:c.inBag===false);
-      return wrong?`<button type="button" role="option" data-move="${esc(c.id)}"><span>${esc(c.name)} <small>${out?"zit in je tas":"staat bij reserve"}</small></span><b class="pk-go">${out?"Naar reserve":"In je tas"}</b></button>`
+      return wrong?`<button type="button" role="option" data-move="${esc(c.id)}"><span>${esc(c.name)} <small>${out?"zit in je tas":"staat niet in je tas"}</small></span><b class="pk-go">${out?"Uit je tas":"In je tas"}</b></button>`
         :`<div class="pk-have"><span>${esc(c.name)}</span><span>heb je al</span></div>`;}
     const e=estimate(o);
     return`<button type="button" role="option" data-pick="${esc(o.name)}"><span>${esc(o.name)}${e.carry?` <small>± ${e.carry} m</small>`:""}</span><b class="pk-go">${verb}</b></button>`;}).join("");

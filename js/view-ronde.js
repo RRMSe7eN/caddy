@@ -80,7 +80,7 @@ function scoreCardHtml(H,sf){
       <span class="lb">Par</span>${idx.map(i=>`<span>${H[i].par}</span>`).join("")}<span class="tt">${sum(idx.map(i=>H[i].par))}</span>
       <span class="lb">Score</span>${idx.map(i=>{const x=H[i],d=x.score!=null?x.score-x.par:null;
         return`<button type="button" data-hole="${i}" class="${d==null?"":d<0?"u":d>0?"o":"e"}${i===cur?" cur":""}" aria-label="Score hole ${esc(holeLabel(i))}">${x.score??"·"}</button>`;}).join("")}<span class="tt">${done.length?sum(done.map(i=>H[i].score)):"–"}</span>
-      ${sf?`<span class="lb" title="Stablefordpunten">Pnt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
+      ${sf?`<span class="lb" title="Stablefordpunten">pt</span>${idx.map(i=>`<span class="pt">${H[i].score!=null?sf.points[i]:""}</span>`).join("")}<span class="tt">${done.length?sum(done.map(i=>sf.points[i])):"–"}</span>`:""}
       ${gameCardRows(idx)}
     </div>`;
   }
@@ -89,21 +89,21 @@ function scoreCardHtml(H,sf){
 // Handicap, course rating en slope invullen; daarna telt de app Stablefordpunten (rekenwerk in handicap.js)
 function hcpBody(sf){
   const rt=roundRating(),si=currentSi();
-  const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de course rating":null,!rt.slope?"de slope":null].filter(Boolean);
+  const n=round.holes.length,missing=[bag.hcp==null?"je handicap":null,!rt.cr?"de Course Rating":null,!rt.slope?"de slope":null].filter(Boolean);
   const cd=course&&course.holes&&course.holes[0]?courseData(course.name,course.holes[0].loop):null;
   return`${teeColorRow(ratingKey())}${cd?teePills(ratingKey(),cd,rt):""}<button type="button" class="linkbtn more" data-panel="tee">Lengte van je tee aanpassen ›</button>
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="bijv. 24,5"></label>
-      <label class="field"><span class="label">Course rating</span><input id="cr" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="bijv. 71,2"></label>
+      <label class="field"><span class="label">Course Rating</span><input id="cr" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="bijv. 71,2"></label>
       <label class="field"><span class="label">Slope</span><input id="slope" type="text" inputmode="numeric" autocomplete="off" value="${esc(rt.slope||"")}" placeholder="bijv. 128"></label>
     </div>
     ${sf?`<div class="stats" style="grid-template-columns:repeat(2,1fr)">
         <div class="stat"><b>${sf.ph}</b><span>Slagen op deze baan</span></div>
         <div class="stat"><b>${sf.played?sf.total:"–"}</b><span>Punten${sf.played?` na ${sf.played} hole${sf.played>1?"s":""}`:""}</span></div>
       </div>
-      <div class="small">Je speelt ${n} holes met ${sf.ph} slagen (speelhandicap: handicap × slope ÷ 113 + course rating − par${n<=9?", bij 9 holes de halve handicap":""}). De slagen gaan eerst naar de moeilijkste holes${si.estimated?`. <b>Let op:</b> de moeilijkheid per hole (SI) staat niet op de kaart van deze baan; de app schat die op lengte. Wijkt het af van je scorekaart, dan kunnen de punten per hole iets anders zijn`:" (strokeindex van de baan)"}.</div>`
+      <div class="small">Je speelt ${n} holes met ${sf.ph} slagen (playing handicap: handicap × slope ÷ 113 + Course Rating − par${n<=9?", bij 9 holes de halve handicap":""}). De slagen gaan eerst naar de moeilijkste holes${si.estimated?`. <b>Let op:</b> de moeilijkheid per hole (SI) staat niet op de kaart van deze baan; de app schat die op lengte. Wijkt het af van je scorekaart, dan kunnen de punten per hole iets anders zijn`:" (Stroke Index van de baan)"}.</div>`
     :`<div class="small">Vul ${missing.join(", ").replace(/, ([^,]*)$/," en $1")} in, dan telt de app je Stablefordpunten per hole.</div>`}
-    <div class="small">Course rating en slope staan op de scorekaart of de baanhandicaptabel bij jouw tee (geel, rood, …). De app onthoudt ze voor deze baan; 18-holeswaarden mogen ook bij 9 holes.</div>
+    <div class="small">Course Rating en slope staan op de scorekaart of de baanhandicaptabel bij jouw tee (geel, rood, …). De app onthoudt ze voor deze baan; 18-holeswaarden mogen ook bij 9 holes.</div>
   `;
 }// Spelvorm en handicap: tijdens de ronde zelden nodig, dus twee knoppen die een overlay openen (overlay.js).
 // Loopt er een spel of telt Stableford mee, dan staat de stand er kort onder.
@@ -112,7 +112,7 @@ function roundSetupRow(sf){
   return`<section class="card">
     <div class="holetools" style="margin:0">
       <button type="button" class="pill" data-panel="game">Spelvorm: ${mode?esc(GAME_MODES[mode]):"geen"} ›</button>
-      <button type="button" class="pill" data-panel="hcp">${sf?`Stableford: ${sf.played?sf.total+" pt":sf.ph+" slagen"}`:"Handicap en slope"} ›</button>
+      <button type="button" class="pill" data-panel="hcp">${sf?`Stableford: ${sf.played?sf.total+" pt":sf.ph+" slagen"}`:"Handicap en Stableford"} ›</button>
     </div>
     ${mode?gameSummary():""}
   </section>`;

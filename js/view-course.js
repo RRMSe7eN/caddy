@@ -70,10 +70,10 @@ function startHcpHtml(holes){
     ${cd?teePills(rk,cd,rt):""}
     <div class="hcpgrid">
       <label class="field"><span class="label">Handicap</span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="24,5"></label>
-      <label class="field"><span class="label">CR</span><input id="cr" aria-label="Course rating" data-rk="${esc(rk)}" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="71,2"></label>
+      <label class="field"><span class="label">CR</span><input id="cr" aria-label="Course Rating" data-rk="${esc(rk)}" type="text" inputmode="decimal" autocomplete="off" value="${esc(nlNum(rt.cr))}" placeholder="71,2"></label>
       <label class="field"><span class="label">Slope</span><input id="slope" data-rk="${esc(rk)}" type="text" inputmode="numeric" autocomplete="off" value="${esc(rt.slope||"")}" placeholder="128"></label>
     </div>
-    <div class="small">${cd?`Uit de ${esc(cd.src)}. Kies je tee, of typ zelf.`:`CR (course rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a>`}</div>
+    <div class="small">${cd?`Uit de ${esc(cd.src)}. Kies je tee, of typ zelf.`:`CR (Course Rating) en slope staan op je scorekaart of in de GolfNL-app, per tee. <a class="ext" href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">Opzoeken ›</a>`}</div>
   </div>`;
 }
 // Baanblad: wat je over een baan wilt weten vóór je kiest. live.cinfo = baan uit de zoeklijst (pick) of de huidige baan.

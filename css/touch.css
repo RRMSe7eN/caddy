@@ -38,7 +38,8 @@ body.navlabels nav.tabs button svg{display:none}
 body.navlabels nav.tabs button{padding:10px 2px 9px;font-size:14px;border-radius:0;background:none;box-shadow:inset 0 -2px 0 transparent}
 body.navlabels nav.tabs button[aria-current="page"]{background:none;box-shadow:inset 0 -2.5px 0 var(--green)}
 body.navlabels:not(.full){padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-.setseg{display:flex;align-items:center;justify-content:space-between;gap:10px}.setseg .seg{flex:0 1 auto}.setseg .seg button{font-size:13px;padding:6px 10px}
+/* Keuzeknoppen in een instellingenrij: naast het label als het past, anders over de volle breedte eronder (320 px) */
+.setseg{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}.setseg .seg{flex:1 1 210px;max-width:100%}.setseg .seg button{font-size:13px;padding:6px 10px}
 /* Grote raakvlakken (minstens 44×44 px, Apple-richtlijn) voor kleine knoppen bovenin, zonder dat ze er anders uitzien:
    een onzichtbare rand (::after) vangt de tik op. Tussen de knoppen blijft het raakvlak gescheiden. */
 .hver,header .hpill,.flagline .linkbtn{position:relative}

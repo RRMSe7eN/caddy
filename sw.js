@@ -7,7 +7,7 @@
    - Externe diensten (weer, kaarten, hoogte, cloud) gaan gewoon via internet; daar bemoeit dit bestand zich niet mee.
    VERSION gelijk houden met APP_VERSION in js/config.js: een nieuwe versie maakt een nieuwe opslag en ruimt de oude op. */
 "use strict";
-const VERSION="2.13.2";
+const VERSION="2.13.3";
 const CACHE="caddy-app-"+VERSION;
 self.addEventListener("install",e=>{
   e.waitUntil((async()=>{

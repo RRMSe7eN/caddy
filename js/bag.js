@@ -140,7 +140,7 @@ function bagAdvice(){
   const keepIds=new Set(list.map(c=>c.id));
   const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return"putten";if(!u)return c.id===cand[0].id?"bunker en chippen rond de green":"vult een gat tussen je afstanden";
     const hs=a=>`hole${a.length>1?"s":""} ${a.join(", ")}`;
-    const p=[];if(u.tee.length)p.push(u.tee.length>4?`afslag op ${u.tee.length} holes`:`afslag op ${hs(u.tee)}`);if(u.layup.length)p.push(`layup op ${hs(u.layup)}`);if(u.appr.length)p.push(`approach op ${hs(u.appr)}`);return p.join(" · ");};
+    const p=[];if(u.tee.length)p.push(u.tee.length>4?`afslag op ${u.tee.length} holes`:`afslag op ${hs(u.tee)}`);if(u.layup.length)p.push(`lay-up op ${hs(u.layup)}`);if(u.appr.length)p.push(`approach op ${hs(u.appr)}`);return p.join(" · ");};
   const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:odd.has(c.id)?"gemeten afstand klopt waarschijnlijk niet (korter dan clubs die normaal korter zijn)":+c.carry>0?"niet nodig op deze holes":"geen afstand ingevuld"}));
   return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
 }

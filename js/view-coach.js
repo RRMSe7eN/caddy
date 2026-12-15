@@ -4,7 +4,7 @@
 "use strict";
 const nl1=v=>v==null?"–":nlNum(Math.round(v*10)/10);
 const TREND_M={vs:["T.o.v. par","per 18 holes · lager is beter",false],putts:["Putts","per 18 holes · lager is beter",false],
-  diff:["Differentiaal","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
+  diff:["Score Differential","WHS, per ronde · lager is beter",false],sf:["Stableford","punten per 18 holes · hoger is beter",true]};
 function coachCard(){
   if(!roundHistory.length)return""; // zonder eerdere rondes valt er nog niets te coachen
   return`<section class="card coach"><h2>Coach</h2>${hcpBlock()}${lostBlock()}${trainBlock()}${trendBlock()}
@@ -22,13 +22,13 @@ function hcpBlock(){
       ${tile(f&&f.index!=null?nl1(f.index):"–","Na deze ronde",f?`differential ${nl1(f.diff)}`:"ronde nog niet compleet")}
     </div>
     ${f&&f.change!=null&&Math.abs(f.change)>=0.1?`<div class="small">Deze ronde laat je schaduwhandicap <b>${f.change<0?"dalen":"stijgen"} met ${nl1(Math.abs(f.change))}</b>.</div>`:""}
-    <div class="small">Schaduwhandicap: berekend zoals WHS uit je eigen complete rondes met course rating en slope (de officiële index vul je in bij Stableford hierboven).</div>
+    <div class="small">Schaduwhandicap: berekend zoals WHS uit je eigen complete rondes met Course Rating en slope (de officiële index vul je in bij Stableford hierboven).</div>
     <div class="hcpgrid" style="grid-template-columns:1fr 2fr;align-items:end">
       <label class="field"><span class="label">Mijn doel</span><input id="hcpTarget" type="text" inputmode="decimal" autocomplete="off" value="${esc(bag.hcpTarget!=null?nlNum(bag.hcpTarget):"")}" placeholder="bijv. 18"></label>
       <div>${o.toGo!=null?(o.toGo<=0?`<b>Doel bereikt!</b> Je zit ${nl1(-o.toGo)} onder je doel.`:`Nog <b>${nl1(o.toGo)}</b> te gaan (nu ${nl1(o.now)}).`):`<span class="small">Vul een doel in om je voortgang te zien.</span>`}
         ${prog!=null?`<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(prog*100)}"><i style="width:${Math.round(prog*100)}%"></i></div>`:""}</div>
     </div>
-    ${need?`<div class="small">Op deze baan speel je je doel met ±<b>${need}</b> slagen over 18 holes (course rating ${nlNum(rt.cr)}, slope ${rt.slope}).</div>`:""}`;
+    ${need?`<div class="small">Op deze baan speel je je doel met ±<b>${need}</b> slagen over 18 holes (Course Rating ${nlNum(rt.cr)}, slope ${rt.slope}).</div>`:""}`;
 }
 function lostBlock(){
   const s=strokesLost(roundHistory,10);
@@ -42,7 +42,7 @@ function lostBlock(){
 function trendBlock(){
   const m=TREND_M[ui.trendM]?ui.trendM:"vs",[lbl,sub,up]=TREND_M[m],pts=trendSeries(roundHistory,m);
   const head=`<div class="label">Trend</div>${seg("trendM",[["vs","Score"],["putts","Putts"],["diff","Diff."],["sf","Stableford"]],m)}`;
-  if(pts.length<2)return head+`<div class="small">Een trend verschijnt na 2 rondes van minstens 9 holes${m==="diff"?" met course rating en slope":""}.</div>`;
+  if(pts.length<2)return head+`<div class="small">Een trend verschijnt na 2 rondes van minstens 9 holes${m==="diff"?" met Course Rating en slope":""}.</div>`;
   const W=320,H=130,L=30,R=34,T=10,B=18,vs=pts.map(p=>p.v),avg=movingAvg(vs,5);
   let lo=Math.min(...vs),hi=Math.max(...vs);if(m==="vs"){lo=Math.min(lo,0);hi=Math.max(hi,0);}if(hi-lo<2){hi+=1;lo-=1;}
   const X=i=>L+(pts.length===1?0:i*(W-L-R)/(pts.length-1)),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);

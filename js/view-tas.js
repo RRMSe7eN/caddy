@@ -88,7 +88,7 @@ function viewTas(){
     <div class="bag" data-section="out">
       ${outBag.length?head+outBag.map(clubRow).join(""):`<div class="empty">Clubs die je hebt maar vandaag niet meeneemt. Sleep ze hierheen of tik op de pijl omlaag bij een club.</div>`}
     </div>
-    ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Reserve toevoegen</button>`}
+    ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">+ Club toevoegen</button>`}
   </section>
 
   ${bagAdviceCard()}
@@ -99,11 +99,11 @@ function viewTas(){
 // Inhoud van de overlay "Back-up en herstel"
 function backupBody(){
   return`
-    <div class="small">Zonder inloggen staan je tas, metingen en merken alleen op dit apparaat. Strava-routes (van je laatste 5 rondes) staan alleen op dit apparaat en gaan niet mee. Kopieer de tekst hieronder af en toe naar Notities; met "Herstel uit tekst" zet je hem terug, ook op een nieuw apparaat.</div>
+    <div class="small">Zonder inloggen staan je tas, metingen en merken alleen op dit apparaat. Strava-routes (van je laatste 5 rondes) staan alleen op dit apparaat en gaan niet mee. Kopieer de tekst hieronder af en toe naar Notities; met "Terugzetten uit tekst" zet je hem terug, ook op een nieuw apparaat.</div>
     ${ui.confirmReset?`<div class="confirm"><span>Huidige tas wissen en opnieuw beginnen met de voorbeeldtas?</span><button class="btn warn" type="button" data-act="resetBagYes">Ja, opnieuw beginnen</button><button class="btn ghost" type="button" data-act="resetBagNo">Annuleren</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">Opnieuw beginnen met voorbeeldtas</button>`}
     <div class="label">Of als tekst (voor Notities)</div>
     <span class="clearwrap"><textarea id="backup" spellcheck="false" placeholder="Plak hier je back-up-tekst">${esc(backupText())}</textarea><button type="button" class="clearx" data-clearfor="backup" aria-label="Veld leegmaken">✕</button></span>
-    <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopiëren</button><button class="btn ghost" type="button" data-act="restore">Herstel uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
+    <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">Kopiëren</button><button class="btn ghost" type="button" data-act="restore">Terugzetten uit tekst</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   `;
 }

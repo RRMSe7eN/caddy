@@ -56,7 +56,7 @@ function hazardText(z,k,hc){
   const what=z.t==="water"?"Water":"Bunker",r0=Math.round;
   const where=z.green?"bij de green":z.side==="voor"?"op je lijn":`${z.side} van je lijn`;
   const sp=Math.abs(k-1)>=0.02?` (speelt ${r0(z.hi*k)} m)`:"";
-  const dist=z.side==="voor"&&!z.green?`Begint op ${r0(z.lo)} m · over na ${r0(z.hi)} m${sp}`
+  const dist=z.side==="voor"&&!z.green?`Begint op ${r0(z.lo)} m · eindigt op ${r0(z.hi)} m${sp}`
     :`Van ${r0(z.lo)} tot ${r0(z.hi)} m${sp}`;
   const tips=[];
   if(hc&&hc.over)tips.push(`Erover: ${hc.over.name}`);

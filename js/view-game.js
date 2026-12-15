@@ -48,7 +48,7 @@ function gameSummary(){
   if(x.mode==="skins")return`<div class="breakdown">${x.ps.map((p,i)=>`<span>${esc(p.name)}</span><span><b>${x.r.totals[i]}</b> skin${x.r.totals[i]===1?"":"s"}</span>`).join("")}</div>
     ${x.r.carry?`<div class="small">${x.r.carry} skin${x.r.carry>1?"s":""} schuift door naar de volgende hole.</div>`:""}`;
   const r=x.r;
-  return`<div class="noteline">Teamhandicap <b>${r.team}</b> (${r.pct.map(v=>Math.round(v*100)+"%").join(" + ")} van de speelhandicaps, laagste eerst)${r.whs?"":" — voor 3 spelers heeft WHS geen regel; dit is een gangbare verdeling"}${r.net!=null?` · bruto ${r.gross}, netto <b>${r.net}</b> na ${r.played} hole${r.played>1?"s":""}`:""}</div>`;
+  return`<div class="noteline">Teamhandicap <b>${r.team}</b> (${r.pct.map(v=>Math.round(v*100)+"%").join(" + ")} van de playing handicaps, laagste eerst)${r.whs?"":" — voor 3 spelers heeft WHS geen regel; dit is een gangbare verdeling"}${r.net!=null?` · bruto ${r.gross}, netto <b>${r.net}</b> na ${r.played} hole${r.played>1?"s":""}`:""}</div>`;
 }
 // Bij de hole (tabblad Ronde): scores van je flightgenoten en wie de hole won
 function gameHoleHtml(i){
@@ -56,7 +56,7 @@ function gameHoleHtml(i){
   const x=gameResult();
   const dr=ui.sheet&&ui.sheet.from===i&&ui.sheet.gs||{}; // concept van het open formulier
   const rows=g.players.map((p,k)=>{const v=k in dr?dr[k]:p.scores&&p.scores[i]!=null?p.scores[i]:null,st=x?x.r.strokes[k+1][i]:0;
-    return`<div class="field"><span class="label">${esc(p.name||"Speler "+(k+1))}${st>0?` <span class="small">(+${st})</span>`:""}</span><div class="mini"><button type="button" data-gs="${k}:-1" aria-label="Score min">−</button><output class="num">${v??"–"}</output><button type="button" data-gs="${k}:1" aria-label="Score plus">+</button>${v!=null?`<button type="button" class="gclr" data-gclr="${k}" aria-label="Score wissen">Wis</button>`:""}</div></div>`;}).join("");
+    return`<div class="field"><span class="label">${esc(p.name||"Speler "+(k+1))}${st>0?` <span class="small">(+${st})</span>`:""}</span><div class="mini"><button type="button" data-gs="${k}:-1" aria-label="Score min">−</button><output class="num">${v??"–"}</output><button type="button" data-gs="${k}:1" aria-label="Score plus">+</button>${v!=null?`<button type="button" class="gclr" data-gclr="${k}" aria-label="Score wissen">Wissen</button>`:""}</div></div>`;}).join("");
   let who="";
   if(x&&x.r.holes&&x.r.holes[i]!==undefined){const h=x.r.holes[i];
     if(x.mode==="match")who=h==null?"Hole gedeeld":`${esc(x.ps[h].name)} wint deze hole`;

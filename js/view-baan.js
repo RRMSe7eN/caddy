@@ -9,7 +9,7 @@ function viewBaan(){
   const h=curHole();
   const top=`<section class="card coursebar"><div style="min-width:0"><span class="label">Baan</span><b>${esc(course.name)}</b></div>${courseSwitch()}</section>`;
   if(course.picked===false)return top+loopPicker();
-  if(!h)return top+`<section class="card"><h2>Geen holedata</h2><div>Voor deze baan staan nog geen holes op OpenStreetMap. Je kunt wel zelf rekenen met afstand en wind.</div><button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button><h3>Weer</h3>${weatherBody()}</section>`;
+  if(!h)return top+`<section class="card"><h2>Geen holegegevens</h2><div>Voor deze baan staan nog geen holes op OpenStreetMap. Je kunt wel zelf rekenen met afstand en wind.</div><button class="btn ghost" type="button" data-panel="calc">Zelf rekenen</button><h3>Weer</h3>${weatherBody()}</section>`;
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
   const zc=playZone(h,g); // tee-color.js: kleur van de gele kaart (en de ligging als je naar een andere plek loopt)
@@ -39,7 +39,7 @@ function viewBaan(){
 function distBox(h,g,el){
   if(!g||g.far)return""; // zonder GPS geen strook: lengte en par staan al onder Hole
   const pin=g.pin!=null,hi=el!=null&&Math.abs(el)>=2?` ${el>0?"↑":"↓"}${Math.abs(r(el))} m`:"",m=r(pin?g.pin:g.center);
-  const fb=g.shape?`<span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span>`:`<span class="pd-long">geen green-vlak</span>`;
+  const fb=g.shape?`<span class="pd-long">${r(g.front)} voor · ${r(g.back)} achter</span><span class="pd-short">${r(g.front)}–${r(g.back)}</span>`:`<span class="pd-long">geen voor/achter</span>`;
   return`<div class="pdist" aria-label="${m} meter tot ${pin?"de vlag":"het midden van de green"}${g.shape?`, ${r(g.front)} tot de voorkant, ${r(g.back)} tot de achterkant`:""}"><b>${m}</b><span>${pin?"⚑ vlag":"midden"}${hi}</span>${fb}</div>`;
 }
 // Iets aanwijzen op de kaart (vlag, tee of green): de gele kaart onderin wordt even een plaatsbalk met uitleg en
@@ -50,7 +50,7 @@ function placeBar(){
   if(live.drawHz){const z=live.drawHz,n=z.pts.length; // bunker of water tekenen (play-actions.js)
     return`<div class="pcard placebar" role="status"><div class="pc-top"><span><b>Tik punten rond ${z.t==="water"?"het water":z.t==="green"?"de green":"de bunker"}</b><small>${n?`${n} punt${n>1?"en":""}`:"Inzoomen mag"} · minstens 3 · onthouden voor deze baan</small></span></div>
     <div class="pc-btns hzb"><button class="btn ghost" type="button" data-act="hzCancel">Annuleren</button><button class="btn ghost" type="button" data-act="hzUndo" ${n?"":"disabled"}>Punt terug</button><button class="btn" type="button" data-act="hzDone" ${n>2?"":"disabled"}>Klaar</button></div></div>`;}
-  const pin=live.placePin,what=pin?"⚑ Tik op de green waar de vlag staat":live.placeTee?"Tik op de afslagplaats (tee)":"Tik op het midden van de green";
+  const pin=live.placePin,what=pin?"⚑ Tik op de green waar de vlag staat":live.placeTee?"Tik op de plek van de tee":"Tik op het midden van de green";
   const sub=pin?(live.pinMsg?esc(live.pinMsg):"Alleen voor deze ronde"):"Onthouden voor deze baan";
   const act=pin?"placePin":live.placeTee?"placeTee":"placeGreen";
   return`<div class="pcard placebar" role="status"><div class="pc-top"><span><b>${what}</b><small>${sub}</small></span></div>

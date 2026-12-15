@@ -50,7 +50,7 @@ function strokesLost(hist,n){
 // Eén concreet trainingsadvies bij het grootste verlies
 function lostTip(s){
   if(!s||!s.worst)return null;
-  if(s.worst.key==="putt")return s.threePutts>=2?`Je hebt ±${nlNum(Math.round(s.threePutts*10)/10)} drie-putts per 18 holes. Oefen vooral lange putts (8–15 m) op lengte: de eerste putt binnen een meter van de hole.`:"Oefen korte putts (1–2 m): daar liggen voor jou de meeste slagen.";
+  if(s.worst.key==="putt")return s.threePutts>=2?`Je hebt ±${nlNum(Math.round(s.threePutts*10)/10)} drieputts per 18 holes. Oefen vooral lange putts (8–15 m) op lengte: de eerste putt binnen een meter van de hole.`:"Oefen korte putts (1–2 m): daar liggen voor jou de meeste slagen.";
   if(s.worst.key==="pen")return"Strafslagen kosten je het meest. Speel bij water en out-of-bounds de veilige kant (het mikpunt houdt daar al rekening mee) en kies vaker een kortere club van de tee.";
   return s.fwCost!=null&&s.fwCost>=0.5?`Mis je de fairway, dan kost dat je gemiddeld ${nlNum(Math.round(s.fwCost*10)/10)} slag. Kies van de tee vaker de club waarmee je de fairway raakt, ook als die korter is.`
     :"Je verliest de meeste slagen op weg naar de green. Oefen je approaches (100–150 m) en kies bij twijfel de club die het midden van de green haalt.";

@@ -65,7 +65,7 @@ body.full header,body.full nav.tabs{display:none}
 body.full{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(safe-area-inset-bottom,0px)!important}
 /* Knop Groot/Normaal linksonder, boven de zoomknoppen (ook op kleine schermen zichtbaar) */
 .mapzoom{gap:6px} /* zelfde tussenruimte als weer en Kaart */
-.mapzoom button{width:44px;height:44px;border-radius:12px;background:rgba(12,20,15,.78);display:flex;align-items:center;justify-content:center} /* vaste kaartbediening: zelfde stijl als weer en Kaart */
+.mapzoom button{width:var(--toolw,44px);height:44px;border-radius:12px;background:rgba(12,20,15,.78);display:flex;align-items:center;justify-content:center} /* vaste kaartbediening: zelfde stijl als weer en Kaart */
 .mapzoom .zfull,.mapzoom .zfit{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 4px;font-weight:600}
 .mapzoom .zfull .ico{width:18px;height:18px}.mapzoom .zfull small{font-size:10px;line-height:1.1} /* Groot: oude maat */
 .mapzoom .zfit .ico{width:15px;height:15px}.mapzoom .zfit small{font-size:9.5px;line-height:1.05} /* Hele hole: twee regels, ruimte tot de rand */
@@ -110,5 +110,5 @@ button.hzitem.water{border-left-color:#6FA8DC}
 /* Welkomstkaart bij de eerste keer (view-settings.js) */
 .welcome ol.steps{gap:14px;margin:4px 0}.welcome ol.steps li .btn{margin-top:6px}.welcome ol.steps .field{margin-bottom:2px}
 /* Probleem melden (view-settings.js): soorten in twee kolommen, voorbeeld van de tekst die gedeeld wordt */
-.seg.wrap{grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg.wrap button{min-height:44px;line-height:1.2}
+.seg.wrap{grid-auto-flow:row;grid-template-columns:1fr 1fr}.seg.wrap button{min-height:44px;line-height:1.2;white-space:normal}
 .reppre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;margin:4px 0 10px;max-height:220px;overflow:auto;color:var(--muted)}

@@ -89,14 +89,14 @@ function holeAdvice(h,g){
   const t1=c=>tot(c)*lf;
   if(onHole&&lie==="deep")tips.push("Zware rough: het gras grijpt de club. Kies een club met loft (7-ijzer of korter) en speel terug naar de fairway.");
   else if(onHole&&lie==="bunker")tips.push("Fairwaybunker: geen houten of hybride. Sta stevig, bal iets naar achteren en raak eerst de bal.");
-  else if(onHole&&lie==="rough")tips.push("Lichte rough: de bal kan 'flieren' (minder spin, meer uitrol). Mik iets korter.");
+  else if(onHole&&lie==="rough")tips.push("Lichte rough: de bal kan een flyer worden (minder spin, meer uitrol). Mik iets korter.");
   if(wetNow(live.wx))tips.push("Natte baan: de bal rolt minder uit en de green is trager. Reken op je carry, niet op uitrol, en putt iets steviger."); // regen nu (live.js)
   // Dogleg (dogleg.js): buigt de hole om bomen heen, dan niet recht naar de green maar eerst naar de bocht
   const dl=doglegToFollow(path,gc,course&&course.feats);
   if((plays<=longest.carry+5||h.par===3)&&!dl){
     const p=pickClub(plays,lf);
     steps.push({lbl:"Approach",club:p.club.name,txt:`speelt als ${r(plays)} m${pin?" · vlag":""}`});
-    if(p.short)tips.push("Buiten bereik: leg op naar je favoriete afstand.");
+    if(p.short)tips.push("Buiten bereik: speel een lay-up naar je favoriete afstand.");
   }else{
     // Eerste slag zo ver mogelijk, maar niet in een hindernis die op landingsafstand ligt
     let pool=onHole&&!atTee?fwy:list;
@@ -131,8 +131,8 @@ function holeAdvice(h,g){
     let layFirst=false;
     if(onHole&&!atTee&&!blocker){const total=Math.max(plays,viaPath),rest=total-t1(c);
       if(rest>3&&rest<bag.fav-30){const want=total-bag.fav;const cc=pool.reduce((a,x)=>Math.abs(t1(x)-want)<Math.abs(t1(a)-want)?x:a,pool[0]);
-        if(t1(cc)<t1(c)){tips.push(`Met een ${esc(c.name)} houd je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Leg liever op met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
-    steps.push({lbl:layFirst?"Opleggen":onHole&&!atTee?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" (ligging)":""}`,dist:t1(c)});
+        if(t1(cc)<t1(c)){tips.push(`Met een ${esc(c.name)} houd je maar ±${r(rest)} m over: een halve slag die lastig te doseren is. Speel liever een lay-up met een ${esc(cc.name)}, dan sla je een volle approach van ±${bag.fav} m.`);c=cc;layFirst=true;}}}
+    steps.push({lbl:layFirst?"Lay-up":onHole&&!atTee?"Volgende slag":"Afslag",club:c.name,txt:`±${r(t1(c))} m${lf<1?" (ligging)":""}`,dist:t1(c)});
     if(blocker&&!blocker.skip)tips.push(`${blocker.t==="water"?"Water":"Bunker"} ${blocker.side==="voor"?"op je lijn":blocker.side} op ${r(blocker.lo)}–${r(blocker.hi)} m: daarom ${esc(c.name)} in plaats van ${esc(first.name)}.`);
     // Vervolgslagen: layup naar je favoriete afstand als de green nog te ver is, daarna de approach
     let left=Math.max(plays,viaPath)-t1(c);
@@ -144,7 +144,7 @@ function holeAdvice(h,g){
         const want=left-bag.fav;let cc=maxC;
         if(want<tot(maxC)){cc=fwy.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,fwy[0]);}
         const dd=Math.min(tot(cc),left);
-        steps.push({lbl:"Opleggen",club:cc.name,txt:`±${r(dd)} m · laat ±${r(left-dd)} m over`,dist:dd});left-=dd;}
+        steps.push({lbl:"Lay-up",club:cc.name,txt:`±${r(dd)} m · laat ±${r(left-dd)} m over`,dist:dd});left-=dd;}
     }
   }
   // Waarom deze club: hoeveel meter wind, temperatuur en hoogte schelen, en wat dat in clubs betekent

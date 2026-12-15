@@ -121,7 +121,8 @@ async function dbFetch(method,body,query,retried,path){
     const st=j.error&&j.error.status;
     // Cloud is intussen veranderd (door een ander apparaat): geen fout, dan eerst ophalen en samenvoegen
     if(st==="FAILED_PRECONDITION"||st==="ALREADY_EXISTS"||res.status===409){const e=new Error("cloud veranderd");e.precondition=true;throw e;}
-    throw new Error(res.status===403?"Geen toegang tot je gegevens in de cloud. Log uit en weer in. Helpt dat niet, controleer dan de regels (Rules) in Firestore.":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":`Synchroniseren lukte niet (fout ${res.status}). Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw.`);
+    if(typeof logError==="function")logError("Synchroniseren: HTTP "+res.status,"sync.js"); // code alleen in het foutlogboek
+    throw new Error(res.status===403?"Geen toegang tot je gegevens in de cloud. Log uit en weer in. Helpt dat niet, meld het via Meer › Probleem melden.":res.status===429?"De gratis daglimiet van Firebase is bereikt. Morgen werkt synchroniseren weer; je gegevens blijven op dit apparaat.":"Synchroniseren lukte niet. Je gegevens staan veilig op dit apparaat; de app probeert het later opnieuw.");
   }
   return j;
 }

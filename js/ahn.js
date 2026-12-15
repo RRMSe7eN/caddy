@@ -36,7 +36,7 @@ function unpredictFloatRow(row,w,out,at){
 async function decodeAhnTiff(buf){
   const dv=new DataView(buf),le=dv.getUint16(0)===0x4949;
   const u16=o=>dv.getUint16(o,le),u32=o=>dv.getUint32(o,le);
-  if(u16(2)!==42)throw new Error("geen TIFF");
+  if(u16(2)!==42)throw new Error("Hoogtekaart kon niet gelezen worden.");
   const ifd=u32(4),n=u16(ifd),tags={},size={1:1,2:1,3:2,4:4,5:8,11:4,12:8};
   for(let i=0;i<n;i++){
     const e=ifd+2+i*12,tag=u16(e),type=u16(e+2),cnt=u32(e+4),bytes=(size[type]||1)*cnt,o=bytes<=4?e+8:u32(e+8);
@@ -44,12 +44,12 @@ async function decodeAhnTiff(buf){
     tags[tag]=type===2?String.fromCharCode(...new Uint8Array(buf,o,Math.max(0,cnt-1))):Array.from({length:Math.min(cnt,4096)},(_,k)=>rd(k));
   }
   const W=tags[256][0],H=tags[257][0],comp=tags[259][0],pred=(tags[317]||[1])[0],rps=(tags[278]||[H])[0];
-  if(tags[258][0]!==32)throw new Error("onverwacht formaat");
+  if(tags[258][0]!==32)throw new Error("Hoogtekaart kon niet gelezen worden.");
   const nod=parseFloat(tags[42113]),data=new Float32Array(W*H);
   const so=tags[273],sbc=tags[279];
   for(let s=0;s<so.length;s++){
     let b=new Uint8Array(buf,so[s],sbc[s]);
-    if(comp===8||comp===32946)b=await inflate(b);else if(comp!==1)throw new Error("onbekende compressie");
+    if(comp===8||comp===32946)b=await inflate(b);else if(comp!==1)throw new Error("Hoogtekaart kon niet gelezen worden.");
     const rows=Math.min(rps,H-s*rps);
     for(let r=0;r<rows;r++){
       const at=(s*rps+r)*W,row=b.slice(r*W*4,(r+1)*W*4);
@@ -66,7 +66,7 @@ async function fetchAhn(x0,y0,x1,y1){
   if(typeof DecompressionStream==="undefined")throw new Error("Deze browser kan de hoogtekaart niet uitpakken. Werk iOS bij naar 16.4 of nieuwer.");
   const q=`?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dtm_05m&FORMAT=image/tiff&SUBSET=x(${x0.toFixed(1)},${x1.toFixed(1)})&SUBSET=y(${y0.toFixed(1)},${y1.toFixed(1)})`;
   const res=await fetchT(AHN_WCS+q,{},20000);
-  if(!res.ok)throw new Error(`Hoogtekaart niet beschikbaar (${res.status}).`);
+  if(!res.ok)throw new Error("Hoogtekaart is nu niet beschikbaar. Probeer het later opnieuw.");
   return decodeAhnTiff(await res.arrayBuffer());
 }
 /* ---------- Voor de app: hellingen per green ophalen en bewaren ---------- */

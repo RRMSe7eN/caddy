@@ -19,12 +19,13 @@ const AUTH_ERR={
   TOKEN_EXPIRED:"Je bent uitgelogd. Log opnieuw in.",
   INVALID_REFRESH_TOKEN:"Je bent uitgelogd. Log opnieuw in.",
   USER_NOT_FOUND:"Je bent uitgelogd. Log opnieuw in.",
-  UNAUTHORIZED_DOMAIN:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres, of zet dit adres in Firebase bij Authorized domains.",
-  INVALID_CONTINUE_URI:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres, of zet dit adres in Firebase bij Authorized domains.",
-  OPERATION_NOT_ALLOWED:"Inloggen met een e-maillink staat uit. Zet het aan in Firebase (Authentication › Sign-in method), of gebruik de app zonder inloggen.",
+  UNAUTHORIZED_DOMAIN:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres.",
+  INVALID_CONTINUE_URI:"Inloggen is vanaf dit webadres nog niet toegestaan. Open de app via het gewone adres.",
+  OPERATION_NOT_ALLOWED:"Inloggen met een e-maillink is nu niet mogelijk. Gebruik de app zonder inloggen; je gegevens blijven op dit apparaat.",
   CREDENTIAL_TOO_OLD_LOGIN_AGAIN:"Voor de veiligheid moet je net opnieuw zijn ingelogd. Log uit en weer in, en probeer het dan meteen nog eens."
 };
-function authErr(code){const k=String(code||"").split(/[ :]/)[0];return AUTH_ERR[k]||`Inloggen lukte niet (${k||"onbekende fout"}). Probeer het opnieuw.`;}
+// Melding bij een inlogfout. De technische code komt alleen in het foutlogboek (Meer › Probleem melden), niet in beeld.
+function authErr(code){const k=String(code||"").split(/[ :]/)[0];if(typeof logError==="function")logError("Inloggen: "+(k||"onbekende fout"),"account.js");return AUTH_ERR[k]||"Inloggen lukte niet. Probeer het opnieuw.";}
 // Zonder internet geeft fetch een TypeError: dan een duidelijke melding
 const netMsg=e=>e instanceof TypeError?"Geen internetverbinding. Probeer het opnieuw als je verbinding hebt.":(e&&e.message)||"Dat lukte niet. Controleer je internet en probeer het opnieuw.";
 

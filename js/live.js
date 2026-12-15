@@ -201,5 +201,5 @@ const rainSoon=w=>!!w&&(wetNow(w)||!!(w.hours&&w.hours[0]&&wetHour(w.hours[0])))
 function stormCheck(w){
   const st=(w.hours||[]).find(h=>wxKind(h.code)==="storm")||(wxKind(w.code)==="storm"?{t:"nu"}:null);
   if(!st||live.stormSaid===st.t)return;live.stormSaid=st.t;
-  toast(st.t==="nu"?"Onweer bij de baan":`Onweer verwacht rond ${st.t}`,{kind:"warn",sub:"Zoek op tijd beschutting. Bij onweer hoor je van de baan af."});
+  toast(st.t==="nu"?"Onweer bij de baan":`Onweer verwacht rond ${st.t}`,{kind:"warn",sub:"Zoek op tijd beschutting. Bij onweer moet je van de baan af."});
 }

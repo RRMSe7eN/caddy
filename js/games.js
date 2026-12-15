@@ -9,7 +9,7 @@
    - Alleen scores (flight, 2–4 spelers): ieder telt voor zich met zijn volle playing handicap; slagen, t.o.v. par en Stableford.
    Een ronde: rd = hcpRound() → {holes:[{par,score,si}],cr,slope}. Spelers: [{name,hi,scores:[…]}], speler 0 = jij. */
 "use strict";
-const GAME_MODES={flight:"Alleen scores",match:"Matchplay",skins:"Skins",scramble:"Scramble"};
+const GAME_MODES={flight:"Scores",match:"Matchplay",skins:"Skins",scramble:"Scramble"};
 const GAME_MAX=4;
 // Playing handicap van een speler voor deze ronde; zonder course rating/slope: de index naar verhouding van het aantal holes (9 holes = de helft)
 function gameHcp(hi,rd){

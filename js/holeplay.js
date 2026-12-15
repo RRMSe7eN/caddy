@@ -89,13 +89,20 @@ function holePickClick(t){
   return false;
 }
 // Volgende tee (map-wind.js nextTeeLayer): het begin van de holelijn van de volgende hole in je ronde.
-// Laatste hole of geen holelijn: niets tonen, nooit een plek verzinnen. Per tee-kleur is er geen plek bekend.
+// Laatste hole of geen holelijn: niets tonen, nooit een plek verzinnen. Per tee-kleur is er geen plek bekend: de kaart
+// heeft één begin per hole (of de plek die je zelf bij Hole corrigeren hebt gezet).
 function nextTeeOf(i){const n=course&&course.holes&&course.holes[i+1];return n&&n.line&&n.line.length>1?{i:i+1,no:holeNoOf(i+1),pt:n.line[0]}:null;}
+// Pure (getest): tekst bij de volgende tee. Ruim: "Volgende tee (hole 2) · 33 m"; kort (rand van de kaart): "Tee hole 2 · 33 m".
+// fromGreen: geen GPS, dus de afstand is gemeten vanaf de green. Zonder plek of afstand: alleen de naam.
+function nextTeeText(nt,from,fromGreen,short){
+  if(!nt)return"";const d=from&&nt.pt?Math.round(dist(from,nt.pt)):null;
+  return(short?`Tee hole ${nt.no}`:`Volgende tee (hole ${nt.no})`)+(d!=null&&isFinite(d)?` · ${d} m${fromGreen?" van green":""}`:"");
+}
 // Hole bijna klaar: score ingevuld, of je staat op of vlak bij de green (p = GPS, gc = midden green)
 const nearDone=(i,p,gc)=>!!((round.holes[i]&&round.holes[i].score!=null)||(p&&gc&&dist(p,gc)<40));
 // Pilletje bovenaan als de hole bijna klaar is: kaart toont even green én volgende tee; daarna terug naar de hele hole
 function nextTeePill(){
   const nt=nextTeeOf(ui.hole),h=curHole(),no=esc(holeNoOf(ui.hole));if(!nt||!h||!nearDone(ui.hole,me(),greenCenter(h)))return"";
   return live.peekTee===mapKey()?`<button class="backpill" data-act="mapFit" aria-label="Weer de hele hole ${no} in beeld">${ico("fit")}Hele hole ${no}</button>`
-    :`<button class="backpill" data-act="peekTee" aria-label="Kaart naar de volgende tee, hole ${esc(nt.no)}">${ico("tee")}Volgende tee ${esc(nt.no)}</button>`;
+    :`<button class="backpill" data-act="peekTee" aria-label="Laat de volgende tee zien, bij hole ${esc(nt.no)}">${ico("tee")}Volgende tee (hole ${esc(nt.no)})</button>`;
 }

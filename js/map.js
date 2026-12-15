@@ -99,7 +99,7 @@ function mapTap(ev){
   if(live.drawHz){if(live.drawHz.pts.length<60)live.drawHz.pts.push(pt2);render();return;} // bunker of water tekenen (play-actions.js)
   if(live.placePin){
     const h=curHole();
-    if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
+    if(h&&dist(pt2,greenCenter(h))>PIN_MAX){live.pinMsg=`Dat is ${r(dist(pt2,greenCenter(h)))} m van het midden van de green. Tik op de plek van de vlag óp de green (of verplaats eerst de green als die verkeerd staat).`;render();return;}
     setPin(ui.hole,pt2);live.placePin=false;live.pinMsg=null;render();return;
   }
   if(live.placeGreen||live.placeTee){const h=curHole(),k=h.loop+"|"+h.no,tee=live.placeTee,fx=tee?course.tfix:course.gfix,was=fx&&fx[k]?fx[k].slice():null,set=tee?setTeeFix:setGreenFix;

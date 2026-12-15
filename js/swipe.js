@@ -44,8 +44,10 @@ function fitPlay(){
   const tabs=document.querySelector("nav.tabs");
   const hgt=Math.max(420,Math.round(window.innerHeight-(p.getBoundingClientRect().top+window.scrollY)-(tabs?tabs.offsetHeight:0)));
   p.style.height=hgt+"px";
-  const dock=document.getElementById("pdock"),dist=p.querySelector(".pdist,.pnote"),map=document.getElementById("map");
-  const it=dist?Math.round(dist.getBoundingClientRect().bottom-p.getBoundingClientRect().top):100,ib=dock?dock.offsetHeight+16:120;
+  const dock=document.getElementById("pdock"),map=document.getElementById("map"),pt=p.getBoundingClientRect().top;
+  // Bovenrand van de vrije kaart: onder het afstandsblok, en onder het pilletje (Volgende tee / Hele hole) als dat er staat
+  const tops=[...p.querySelectorAll(".pdist,.pnote,.ptop .backpill")].map(e=>e.getBoundingClientRect().bottom-pt);
+  const it=tops.length?Math.round(Math.max(...tops)):100,ib=dock?dock.offsetHeight+16:120;
   p.style.setProperty("--peek",ib+"px");
   const key=[map&&map.clientWidth,hgt,it,ib].join("|");
   if(map){map.dataset.it=it;map.dataset.ib=ib;}
