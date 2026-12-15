@@ -3,7 +3,7 @@
    Gebruikt de spraak van de iPhone zelf (Web Speech, speechSynthesis): werkt ook zonder internet.
    Spraak herkennen (praten tegen de app) werkt in Safari niet betrouwbaar; dat zit er daarom niet in. */
 "use strict";
-function canSpeak(){return typeof window!=="undefined"&&"speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";}
+function canSpeak(){return typeof Plat!=="undefined"&&Plat.canSpeak();}
 // De tekst die voorgelezen wordt: hole, club, afstand en mikpunt. Zonder HTML en met uitgeschreven tekens.
 function speakText(h,a,holeNo){
   if(!a||!a.steps.length)return"";
@@ -16,10 +16,7 @@ function speakText(h,a,holeNo){
 }
 function speakNow(text){
   if(!canSpeak()||!text)return false;
-  const ss=window.speechSynthesis;ss.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang=langInfo().voice;u.rate=1;
-  const lc=langInfo().voice.slice(0,2).toLowerCase(),v=ss.getVoices().find(x=>String(x.lang).toLowerCase().startsWith(lc));if(v)u.voice=v; // stem in de taal van de app
-  ss.speak(u);return true;
+  Plat.speak(text,langInfo().voice);return true; // platform.js: stem in de taal van de app
 }
 // Tekst zonder HTML en met uitgeschreven tekens, zodat de stem hem goed uitspreekt
 function plain(s){return String(s||"").replace(/<[^>]+>/g,"").replace(/±/g,t("sp.about")+" ").replace(/\s*·/g,",").replace(/°/g," "+t("sp.degrees")).replace(/\s+/g," ").trim();}

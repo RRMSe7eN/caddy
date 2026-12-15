@@ -85,3 +85,18 @@ test("Tasadvies: bij elke club staat op welke holes je hem gebruikt", () => {
   ok(c8&&/approach op hole/.test(c8.why),"8-ijzer: "+(c8&&c8.why));
   ok(/hole[s]? \d/.test(c8.why),"met holenummer");
 });
+test("Platform: GPS, voorlezen, delen en opslag gaan via één laag (klaar voor de app)", () => {
+  ["hasGeo","geoWatch","geoClear","geoOnce","canSpeak","speak","canShare","share","copy","canWake","wakeOn","store","online","reload","isApp","use"].forEach(k=>ok(typeof Plat[k]==="function","Plat."+k));
+  ok(!Plat.isApp(),"in Safari geen app");
+  ok(/Plat\.geoWatch/.test(startGps.toString())&&!/navigator\.geolocation/.test(startGps.toString()),"GPS via Plat");
+  const was=Plat.speak,cs=Plat.canSpeak;let said=null;
+  try{Plat.use({canSpeak:()=>true,speak:(tx,v)=>{said=tx+"|"+v;}});ok(speakNow("Hole 1"),"voorlezen gelukt");eq(said,"Hole 1|"+langInfo().voice,"tekst en stem via Plat");}
+  finally{Plat.use({speak:was,canSpeak:cs});}
+  eq(Plat.speak,was,"terugzetten werkt");
+});
+test("Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik", () => {
+  const was=live.folds;
+  try{live.folds={};let h=changelogHtml();ok(/<details class="fold clfold" data-fold="cl1"><summary><h3>Versie 1/.test(h),"ingeklapt");ok(!/<h3 class="clsep">Versie 1/.test(h),"geen losse kop meer");
+    live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");}
+  finally{live.folds=was;}
+});

@@ -167,7 +167,7 @@ function onViewClick(e){
   if(a==="nextHole"){goToHole(ui.hole+1);}
   if(a==="copyBackup"){const ta=document.getElementById("backup"),m=document.getElementById("bkMsg");
     const done=()=>{m.textContent=t("msg.copied");toast(t("msg.copied"),{kind:"ok",sub:t("msg.pasteNotes")});};
-    try{navigator.clipboard.writeText(ta.value).then(done,()=>{ta.select();m.textContent=t("msg.selected");});}catch(err){ta.select();m.textContent=t("msg.selected");}}
+    try{Plat.copy(ta.value).then(done,()=>{ta.select();m.textContent=t("msg.selected");});}catch(err){ta.select();m.textContent=t("msg.selected");}}
   if(a==="restore"){const m=document.getElementById("bkMsg");
     try{const res=parseBackup(document.getElementById("backup").value);
       bag=res.bag;sortBag();

@@ -94,11 +94,11 @@ function afterSignIn(){
 // Keuze: "wipe" = dit apparaat leeg en alles uit je cloud halen; "merge" = samenvoegen met je account
 function switchChoose(v){
   syncMeta.switchFrom=null;rememberAcct();
-  if(v==="wipe"){wipeLocal();syncMeta={bagAt:0,histHash:"",last:0,dirty:false,fresh:true,choice:"cloud"};saveSyncMeta();location.reload();return;}
+  if(v==="wipe"){wipeLocal();syncMeta={bagAt:0,histHash:"",last:0,dirty:false,fresh:true,choice:"cloud"};saveSyncMeta();Plat.reload();return;}
   saveSyncMeta();syncNow("full");
 }
 // Uitloggen en ook alles van dit apparaat wissen (bijvoorbeeld op een geleend of gedeeld toestel)
-function signOutWipe(){signOut();wipeLocal();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}location.reload();}
+function signOutWipe(){signOut();wipeLocal();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}Plat.reload();}
 
 /* Privacy (venster Privacy en gegevens, view-settings.js): alles op dit apparaat wissen, of je account en alles in
    de cloud definitief verwijderen. Firebase verwijdert een account alleen als je kort geleden bent ingelogd. */
@@ -129,7 +129,7 @@ async function deleteAccount(){
   }finally{signOut();forgetCloud();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}live.deleting=false;}
 }
 // Alles van dit apparaat af, ook je account en het bewaarde e-mailadres. Skin en thema blijven.
-function wipeAll(){signOut();wipeLocal();[".lastAcct",".loginEmail",".account"].forEach(k=>{try{storeLS().removeItem(LS+k);}catch(e){}});location.reload();}
+function wipeAll(){signOut();wipeLocal();[".lastAcct",".loginEmail",".account"].forEach(k=>{try{storeLS().removeItem(LS+k);}catch(e){}});Plat.reload();}
 // Knoppen in het privacyvenster (events.js)
 async function privClick(a){
   if(a==="privWipe"||a==="privDel"){live.privAsk=a;live.privMsg=null;}

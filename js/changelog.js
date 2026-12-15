@@ -4,6 +4,7 @@
    Elke versie krijgt d: de dag als tekst (bijv. "16 december"); bij een nieuwe dag komt er een kopje met die datum. */
 "use strict";
 const CHANGELOG=[
+  {v:"2.21.0",d:"15 december",items:["Wat is er nieuw: het overzicht van versie 1 staat nu ingeklapt. Tik erop om het te openen.","Onder de motorkap: alles wat per apparaat verschilt (GPS, voorlezen, delen, kopiëren, scherm aan, opslag) gaat nu via één bestand, platform.js. Dat maakt de stap naar een echte iPhone-app later klein. Je merkt er nu niets van.","skins.js is samengevoegd met store.js, zodat het aantal bestanden gelijk blijft."]},
   {v:"2.20.1",d:"15 december",items:["Kaartknoppen weer even breed als de pijlknoppen (44 × 44). Het woord Hindernis staat in een iets kleinere letter, zodat het past.","Volgende tee aan de rand van de kaart: korter, \"Hole 2 · 33 m\" naast het pijltje (zonder \"van green\")."]},
   {v:"2.20.0",d:"15 december",items:["Engels, afronding: de hele app is nu in het Nederlands en het Engels te gebruiken. Kies je taal bij Meer › Taal / Language.","Datums volgen de taal: 15-12-2026 in het Nederlands, 15/12/2026 in het Engels (rondes, beste ronde, coach).","Wat is er nieuw?: de knoppen Controleren op nieuwe versie en Testpagina en het label deze versie vertalen nu mee.","Alles werkt ook zonder internet in beide talen: de woordenlijsten worden met de app op je telefoon bewaard.","Bewust Nederlands gebleven: de oude versiegeschiedenis hieronder, de meldtekst van Probleem melden en lusnamen van een baan (zoals Hoofdbaan)."]},
   {v:"2.19.0",d:"15 december",items:["Engels, stap 6: Meer en alle meldingen zijn vertaald. Instellingen, Account en inloggen (ook de foutmeldingen), Privacy en gegevens, Opgeslagen banen, Uiterlijk, Voorlezen, Naar Strava, het welkomstblok en het scherm Report a problem (de meldtekst zelf blijft Nederlands).","Meldingen in het Engels: GPS (Safari isn't allowed to use your location), synchroniseren, nieuwe versie, kopiëren, back-up, baan zoeken en ophalen, opslag vol. Ook het laadscherm volgt je taal.","Weer: alleen de teksten zijn vertaald (Weather updated, Dry for the next 4 hours, km/h, windrichting); het weerblokje zelf is niet veranderd."]},
@@ -21,10 +22,13 @@ const CHANGELOG=[
   {v:"2.11.1",d:"15 december",items:["Eén woordenlijst: overal dezelfde, Nederlandse namen. Bijvoorbeeld Opleggen in plaats van Layup, Hindernis in plaats van Gevaar, Gelijk in plaats van all square, speelhandicap, Stablefordpunten, Differentiaal en Lang spel.","Duidelijkere meldingen: bij een fout staat nu ook wat je kunt doen, en dat je gegevens veilig op het apparaat staan.","Score van een hole gewist? Met Herstel zet je hem terug. Bij Ronde stoppen zegt de app nu hoeveel holes je kwijt bent als je niet opslaat.","Verwijderknoppen zeggen nu precies wat er weggaat."]},
   {v:"2.11.0",d:"15 december",items:["Nieuw bij Meer: Privacy en gegevens. Daar staat wat de app op je apparaat en in de cloud bewaart, en wat er naar andere diensten gaat (zoals je positie voor het weer).","Alles op dit apparaat wissen: in één keer alles weg, ook als je niet bent ingelogd.","Account en cloudgegevens verwijderen: je account en alles in de cloud worden definitief verwijderd. Voor de veiligheid moet je daarvoor net opnieuw zijn ingelogd; de app zegt het als dat nodig is."]},
 ];
-// Versie 1 (v:"1") is één samenvatting: een kopje en per onderdeel een punt met subpunten ([kop, subpunten…])
+// Versie 1 (v:"1") is één samenvatting: een kopje en per onderdeel een punt met subpunten ([kop, subpunten…]).
+// Zo'n samenvatting (v is alleen een hoofdnummer, ook straks "2") staat ingeklapt: tik op de kop om hem te openen.
+// Kop: c.h, anders die van versie 1. Open of dicht onthoudt live.folds (overlay.js), net als bij andere uitklapblokken.
 const clItem=t=>Array.isArray(t)?`<li><span><b>${esc(t[0])}</b><ul class="clsub">${t.slice(1).map(s=>`<li>${esc(s)}</li>`).join("")}</ul></span></li>`:`<li><span>${esc(t)}</span></li>`;
 function changelogHtml(){
   return`<div class="changelog">
-    ${CHANGELOG.map((c,i)=>{const v1=c.v==="1",day=c.d&&c.d!==(CHANGELOG[i-1]||{}).d;
-      return`${day?`<h3 class="clsep">${esc(c.d)}</h3>`:""}${v1?`<h3 class="clsep">Versie 1 · 13 en 14 december</h3>`:`<h3>${esc(versionLabel(c.v))}${c.v===APP_VERSION?" <small>"+t("msg.thisVer")+"</small>":""}</h3>`}<ul class="tips">${c.items.map(clItem).join("")}</ul>`;}).join("")}</div>`;
+    ${CHANGELOG.map((c,i)=>{const sum=/^\d+$/.test(c.v),day=c.d&&c.d!==(CHANGELOG[i-1]||{}).d,list=`<ul class="tips">${c.items.map(clItem).join("")}</ul>`;
+      if(sum)return`<details class="fold clfold" data-fold="cl${esc(c.v)}"${live.folds&&live.folds["cl"+c.v]?" open":""}><summary><h3>${esc(c.h||"Versie 1 · 13 en 14 december")}</h3></summary>${list}</details>`;
+      return`${day?`<h3 class="clsep">${esc(c.d)}</h3>`:""}<h3>${esc(versionLabel(c.v))}${c.v===APP_VERSION?" <small>"+t("msg.thisVer")+"</small>":""}</h3>${list}`;}).join("")}</div>`;
 }

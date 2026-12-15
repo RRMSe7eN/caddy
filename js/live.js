@@ -3,21 +3,21 @@
 "use strict";
 /* ================= Live: GPS ================= */
 function startGps(){
-  if(!("geolocation" in navigator)){live.gpsErr="gps.noGeo";render();return;} // gpsErr is een sleutel: in beeld via t()
+  if(!Plat.hasGeo()){live.gpsErr="gps.noGeo";render();return;} // gpsErr is een sleutel: in beeld via t()
   if(live.watch!=null)return;
   live.gpsErr=null;
-  live.watch=navigator.geolocation.watchPosition(onPos,err=>{
+  live.watch=Plat.geoWatch(onPos,err=>{
     live.gpsErr=err.code===1?"gps.denied":"gps.noSignal";
     live.gpsDenied=err.code===1;
     if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast(t("hdr.gpsLost"),{kind:"warn",sub:t("hdr.gpsLostSub")});}
-    if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
+    if(err.code===1){Plat.geoClear(live.watch);live.watch=null;}
     gpsPill();softRender();
   },gpsOpts());
   gpsPill();
 }
 // GPS-instellingen: in de besparingsmodus minder vaak en minder precies, behalve tijdens een slag die je meet
 const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,timeout:30000}:{enableHighAccuracy:true,maximumAge:2000,timeout:25000};
-function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
+function restartGps(){if(live.watch==null)return;Plat.geoClear(live.watch);live.watch=null;startGps();}
 function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
   if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast(t("hdr.gpsBack"),{kind:"ok"});}

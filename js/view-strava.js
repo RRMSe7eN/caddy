@@ -32,7 +32,7 @@ async function gpxShare(pts,name,desc,date){
   const txt=gpxText(pts,name,desc),fn=`golf-${date||"ronde"}.gpx`,msg=document.getElementById("gpxMsg");
   const file=typeof File==="function"?new File([txt],fn,{type:"application/gpx+xml"}):null;
   try{
-    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return;}
+    if(Plat.canShareFile(file)){await Plat.share({files:[file],title:name});return;}
   }catch(e){if(e&&e.name==="AbortError")return;}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/gpx+xml"}));a.download=fn;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);

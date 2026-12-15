@@ -6,11 +6,11 @@
 let lock=null;const wb=document.getElementById("wakeBtn"),wd=document.getElementById("wakeDot");
 function wakeShow(on){wb.setAttribute("aria-pressed",String(on));wd.classList.toggle("ok",on);wb.setAttribute("aria-label",t(on?"hdr.wakeOn":"hdr.wakeOff"));}
 async function wake(on,quiet){
-  try{if(on){lock=await navigator.wakeLock.request("screen");wakeShow(true);if(!quiet)toast(t("hdr.wakeOnToast"),{sub:t("hdr.wakeOnSub")});}
+  try{if(on){lock=await Plat.wakeOn();wakeShow(true);if(!quiet)toast(t("hdr.wakeOnToast"),{sub:t("hdr.wakeOnSub")});}
     else{if(lock)await lock.release();lock=null;wakeShow(false);if(!quiet)toast(t("hdr.wakeOffToast"),{sub:t("hdr.wakeOffSub")});}}
   catch(err){wakeShow(false);toast(t("hdr.wakeFail"),{sub:t("hdr.wakeFailSub")});}
 }
-if(!("wakeLock" in navigator))wb.hidden=true;
+if(!Plat.canWake())wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
 document.getElementById("gpsBtn").addEventListener("click",gpsInfoToast);
 {const hv=document.getElementById("hdrVer");if(hv){hv.textContent=versionLabel(APP_VERSION);hv.addEventListener("click",()=>openPanel("changelog"));}} // klein versienummer achter het logo

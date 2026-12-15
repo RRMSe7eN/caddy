@@ -31,8 +31,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
-| `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
-| `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
+| `js/platform.js` | Eén laag voor alles wat per apparaat verschilt: GPS, voorlezen, delen, kopiëren, scherm aan, opslag, internet. Straks in de echte app (Capacitor) vervangt `Plat.use({...})` alleen die onderdelen |
+| `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren. Onderaan ook het uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
 | `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |

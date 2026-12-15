@@ -26,7 +26,7 @@ async function findNearby(){
   try{
     const fresh=live.pos&&Date.now()-live.pos.t<120000;
     if(fresh)here=[live.pos.lat,live.pos.lon];
-    else{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:12000,maximumAge:300000}));
+    else{const p=await Plat.geoOnce({enableHighAccuracy:false,timeout:12000,maximumAge:300000});
       onPos(p);here=[p.coords.latitude,p.coords.longitude];}
   }catch(e){if(!done())return;live.searching=false;
     live.search={err:t(e&&e.code===1?"msg.locDenied":"msg.locFail")};

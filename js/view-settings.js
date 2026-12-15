@@ -90,7 +90,7 @@ function reportNow(){
   const tabs={baan:"Baan",ronde:"Ronde",tas:"Tas",set:"Meer"},from=rp.from&&PANELS[rp.from]?PANELS[rp.from].title():tabs[rp.from]||rp.from||"";
   return reportText({v:APP_VERSION,kind:(REP_KINDS.find(k=>k[0]===rp.kind)||REP_KINDS[2])[1],where:from,
     course:course?course.name:"",hole:h?`hole ${h.no}${h.par?` (par ${h.par}${h.len?`, ${r(h.len)} m`:""})`:""}`:"",
-    device:`${innerWidth}×${innerHeight}${matchMedia("(display-mode: standalone)").matches?", vanaf beginscherm":""}`,note:rp.note,errs:rp.errs?errLog():null});
+    device:`${innerWidth}×${innerHeight}${Plat.isApp()?", als app":Plat.standalone()?", vanaf beginscherm":""}`,note:rp.note,errs:rp.errs?errLog():null});
 }
 function reportBody(){
   const r=live.report||(live.report={kind:"app",note:"",errs:true,from:"set"}),n=errLog().length;
@@ -99,12 +99,12 @@ function reportBody(){
     <label class="field"><span class="label">${t("rep.what")}</span><textarea id="repNote" rows="4" maxlength="1000" placeholder="${t("rep.ph")}">${esc(r.note||"")}</textarea></label>
     <button type="button" class="pill" data-act="repErrs" aria-pressed="${!!r.errs}">${r.errs?"✓ ":""}${t("rep.errs",{n})}</button>
     <div class="label" style="margin-top:10px">${t("rep.shared")}</div><pre id="repPrev" class="reppre">${esc(reportNow())}</pre>
-    <div class="row">${navigator.share?`<button class="btn" type="button" data-act="repShare" style="flex:1">${t("rep.share")}</button>`:""}<button class="btn ghost" type="button" data-act="repCopy" style="flex:1">${t("bk.copy")}</button></div>
+    <div class="row">${Plat.canShare()?`<button class="btn" type="button" data-act="repShare" style="flex:1">${t("rep.share")}</button>`:""}<button class="btn ghost" type="button" data-act="repCopy" style="flex:1">${t("bk.copy")}</button></div>
   </section>`;
 }
 async function reportSend(how){
   const text=reportNow();
-  if(how==="share"&&navigator.share){try{await navigator.share({title:"Mijn Caddy · probleem",text});}catch(e){}return;} // Annuleren in het deelmenu is geen fout
-  try{await navigator.clipboard.writeText(text);toast(t("rep.copied"),{kind:"ok"});}
+  if(how==="share"&&Plat.canShare()){try{await Plat.share({title:"Mijn Caddy · probleem",text});}catch(e){}return;} // Annuleren in het deelmenu is geen fout
+  try{await Plat.copy(text);toast(t("rep.copied"),{kind:"ok"});}
   catch(e){toast(t("rep.copyFail"),{kind:"warn"});}
 }

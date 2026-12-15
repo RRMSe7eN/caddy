@@ -49,7 +49,7 @@ async function checkVersion(manual){
   vcAt=Date.now();
   try{
     const v=await onlineVersion();
-    if(v&&versionNewer(v,APP_VERSION))toast(t("msg.newVersion"),{kind:"info",sub:versionLabel(v),btn:t("msg.update"),undo:()=>location.reload()});
+    if(v&&versionNewer(v,APP_VERSION))toast(t("msg.newVersion"),{kind:"info",sub:versionLabel(v),btn:t("msg.update"),undo:()=>Plat.reload()});
     else if(manual)toast(t("msg.latest"),{kind:"ok",sub:versionLabel(APP_VERSION)});
   }catch(e){if(manual)toast(t("wx.noConn"),{kind:"warn",sub:t("msg.tryLater")});}
 }

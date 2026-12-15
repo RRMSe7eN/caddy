@@ -82,4 +82,6 @@ const TEST_INFO={
 "Talen: Tas in het Engels (clubnamen, tasadvies, wind)":"In het Engels heten de clubs 5-iron, 3-wood en Hybrid 4, terwijl je tas zelf ongewijzigd (Nederlands) bewaard blijft. Ook het tasadvies, de windkracht en de windrichting zijn Engels.",
 "Talen: meldingen, weer en account in het Engels":"Zet de taal even op Engels en controleert het weer in één zin, een weermelding, de samenvatting na synchroniseren, een inlogfout, de naam van een skin en een thema, en de GPS-melding. Daarna weer Nederlands.",
 "Talen: datums en vensterknoppen volgen de taal":"Controleert dat een opgeslagen datum (2026-12-05) in het Nederlands als 05-12-2026 en in het Engels als 05/12/2026 verschijnt, en dat de knoppen in Wat is er nieuw? meevertalen.",
+"Platform: GPS, voorlezen, delen en opslag gaan via één laag (klaar voor de app)":"Alles wat per apparaat verschilt (GPS, voorlezen, delen, kopiëren, scherm aan, opslag) gaat via platform.js. Straks in de echte app vervangen we alleen die laag. De test kijkt of alle onderdelen er zijn, of GPS echt via die laag loopt en of een vervangen onderdeel (zoals voorlezen) ook echt gebruikt wordt.",
+"Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik":"Het overzicht van versie 1 staat dicht onderaan Wat is er nieuw. Tik je erop, dan klapt het open en blijft het open als het scherm ververst.",
 };
