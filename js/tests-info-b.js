@@ -98,4 +98,6 @@ Object.assign(TEST_INFO,{
 "Luchtfoto: alleen hindernissen bij deze hole":"Op de luchtfoto worden alleen water en bunkers van de hole die je speelt omlijnd, niet die van holes ernaast.",
 "Volgende tee: begin van de volgende hole, niets bij laatste hole of zonder holelijn":"De app wijst naar het begin van de volgende hole in je ronde. Op de laatste hole, of als die hole niet is ingetekend, toont hij niets in plaats van te gokken.",
 "Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is":"Ligt de volgende tee buiten beeld, dan staat er een pijltje aan de rand in de goede richting; ligt hij in beeld, dan zie je alleen een klein merkje.",
+"Strokeindex zelf invullen: jouw SI wint, wissen geeft die van de kaart terug":"Vul je bij een hole zelf de strokeindex in, dan gebruikt de app die. Wis je hem, dan komt die van de kaart terug. Onzinwaarden tellen niet.",
+"Baangegevens per hole: compleet met par, SI en green; hindernissen tellen niet mee":"Het overzicht per hole noemt een hole compleet als par, strokeindex en green bekend zijn. Water en bunkers worden geteld, maar ontbreken telt niet als fout: misschien ligt er niets.",
 });

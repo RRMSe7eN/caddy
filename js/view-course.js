@@ -32,6 +32,7 @@ function loopPicker(){
     ${primN&&primN<=9&&second===prim?`<div class="small">Deze lus heeft ${primN} holes. Voor 18 holes loop je hem twee keer: hole 10 t/m 18 zijn de holes 1 t/m 9 opnieuw.</div>`:""}
     ${k?`<div class="small">Je speelt ${k} hole${k>1?"s":""}: ${esc(lbl(a-1))}${k>1?` t/m ${esc(lbl(b-1))}`:""}.</div>`:""}
     ${k?startHcpHtml(hs.slice(a-1,b)):""}
+    ${k?bcLine(hs.slice(a-1,b)):""}
     <button class="btn wide" type="button" data-act="startLoops" ${k?"":"disabled"}>Ronde starten${k?` (${k} holes)`:""}</button>
   </section>`;
 }

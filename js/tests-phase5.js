@@ -156,3 +156,22 @@ test("Volgende tee: pijltje aan de rand alleen als de tee buiten beeld is", () =
   eq(edgePoint(b,[200,100],10,10).map(v=>Math.round(v)).join(","),"90,100,0","rechts erbuiten: rechterrand, pijl naar rechts");
   eq(edgePoint(b,[50,-300],10,10).map(v=>Math.round(v)).join(","),"50,10,-90","boven erbuiten: bovenrand, pijl omhoog");
 });
+
+test("Strokeindex zelf invullen: jouw SI wint, wissen geeft die van de kaart terug", () => {
+  const hs=[{loop:"L",no:"1",par:4,parTagged:true,hcp:7},{loop:"L",no:"2",par:3,parTagged:true,hcp:null}];
+  applyParData(hs,"Testbaan",{},{"L|2":12});
+  ok(hs[0].hcp===7&&!hs[0].siFix&&hs[1].hcp===12&&hs[1].siFix,"kaart-SI blijft, eigen SI ingevuld");
+  applyParData(hs,"Testbaan",{},{"L|1":3});
+  ok(hs[0].hcp===3&&hs[0].siFix&&hs[1].hcp===null&&!hs[1].siFix,"overschrijven en wissen: terug naar de kaart (of leeg)");
+  applyParData(hs,"Testbaan",{},{"L|1":40});ok(hs[0].hcp===7,"onzin (40) telt niet");
+});
+
+test("Baangegevens per hole: compleet met par, SI en green; hindernissen tellen niet mee", () => {
+  const sq=p=>[offs(p,8,0),offs(p,8,90),offs(p,8,180),offs(p,8,270)],t=[52,5],g=offs(t,300,0);
+  course={type:"way",id:"TESTBC",name:"T",loops:["L"],feats:[],holes:[],allHoles:[]};
+  const a={loop:"L",no:"1",par:4,parTagged:true,hcp:5,line:[t,g],green:sq(g)},b={loop:"L",no:"2",par:4,parTagged:false,hcp:null,line:[t,g],green:null};
+  const cc=courseCheck([a,b],[{t:"water",pts:sq(offs(t,150,0))}]);
+  ok(cc.list[0].ok&&cc.list[0].par==="map"&&cc.list[0].si==="map"&&cc.list[0].green==="map"&&cc.list[0].water===1,"hole 1 compleet, water geteld");
+  ok(!cc.list[1].ok&&cc.list[1].par==="est"&&cc.list[1].si==="none"&&cc.list[1].green==="none","hole 2: par geschat, SI en green ontbreken");
+  eq([cc.ok,cc.par,cc.si,cc.green].join(","),"1,1,1,1","samenvatting");
+});

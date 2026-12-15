@@ -6,7 +6,7 @@
      apparaat komt de baan dan in ±1 s uit je cloud, in plaats van 10–60 s bij OpenStreetMap.
    Alleen banen waar je een ronde op begon; geen luchtfoto's of hellingen (te groot, en die zijn snel genoeg op te halen). */
 "use strict";
-const FIX_KINDS={t:".tfix.",g:".gfix.",f:".flips.",p:".parfix."};
+const FIX_KINDS={t:".tfix.",g:".gfix.",f:".flips.",p:".parfix.",s:".sifix."}; // s = eigen strokeindex (coursedata.js)
 // Alle correcties van dit apparaat, per baan: {baan:{t,g,f,p}} (lege soorten weggelaten)
 function collectFixes(){
   const out={};

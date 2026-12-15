@@ -4,6 +4,9 @@
    Elke versie krijgt d: de dag als tekst (bijv. "16 december"); bij een nieuwe dag komt er een kopje met die datum. */
 "use strict";
 const CHANGELOG=[
+  {v:"2.7.0",d:"15 december",items:["Baangegevens per hole: per hole zie je of par, strokeindex en green van de kaart komen, door jou zijn aangepast, geschat zijn of ontbreken, plus hoeveel water en bunkers er op de kaart staan. Je opent het bij Wat speel je vandaag? of via Klopt de hole niet?.","Strokeindex zelf invullen per hole (1 t/m 18), net als par. Hij gaat mee naar je cloud en telt voor je Stableford-punten zodra elke hole er een heeft."]},
+  {v:"2.6.3",d:"15 december",items:["Kaart: Groot heeft weer zijn eigen maat. Hij wisselt nu net als Hele hole: groot scherm aan = gele tekst, weer normaal = wit."]},
+  {v:"2.6.2",d:"15 december",items:["Kaart: Hele hole staat nu boven Groot, en beide knoppen hebben dezelfde stijl. Actief = geel icoon en gele tekst.","Volgende tee: de tekst heeft een dunnere, lichtere rand en is subtieler."]},
   {v:"2.6.1",d:"15 december",items:["Wat is er nieuw: per dag een kopje met de datum, zodat je ziet wanneer iets veranderd is.","Kaart: de knop Hole heet nu Hele hole, met een draaiende pijl. Ingezoomd? Dan wordt hij geel; één tik en de hele hole staat weer in beeld."]},
   {v:"2.6.0",d:"14–15 december",items:["Nieuw app-icoon: MIJN CADDY in twee regels, in dezelfde kleuren als bovenaan in de app.","De knoppen + en − op de kaart zijn weg: zoomen doe je met twee vingers. Groot en Hole staan nu met gelijke ruimte onder elkaar."]},
   {v:"2.5.0",d:"14–15 december",items:["Volgende tee op de kaart: een klein gestippeld rondje met het holenummer, of buiten beeld een pijltje aan de rand met de afstand.","Sta je bij de green of heb je je score ingevuld, dan komt er een dunne stippellijn naar de volgende tee en het knopje Volgende tee: de kaart toont dan green én tee samen. Het is een richting, geen looproute. Met Hole ga je terug."]},
@@ -82,18 +85,8 @@ const CHANGELOG=[
   {v:"2026.12.14-36",items:[
     "Nieuw app-icoon: bal, vluchtlijn en vlag op de green; strak en ook klein goed leesbaar.",
     "Het icoon staat nu bovenaan de pagina (ook als groot favicon), zodat Safari het vindt voor favorieten en het beginscherm."]},
-  {v:"2026.12.14-35",items:[
-    "Overal dezelfde woorden: Opslaan, Verwijderen, Annuleren, Klaar en Inloggen; knoppen als hele werkwoorden (Ronde starten, Kopiëren).",
-    "Meldingen: de knop om iets terug te draaien heet nu Herstel (‹ Terug is alleen nog het vorige venster).",
-    "Scorekaart: Afslag heet nu Fairway geraakt?; punten als pt; Temperatuur voluit; datum overal dag-maand-jaar.",
-    "Hole aanpassen: bij Par staat nu een P in plaats van het golfvlaggetje (dat hoort bij de green)."]},
-  {v:"2026.12.14-34",items:[
-    "Kaartknoppen met eigen, rustige iconen; het aantal hindernissen staat als bolletje op de hoek.",
-    "⋯ Meer toont dezelfde ronde knoppen. Met ⚙ Aanpassen zet je een knop op de kaart (+) of onder Meer (−), hooguit 4. Ook Vlag en Kaart kun je zo kiezen.",
-    "Het weer staat nu linksboven. Het afstandsvak verschijnt alleen met GPS op de hole (zonder GPS stond de lengte er dubbel).",
-    "Instellingen: Knoppen op de kaart is verhuisd naar ⚙ Aanpassen onder Meer; onderaan staat wie de app maakte."]},
   {v:"Eerder",items:[
-    "14 december (versies 1 t/m 33): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
+    "14 december (versies 1 t/m 35): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
     "13 december (versies 7 en hoger): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",

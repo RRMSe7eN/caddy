@@ -28,10 +28,12 @@ function holeFixBody(h){
   const row=(ic,name,state,btns)=>`<div class="fixrow"><span class="fixic" aria-hidden="true">${ic}</span><div class="fixtxt"><b>${name}</b><span class="small">${state}</span></div><div class="fixbtns">${btns}</div></div>`;
   const b=(act,l,ghost)=>`<button type="button" class="pill${ghost?" ghost":""}" data-act="${act}">${l}</button>`;
   return`<div class="fixrow"><span class="fixic" aria-hidden="true"><b>P</b></span><div class="fixtxt"><b>Par</b><span class="small">${h.parTagged===false?"Geschat uit de lengte":"Van de kaart"}</span></div><div class="seg mini" role="group" aria-label="Par">${[3,4,5].map(v=>`<button type="button" data-parfix="${v}" data-pi="${ui.hole}" aria-pressed="${h.par===v}" aria-label="Par ${v}">${v}</button>`).join("")}</div></div>
+    <div class="fixrow"><span class="fixic" aria-hidden="true"><b>SI</b></span><div class="fixtxt"><b>Strokeindex</b><span class="small">${h.siFix?"Door jou ingevuld":h.hcp?"Van de kaart":"Onbekend: de app schat de moeilijkheid"}</span></div><div class="fixbtns"><select class="sisel" data-sifix="1" aria-label="Strokeindex van deze hole"><option value="">–</option>${Array.from({length:18},(_,k)=>`<option value="${k+1}"${h.hcp===k+1?" selected":""}>${k+1}</option>`).join("")}</select>${h.siFix?b("siClear","Wis",1):""}</div></div>
     ${row("▢","Tee",h.tfix?"Door jou verplaatst":"Zoals op de kaart",b("placeTee","Verplaatsen")+(h.tfix?b("resetTee","Terugzetten",1):""))}
     ${row("◎","Green",h.gfix?"Door jou verplaatst":"Zoals op de kaart",b("placeGreen","Verplaatsen")+(h.gfix?b("resetGreen","Terugzetten",1):""))}
     ${row("⇅","Richting",flip?"Omgedraaid":"Tee en green zoals getekend",b("flipHole",flip?"Terugdraaien":"Omdraaien"))}
-    <div class="small">Na <b>Verplaatsen</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt. De app onthoudt het voor deze baan (en zet het in je cloud).</div>`;
+    <div class="small">Na <b>Verplaatsen</b> gaat dit venster dicht: tik dan op de kaart waar de tee of het midden van de green echt ligt. De app onthoudt het voor deze baan (en zet het in je cloud).</div>
+    <button type="button" class="pill ghost bcall" data-panel="baancheck">Alle holes van deze baan bekijken ›</button>`;
 }
 // Besparingsmodus (Tas): minder GPS, minder hertekenen, geen luchtfoto
 function saverCard(){
@@ -43,3 +45,19 @@ function parSeg(h,i){
   const idx=i!=null?i:ui.hole;
   return`<div class="seg" role="group">${[3,4,5].map(v=>`<button type="button" data-parfix="${v}" data-pi="${idx}" aria-pressed="${h.par===v}">Par ${v}</button>`).join("")}</div>`;
 }
+// Baangegevens per hole (coursedata.js courseCheck). Tik op een hole: naar die hole, met "Klopt de hole niet?" open.
+const bcRound=()=>!!(course&&course.holes&&course.holes.length&&round.holes.length===course.holes.length);
+function baancheckBody(){
+  const hs=!course?[]:bcRound()?course.holes:selectedHoles();if(!hs.length)return`<p class="small">Kies eerst een baan en een lus.</p>`;
+  const cc=courseCheck(hs,course.feats),go=bcRound(),T={map:["✓","van de kaart"],me:["✎","door jou"],est:["~","geschat"],none:["–","ontbreekt"]};
+  const cell=v=>`<span class="bcst s-${v}" aria-label="${T[v][1]}">${T[v][0]}</span>`,no=(h,i)=>go?holeNoOf(i):h.no;
+  const miss=[cc.par?`par geschat bij ${cc.par}`:"",cc.si?`SI onbekend bij ${cc.si}`:"",cc.green?`green ontbreekt bij ${cc.green}`:""].filter(Boolean).join(", ");
+  return`<p><b>${cc.ok===hs.length?`Alle ${hs.length} holes zijn compleet.`:`${cc.ok} van de ${hs.length} holes compleet`}</b>${miss?`<br><span class="small">${esc(miss)}.</span>`:""}</p>
+  ${cc.si&&cc.si<hs.length?`<p class="small">De app gebruikt de SI pas als elke hole er een heeft. Tot dan schat hij de moeilijkheid uit de lengte.</p>`:""}
+  <table class="bctab"><thead><tr><th>Hole</th><th>Par</th><th>SI</th><th>Green</th><th>Water · bunker</th></tr></thead><tbody>${hs.map((h,i)=>{const c=cc.list[i];
+    return`<tr${c.ok?"":` class="miss"`}><td>${go?`<button type="button" class="bcgo" data-bchole="${i}" aria-label="Hole ${esc(no(h,i))} aanpassen">${esc(no(h,i))} ›</button>`:esc(no(h,i))}</td><td>${h.par} ${cell(c.par)}</td><td>${h.hcp||""} ${cell(c.si)}</td><td>${cell(c.green)}</td><td>${c.water||c.bunker?`${c.water} · ${c.bunker}`:`<span class="small">niets</span>`}</td></tr>`;}).join("")}</tbody></table>
+  <p class="small">✓ van de kaart · ✎ door jou · ~ geschat · – ontbreekt.${go?" Tik op een hole om par, SI, tee of green aan te passen.":" Start de ronde om holes aan te passen."} Bij water en bunkers telt de app wat er op de kaart staat; "niets" kan ook betekenen dat er echt niets ligt.</p>`;
+}
+// Regel bij "Wat speel je vandaag?" (view-course.js): hoe compleet zijn de gekozen holes, tik voor de lijst
+function bcLine(hs){const cc=courseCheck(hs,course.feats),all=cc.ok===hs.length;
+  return`<button type="button" class="bcline${all?"":" miss"}" data-panel="baancheck">${all?"✓ Baangegevens compleet":`Baangegevens: ${hs.length-cc.ok} van de ${hs.length} holes onvolledig`}<span aria-hidden="true">›</span></button>`;}

@@ -13,6 +13,7 @@ function playClick(t){
   if(d.toolmove){toolMove(d.toolmove,+d.dir);render();return true;}
   if(d.teecol){teeColPick(d.teecol,d.rk);toast(`Tee ${teeColor(d.teecol).name}`,{kind:"ok"});render();return true;} // tee-color.js
   if(d.teer!=null){teePick(d.rk,+d.teer);render();return true;} // coursedata.js
+  if(d.act==="siClear"){const h=curHole();if(h){setSiFix(h,null);render();}return true;}
   if(d.parfix){const h=course&&course.holes[+d.pi];if(h){setParFix(h,+d.parfix);if(ui.sheet)ui.sheet.par=+d.parfix;render();}return true;} // coursedata.js
   if(roundFlowClick(d.act))return true; // round-flow.js
   if(d.act==="gpxShare"){gpxShare();return true;} // view-strava.js
@@ -47,6 +48,7 @@ function playInput(el){
   return false;
 }
 function playChange(el){
+  if(el.dataset.sifix){const h=curHole();if(h){setSiFix(h,+el.value||null);render();}return true;} // strokeindex (coursedata.js)
   // Doelhandicap: bij een nieuw doel onthouden waar je toen stond, voor de voortgangsbalk
   if(el.id==="hcpTarget"){const v=decNum(el.value,-10,54);
     if(v!==bag.hcpTarget){const o=hcpOverview(history,bag.hcp,v,null,null);bag.hcpTarget=v;bag.hcpStart=v==null?null:o.now;}

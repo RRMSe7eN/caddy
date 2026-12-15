@@ -65,10 +65,10 @@ body.full{padding-top:env(safe-area-inset-top,0px)!important;padding-bottom:env(
 /* Knop Groot/Normaal linksonder, boven de zoomknoppen (ook op kleine schermen zichtbaar) */
 .mapzoom{gap:6px} /* zelfde tussenruimte als weer en Kaart */
 .mapzoom button{width:44px;height:44px;border-radius:12px;background:rgba(12,20,15,.78);display:flex;align-items:center;justify-content:center} /* vaste kaartbediening: zelfde stijl als weer en Kaart */
-.mapzoom .zfull,.mapzoom .zfit{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;font-weight:600}
-.mapzoom .zfull .ico,.mapzoom .zfit .ico{width:18px;height:18px}.mapzoom .zfull small,.mapzoom .zfit small{font-size:10px;line-height:1.1}
-.mapzoom .zfit{flex-direction:column;gap:1px;font-weight:600;padding:0 4px}.mapzoom .zfit .ico{width:15px;height:15px}.mapzoom .zfit small{font-size:9.5px;line-height:1.05} /* Hele hole: twee regels, met ruimte tot de rand */.mapzoom .zfit.act{color:var(--flag)} /* ingezoomd: Hole licht geel op */
-.mapzoom .zfull.on{background:var(--flag);color:var(--flag-ink)}
+.mapzoom .zfull,.mapzoom .zfit{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0 4px;font-weight:600}
+.mapzoom .zfull .ico{width:18px;height:18px}.mapzoom .zfull small{font-size:10px;line-height:1.1} /* Groot: oude maat */
+.mapzoom .zfit .ico{width:15px;height:15px}.mapzoom .zfit small{font-size:9.5px;line-height:1.05} /* Hele hole: twee regels, ruimte tot de rand */
+.mapzoom .zfit.act,.mapzoom .zfull.on{color:var(--flag)} /* zelfde gedrag: ingezoomd of groot scherm = geel icoon en tekst, terug = wit */
 /* GPS-knop smaller: ruimte voor de tekst precies "±9+" */
 header #gpsBtn.hpill{padding:4px 8px 4px 7px;gap:4px}
 header #gpsBtn .gpsacc{min-width:1.35em;text-align:center}
@@ -94,3 +94,14 @@ button.hzitem.water{border-left-color:#6FA8DC}
 @keyframes aimshL{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 @keyframes aimshR{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.aimtag.shine::after{display:none}}
+/* Baangegevens per hole (view-extra.js baancheckBody) en de strokeindex-keuze bij "Klopt de hole niet?" */
+.bctab{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}
+.bctab th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
+.bctab td{padding:2px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.bctab tr.miss td:first-child{box-shadow:inset 3px 0 0 var(--flag)}
+.bcgo{min-height:44px;min-width:44px;padding:0 4px;border:0;background:none;color:var(--ink);font-weight:700;font-size:15px;text-align:left}
+.bcst{display:inline-block;min-width:1.2em;text-align:center;font-weight:700}.bcst.s-map{color:var(--green)}.bcst.s-me{color:var(--flag)}.bcst.s-est,.bcst.s-none{color:var(--warn)}
+.sisel{min-height:44px;min-width:64px;font-size:16px;border-radius:10px}
+.bcall{margin-top:10px;width:100%}
+.bcline{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;margin:8px 0;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink);font-size:14px;text-align:left}
+.bcline.miss{border-color:var(--flag)}

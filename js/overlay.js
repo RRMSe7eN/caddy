@@ -12,6 +12,7 @@ const PANELS={
   note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
   tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
   holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
+  baancheck:{label:()=>course?course.name:"Baan",title:()=>"Baangegevens per hole",body:()=>baancheckBody()}, // view-extra.js
   gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
   why:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>moreBody()},            // view-advice.js (nu samen met "more")
   hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},

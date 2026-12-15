@@ -80,6 +80,7 @@ function holePickClick(t){
   if(d.gohole!=null){const i=+d.gohole; // eigen naam: data-pick is de clublijst (Tas)
     if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;
     ui.panel=null;ui.tab="baan";setHole(i);if(i===ui.backHole)ui.backHole=null;persist();render();window.scrollTo(0,0);return true;} // ook vanuit Ronde: naar de kaart
+  if(d.bchole!=null){const i=+d.bchole;if(ui.backHole==null&&i!==ui.hole)ui.backHole=ui.hole;ui.tab="baan";setHole(i);if(i===ui.backHole)ui.backHole=null;persist();openPanel("holefix");return true;} // baangegevens (view-extra.js)
   if(d.act==="backHole"){const b=ui.backHole;ui.backHole=null;if(b!=null)setHole(b);persist();render();window.scrollTo(0,0);return true;}
   // Tijdens het kijken bladeren de pijlen alleen
   if(ui.backHole!=null&&(d.act==="prevHole"||d.act==="nextHole")){

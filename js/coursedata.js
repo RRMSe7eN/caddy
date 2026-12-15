@@ -12,23 +12,29 @@ const COURSE_DATA=[
 function courseData(name,loop){return COURSE_DATA.find(d=>d.name.test(name||"")&&d.loop.test(loop||""))||null;}
 const parKey=h=>(h.loop||"")+"|"+h.no;
 // Par en SI van holes bijwerken. Hole zonder bekende par houdt de schatting (parTagged false = "Par 4?").
-function applyParData(holes,name,fixes){
+// SI (strokeindex, in h.hcp): eerst die van OpenStreetMap (bewaard in h.hcpOsm), dan de scorekaart hieronder, dan jouw eigen invoer (sfx).
+function applyParData(holes,name,fixes,sfx){
   (holes||[]).forEach(h=>{
     const d=courseData(name,h.loop),i=parseInt(h.no,10)-1;
-    if(d&&d.par[i]){h.par=d.par[i];h.parTagged=true;if(d.si&&d.si[i])h.hcp=d.si[i];}
-    const f=fixes&&fixes[parKey(h)];
+    if(h.hcpOsm===undefined)h.hcpOsm=h.hcp||null;
+    let si=h.hcpOsm;
+    if(d&&d.par[i]){h.par=d.par[i];h.parTagged=true;if(d.si&&d.si[i])si=d.si[i];}
+    const f=fixes&&fixes[parKey(h)],s=sfx&&sfx[parKey(h)];
     if(f>=3&&f<=6){h.par=f;h.parTagged=true;}
+    h.siFix=s>=1&&s<=18;h.hcp=h.siFix?s:si;
   });
   return holes;
 }
 /* Opslag van je eigen correcties, per baan (zoals tee/green verplaatsen) */
 const parFixKey=()=>LS+".parfix."+course.type+course.id;
 function parFixes(){try{return JSON.parse(localStorage.getItem(parFixKey())||"{}")||{};}catch(e){return{};}}
+const siFixKey=()=>LS+".sifix."+course.type+course.id;
+function siFixes(){try{return JSON.parse(localStorage.getItem(siFixKey())||"{}")||{};}catch(e){return{};}}
 // Bij het laden van een baan en na een correctie: kaart, holes van de ronde en de par in je scorekaart gelijk trekken
 function parDataInit(){
   if(!course||!course.allHoles)return;
   const fx=parFixes();
-  applyParData(course.allHoles,course.name,fx);applyParData(course.holes,course.name,fx);
+  const sx=siFixes();applyParData(course.allHoles,course.name,fx,sx);applyParData(course.holes,course.name,fx,sx);
   if(course.holes&&round.holes.length===course.holes.length&&(!round.course||round.course===course.name))
     course.holes.forEach((h,i)=>{round.holes[i].par=h.par;});
 }
@@ -36,6 +42,27 @@ function parDataInit(){
 function setParFix(h,v){
   const fx=parFixes();fx[parKey(h)]=v;storeSet(parFixKey(),JSON.stringify(fx),true);if(typeof syncSoon==="function")syncSoon("bag"); // ook naar de cloud
   parDataInit();saveCourse();persist();
+}
+// Strokeindex van een hole zelf invullen (1-18) of wissen (null): geldt voor deze baan, ook in je cloud
+function setSiFix(h,v){
+  const fx=siFixes();if(v>=1&&v<=18)fx[parKey(h)]=v;else delete fx[parKey(h)];
+  storeSet(siFixKey(),JSON.stringify(fx),true);if(typeof syncSoon==="function")syncSoon("bag");
+  parDataInit();saveCourse();persist();
+}
+/* Baangegevens per hole (view-extra.js baancheckBody): wat komt van de kaart, wat heb jij aangepast, wat is geschat.
+   Een hole is compleet met een bekende par, een bekende SI en een green. Hindernissen tellen niet mee:
+   "niets op de kaart" kan ook betekenen dat er echt niets ligt. */
+function holeCheck(h,feats){
+  const hz=(feats||[]).filter(f=>(f.t==="water"||f.t==="bunker")&&h.line&&featNearHole(f.pts,h.line,40));
+  const c={par:h.parTagged===false?"est":(parFixes()[parKey(h)]?"me":"map"),si:h.siFix?"me":h.hcp?"map":"none",
+    green:h.gfix?"me":h.green&&h.green.length>2?"map":"none",tee:h.tfix?"me":"map",
+    water:hz.filter(f=>f.t==="water").length,bunker:hz.filter(f=>f.t==="bunker").length};
+  c.ok=c.par!=="est"&&c.si!=="none"&&c.green!=="none";
+  return c;
+}
+function courseCheck(holes,feats){
+  const list=(holes||[]).map(h=>holeCheck(h,feats)),n=k=>list.filter(c=>c[k]==="none"||c[k]==="est").length;
+  return{list,ok:list.filter(c=>c.ok).length,par:n("par"),si:n("si"),green:n("green")};
 }
 // Course rating en slope: eerste tee van de scorekaart als standaard (Geel · heren), tot je zelf iets anders kiest
 const defaultRating=cd=>{if(!cd||!cd.tees)return{};const col=typeof teeColNow==="function"&&course?teeColNow():"",x=cd.tees.find(t=>t.t.toLowerCase().startsWith(col))||(col&&(bag.teeCols||{})[teeKey()]?null:cd.tees[0]);return x?{t:x.t,cr:x.cr,slope:x.slope}:{};};
