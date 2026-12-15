@@ -1,6 +1,6 @@
 /* Mijn Caddy - view-green.js
    De green van dichtbij (overlay "Green" op Baan): hellingen (slope.js, ahn.js), kleuren = hoog/laag, pijltjes = waar de bal
-   heen rolt, gedraaid zoals jij naar de green kijkt. Plus puttadvies (putt.js). */
+   heen rolt, gedraaid zoals jij naar de green kijkt. Plus puttadvies (slope.js). */
 "use strict";
 // Korte naam voor de knop onder de kaart ("Green: helt naar links"), of null als er geen hellingen zijn
 function greenLabel(h){
@@ -115,7 +115,7 @@ function puttShort(p){
   const aim=p.aim==="midden"?"Mik op de hole":`Mik ${cm} cm ${p.aim}`;
   return{main,aim,sub:`${m(p.d)} m · ${flat?"vlak":(p.up>0?"bergop ":"bergaf ")+pc+"%"}${cm>=60&&p.aim!=="midden"?" · flinke breuk":""}`};
 }
-// Puttadvies bovenaan (putt.js): vanaf de bal (zie greenBall) naar de vlag, of het midden als er geen vlag staat
+// Puttadvies bovenaan (slope.js): vanaf de bal (zie greenBall) naar de vlag, of het midden als er geen vlag staat
 function puttHtml(h,g,gs){
   const gc=greenCenter(h),pin=pinOf(h),ball=greenBall(h,g);
   if(!ball)return`<div class="puttbar empty"><b>Puttadvies</b><span class="small">Verschijnt zodra je bal op de green staat. Sta je op de green, dan rekent de app vanaf jouw plek.</span></div>`;

@@ -77,7 +77,7 @@ window.addEventListener("error",e=>{if(e&&e.message)logError(e.message,e.filenam
 window.addEventListener("unhandledrejection",e=>{const r=e&&e.reason;logError(r&&r.message||String(r),r&&r.stack&&(/\/([\w.-]+\.js)/.exec(r.stack)||[])[1],null);});
 // Tekst voor Probleem melden. o: {v,kind,where,course,hole,device,note,errs:[…]|null}
 function reportText(o){
-  const t=at=>new Date(at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  const t=at=>fmtDayTime(at);
   const L=["Mijn Caddy · probleem melden","Versie: "+o.v,"Soort: "+o.kind,"Scherm: "+o.where];
   if(o.course)L.push("Baan: "+o.course+(o.hole?" · "+o.hole:""));
   if(o.device)L.push("Apparaat: "+o.device);

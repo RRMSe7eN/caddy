@@ -86,7 +86,7 @@ function signOut(){account=null;saveAccount();}
 /* Wisselen van account op één toestel. We onthouden wie hier het laatst was ingelogd (lastAcct). Logt daarna iemand
    anders in, dan eerst vragen: de gegevens van dit toestel wissen of samenvoegen? Zo komen rondes en notities van de
    vorige gebruiker niet ongemerkt in de cloud van de nieuwe. Nooit eerder ingelogd: dat zijn je eigen gegevens. */
-const KEEP_KEYS=[".account",".loginEmail",".skin",".theme",".linkpref",".lastAcct"];
+const KEEP_KEYS=[".account",".loginEmail",".skin",".theme",".lang",".linkpref",".lastAcct"];
 const lastAcct=()=>storeGet(LS+".lastAcct",null);
 function rememberAcct(){if(account)storeSet(LS+".lastAcct",JSON.stringify({uid:account.uid,email:account.email}),true);}
 const otherAcct=(prev,uid)=>!!(prev&&prev.uid&&uid&&prev.uid!==uid);

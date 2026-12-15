@@ -17,7 +17,7 @@ function speakText(h,a,holeNo){
 function speakNow(text){
   if(!canSpeak()||!text)return false;
   const ss=window.speechSynthesis;ss.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang="nl-NL";u.rate=1;
+  const u=new SpeechSynthesisUtterance(text);u.lang=langInfo().voice;u.rate=1;
   const v=ss.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;
   ss.speak(u);return true;
 }

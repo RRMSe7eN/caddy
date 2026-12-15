@@ -47,7 +47,7 @@ function parseBackup(text){
   }
   return{bag:newBag,history:rounds,mine:cleanMine(d.mine)};
 }
-// Notities en tee per baan (mine.js): alleen tekst en een getal, met grenzen
+// Notities en tee per baan (holeplay.js): alleen tekst en een getal, met grenzen
 function cleanMine(m){
   const out={};if(!m||typeof m!=="object")return out;
   Object.keys(m).slice(0,200).forEach(id=>{const v=m[id]||{},notes={};

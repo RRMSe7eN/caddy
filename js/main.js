@@ -4,11 +4,11 @@
 /* Scherm aan houden (iPhone gaat niet op slot tijdens de ronde). De tekst blijft gelijk zodat er niets verschuift;
    het bolletje laat zien of het aan staat: grijs = uit, groen = aan. */
 let lock=null;const wb=document.getElementById("wakeBtn"),wd=document.getElementById("wakeDot");
-function wakeShow(on){wb.setAttribute("aria-pressed",String(on));wd.classList.toggle("ok",on);wb.setAttribute("aria-label",`Scherm aan houden: ${on?"aan":"uit"}`);}
+function wakeShow(on){wb.setAttribute("aria-pressed",String(on));wd.classList.toggle("ok",on);wb.setAttribute("aria-label",t(on?"hdr.wakeOn":"hdr.wakeOff"));}
 async function wake(on,quiet){
-  try{if(on){lock=await navigator.wakeLock.request("screen");wakeShow(true);if(!quiet)toast("Scherm blijft aan",{sub:"Je iPhone gaat niet op slot zolang de app open is"});}
-    else{if(lock)await lock.release();lock=null;wakeShow(false);if(!quiet)toast("Scherm mag weer uit",{sub:"Je iPhone gaat weer vanzelf op slot"});}}
-  catch(err){wakeShow(false);toast("Scherm aan houden lukt niet",{sub:"Deze browser ondersteunt het niet"});}
+  try{if(on){lock=await navigator.wakeLock.request("screen");wakeShow(true);if(!quiet)toast(t("hdr.wakeOnToast"),{sub:t("hdr.wakeOnSub")});}
+    else{if(lock)await lock.release();lock=null;wakeShow(false);if(!quiet)toast(t("hdr.wakeOffToast"),{sub:t("hdr.wakeOffSub")});}}
+  catch(err){wakeShow(false);toast(t("hdr.wakeFail"),{sub:t("hdr.wakeFailSub")});}
 }
 if(!("wakeLock" in navigator))wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
@@ -35,6 +35,7 @@ async function finishLinkFromUrl(){
 }
 
 /* Start: bij openen meteen GPS vragen (iPhone toont de toestemmingsvraag de eerste keer) */
+loadLang(); // i18n.js: bewaarde taal (anders Nederlands), vaste teksten en html lang
 loadLocal();
 parDataInit(); // coursedata.js: par en SI van de scorekaart op een opgeslagen baan
 ui.shotClub=null; // een clubkeuze van de vorige keer geldt niet meer: de keuzelijst volgt weer het advies

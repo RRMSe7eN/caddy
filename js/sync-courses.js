@@ -1,6 +1,6 @@
 /* Mijn Caddy - sync-courses.js
    Wat er per baan meegaat naar de cloud:
-   - In het gewone document (sync.js): je notities en tee per baan (mine.js), je hole-correcties (tee/green verplaatst,
+   - In het gewone document (sync.js): je notities en tee per baan (holeplay.js), je hole-correcties (tee/green verplaatst,
      hole omgedraaid, par) en welke banen je gespeeld hebt.
    - Elke gespeelde baan zelf (holes, greens, hindernissen) als eigen document users/<id>/courses/<baan>. Op een nieuw
      apparaat komt de baan dan in ±1 s uit je cloud, in plaats van 10–60 s bij OpenStreetMap.

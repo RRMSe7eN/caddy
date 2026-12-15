@@ -64,7 +64,7 @@ function holeAdvice(h,g){
   // Doel: de vlag als je die op de kaart hebt gezet, anders het midden van de green
   const pin=pinOf(h),onHole=g&&!g.far,gc=pin||greenCenter(h),from=onHole?me():h.line[0];
   const tgt=pin?"vlag":"midden green";
-  const d=onHole?(pin?g.pin:g.center):Math.max(20,dist(from,gc)+teeAdj()); // zonder GPS: vanaf jouw tee (mine.js)
+  const d=onHole?(pin?g.pin:g.center):Math.max(20,dist(from,gc)+teeAdj()); // zonder GPS: vanaf jouw tee (holeplay.js)
   const b=brg(from,gc);
   let head=0,side=0,spd=0;
   if(live.wx)({head,side,spd}=windParts(live.wx,b));

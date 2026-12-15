@@ -1,7 +1,7 @@
 /* Mijn Caddy - view-extra.js
    Kleine onderdelen rond een hole: notitie, je tee, de hole op de kaart corrigeren en de besparingsmodus.
    Notitie, tee en kaart openen als overlay (overlay.js) vanaf de knoppen rechtsonder op de kaart (map-tools.js).
-   Gegevens in mine.js (notities, tee) en ui.saver; knoppen in play-actions.js en events.js. */
+   Gegevens in holeplay.js (notities, tee) en ui.saver; knoppen in play-actions.js en events.js. */
 "use strict";
 // Notitie bij deze hole: zichtbaar bovenaan als je er een hebt
 const noteLine=h=>{const n=holeNote(h);return n?`<div class="noteline">📝 ${esc(n)}</div>`:"";};

@@ -1,5 +1,5 @@
 /* Mijn Caddy - tests-wind.js
-   Tests van fase 2: windmodel en mikpunt (wind.js), uitschieters, notities en tee (mine.js), besparingsmodus.
+   Tests van fase 2: windmodel en mikpunt (wind.js), uitschieters, notities en tee (holeplay.js), besparingsmodus.
    Gebruikt de hulpjes uit tests.js en fakeStore/withStore uit tests-play.js. */
 "use strict";
 const W0=[52,5],north=m=>destPt(W0,0,m); // slag recht naar het noorden
@@ -53,4 +53,36 @@ test("Besparingsmodus: pas hertekenen bij 5 m of na 30 s", () => {
   const a={lat:52,lon:5,acc:5,t:0},p=dn=>({lat:52+dn/110540,lon:5,acc:5,t:0});
   ok(!needRedraw(p(3),a,1000,true),"3 m: nog niet");ok(needRedraw(p(6),a,1000,true),"6 m: wel");
   ok(!needRedraw(p(0),a,20000,true),"20 s: nog niet");ok(needRedraw(p(0),a,31000,true),"31 s: wel");
+});
+
+/* ===== Talen (i18n.js, lang-nl.js, lang-en.js) ===== */
+test("Talen: Nederlands en Engels hebben dezelfde sleutels, geen lege teksten en dezelfde plaatshouders", () => {
+  const nl = I18N.nl, en = I18N.en, ph = s => (typeof s === "object" ? Object.values(s).join(" ") : String(s)).match(/\{\w+\}/g) || [];
+  const onlyNl = Object.keys(nl).filter(k => !(k in en)), onlyEn = Object.keys(en).filter(k => !(k in nl));
+  ok(!onlyNl.length, "ontbreekt in het Engels: " + onlyNl.slice(0, 5).join(", "));
+  ok(!onlyEn.length, "ontbreekt in het Nederlands: " + onlyEn.slice(0, 5).join(", "));
+  const empty = Object.keys(nl).filter(k => !String(typeof nl[k] === "object" ? nl[k].other : nl[k]).trim() || (k in en && !String(typeof en[k] === "object" ? en[k].other : en[k]).trim()));
+  ok(!empty.length, "lege tekst: " + empty.slice(0, 5).join(", "));
+  const diff = Object.keys(nl).filter(k => k in en && [...new Set(ph(nl[k]))].sort().join() !== [...new Set(ph(en[k]))].sort().join());
+  ok(!diff.length, "andere plaatshouders: " + diff.slice(0, 5).join(", "));
+  ok(Object.keys(LANGS).every(l => I18N[l]), "elke taal in LANGS heeft een woordenboek");
+});
+
+test("Talen: tekst opzoeken, meervoud, terugval naar Nederlands en getallen per taal", () => {
+  const keep = { ...I18N.nl }, keepEn = { ...I18N.en };
+  try {
+    I18N.nl["x.hole"] = "Volgende tee (hole {hole}) · {m} m"; I18N.en["x.hole"] = "Next tee (hole {hole}) · {m} m";
+    I18N.nl["x.n"] = { one: "{n} hole", other: "{n} holes" }; I18N.en["x.n"] = { one: "{n} hole", other: "{n} holes" };
+    I18N.nl["x.alleenNl"] = "Alleen Nederlands";
+    eq(tIn("nl", "x.hole", { hole: 2, m: 33 }), "Volgende tee (hole 2) · 33 m", "nl met plaatshouders");
+    eq(tIn("en", "x.hole", { hole: 2, m: 33 }), "Next tee (hole 2) · 33 m", "en met plaatshouders");
+    eq([tIn("en", "x.n", { n: 1 }), tIn("en", "x.n", { n: 3 })].join(" / "), "1 hole / 3 holes", "meervoud");
+    eq(tIn("en", "x.alleenNl"), "Alleen Nederlands", "ontbreekt in het Engels: Nederlands");
+    ok(I18N_MISSING.has("en:x.alleenNl"), "ontbrekende sleutel gemeld");
+    eq(tIn("en", "x.bestaatNiet"), "…", "nergens: geen sleutel en geen lege tekst in beeld");
+    const was = LANG; LANG = "nl"; const a = fmtNum(18.4); LANG = "en"; const b = fmtNum(18.4), c = tIn("en", "x.hole", { hole: 2, m: 33.5 }); LANG = was;
+    eq(a + " / " + b, "18,4 / 18.4", "decimalen per taal");
+    eq(c, "Next tee (hole 2) · 33.5 m", "getal in plaatshouder volgt de taal");
+    eq(fmtNum(1234), "1234", "geen duizendtalpunt");
+  } finally { I18N.nl = keep; I18N.en = keepEn; I18N_MISSING.delete("en:x.alleenNl"); I18N_MISSING.delete("nl:x.bestaatNiet"); I18N_MISSING.delete("en:x.bestaatNiet"); }
 });

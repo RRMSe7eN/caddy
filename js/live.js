@@ -9,7 +9,7 @@ function startGps(){
   live.watch=navigator.geolocation.watchPosition(onPos,err=>{
     live.gpsErr=err.code===1?"Safari mag je locatie niet gebruiken.":"Geen GPS-signaal. Probeer het buiten opnieuw.";
     live.gpsDenied=err.code===1;
-    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast("GPS kwijt",{kind:"warn",sub:"Afstanden kunnen oud zijn"});}
+    if(live.pos&&!live.gpsLost&&err.code!==1){live.gpsLost=true;toast(t("hdr.gpsLost"),{kind:"warn",sub:t("hdr.gpsLostSub")});}
     if(err.code===1){navigator.geolocation.clearWatch(live.watch);live.watch=null;}
     gpsPill();softRender();
   },gpsOpts());
@@ -20,7 +20,7 @@ const gpsOpts=()=>ui.saver&&!ui.shot?{enableHighAccuracy:false,maximumAge:10000,
 function restartGps(){if(live.watch==null)return;navigator.geolocation.clearWatch(live.watch);live.watch=null;startGps();}
 function onPos(p){
   live.pos={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};
-  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast("GPS terug",{kind:"ok"});}
+  if(live.gpsErr&&live.gpsLost){live.gpsLost=false;toast(t("hdr.gpsBack"),{kind:"ok"});}
   live.gpsErr=null;gpsPill();
   const before=live.suggest,prompt=live.prompt;
   checkTee();ensureElev();ensureWeather();shotWatch();trailAdd(live.pos); // trail.js: route voor Strava
@@ -39,10 +39,10 @@ function needRedraw(p,last,now,saver){
 // zoeken, groen = gevonden (geel bij meer dan 9 m), rood = fout. Erachter de nauwkeurigheid: ±1 t/m ±9, daarboven 9+, anders –
 // (vaste breedte, gpsAccText). Tik = korte melding met de precieze nauwkeurigheid of wat er mis is (gpsInfoToast).
 function gpsState(){
-  if(live.pos&&Date.now()-live.pos.t<60000)return{k:"ok",t:`GPS gevonden: ±${r(live.pos.acc)} m nauwkeurig`};
+  if(live.pos&&Date.now()-live.pos.t<60000)return{k:"ok",t:t("hdr.gpsOk",{m:r(live.pos.acc)})};
   if(live.gpsErr)return{k:"bad",t:live.gpsErr};
-  if(live.watch!=null)return{k:"wait",t:"GPS zoekt je locatie…"};
-  return{k:"",t:"GPS staat uit"};
+  if(live.watch!=null)return{k:"wait",t:t("hdr.gpsWait")};
+  return{k:"",t:t("hdr.gpsOff")};
 }
 // Pure (getest): de korte nauwkeurigheid achter GPS
 const gpsAccText=acc=>acc==null||!isFinite(acc)?"–":acc>9.5?"9+":"±"+Math.max(1,Math.round(acc)); // "9+" zonder ±: smaller

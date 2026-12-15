@@ -61,5 +61,11 @@ async function versionCheck(){
     const k=uiKeep({tab:"ronde",hole:3,panel:"privacy",sheet:{x:1},confirmStop:true,acctMsg:"x",oudVeld:1});
     eq(JSON.stringify(k),JSON.stringify({tab:"ronde",hole:3}),"alleen bewaarde velden");
   });
+  // Elke tekstsleutel die de app gebruikt (t("…") in de code, data-i18n in index.html) staat in het Nederlandse woordenboek
+  test("Talen: elke tekstsleutel in de code bestaat in het woordenboek",()=>{
+    const keys=new Set([...code.matchAll(/\bt\("([\w.]+)"/g)].map(m=>m[1]).concat([...idx.matchAll(/data-i18n(?:-aria|-title)?="([\w.]+)"/g)].map(m=>m[1])));
+    ok(keys.size>=10,`te weinig sleutels gevonden (${keys.size})`);
+    const miss=[...keys].filter(k=>!(k in I18N.nl));ok(!miss.length,"onbekende sleutel: "+miss.slice(0,5).join(", "));
+  });
 }
 versionCheck().then(showResults);

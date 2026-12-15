@@ -26,6 +26,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/loader.js` | Laadscherm (app en testpagina): procent, resttijd, welke onderdelen binnen zijn en welke nog komen; bij een fout de melding en Opnieuw laden. Laadt ook het lettertype zonder de weergave op te houden. Staat als eerste script zonder defer; alle andere scripts hebben `defer` |
 | `js/config.js` | Versie (major.minor.patch vanaf 2.0.0, versionLabel toont v2.0); Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
+| `js/i18n.js` | Meertaligheid: tekst opzoeken met t("sleutel", {plaatshouders}), meervoud, getallen en datums per taal, taal kiezen en onthouden, terugval naar Nederlands |
+| `js/lang-nl.js` / `js/lang-en.js` | Woordenboeken Nederlands (standaard) en Engels, met dezelfde sleutels. Uitzondering op de groottegrens: alleen teksten, geen logica |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
 | `js/state.js` | Toestand van de app en opslag op het apparaat |
@@ -45,12 +47,10 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
 | `js/sync-items.js` | Pure logica: tas, metingen, instellingen, baanbeoordelingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
 | `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan ook als eigen document (`users/<id>/courses/<baan>`), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
-| `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
-| `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; menu Hole en ronde (Hole 1 ▾, Par · lengte): holes, "Klopt hole X niet?", Holes kiezen, Andere baan, Over deze baan, Ronde afronden of stoppen; vanaf Ronde › Wijzig alleen de ronde-knoppen |
+| `js/holeplay.js` | Jouw gegevens per baan: notities per hole en je tee, nooit automatisch opgeruimd (voorheen mine.js). Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; menu Hole en ronde (Hole 1 ▾, Par · lengte): holes, "Klopt hole X niet?", Holes kiezen, Andere baan, Over deze baan, Ronde afronden of stoppen; vanaf Ronde › Wijzig alleen de ronde-knoppen |
 | `js/live.js` | GPS (met nauwkeurigheid ±1 t/m ±9+ achter de knop), weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
 | `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen), en de spreidingsovaal op de kaart |
-| `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
-| `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
+| `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens, plus puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (voorheen putt.js) |
 | `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
 | `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden. Ook (voorheen hazard-view.js): venster Hindernissen in gewone zinnen |
 | `js/dogleg.js` | Holes met een bocht: herkent de bocht en bomen op de rechte lijn, zodat het advies naar de bocht speelt |
@@ -87,8 +87,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
-| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
-| `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
+| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up; de lijst bij Club toevoegen / wisselen (voorheen picker-options.js) |
 | `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Met icoon / Alleen woord); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |

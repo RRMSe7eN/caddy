@@ -5,7 +5,7 @@ function accountCard(){
   const s=live.sync||{},busy=!!ui.acctBusy;
   const msg=ui.acctMsg?`<div class="${ui.acctMsg.err?"warnnote":"flagline soft"}" aria-live="polite">${ui.acctMsg.err?"":"<i></i>"}<div>${esc(ui.acctMsg.t)}</div></div>`:"";
   if(account){
-    const when=syncMeta.last?new Date(syncMeta.last).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):null;
+    const when=syncMeta.last?fmtDayTime(syncMeta.last):null;
     const status=s.state==="busy"?"Bezig met synchroniseren…":s.state==="err"?esc(s.msg):when?`✓ Gesynchroniseerd: ${esc(when)}`:"Nog niet gesynchroniseerd.";
     return`<section class="card"><div class="row" style="justify-content:space-between"><h2>Account</h2><span class="pill">☁ Cloud aan</span></div>
       ${msg}
@@ -64,7 +64,7 @@ function syncInfoHtml(){
   const i=live.syncInfo,p=storeGet(LS+".prevBag",null);let t="";
   if(i){const got=syncCountText(Object.assign({},i.got||{},{rounds:i.rounds}));
     t=`Laatste keer: ${got?"opgehaald "+got:"niets nieuws opgehaald"}${i.pushed?" · je wijziging opgeslagen in de cloud":i.sentN?` · ${i.sentN} wijziging${i.sentN===1?"":"en"} opgeslagen in de cloud`:""}.`;}
-  const when=p&&p.at?new Date(p.at).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  const when=p&&p.at?fmtDayTime(p.at):"";
   return(t?`<div class="small">${esc(t)}</div>`:"")+(p&&p.text?`<button class="btn ghost wide" type="button" data-act="undoCloudBag">↶ Tas van vóór ${esc(when)} terugzetten</button>`:"");
 }
 // Ingelogd met een ander account dan de vorige keer op dit apparaat (account.js): eerst kiezen, pas daarna synchroniseren

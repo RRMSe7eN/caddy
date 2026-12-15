@@ -78,4 +78,4 @@ function hcpEstimate(rounds){
   return{n,used:k,index:Math.min(54,Math.round(idx*10)/10)};
 }
 // Getal met komma, zoals op een Nederlandse scorekaart
-const nlNum=v=>v==null?"":String(v).replace(".",",");
+const nlNum=v=>v==null?"":fmtNum(v); // i18n.js: komma of punt volgens de taal (naam blijft voor bestaande code)

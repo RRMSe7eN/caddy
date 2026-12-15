@@ -8,6 +8,7 @@ function settingsCard(){
   const row=(p,t,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${t}</span><span class="small">${v} ›</span></button>`;
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
   return`<section class="card settings"><h2>Instellingen</h2>
+    <div class="setrow setseg"><span>${t("set.language")}</span><div class="seg" role="group" aria-label="${t("set.language")}">${Object.keys(LANGS).map(l=>`<button type="button" data-act="lang" data-val="${l}" lang="${l}" aria-pressed="${l===LANG}">${LANGS[l].name}</button>`).join("")}</div></div>
     ${row("account",account?"Account":"Inloggen",account?"ingelogd":"niet verplicht")}
     ${canSpeak()?row("speak","Voorlezen",ui.speakAuto?"automatisch":"als je erom vraagt"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
