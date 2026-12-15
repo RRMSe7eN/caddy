@@ -107,8 +107,6 @@ function onViewClick(e){
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());
-  if(a==="mapIn"){mapZoomStep(1.6);render();}
-  if(a==="mapOut"){if(!live.mapView){toast("De hele hole staat al in beeld",{kind:"info"});return;}mapZoomStep(1/1.6);render();}
   if(a==="mapFit"){if(!live.mapView&&live.peekTee!==mapKey()){toast("De hele hole staat al in beeld",{kind:"info"});return;}live.mapView=live.peekTee=null;render();}
   if(a==="peekTee"){live.peekTee=mapKey();live.mapView=null;render();} // volgende tee in beeld (holeplay.js) // alleen het beeld, verder niets
   if(a==="summaryClose"){ui.summary=false;render();}

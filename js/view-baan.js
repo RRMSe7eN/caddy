@@ -17,7 +17,7 @@ function viewBaan(){
   const holeNo=holeNoOf(ui.hole);
   return`<div class="play" id="play">
     <div class="map${live.mapView?" zoomed":""}" id="map">${mapSvg(h,g)}
-      <div class="mapzoom" role="group" aria-label="Kaartbediening">${fullBtn()}<button type="button" class="zst" data-act="mapIn" aria-label="Inzoomen" title="Inzoomen">${ico("plus")}</button><button type="button" class="zst" data-act="mapOut" aria-label="Uitzoomen" title="Uitzoomen">${ico("minus")}</button><button type="button" class="zfit${live.mapView||live.peekTee===mapKey()?" act":""}" data-act="mapFit" aria-label="Hele hole in beeld" title="Hele hole in beeld">${ico("fit")}<small>Hole</small></button></div>
+      <div class="mapzoom" role="group" aria-label="Groot scherm en hele hole">${fullBtn()}<button type="button" class="zfit${live.mapView||live.peekTee===mapKey()?" act":""}" data-act="mapFit" aria-label="Hele hole in beeld" title="Hele hole in beeld">${ico("fit")}<small>Hele hole</small></button></div>
       <span class="attr">${esc(mapAttr)}</span></div>
     <div class="ptop">
       <button type="button" class="pbtn" data-act="prevHole" aria-label="Vorige hole" ${ui.hole===0?"disabled":""}>‹</button>

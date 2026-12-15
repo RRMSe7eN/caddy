@@ -9,8 +9,7 @@ const SIDE_MAX=4,SIDES_DEFAULT={L:["layers"],R:["green","hazards"]};
 // Lijn-iconen (24×24, kleur = tekstkleur)
 const ICON={
   back:`<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`, // terug naar je eigen hole (holeplay.js)
-  fit:`<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M10 16.5v-9l5.5 2.3-5.5 2.3"/>`, // hele hole in beeld (vlag in kader)
-  plus:`<path d="M12 5v14M5 12h14"/>`,minus:`<path d="M5 12h14"/>`,
+  fit:`<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/>`, // hele hole weer in beeld (draaiende pijl)
   tee:`<circle cx="12" cy="6" r="3"/><path d="M8 11h8M12 11v9"/>`, // tee met bal (volgende tee)
   green:'<ellipse cx="12" cy="18.5" rx="8" ry="2.8"/><path d="M12 18.5V3.5l6.5 3.2L12 10"/>',
   hazards:'<path d="M3 8.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><path d="M3 20.5c1.6-4.2 5-6.5 9-6.5s7.4 2.3 9 6.5z"/>',

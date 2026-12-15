@@ -1,5 +1,5 @@
 /* Mijn Caddy - mapzoom.js
-   Inzoomen en verschuiven op de holekaart: knijpen, slepen, en de knoppen + / − / passend.
+   Inzoomen en verschuiven op de holekaart: knijpen en slepen; de knop Hole zet het beeld terug.
    Alleen het zichtvenster (viewBox) verandert; alle punten en lijnen blijven op dezelfde geografische plek,
    dus luchtfoto en kaart tonen altijd hetzelfde. Tikken zonder te slepen blijft meten (map.js › mapTap). */
 "use strict";
@@ -27,11 +27,6 @@ function zoomAround(base,cur,z,px,py){
   return{key:mapKey(),z,cx,cy};
 }
 function setMapView(v){live.mapView=v&&v.z>1.01?v:null;}
-function mapZoomStep(f){
-  if(!live.mapBase)return;
-  const cur=zoomBox(live.mapBase,live.mapView);
-  setMapView(zoomAround(live.mapBase,cur,cur.z*f,cur.x+cur.w/2,cur.y+cur.h/2));
-}
 /* ---------- Gebaren (alleen DOM; het rekenwerk hierboven is te testen) ---------- */
 const mapPtrs=new Map();let mapG=null;
 function svgPoint(svg,x,y){const p=svg.createSVGPoint();p.x=x;p.y=y;return p.matrixTransform(svg.getScreenCTM().inverse());}

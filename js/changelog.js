@@ -1,24 +1,27 @@
 /* Mijn Caddy - changelog.js
    Versiegeschiedenis: tik op "versie …" onderaan Tas (opent als overlay, overlay.js). Nieuwste bovenaan.
-   Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js). */
+   Bij elke nieuwe versie hier een regel toevoegen (zelfde nummer als APP_VERSION in config.js en VERSION in sw.js).
+   Elke versie krijgt d: de dag als tekst (bijv. "16 december"); bij een nieuwe dag komt er een kopje met die datum. */
 "use strict";
 const CHANGELOG=[
-  {v:"2.5.0",items:["Volgende tee op de kaart: een klein gestippeld rondje met het holenummer, of buiten beeld een pijltje aan de rand met de afstand.","Sta je bij de green of heb je je score ingevuld, dan komt er een dunne stippellijn naar de volgende tee en het knopje Volgende tee: de kaart toont dan green én tee samen. Het is een richting, geen looproute. Met Hole ga je terug."]},
-  {v:"2.4.0",items:["Kaartknoppen linksonder (Groot, +, −, Hole) zijn één vaste groep in dezelfde stijl als weer en Kaart, en worden nooit meer doorzichtig.","Nieuwe knop Hole (vlag in een kader): met één tik weer de hele hole in beeld. Ben je ingezoomd, dan licht hij geel op. Hij verandert alleen het beeld, verder niets, en staat ook op kleine iPhones."]},
-  {v:"2.3.1",items:["Terug naar hole 1: een strak terug-icoon in dezelfde stijl als de andere knoppen."]},
-  {v:"2.3.0",items:["Gele balk: verandert de mikrichting of de afstand, dan glanst de pijlvorm één keer in die richting (van rechts naar links bij links mikken). Met Verminder beweging aan blijft hij stil."]},
-  {v:"2.2.3",items:["Gele balk: de pijlvorm met de meters is hoger, met meer ruimte boven en onder de tekst.","Kaart: de knop Groot is even groot als Kaart, Green en Meer (44 × 44)."]},
-  {v:"2.2.2",items:["Bekijk je een andere hole, dan staat er nu een klein pilletje onder het holenummer: ↩ Terug naar hole 1. Het grote blok onderin is weg."]},
-  {v:"2.2.1",items:["Gele balk: de pijlvorm met de meters is ook goed te zien bij een zwarte, blauwe of rode tee.","Het tee-bolletje en je clubknop raken elkaar niet meer."]},
-  {v:"2.2.0",items:["Hindernissen: tik op een bunker of water in de lijst, dan ga je naar de kaart en licht die hindernis een paar tellen op.","Gele balk: de pijlvorm met de meters is iets groter en staat recht naast de tekst."]},
-  {v:"2.1.3",items:["Kaart: de rand om de teebox is dunner en half doorzichtig, zodat hij minder opvalt."]},
-  {v:"2.1.2",items:["Gele balk: de tekst staat nu netjes in het midden tussen je club en de knop Ik sla nu, ook met de pijlvorm erbij."]},
-  {v:"2.1.1",items:["Kaart: de teebox in je tee-kleur is nu doorzichtig, zodat je het gras eronder nog ziet."]},
-  {v:"2.1.0",items:["Gele balk: moet je links of rechts mikken, dan staat de afstand in een pijlvorm die die kant op wijst (bijv. 5 m). Moet je recht op de vlag, dan staat er niets extra."]},
-  {v:"2.0.3",items:["Kaart: de teebox heeft nu je tee-kleur (wit, geel, blauw, rood …) en geen holenummer meer, zodat je GPS-stip er niets meer van afdekt. Het holenummer staat bovenaan."]},
-  {v:"2.0.2",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
-  {v:"2.0.1",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
-  {v:"2.0.0",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
+  {v:"2.6.1",d:"15 december",items:["Wat is er nieuw: per dag een kopje met de datum, zodat je ziet wanneer iets veranderd is.","Kaart: de knop Hole heet nu Hele hole, met een draaiende pijl. Ingezoomd? Dan wordt hij geel; één tik en de hele hole staat weer in beeld."]},
+  {v:"2.6.0",d:"14–15 december",items:["Nieuw app-icoon: MIJN CADDY in twee regels, in dezelfde kleuren als bovenaan in de app.","De knoppen + en − op de kaart zijn weg: zoomen doe je met twee vingers. Groot en Hole staan nu met gelijke ruimte onder elkaar."]},
+  {v:"2.5.0",d:"14–15 december",items:["Volgende tee op de kaart: een klein gestippeld rondje met het holenummer, of buiten beeld een pijltje aan de rand met de afstand.","Sta je bij de green of heb je je score ingevuld, dan komt er een dunne stippellijn naar de volgende tee en het knopje Volgende tee: de kaart toont dan green én tee samen. Het is een richting, geen looproute. Met Hole ga je terug."]},
+  {v:"2.4.0",d:"14–15 december",items:["Kaartknoppen linksonder (Groot, +, −, Hole) zijn één vaste groep in dezelfde stijl als weer en Kaart, en worden nooit meer doorzichtig.","Nieuwe knop Hole (vlag in een kader): met één tik weer de hele hole in beeld. Ben je ingezoomd, dan licht hij geel op. Hij verandert alleen het beeld, verder niets, en staat ook op kleine iPhones."]},
+  {v:"2.3.1",d:"14–15 december",items:["Terug naar hole 1: een strak terug-icoon in dezelfde stijl als de andere knoppen."]},
+  {v:"2.3.0",d:"14–15 december",items:["Gele balk: verandert de mikrichting of de afstand, dan glanst de pijlvorm één keer in die richting (van rechts naar links bij links mikken). Met Verminder beweging aan blijft hij stil."]},
+  {v:"2.2.3",d:"14–15 december",items:["Gele balk: de pijlvorm met de meters is hoger, met meer ruimte boven en onder de tekst.","Kaart: de knop Groot is even groot als Kaart, Green en Meer (44 × 44)."]},
+  {v:"2.2.2",d:"14–15 december",items:["Bekijk je een andere hole, dan staat er nu een klein pilletje onder het holenummer: ↩ Terug naar hole 1. Het grote blok onderin is weg."]},
+  {v:"2.2.1",d:"14–15 december",items:["Gele balk: de pijlvorm met de meters is ook goed te zien bij een zwarte, blauwe of rode tee.","Het tee-bolletje en je clubknop raken elkaar niet meer."]},
+  {v:"2.2.0",d:"14–15 december",items:["Hindernissen: tik op een bunker of water in de lijst, dan ga je naar de kaart en licht die hindernis een paar tellen op.","Gele balk: de pijlvorm met de meters is iets groter en staat recht naast de tekst."]},
+  {v:"2.1.3",d:"14–15 december",items:["Kaart: de rand om de teebox is dunner en half doorzichtig, zodat hij minder opvalt."]},
+  {v:"2.1.2",d:"14–15 december",items:["Gele balk: de tekst staat nu netjes in het midden tussen je club en de knop Ik sla nu, ook met de pijlvorm erbij."]},
+  {v:"2.1.1",d:"14–15 december",items:["Kaart: de teebox in je tee-kleur is nu doorzichtig, zodat je het gras eronder nog ziet."]},
+  {v:"2.1.0",d:"14–15 december",items:["Gele balk: moet je links of rechts mikken, dan staat de afstand in een pijlvorm die die kant op wijst (bijv. 5 m). Moet je recht op de vlag, dan staat er niets extra."]},
+  {v:"2.0.3",d:"14–15 december",items:["Kaart: de teebox heeft nu je tee-kleur (wit, geel, blauw, rood …) en geen holenummer meer, zodat je GPS-stip er niets meer van afdekt. Het holenummer staat bovenaan."]},
+  {v:"2.0.2",d:"14–15 december",items:["GPS-knop nog smaller: ±1 t/m ±9, en daarboven alleen 9+.","Knoppen linksonder op de kaart (Groot, +, −) zijn even breed als de knoppen erboven."]},
+  {v:"2.0.1",d:"14–15 december",items:["Kaart: geen tekst meer bij de spreidingsovaal, zodat de vlag altijd zichtbaar is. Gestippeld = geschat, doorgetrokken = uit je eigen slagen (uitleg in Kaart).","Gele balk: het pijltje voor links of rechts is vet en iets groter."]},
+  {v:"2.0.0",d:"14–15 december",items:["Nieuwe versienummers: dit is v2.0. Alles hiervoor telt als versie 1. Vanaf nu: v2.1 bij een nieuwe functie, v2.0.1 bij een kleine verbetering of oplossing, v3.0 bij een grote verandering."]},
   {v:"2026.12.14-57",items:["GPS-knop smaller. De knop Groot heet bij groot scherm Klein.","Kaart: Geschatte spreiding staat nu boven de ovaal en is beter leesbaar; de bronvermelding van de luchtfoto is kleiner en zonder donker vlak.","Gele balk korter: mik 5 m ← of → in plaats van links/rechts, zodat hij op één regel past.","Scorekaart: de spelvorm staat achter de titel (bijv. Scorekaart · Skins) en de punten-rij heet Stbl (Stableford-punten)."]},
   {v:"2026.12.14-56",items:["Scorekaart: spelers met een korte naam die altijd past, zoals S2 of JJ.","Spelvorm: de uitleg gaat alleen over de spelvorm die je gekozen hebt.","Kaart: de knoppen onder Meer staan onder elkaar; pas als dat niet past een tweede kolom. De knop Groot staat nu linksonder, boven de zoomknoppen."]},
   {v:"2026.12.14-55",items:["Kop platter, met klein het versienummer achter het logo (tik = wat is er nieuw).","Onderbalk iets lager; Instellingen heet nu Meer. Bij Meer › Onderbalk kies je Met icoon of Alleen woord.","Op de kaart een knop Groot: kop en onderbalk verdwijnen en je ziet alleen de kaart. Normaal zet ze terug; bij het openen van de app is het altijd gewoon."]},
@@ -89,17 +92,8 @@ const CHANGELOG=[
     "⋯ Meer toont dezelfde ronde knoppen. Met ⚙ Aanpassen zet je een knop op de kaart (+) of onder Meer (−), hooguit 4. Ook Vlag en Kaart kun je zo kiezen.",
     "Het weer staat nu linksboven. Het afstandsvak verschijnt alleen met GPS op de hole (zonder GPS stond de lengte er dubbel).",
     "Instellingen: Knoppen op de kaart is verhuisd naar ⚙ Aanpassen onder Meer; onderaan staat wie de app maakte."]},
-  {v:"2026.12.14-33",items:[
-    "De green zonder Bal/Vlag-knoppen: de app zegt wat je volgende tik doet (1 bal, 2 vlag); daarna verschuif je ze door te slepen. ↺ Opnieuw begint weer bij 1.",
-    "Luchtfoto: alleen de green van de hole die je speelt is omlijnd, plus water (blauw) en bunkers (zand) bij deze hole.",
-    "Knoppen op de kaart: duidelijkere tekst, en met ↑↓ bepaal je de volgorde op de kaart."]},
-  {v:"2026.12.14-32",items:[
-    "De green: kies boven de tekening wat een tik plaatst (● Bal of ⚑ Vlag); vlag en bal kun je verslepen; met ↺ Opnieuw wis je ze (met Terug).",
-    "Hole aanpassen: de knop Par 4 was te smal; de drie par-knoppen zijn nu even breed."]},
-  {v:"2026.12.14-31",items:[
-    "Knoppen op de kaart: per knop een rij; vastgezette knoppen zijn groen met \"✓ Vast op de kaart\", de rest staat \"Onder Meer\". Bovenaan zie je hoeveel er vast staan (bijv. 2 van 3)."]},
   {v:"Eerder",items:[
-    "14 december (versies 1 t/m 30): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
+    "14 december (versies 1 t/m 33): Hindernissen en Uitleg advies als vensters, hole aanpassen in één rij, de green als kaart met vlag en bal, puttadvies bovenaan.",
     "13 december (versies 7 en hoger): mikpunt weghalen, snellere knoppen, vensters boven de Safari-balk, Licht/Donker/Automatisch, Ronde als scorekaart met ronde afronden of stoppen, course rating en slope per tee, kaart over het hele scherm, nieuwe indeling van Baan met overlays, Strava-route per ronde, startgegevens per baan, automatisch voorlezen en GPX voor Strava.",
     "13 december (versies 1 t/m 6): app-pictogram, veilig opslaan en werken zonder internet, windmodel en windlijnen, coach en spelvormen, spreidingsovaal, doglegs, voorlezen en puttadvies.",
     "Inloggen met een maillink en synchroniseren tussen apparaten.",
@@ -108,7 +102,7 @@ const CHANGELOG=[
 ];
 function changelogHtml(){
   return`<div class="changelog">
-    ${CHANGELOG.map((c,i)=>{const sv=/^\d+\.\d+\.\d+$/.test(c.v),first=!sv&&(i===0||/^\d+\.\d+\.\d+$/.test(CHANGELOG[i-1].v)); // eerste oude datumversie: kopje Versie 1
-      return`${first?`<h3 class="clsep">Versie 1 · tot en met 14 december</h3>`:""}<h3>${esc(sv?versionLabel(c.v):c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`;}).join("")}</div>`;
+    ${CHANGELOG.map((c,i)=>{const sv=/^\d+\.\d+\.\d+$/.test(c.v),day=c.d&&c.d!==(CHANGELOG[i-1]||{}).d,first=!sv&&(i===0||/^\d+\.\d+\.\d+$/.test(CHANGELOG[i-1].v)); // eerste oude datumversie: kopje Versie 1
+      return`${day?`<h3 class="clsep">${esc(c.d)}</h3>`:""}${first?`<h3 class="clsep">Versie 1 · tot en met 14 december</h3>`:""}<h3>${esc(sv?versionLabel(c.v):c.v)}${c.v===APP_VERSION?" <small>deze versie</small>":""}</h3><ul class="tips">${c.items.map(t=>`<li><span>${esc(t)}</span></li>`).join("")}</ul>`;}).join("")}</div>`;
 }
 
