@@ -7,6 +7,8 @@ const TEE_COLORS=[
   {id:"wit",name:"Wit",bg:"#F4F4EF",ink:"#1B1A0F"},{id:"geel",name:"Geel",bg:"#F0BE2C",ink:"#1B1A0F"},
   {id:"blauw",name:"Blauw",bg:"#1F5FBF",ink:"#FFFFFF"},{id:"rood",name:"Rood",bg:"#C8312B",ink:"#FFFFFF"},
   {id:"oranje",name:"Oranje",bg:"#F07A1A",ink:"#1B1A0F"},{id:"zwart",name:"Zwart",bg:"#1A1A1A",ink:"#FFFFFF"}];
+// Naam in de gekozen taal (tee.col.<id>); id blijft de vaste code die ook in je opgeslagen keuze staat
+TEE_COLORS.forEach(c=>Object.defineProperty(c,"name",{get:()=>t("tee.col."+c.id)}));
 // Kleur van de gele kaart per plek op de baan (tee = jouw tee-kleur)
 const ZONE_COLORS={fairway:{bg:"#A9D88A",ink:"#14251A"},rough:{bg:"#3E6B3A",ink:"#FFFFFF"},bunker:{bg:"#EADCA8",ink:"#1B1A0F"},green:{bg:"#7CF29A",ink:"#0B2414"},baan:{bg:"rgba(30,94,57,.88)",ink:"#FFFFFF"}};
 const teeKey=()=>course?String(course.name||"").toLowerCase():"";
@@ -20,7 +22,7 @@ function teeColNow(){
 const teeColor=id=>TEE_COLORS.find(c=>c.id===id)||TEE_COLORS[1];
 function teeColorRow(rk){
   const cur=teeColNow();
-  return`<div class="teecols" role="group" aria-label="Van welke tee speel je?"><span class="label">Tee</span>${TEE_COLORS.map(c=>`<button type="button" data-teecol="${c.id}" data-rk="${esc(rk||"")}" aria-pressed="${c.id===cur}" aria-label="${c.name}" style="--tc:${c.bg};--ti:${c.ink}"><i></i><span>${c.name}</span></button>`).join("")}</div>`;
+  return`<div class="teecols" role="group" aria-label="${t("tee.whichAria")}"><span class="label">Tee</span>${TEE_COLORS.map(c=>`<button type="button" data-teecol="${c.id}" data-rk="${esc(rk||"")}" aria-pressed="${c.id===cur}" aria-label="${c.name}" style="--tc:${c.bg};--ti:${c.ink}"><i></i><span>${c.name}</span></button>`).join("")}</div>`;
 }
 // Tee kiezen: onthouden, en past de rating van de scorekaart bij die kleur (eerste rij, bijv. "Geel · heren")
 function teeColPick(id,rk){

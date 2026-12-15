@@ -58,5 +58,5 @@ function ownAim(plan){
   if(live.tap||!ui.shotClub)return null;
   const c=bag.clubs.find(x=>x.id===ui.shotClub),d=c&&(+c.total||+c.carry);if(!d)return null;
   const m=shotModel(plan.from,pointBeyond(plan.path,d),{wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,ageMin:wxAgeMin()});
-  return Object.assign(m,{club:c.name,txt:aimText(m,"je landingsplek")});
+  return Object.assign(m,{club:c.name,txt:aimText(m,"land")});
 }

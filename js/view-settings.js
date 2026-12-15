@@ -12,7 +12,7 @@ function settingsCard(){
     ${row("account",account?"Account":"Inloggen",account?"ingelogd":"niet verplicht")}
     ${canSpeak()?row("speak","Voorlezen",ui.speakAuto?"automatisch":"als je erom vraagt"):""}
     ${row("skin","Uiterlijk",esc(sk.name))}
-    <div class="setrow setseg"><span>Onderbalk</span><div class="seg" role="group" aria-label="Onderbalk">${[["both","Met icoon"],["labels","Alleen woord"]].map(([v,t])=>`<button type="button" data-act="navStyle" data-val="${v}" aria-pressed="${(ui.navStyle==="labels")===(v==="labels")}">${t}</button>`).join("")}</div></div>
+    <div class="setrow setseg"><span>Onderbalk</span><div class="seg" role="group" aria-label="Onderbalk">${[["both","Met icoon"],["labels","Alleen woord"]].map(([v,l])=>`<button type="button" data-act="navStyle" data-val="${v}" aria-pressed="${(ui.navStyle==="labels")===(v==="labels")}">${l}</button>`).join("")}</div></div>
     ${row("tools","Knoppen op de kaart",(()=>{const s=sidesNow();return`${s.L.length} links · ${s.R.length} rechts`;})())}
     ${saverCard()}
     ${row("storage","Opgeslagen banen",n===1?"1 baan":n+" banen")}
@@ -95,7 +95,7 @@ function reportNow(){
 function reportBody(){
   const r=live.report||(live.report={kind:"app",note:"",errs:true,from:"set"}),n=errLog().length;
   return`<section class="card"><div class="small">Klopt er iets niet? Beschrijf het kort. De app maakt er een tekst van die je zelf deelt, bijvoorbeeld per mail of bericht. Er gaat niets vanzelf weg.</div>
-    <div class="field"><span class="label">Soort probleem</span><div class="seg wrap" role="group">${REP_KINDS.map(([v,t])=>`<button type="button" data-act="repKind" data-v="${v}" aria-pressed="${r.kind===v}">${t}</button>`).join("")}</div></div>
+    <div class="field"><span class="label">Soort probleem</span><div class="seg wrap" role="group">${REP_KINDS.map(([v,l])=>`<button type="button" data-act="repKind" data-v="${v}" aria-pressed="${r.kind===v}">${l}</button>`).join("")}</div></div>
     <label class="field"><span class="label">Wat gebeurde er?</span><textarea id="repNote" rows="4" maxlength="1000" placeholder="Bijv. hole 7 staat achterstevoren, of de afstand tot de green klopt niet">${esc(r.note||"")}</textarea></label>
     <button type="button" class="pill" data-act="repErrs" aria-pressed="${!!r.errs}">${r.errs?"✓ ":""}Laatste fouten meesturen (${n})</button>
     <div class="label" style="margin-top:10px">Dit wordt gedeeld</div><pre id="repPrev" class="reppre">${esc(reportNow())}</pre>

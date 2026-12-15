@@ -47,16 +47,18 @@ function slopeAt(gs,q){
 // Kant van de green, gezien vanuit waar je speelt (playBrg = richting waarin je naar de green kijkt)
 const SIDES=["achter","achter-rechts","rechts","voor-rechts","voor","voor-links","links","achter-links"];
 function sideOf(dir,playBrg){return SIDES[Math.round((((dir-playBrg)%360)+360)%360/45)%8];}
-function steepWord(pct){return pct<0.8?"vrijwel vlak":pct<1.5?"licht":pct<2.5?"duidelijk":pct<3.5?"stevig":"sterk";}
+function steepWord(pct){return t("steep."+(pct<0.8?"flat":pct<1.5?"slight":pct<2.5?"clear":pct<3.5?"firm":"strong"));}
+// Weergave van een kant (sideOf geeft een vaste code zoals "voor-links", die de code zelf gebruikt)
+const sideName=code=>t("side."+code);
 // Tips voor de slag naar de green en het putten. s = helling (hele green, of bij de vlag), playBrg = speelrichting.
 function greenTips(s,playBrg,atPin){
-  if(!s||s.pct<0.8)return[`De green is ${atPin?"bij de vlag ":""}vrijwel vlak: putts lopen bijna recht.`];
-  const side=sideOf(s.dir,playBrg),pct=String(s.pct.toFixed(1)).replace(".",","),tips=[];
-  tips.push(`${atPin?"Bij de vlag helt":"De green helt"} ${steepWord(s.pct)} naar <b>${side}</b> (${pct}%): daar rolt de bal heen.`);
-  if(side.startsWith("voor"))tips.push("Blijf liever kort van de vlag: dan heb je een putt bergop. Voorbij de vlag wordt het een snelle putt bergaf.");
-  else if(side.startsWith("achter"))tips.push("De bal rolt na de landing verder door: mik iets korter. Een putt van achter de vlag gaat bergop.");
-  if(side.includes("rechts"))tips.push("Mik op de linkerkant (de hoge kant): de bal valt naar rechts. Putts breken naar rechts.");
-  else if(side.includes("links"))tips.push("Mik op de rechterkant (de hoge kant): de bal valt naar links. Putts breken naar links.");
+  if(!s||s.pct<0.8)return[t(atPin?"gtip.flatPin":"gtip.flat")];
+  const side=sideOf(s.dir,playBrg),pct=fmtFix(s.pct,1),tips=[];
+  tips.push(t(atPin?"gtip.slopePin":"gtip.slope",{steep:steepWord(s.pct),side:sideName(side),pct}));
+  if(side.startsWith("voor"))tips.push(t("gtip.front"));
+  else if(side.startsWith("achter"))tips.push(t("gtip.back"));
+  if(side.includes("rechts"))tips.push(t("gtip.right"));
+  else if(side.includes("links"))tips.push(t("gtip.left"));
   return tips;
 }
 /* ===== Voorheen putt.js (samengevoegd zodat de upload onder 100 bestanden blijft) =====

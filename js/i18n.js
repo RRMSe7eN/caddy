@@ -46,6 +46,8 @@ function fmtNum(v,d){
   try{return(numFmts[k]=numFmts[k]||new Intl.NumberFormat(l,{maximumFractionDigits:d==null?6:d,useGrouping:false})).format(n);}
   catch(e){return String(n);}
 }
+// Vast aantal decimalen (zoals toFixed), met komma of punt volgens de taal: fmtFix(2,1) → "2,0" / "2.0"
+const fmtFix=(v,d)=>{const n=+v;if(!isFinite(n))return"";const s=n.toFixed(d);return langInfo().locale.startsWith("nl")?s.replace(".",","):s;};
 // Datum en tijd in de taal van de app (opts zoals bij toLocaleString)
 const fmtDate=(at,opts)=>{try{return new Date(at).toLocaleString(langInfo().locale,opts);}catch(e){return"";}};
 const fmtDayTime=at=>fmtDate(at,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});

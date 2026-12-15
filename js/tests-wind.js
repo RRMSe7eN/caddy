@@ -1,5 +1,6 @@
 /* Mijn Caddy - tests-wind.js
    Tests van fase 2: windmodel en mikpunt (wind.js), uitschieters, notities en tee (holeplay.js), besparingsmodus.
+   Onderaan de taaltests (i18n). Laadt daarom na de app-bestanden (view-advice.js, speak.js).
    Gebruikt de hulpjes uit tests.js en fakeStore/withStore uit tests-play.js. */
 "use strict";
 const W0=[52,5],north=m=>destPt(W0,0,m); // slag recht naar het noorden
@@ -55,7 +56,9 @@ test("Besparingsmodus: pas hertekenen bij 5 m of na 30 s", () => {
   ok(!needRedraw(p(0),a,20000,true),"20 s: nog niet");ok(needRedraw(p(0),a,31000,true),"31 s: wel");
 });
 
-/* ===== Talen (i18n.js, lang-nl.js, lang-en.js) ===== */
+
+// ── Talen (was tests-i18n.js): woordenboeken, terugval, getallen en de Engelse zinnen per scherm.
+
 test("Talen: Nederlands en Engels hebben dezelfde sleutels, geen lege teksten en dezelfde plaatshouders", () => {
   const nl = I18N.nl, en = I18N.en, ph = s => (typeof s === "object" ? Object.values(s).join(" ") : String(s)).match(/\{\w+\}/g) || [];
   const onlyNl = Object.keys(nl).filter(k => !(k in en)), onlyEn = Object.keys(en).filter(k => !(k in nl));
@@ -85,4 +88,50 @@ test("Talen: tekst opzoeken, meervoud, terugval naar Nederlands en getallen per 
     eq(c, "Next tee (hole 2) · 33.5 m", "getal in plaatshouder volgt de taal");
     eq(fmtNum(1234), "1234", "geen duizendtalpunt");
   } finally { I18N.nl = keep; I18N.en = keepEn; I18N_MISSING.delete("en:x.alleenNl"); I18N_MISSING.delete("nl:x.bestaatNiet"); I18N_MISSING.delete("en:x.bestaatNiet"); }
+});
+
+test("Talen: Baan in het Engels (volgende tee, hindernis, kant van de green)", () => {
+  const was = LANG; LANG = "en";
+  try {
+    const P = (x, y) => [52 + y / 111320, 5 + x / (111320 * Math.cos(52 * Math.PI / 180))], nt = { no: 2, pt: P(0, 33) };
+    eq(nextTeeText(nt, P(0, 0), false), "Next tee (hole 2) · 33 m", "volgende tee ruim");
+    eq(nextTeeText(nt, P(0, 0), true, true), "Tee hole 2 · 33 m from green", "kort, vanaf de green");
+    const w = hazardText({ t: "water", side: "voor", lo: 45, hi: 215, green: false }, 1.1, { over: { name: "Driver" } });
+    eq(w.title + " | " + w.dist + " | " + w.tips, "💧 Water on your line | Starts at 45 m · ends at 215 m (plays 237 m) | Carry it: Driver", "hindernis");
+    eq(hazardText({ t: "bunker", side: "links", lo: 10, hi: 14, green: false }, 1, {}).title, "⛱ Bunker left of your line", "zijkant");
+    eq(greenTips({ pct: 2, dir: 180 }, 0, false)[0], "The green slopes clearly towards the <b>front</b> (2.0%): that's where the ball rolls.", "helling");
+  } finally { LANG = was; }
+});
+
+test("Talen: advies in het Engels (wind, mikpunt, waarom, coach)", () => {
+  const was = LANG; LANG = "en";
+  try {
+    eq([windName({ kmh: 2, head: 0, side: 0 }), windName({ kmh: 20, head: 18, side: 0 }), windName({ kmh: 20, head: 0, side: -18 })].join(" | "), "No wind | Headwind | Crosswind from the right", "windnamen");
+    eq(aimText({ shift: -4, drift: 0, strat: 0, spread: 0 }, "pin").head, "Aim ±4 m left of the flag", "mikpunt");
+    eq(aimText({ shift: 0, drift: 0, strat: 0, spread: 0 }, "mid").head, "Aim straight at the middle of the green", "recht");
+    eq(JSON.stringify(aimSide("Aim ±4 m left of the flag")), '{"m":4,"dir":"L"}', "pijltje herkent Engels");
+    eq(shortAim("Aim ±3 m right of the flag"), "aim 3 m →", "korte mikregel");
+    eq(whySummary(176, 167, ["tailwind −12 m", "cold +3 m"], -1, "3-wood"), "176 m plays like 167 m (tailwind −12 m, cold +3 m); otherwise 3-wood", "waarom in één regel");
+    eq(stepLbl("Afslag") + " / " + stepLbl("Volgende slag"), "Tee shot / Next shot", "stapnamen");
+    eq(LIES.deep.n, "Heavy rough", "ligging");
+    ok(/^You have ±18 three-putts/.test(lostTip({ worst: { key: "putt" }, threePutts: 18 })), "coachtip");
+  } finally { LANG = was; }
+  eq(aimSide("Mik ±4 m links van de vlag").dir, "L", "Nederlands blijft werken");
+  eq(LIES.deep.n + " / " + stepLbl("Afslag"), "Zware rough / Afslag", "terug naar Nederlands");
+});
+
+test("Talen: puttadvies in het Engels", () => {
+  const was = LANG; LANG = "en";
+  try { const s = puttShort({ d: 16, up: 1.3, plays: 18, breakCm: 35, aim: "links" }); eq([s.main, s.aim, s.sub].join(" / "), "Play it as 18 m / Aim 35 cm left / 16 m · uphill 1.3%", "puttadvies"); }
+  finally { LANG = was; }
+});
+
+test("Talen: tips en voorlezen in het Engels", () => {
+  const was = LANG; LANG = "en";
+  try {
+    const tp = adviceTips(["Water on your line 100–120 m: carry it with a <b>Driver</b> or longer, lay up isn't possible (10 m margin).", "Water on your line at 100–120 m: so take 7-iron instead of Driver.", "Heavy rough: the grass grabs the club."]);
+    eq(tp.own.length + "/" + tp.hz, "2/1", "opsomming herkend, uitleg met 'so take' blijft");
+    const s = speakText({ par: 4 }, { steps: [{ lbl: "Afslag", club: "Driver", txt: "±210 m" }, { lbl: "Approach", club: "SW", txt: "±48 m · flag" }], where: "from the tee", aim: null, tips: [] }, 1);
+    eq(s, "Hole 1, par 4. Tee shot from the tee: Driver, about 210 m. Then: SW, about 48 m, flag.", "voorleestekst");
+  } finally { LANG = was; }
 });

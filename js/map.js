@@ -87,9 +87,9 @@ function mapSvg(h,g){
 }
 // Geen bereik? Dan de getekende kaart in plaats van een lege of halve luchtfoto.
 // live.tileFail={n,at}: mislukte fototegels kort na elkaar (photoDown in mapzoom.js).
-document.addEventListener("error",e=>{const t=e.target;if(!t||t.tagName!=="image"||!t.closest||!t.closest("#mapsvg"))return;
+document.addEventListener("error",e=>{const el=e.target;if(!el||el.tagName!=="image"||!el.closest||!el.closest("#mapsvg"))return;
   const now=Date.now(),f=live.tileFail&&now-live.tileFail.at<10000?live.tileFail:{n:0};live.tileFail={n:f.n+1,at:now};
-  if(live.tileFail.n===2){if(!live.tileToast){live.tileToast=true;toast("Geen bereik: kaart in plaats van luchtfoto",{kind:"info",sub:"De luchtfoto komt vanzelf terug"});}render();}},true);
+  if(live.tileFail.n===2){if(!live.tileToast){live.tileToast=true;toast(t("map.noSignal"),{kind:"info",sub:t("map.noSignalSub")});}render();}},true);
 document.addEventListener("load",e=>{const t=e.target;if(t&&t.tagName==="image"&&live.tileFail){live.tileFail=null;live.tileToast=false;}},true);
 window.addEventListener("online",()=>{if(live.tileFail){live.tileFail=null;render();}});
 let mapProj=null;

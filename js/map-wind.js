@@ -29,8 +29,8 @@ function windBadge(){
   return`<div class="windbadge" aria-label="Wind ${Math.round(w.spd)} km/u"><i style="transform:rotate(${rot.toFixed(0)}deg)">↑</i><b>${Math.round(w.spd)}</b><span>km/u</span></div>`;
 }
 function layerPills(){
-  const b=(k,t)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${t}</button>`;
-  return`<div class="maptools layers" role="group" aria-label="Lijnen op de kaart">${b("a","Mikpunt")}${b("s","Spreiding")}</div>`;
+  const b=(k,l)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${l}</button>`;
+  return`<div class="maptools layers" role="group" aria-label="${t("pn.linesAria")}">${b("a",t("pn.aim"))}${b("s",t("pn.spread"))}</div>`;
 }
 // Schermpunt → [lat,lon] (zelfde omrekening als tikken op de kaart)
 function mapLatLon(svg,x,y){

@@ -24,16 +24,16 @@ const lengthPct=(head,temp)=>(head>0?head*WIND.HEAD:head*WIND.TAIL)+(20-temp)*WI
 const windDrift=(side,m)=>side/3.6*flightTime(m)*WIND.SIDE;
 // Hoe zeker is het windadvies? ageMin: hoe oud het weer is; acc: GPS-nauwkeurigheid in meters (null = geen GPS)
 function windConf(wx,ageMin,acc){
-  if(!wx)return{lvl:"geen",why:["geen weergegevens"]};
+  if(!wx)return{lvl:"geen",why:[t("conf.noWx")]};
   const why=[];let low=false,mid=false;
   const gusty=(wx.gust||wx.spd)-wx.spd;
-  if(gusty>15){low=true;why.push(`harde windstoten (tot ${Math.round(wx.gust)} km/u)`);}else if(gusty>8){mid=true;why.push("wisselende wind");}
-  if(ageMin>90){low=true;why.push(`het weer is ${Math.round(ageMin)} min oud`);}else if(ageMin>30){mid=true;why.push(`het weer is ${Math.round(ageMin)} min oud`);}
-  if(acc!=null&&acc>20){low=true;why.push(`GPS onnauwkeurig (±${Math.round(acc)} m)`);}else if(acc!=null&&acc>10){mid=true;why.push(`GPS ±${Math.round(acc)} m`);}
-  if(wx.spd>=30){mid=true;why.push("harde wind");}
+  if(gusty>15){low=true;why.push(t("conf.gusts",{kmh:Math.round(wx.gust)}));}else if(gusty>8){mid=true;why.push(t("conf.variable"));}
+  if(ageMin>90){low=true;why.push(t("conf.old",{min:Math.round(ageMin)}));}else if(ageMin>30){mid=true;why.push(t("conf.old",{min:Math.round(ageMin)}));}
+  if(acc!=null&&acc>20){low=true;why.push(t("conf.gpsBad",{m:Math.round(acc)}));}else if(acc!=null&&acc>10){mid=true;why.push(t("conf.gps",{m:Math.round(acc)}));}
+  if(wx.spd>=30){mid=true;why.push(t("conf.strong"));}
   return{lvl:low?"laag":mid?"middel":"hoog",why};
 }
-const CONF_NL={hoog:"hoog",middel:"redelijk",laag:"laag",geen:"onbekend"};
+const confName=lvl=>t("conf.lvl."+lvl); // lvl: vaste code hoog/middel/laag/geen
 // Punt m meter naar rechts (+) of links (−) van een punt, haaks op de slagrichting
 const sidePt=(p,bearing,m)=>Math.abs(m)<0.01?p:destPt(p,bearing+90,m);
 
@@ -60,12 +60,14 @@ function shotModel(from,target,o){
     windM:d*(lengthPct(w.head,20)),tempM:d*(20-temp)*WIND.TEMP};
 }
 // Tekst voor het mikpunt: "4 m links van de vlag" en de onderdelen (wind, strategie, eigen neiging)
+const AIM_TO={pin:1,mid:1,land:1,point:1};
 function aimText(m,doel){
-  const s=Math.round(m.shift),lr=v=>v>0?"rechts":"links";
-  const head=Math.abs(s)<1?`Mik recht op ${doel}`:`Mik ±${Math.abs(s)} m ${lr(s)} van ${doel}`;
+  // doel: code pin/mid/land/point (of al een tekst); links/rechts via side.* (slope.js sideName)
+  const s=Math.round(m.shift),lr=v=>sideName(v>0?"rechts":"links"),to=AIM_TO[doel]?t("aim.to."+doel):doel;
+  const head=Math.abs(s)<1?t("aim.straight",{to}):t("aim.head",{m:Math.abs(s),side:lr(s),to});
   const parts=[];
-  if(Math.abs(m.drift)>=1)parts.push(`wind waait de bal ±${Math.abs(Math.round(m.drift))} m naar ${lr(m.drift)}`);
-  if(Math.abs(m.strat)>=1)parts.push(`landen ±${Math.abs(Math.round(m.strat))} m ${lr(m.strat)} van ${doel}, weg van de hindernis`);
-  if(Math.abs(m.spread)>=1)parts.push(`jouw slagen met deze club gaan gemiddeld ${Math.abs(Math.round(m.spread))} m naar ${lr(m.spread)}`);
+  if(Math.abs(m.drift)>=1)parts.push(t("aim.drift",{m:Math.abs(Math.round(m.drift)),side:lr(m.drift)}));
+  if(Math.abs(m.strat)>=1)parts.push(t("aim.strat",{m:Math.abs(Math.round(m.strat)),side:lr(m.strat),to}));
+  if(Math.abs(m.spread)>=1)parts.push(t("aim.spread",{m:Math.abs(Math.round(m.spread)),side:lr(m.spread)}));
   return{head,parts};
 }

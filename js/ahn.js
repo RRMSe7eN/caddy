@@ -36,7 +36,7 @@ function unpredictFloatRow(row,w,out,at){
 async function decodeAhnTiff(buf){
   const dv=new DataView(buf),le=dv.getUint16(0)===0x4949;
   const u16=o=>dv.getUint16(o,le),u32=o=>dv.getUint32(o,le);
-  if(u16(2)!==42)throw new Error("Hoogtekaart kon niet gelezen worden.");
+  if(u16(2)!==42)throw new Error("ahn.read");
   const ifd=u32(4),n=u16(ifd),tags={},size={1:1,2:1,3:2,4:4,5:8,11:4,12:8};
   for(let i=0;i<n;i++){
     const e=ifd+2+i*12,tag=u16(e),type=u16(e+2),cnt=u32(e+4),bytes=(size[type]||1)*cnt,o=bytes<=4?e+8:u32(e+8);
@@ -44,12 +44,12 @@ async function decodeAhnTiff(buf){
     tags[tag]=type===2?String.fromCharCode(...new Uint8Array(buf,o,Math.max(0,cnt-1))):Array.from({length:Math.min(cnt,4096)},(_,k)=>rd(k));
   }
   const W=tags[256][0],H=tags[257][0],comp=tags[259][0],pred=(tags[317]||[1])[0],rps=(tags[278]||[H])[0];
-  if(tags[258][0]!==32)throw new Error("Hoogtekaart kon niet gelezen worden.");
+  if(tags[258][0]!==32)throw new Error("ahn.read");
   const nod=parseFloat(tags[42113]),data=new Float32Array(W*H);
   const so=tags[273],sbc=tags[279];
   for(let s=0;s<so.length;s++){
     let b=new Uint8Array(buf,so[s],sbc[s]);
-    if(comp===8||comp===32946)b=await inflate(b);else if(comp!==1)throw new Error("Hoogtekaart kon niet gelezen worden.");
+    if(comp===8||comp===32946)b=await inflate(b);else if(comp!==1)throw new Error("ahn.read");
     const rows=Math.min(rps,H-s*rps);
     for(let r=0;r<rows;r++){
       const at=(s*rps+r)*W,row=b.slice(r*W*4,(r+1)*W*4);
@@ -63,10 +63,10 @@ async function decodeAhnTiff(buf){
 }
 // Een rechthoek uit de hoogtekaart ophalen (RD-meters). dsm = met gebouwen/bomen, dtm = maaiveld (wat we willen).
 async function fetchAhn(x0,y0,x1,y1){
-  if(typeof DecompressionStream==="undefined")throw new Error("Deze browser kan de hoogtekaart niet uitpakken. Werk iOS bij naar 16.4 of nieuwer.");
+  if(typeof DecompressionStream==="undefined")throw new Error("ahn.ios");
   const q=`?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage&COVERAGEID=dtm_05m&FORMAT=image/tiff&SUBSET=x(${x0.toFixed(1)},${x1.toFixed(1)})&SUBSET=y(${y0.toFixed(1)},${y1.toFixed(1)})`;
   const res=await fetchT(AHN_WCS+q,{},20000);
-  if(!res.ok)throw new Error("Hoogtekaart is nu niet beschikbaar. Probeer het later opnieuw.");
+  if(!res.ok)throw new Error("ahn.down");
   return decodeAhnTiff(await res.arrayBuffer());
 }
 /* ---------- Voor de app: hellingen per green ophalen en bewaren ---------- */
@@ -81,11 +81,11 @@ function slopeCache(){
 function saveSlopeCache(){storeSet(LS+".slope."+slopeStoreId,JSON.stringify(slopeStore),false);}
 // Wat weten we van de green van deze hole? {gs} = hellingen, {busy}, {err}, {na} = niet mogelijk (met reden)
 function greenSlopeState(h){
-  if(!h||!h.green||h.green.length<4)return{na:"Deze green staat niet als vlak op de kaart (OpenStreetMap), dus de hellingen zijn niet te berekenen."};
-  if(!inNL(greenCenter(h)))return{na:"Hellingen zijn alleen beschikbaar in Nederland (hoogtekaart AHN)."};
+  if(!h||!h.green||h.green.length<4)return{na:t("ahn.noShape")};
+  if(!inNL(greenCenter(h)))return{na:t("ahn.onlyNL")};
   const k=slopeKey(h),gs=slopeCache()[k];
-  if(gs)return gs.none?{na:"Op de hoogtekaart staan te weinig metingen voor deze green."}:{gs};
-  if(live.slopeErr&&live.slopeErr[k])return{err:live.slopeErr[k]};
+  if(gs)return gs.none?{na:t("ahn.few")}:{gs};
+  if(live.slopeErr&&live.slopeErr[k])return{err:t(live.slopeErr[k])}; // sleutel uit lang-*.js: volgt de taal ook na wisselen
   return{busy:true};
 }
 async function ensureSlope(){
@@ -95,10 +95,10 @@ async function ensureSlope(){
   try{
     const poly=h.green.map(wgsToRd),xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);
     const x0=Math.min(...xs)-2,x1=Math.max(...xs)+2,y0=Math.min(...ys)-2,y1=Math.max(...ys)+2;
-    if(x1-x0>150||y1-y0>150)throw new Error("Deze green is op de kaart te groot getekend om hellingen te berekenen.");
+    if(x1-x0>150||y1-y0>150)throw new Error("ahn.big");
     const gs=greenSlope(await fetchAhn(x0,y0,x1,y1),poly);
     slopeCache()[k]=gs||{none:true};saveSlopeCache();
-  }catch(e){live.slopeErr=Object.assign({},live.slopeErr,{[k]:e instanceof TypeError?"Geen verbinding met de hoogtekaart.":e.message||"Hoogtekaart niet beschikbaar."});}
+  }catch(e){live.slopeErr=Object.assign({},live.slopeErr,{[k]:e instanceof TypeError?"ahn.noConn":/^ahn\.\w+$/.test(e&&e.message)?e.message:"ahn.na"});}
   live.slopeBusy=null;softRender();
 }
 // Vanaf waar kijk je naar de green? Jouw plek als je op de hole staat, anders het laatste stuk van de holelijn.

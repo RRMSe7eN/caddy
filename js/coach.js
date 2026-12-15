@@ -39,9 +39,9 @@ function strokesLost(hist,n){
   if(holes<9)return null;
   const k=18/holes,avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
   const parts=[
-    {key:"long",name:"Lang spel (tot op de green)",v:lg*k},
-    {key:"putt",name:"Putten",v:putt*k},
-    {key:"pen",name:"Strafslagen",v:pen*k}
+    {key:"long",name:t("coach.long"),v:lg*k},
+    {key:"putt",name:t("coach.putt"),v:putt*k},
+    {key:"pen",name:t("coach.pen"),v:pen*k}
   ];
   const fwCost=fw.hit.length>=3&&fw.miss.length>=3?avg(fw.miss)-avg(fw.hit):null;
   const worst=parts.slice().sort((a,b)=>b.v-a.v)[0];
@@ -50,10 +50,9 @@ function strokesLost(hist,n){
 // Eén concreet trainingsadvies bij het grootste verlies
 function lostTip(s){
   if(!s||!s.worst)return null;
-  if(s.worst.key==="putt")return s.threePutts>=2?`Je hebt ±${nlNum(Math.round(s.threePutts*10)/10)} drieputts per 18 holes. Oefen vooral lange putts (8–15 m) op lengte: de eerste putt binnen een meter van de hole.`:"Oefen korte putts (1–2 m): daar liggen voor jou de meeste slagen.";
-  if(s.worst.key==="pen")return"Strafslagen kosten je het meest. Speel bij water en out-of-bounds de veilige kant (het mikpunt houdt daar al rekening mee) en kies vaker een kortere club van de tee.";
-  return s.fwCost!=null&&s.fwCost>=0.5?`Mis je de fairway, dan kost dat je gemiddeld ${nlNum(Math.round(s.fwCost*10)/10)} slag. Kies van de tee vaker de club waarmee je de fairway raakt, ook als die korter is.`
-    :"Je verliest de meeste slagen op weg naar de green. Oefen je approaches (100–150 m) en kies bij twijfel de club die het midden van de green haalt.";
+  if(s.worst.key==="putt")return s.threePutts>=2?t("coach.tip3putt",{n:Math.round(s.threePutts*10)/10}):t("coach.tipShortPutt");
+  if(s.worst.key==="pen")return t("coach.tipPen");
+  return s.fwCost!=null&&s.fwCost>=0.5?t("coach.tipFw",{n:Math.round(s.fwCost*10)/10}):t("coach.tipAppr");
 }
 
 /* ---------- Handicap: officieel, schaduw, prognose, doel ---------- */
@@ -73,4 +72,30 @@ function grossForDiff(diff,cr,slope){return cr&&slope&&diff!=null?Math.round(dif
 function targetProgress(start,now,target){
   if(start==null||now==null||target==null||start<=target)return null;
   return Math.max(0,Math.min(1,(start-now)/(start-target)));
+}
+
+// ── Training (was training.js): hooguit 3 oefeningen uit je eigen gegevens, belangrijkste eerst:
+//   waar je de meeste slagen verliest (strokesLost), een club die vaak naar één kant gaat (spread.js),
+//   een club met grote verschillen in lengte, een gat tussen twee clubs, gemiste fairways aan één kant.
+//   Elk advies heeft een concrete oefening met aantallen voor op de driving range.
+function trainingTips(hist,clubs,shots){
+  const out=[],lost=strokesLost(hist,10);
+  if(lost&&lost.worst){
+    const k=lost.worst.key;
+    const v=Math.round(lost.worst.v*10)/10,id=k==="putt"?"putt":k==="pen"?"pen":"appr";
+    out.push({w:lost.worst.v,t:t("tr."+id),d:t("tr."+id+".d",{n:v})});
+  }
+  const sp=clubs.map(c=>({c,s:clubSpread(c,shots)})).filter(x=>x.s.n>=SPREAD_USE);
+  const side=sp.filter(x=>Math.abs(x.s.avgOff)>=6).sort((a,b)=>Math.abs(b.s.avgOff)-Math.abs(a.s.avgOff))[0];
+  if(side){const lr=sideName(side.s.avgOff>0?"rechts":"links");
+    out.push({w:Math.abs(side.s.avgOff)/8,t:t("tr.dir",{club:side.c.name}),d:t("tr.dir.d",{club:side.c.name,m:Math.round(Math.abs(side.s.avgOff)),side:lr,n:side.s.n})});}
+  const len=sp.map(x=>({...x,w:x.s.dHi-x.s.dLo})).filter(x=>x.w>=30).sort((a,b)=>b.w-a.w)[0];
+  if(len)out.push({w:len.w/30,t:t("tr.len",{club:len.c.name}),d:t("tr.len.d",{club:len.c.name,lo:Math.round(len.s.dLo),hi:Math.round(len.s.dHi),m:Math.round(len.w)})});
+  const bagC=clubs.filter(c=>c.inBag!==false&&+c.carry>0&&!/putter/i.test(c.name)).sort((a,b)=>a.carry-b.carry);
+  for(let i=1;i<bagC.length;i++){const g=bagC[i].carry-bagC[i-1].carry;
+    if(g>=25){out.push({w:g/25,t:t("tr.gap"),d:t("tr.gap.d",{a:bagC[i-1].name,am:bagC[i-1].carry,b:bagC[i].name,bm:bagC[i].carry,g,mid:Math.round((bagC[i].carry+bagC[i-1].carry)/2)})});break;}}
+  const st=roundStats(hist);
+  if(st&&st.fwN>=10){const L=st.fwLeft,R=st.fwRight;
+    if(Math.max(L,R)>=4&&Math.max(L,R)>=2*Math.min(L,R))out.push({w:Math.max(L,R)/st.fwN*3,t:t("tr.fw"),d:t(L>R?"tr.fw.dL":"tr.fw.dR",{a:Math.max(L,R),b:Math.min(L,R)})});}
+  return out.sort((a,b)=>b.w-a.w).slice(0,3);
 }

@@ -37,9 +37,8 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
 | `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
 | `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
-| `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
 | `js/games.js` | Korte namen op de scorekaart (playerTags); Spelvorm Scores (flight, Stableford per speler), uitslag in één regel, vaste flightgenoten; Spelvormen: matchplay, skins en scramble (rekenwerk) |
-| `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
+| `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen, en trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
 | `js/stats.js` | Statistieken over je bewaarde rondes; jouw rondes per baan voor het baanblad (courseHist) |
 | `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
 | `js/backup.js` | Back-up als tekst maken en veilig terugzetten (ook je baanbeoordelingen) |
@@ -87,6 +86,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
+| `js/changelog-old.js` | Oudere versiegeschiedenis, losgehaald uit changelog.js zodat dat bestand klein blijft |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up; de lijst bij Club toevoegen / wisselen (voorheen picker-options.js) |
 | `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Met icoon / Alleen woord); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |

@@ -38,27 +38,27 @@ function onViewClick(e){
   {const gsv=e.target.closest(".greensvg.tap");if(gsv){greenTap(e,gsv);return;}} // view-green.js: vlag of bal op de green
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
   if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;live.panelStack=[];render();return;}
-  const t=e.target.closest("button");if(!t||t.disabled)return;
-  if(playClick(t))return; // fase 2: play-actions.js
-  if(t.dataset.hist){ui.histOpen=ui.histOpen===t.dataset.hist?null:t.dataset.hist;ui.armedRound=null;render();return;}
-  if(t.dataset.delround){const id=t.dataset.delround;if(ui.armedRound===id){deleteRound(id);ui.armedRound=null;ui.histOpen=null;}else ui.armedRound=id;render();return;}
-  if(t.dataset.sheet&&ui.sheet){const k=t.dataset.sheet,v=t.dataset.val;if(k==="fw")ui.sheet.fw=ui.sheet.fw===v?null:v;else sheetSet(ui.sheet,k,+v);render();return;}
+  const btn=e.target.closest("button");if(!btn||btn.disabled)return;
+  if(playClick(btn))return; // fase 2: play-actions.js
+  if(btn.dataset.hist){ui.histOpen=ui.histOpen===btn.dataset.hist?null:btn.dataset.hist;ui.armedRound=null;render();return;}
+  if(btn.dataset.delround){const id=btn.dataset.delround;if(ui.armedRound===id){deleteRound(id);ui.armedRound=null;ui.histOpen=null;}else ui.armedRound=id;render();return;}
+  if(btn.dataset.sheet&&ui.sheet){const k=btn.dataset.sheet,v=btn.dataset.val;if(k==="fw")ui.sheet.fw=ui.sheet.fw===v?null:v;else sheetSet(ui.sheet,k,+v);render();return;}
   // Gemeten slag weghalen (bijv. een dubbele of foute meting); telde het formulier precies de metingen, dan telt het mee terug
-  if(t.dataset.delshot&&ui.sheet){const s=ui.sheet,n0=holeShots(s.from).length;removeRoundShot(s.from,+t.dataset.delshot);
+  if(btn.dataset.delshot&&ui.sheet){const s=ui.sheet,n0=holeShots(s.from).length;removeRoundShot(s.from,+btn.dataset.delshot);
     s.measured=holeShots(s.from).length;if(s.shots===n0)s.shots=s.measured||null;persist();render();return;}
-  if(t.dataset.loop!=null){ui.loopSel=[t.dataset.loop];persist();render();return;}
-  if(t.dataset.course){const c=live.search&&live.search[+t.dataset.course];if(c)openCourseInfo(c,true);return;} // eerst het baanblad (view-course.js)
-  if(t.dataset.act==="cinfoPick"){const c=live.cinfo;closePanel();if(c){ui.chooser=false;loadCourse(c);}return;}
-  if(t.dataset.cstar){const n=+t.dataset.cstar,cur=((bag.reviews||{})[courseKey(live.cinfo)]||{}).s;setReview(live.cinfo,n===cur?0:n,null);
+  if(btn.dataset.loop!=null){ui.loopSel=[btn.dataset.loop];persist();render();return;}
+  if(btn.dataset.course){const c=live.search&&live.search[+btn.dataset.course];if(c)openCourseInfo(c,true);return;} // eerst het baanblad (view-course.js)
+  if(btn.dataset.act==="cinfoPick"){const c=live.cinfo;closePanel();if(c){ui.chooser=false;loadCourse(c);}return;}
+  if(btn.dataset.cstar){const n=+btn.dataset.cstar,cur=((bag.reviews||{})[courseKey(live.cinfo)]||{}).s;setReview(live.cinfo,n===cur?0:n,null);
     document.querySelectorAll("[data-cstar]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.cstar<=(n===cur?0:n)));return;}
-  if(t.dataset.step){ui.dist=clampInt(ui.dist+ +t.dataset.step,1,600,140);persist();render();return;}
-  if(t.dataset.skin){setSkin(t.dataset.skin);render();return;}
-  if(t.dataset.theme){setTheme(t.dataset.theme);render();return;} // skins.js
+  if(btn.dataset.step){ui.dist=clampInt(ui.dist+ +btn.dataset.step,1,600,140);persist();render();return;}
+  if(btn.dataset.skin){setSkin(btn.dataset.skin);render();return;}
+  if(btn.dataset.theme){setTheme(btn.dataset.theme);render();return;} // skins.js
   // Opgeslagen baan verwijderen: meteen weg, met "Ongedaan maken" in de melding (toast.js)
-  if(t.dataset.forget){const id=t.dataset.forget,c=savedCourses().find(x=>x.id===id),keys=[LS+".c8."+id,LS+".slope."+id],snap=keys.map(k=>[k,storeLS().getItem(k)]);
+  if(btn.dataset.forget){const id=btn.dataset.forget,c=savedCourses().find(x=>x.id===id),keys=[LS+".c8."+id,LS+".slope."+id],snap=keys.map(k=>[k,storeLS().getItem(k)]);
     if(forgetCourse(id)){render();toast(`${c?c.name:"Baan"} verwijderd`,{undo:()=>{snap.forEach(([k,v])=>{if(v!=null)storeLS().setItem(k,v);});render();}});}return;}
-  if(t.dataset.set){
-    const k=t.dataset.set,v=t.dataset.val,h=round.holes[Math.min(ui.hole,round.holes.length-1)];
+  if(btn.dataset.set){
+    const k=btn.dataset.set,v=btn.dataset.val,h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     if(k==="par")h.par=+v;
     else if(k==="fw")h.fw=h.fw===v?null:v;
     else if(k==="wind"||k==="planPar")ui[k]=+v;
@@ -66,25 +66,25 @@ function onViewClick(e){
     else ui[k]=v;
     persist();render();return;
   }
-  if(t.dataset.wind){const[x,y]=t.dataset.wind.split(",").map(Number);ui.wdx=x;ui.wdy=y;persist();render();return;}
-  if(t.dataset.hole){openSheet(+t.dataset.hole,"stay");return;} // Ronde: score van een hole bekijken of wijzigen; Baan blijft op je hole
-  if(t.dataset.inc){
-    const[f,d]=t.dataset.inc.split(":");const h=round.holes[Math.min(ui.hole,round.holes.length-1)];
+  if(btn.dataset.wind){const[x,y]=btn.dataset.wind.split(",").map(Number);ui.wdx=x;ui.wdy=y;persist();render();return;}
+  if(btn.dataset.hole){openSheet(+btn.dataset.hole,"stay");return;} // Ronde: score van een hole bekijken of wijzigen; Baan blijft op je hole
+  if(btn.dataset.inc){
+    const[f,d]=btn.dataset.inc.split(":");const h=round.holes[Math.min(ui.hole,round.holes.length-1)];
     // Strafslag erbij/eraf telt ook mee in de score (score = slagen + putts + straf)
     if(f==="pen"){const p=Math.max(0,Math.min(10,(h.pen||0)+ +d)),dd=p-(h.pen||0);h.pen=p;if(h.score!=null)h.score=Math.max(1,h.score+dd);persist();render();return;}
     if(h[f]==null)h[f]=f==="score"?h.par:2;else h[f]=Math.max(f==="score"?1:0,Math.min(15,h[f]+ +d));
     if(f==="putts"&&h.score!=null&&h.putts>h.score)h.score=h.putts;
     persist();render();return;
   }
-  if(t.dataset.move){const c=bag.clubs.find(x=>x.id===t.dataset.move);if(c){c.inBag=c.inBag===false;ui.flash=c.id;
+  if(btn.dataset.move){const c=bag.clubs.find(x=>x.id===btn.dataset.move);if(c){c.inBag=c.inBag===false;ui.flash=c.id;
       ui.swapMsg=c.inBag?`${c.name} zit nu in je tas.`:`${c.name} staat nu bij 'niet in mijn tas'.`;persist();}
     ui.picking=null;render();ui.flash=null;return;}
-  if(t.dataset.setbrand!=null){const c=bag.clubs.find(x=>x.id===ui.picking);if(c){c.brand=t.dataset.setbrand;ui.flash=c.id;persist();}ui.picking=null;ui.pickQ="";render();ui.flash=null;return;}
-  if(t.dataset.picking){openPicker(ui.picking===t.dataset.picking?null:t.dataset.picking);return;}
-  if(t.dataset.pick){applyPick(t.dataset.pick,false);return;}
-  if(t.dataset.pickcustom){applyPick(ui.pickQ,true);return;}
-  if(t.dataset.del){const id=t.dataset.del;if(ui.armed===id){bag.clubs=bag.clubs.filter(c=>c.id!==id);ui.armed=null;bag.example=false;persist();}else ui.armed=id;render();return;}
-  const a=t.dataset.act;
+  if(btn.dataset.setbrand!=null){const c=bag.clubs.find(x=>x.id===ui.picking);if(c){c.brand=btn.dataset.setbrand;ui.flash=c.id;persist();}ui.picking=null;ui.pickQ="";render();ui.flash=null;return;}
+  if(btn.dataset.picking){openPicker(ui.picking===btn.dataset.picking?null:btn.dataset.picking);return;}
+  if(btn.dataset.pick){applyPick(btn.dataset.pick,false);return;}
+  if(btn.dataset.pickcustom){applyPick(ui.pickQ,true);return;}
+  if(btn.dataset.del){const id=btn.dataset.del;if(ui.armed===id){bag.clubs=bag.clubs.filter(c=>c.id!==id);ui.armed=null;bag.example=false;persist();}else ui.armed=id;render();return;}
+  const a=btn.dataset.act;
   if(a==="nearby")findNearby();
   if(a==="searchName")searchName(document.getElementById("q").value);
   if(a==="gps")startGps();
@@ -108,10 +108,10 @@ function onViewClick(e){
   if(a==="sheetSkip"){const to=ui.sheet&&ui.sheet.to;ui.sheet=null;if(to==null){ui.tab="ronde";persist();render();window.scrollTo(0,0);}else{setHole(to);render();window.scrollTo(0,0);}}
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());
-  if(a==="mapFit"){if(!live.mapView&&live.peekTee!==mapKey()){toast("De hele hole staat al in beeld",{kind:"info"});return;}live.mapView=live.peekTee=null;render();}
+  if(a==="mapFit"){if(!live.mapView&&live.peekTee!==mapKey()){toast(t("bt.fitAlready"),{kind:"info"});return;}live.mapView=live.peekTee=null;render();}
   if(a==="peekTee"){live.peekTee=mapKey();live.mapView=null;render();} // volgende tee in beeld (holeplay.js) // alleen het beeld, verder niets
   if(a==="summaryClose"){ui.summary=false;render();}
-  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt verwijderd",{undo:()=>{live.tap=was;render();}});}
+  if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast(t("bt.pointDeleted"),{undo:()=>{live.tap=was;render();}});}
   if(a==="wxTap"){openPanel("wx");ensureWeather();} // weervenster (view-baan.js); ververst als het weer ouder is dan 10 min
   if(a==="wxRefresh"){wxTap();} // live.js (weer verversen)
   // Account (inloggen met e-maillink) en synchroniseren
@@ -119,11 +119,11 @@ function onViewClick(e){
   if(a==="linkLogin")acctLogin();
   if(a==="acctBack"){ui.acctStep=null;ui.acctMsg=null;ui.acctLink="";persist();render();}
   if(a==="syncNow")syncNow(); // knop: altijd ophalen en samenvoegen
-  if(a==="syncChoice")syncChoose(t.dataset.v); // sync.js: keuze na inloggen
-  if(a==="switchChoice")switchChoose(t.dataset.v); // account.js: ander account dan de vorige keer
+  if(a==="syncChoice")syncChoose(btn.dataset.v); // sync.js: keuze na inloggen
+  if(a==="switchChoice")switchChoose(btn.dataset.v); // account.js: ander account dan de vorige keer
   if(a==="signOutWipe")signOutWipe();
-  if(a==="repOpen")openReport(t.dataset.v);if(a==="repShare"||a==="repCopy")reportSend(a==="repShare"?"share":"copy"); // view-settings.js
-  if((a==="repKind"||a==="repErrs")&&live.report){if(a==="repKind")live.report.kind=t.dataset.v;else live.report.errs=!live.report.errs;render();}
+  if(a==="repOpen")openReport(btn.dataset.v);if(a==="repShare"||a==="repCopy")reportSend(a==="repShare"?"share":"copy"); // view-settings.js
+  if((a==="repKind"||a==="repErrs")&&live.report){if(a==="repKind")live.report.kind=btn.dataset.v;else live.report.errs=!live.report.errs;render();}
   if(a==="welcomeDone"||a==="welcomeTas"){ui.welcomeDone=true;if(a==="welcomeTas")ui.tab="tas";persist();render();} // view-settings.js
   if(/^priv/.test(a||""))privClick(a); // account.js: wissen en account verwijderen
   if(a==="undoCloudBag")undoCloudBag(); // sync.js: vorige tas terug
@@ -149,7 +149,7 @@ function onViewClick(e){
   if(a==="greenBallMode"){live.greenPinMode=false;render();return;} // … of de bal
   if(a==="greenReset"){greenReset();return;} // bal en vlag wissen
   if(a==="placePin"){live.placePin=!live.placePin;live.pinMsg=null;live.placeGreen=false;live.placeTee=false;render();}
-  if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast("Vlag verwijderd",{undo:()=>{setPin(hi,was);render();}});}
+  if(a==="clearPin"){const hi=ui.hole,was=pinOf(curHole());setPin(hi,null);live.placePin=false;live.pinMsg=null;render();if(was)toast(t("bt.flagDeleted"),{undo:()=>{setPin(hi,was);render();}});}
   if(a==="placeGreen"){live.placeGreen=!live.placeGreen;live.placeTee=false;live.placePin=false;render();}
   if(a==="placeTee"){live.placeTee=!live.placeTee;live.placeGreen=false;live.placePin=false;render();}
   if(a==="resetTee"){setTeeFix(curHole(),null);render();}

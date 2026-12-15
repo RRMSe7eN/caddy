@@ -3,51 +3,50 @@
    Een paneel opent met een knop data-panel="naam" en sluit met ✕, een tik op de achtergrond of een keuze.
    Nieuw paneel? Voeg het toe aan PANELS met een titel en een functie die de inhoud geeft. */
 "use strict";
+// Titel en kopje in de gekozen taal: pn.<naam> (titel) en pl.* (kopje erboven), zie lang-*.js
 const PANELS={
-  holes:{label:()=>live.holesMode==="ronde"?"Ronde":"Hole en ronde",title:()=>live.holesMode==="ronde"?"Ronde wijzigen":"Naar welke hole?",body:()=>holePickHtml()},          // holeplay.js
-  tools:{label:()=>"Instellingen",title:()=>"Knoppen op de kaart",body:()=>toolsBody()},             // map-tools.js
-  wx:{label:()=>"Baan",title:()=>"Weer · komende 4 uur",body:()=>weatherBody()},
-  cinfo:{label:()=>live.cinfo&&live.cinfo.pick?"Baan kiezen":"Over deze baan",title:()=>live.cinfo?live.cinfo.name:"Baan",body:()=>courseInfoBody()}, // view-course.js             // view-baan.js
-  changelog:{label:()=>"Mijn Caddy · "+versionLabel(APP_VERSION),title:()=>"Wat is er nieuw?",body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
-  note:{label:holeLbl,title:()=>"Mijn notitie",body:()=>noteBody(curHole())},          // view-extra.js
-  tee:{label:()=>"Deze ronde",title:()=>"Je tee",body:()=>teeBody()},
-  holefix:{label:holeLbl,title:()=>"Klopt de hole niet?",body:()=>holeFixBody(curHole())},
-  baancheck:{label:()=>course?course.name:"Baan",title:()=>"Baangegevens per hole",body:()=>baancheckBody()}, // view-extra.js
-  gps:{label:()=>"GPS",title:()=>"Locatie aanzetten",body:()=>gpsHelpBody()},
-  why:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>moreBody()},            // view-advice.js (nu samen met "more")
-  hazards:{label:holeLbl,title:()=>"Hindernissen",body:()=>hazardBody(live.adv)},
-  green:{label:holeLbl,title:()=>"De green",body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
-  layers:{label:()=>"Kaart",title:()=>"Kaart en lijnen",body:()=>(ui.saver?"":seg("mapStyle",[["photo","Luchtfoto"],["map","Kaart"]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small"><b>Mikpunt</b>: groen gestippeld = waar je op richt om door de wind goed te landen; de lichte oranje boog laat zien hoe de wind de bal meeneemt. <b>Spreiding</b>: ovaal = waar ±8 van de 10 slagen landen. Gestippeld = geschat (nog te weinig eigen slagen met deze club), doorgetrokken = uit je eigen gemeten slagen. De witte stippellijn is de route van de hole. Tik op de kaart om een afstand te meten; sleep de stip om hem te verplaatsen.</p>`},
-  game:{label:()=>"Deze ronde",title:()=>"Spelvorm",body:()=>gameBody()},                    // view-game.js
-  hcp:{label:()=>"Deze ronde",title:()=>"Handicap en Stableford",body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
-  speak:{label:()=>"Instellingen",title:()=>"Voorlezen",body:()=>speakBody()},               // speak.js
-  strava:{label:()=>"Deze ronde",title:()=>"Naar Strava",body:()=>stravaBody()},           // view-strava.js
-  account:{label:()=>"Instellingen",title:()=>account?"Account":"Inloggen",body:()=>accountCard()},  // view-account.js
-  skin:{label:()=>"Instellingen",title:()=>"Uiterlijk",body:()=>skinCard()},
-  storage:{label:()=>"Instellingen",title:()=>"Opgeslagen banen",body:()=>storageCard()},    // view-settings.js
-  backup:{label:()=>"Instellingen",title:()=>"Back-up en herstel",body:()=>backupBody()},     // view-tas.js
-  privacy:{label:()=>"Instellingen",title:()=>"Privacy en gegevens",body:()=>privacyBody()}, // view-settings.js
-  report:{label:()=>"Instellingen",title:()=>"Probleem melden",body:()=>reportBody()}, // view-settings.js
-  overview:{label:()=>"Mijn Tas",title:()=>"Afstanden in beeld",body:()=>overviewHtml()},
-  more:{label:holeLbl,title:()=>"Uitleg bij het advies",body:()=>moreBody()},
-  calc:{label:()=>"Zonder GPS of kaart",title:()=>"Zelf rekenen",body:()=>viewSlag()},              // view-slag.js
+  holes:{label:()=>t(live.holesMode==="ronde"?"nav.round":"pl.holeRound"),title:()=>t(live.holesMode==="ronde"?"pn.holesRound":"pn.holes"),body:()=>holePickHtml()},          // holeplay.js
+  tools:{label:()=>t("pl.settings"),title:()=>t("pn.tools"),body:()=>toolsBody()},             // map-tools.js
+  wx:{label:()=>t("nav.course"),title:()=>t("pn.wx"),body:()=>weatherBody()},                  // view-baan.js
+  cinfo:{label:()=>t(live.cinfo&&live.cinfo.pick?"pl.pickCourse":"pl.aboutCourse"),title:()=>live.cinfo?live.cinfo.name:t("nav.course"),body:()=>courseInfoBody()}, // view-course.js
+  changelog:{label:()=>"Mijn Caddy · "+versionLabel(APP_VERSION),title:()=>t("pn.changelog"),body:()=>versionTools()+changelogHtml()}, // toast.js (versie controleren) + changelog.js
+  note:{label:holeLbl,title:()=>t("pn.note"),body:()=>noteBody(curHole())},          // view-extra.js
+  tee:{label:()=>t("pl.thisRound"),title:()=>t("pn.tee"),body:()=>teeBody()},
+  holefix:{label:holeLbl,title:()=>t("pn.holefix"),body:()=>holeFixBody(curHole())},
+  baancheck:{label:()=>course?course.name:t("nav.course"),title:()=>t("pn.baancheck"),body:()=>baancheckBody()}, // view-extra.js
+  gps:{label:()=>"GPS",title:()=>t("pn.gps"),body:()=>gpsHelpBody()},
+  why:{label:holeLbl,title:()=>t("tool.advice"),body:()=>moreBody()},            // view-advice.js (nu samen met "more")
+  hazards:{label:holeLbl,title:()=>t("tool.hazards"),body:()=>hazardBody(live.adv)},
+  green:{label:holeLbl,title:()=>t("pn.green"),body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
+  layers:{label:()=>t("tool.layers"),title:()=>t("pn.layers"),body:()=>(ui.saver?"":seg("mapStyle",[["photo",t("pn.photo")],["map",t("tool.layers")]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">${t("pn.layersHelp")}</p>`},
+  game:{label:()=>t("pl.thisRound"),title:()=>t("pn.game"),body:()=>gameBody()},                    // view-game.js
+  hcp:{label:()=>t("pl.thisRound"),title:()=>t("pn.hcp"),body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
+  speak:{label:()=>t("pl.settings"),title:()=>t("pn.speak"),body:()=>speakBody()},               // speak.js
+  strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // view-strava.js
+  account:{label:()=>t("pl.settings"),title:()=>t(account?"pn.account":"pn.login"),body:()=>accountCard()},  // view-account.js
+  skin:{label:()=>t("pl.settings"),title:()=>t("pn.skin"),body:()=>skinCard()},
+  storage:{label:()=>t("pl.settings"),title:()=>t("pn.storage"),body:()=>storageCard()},    // view-settings.js
+  backup:{label:()=>t("pl.settings"),title:()=>t("pn.backup"),body:()=>backupBody()},     // view-tas.js
+  privacy:{label:()=>t("pl.settings"),title:()=>t("pn.privacy"),body:()=>privacyBody()}, // view-settings.js
+  report:{label:()=>t("pl.settings"),title:()=>t("pn.report"),body:()=>reportBody()}, // view-settings.js
+  overview:{label:()=>t("pl.myBag"),title:()=>t("pn.overview"),body:()=>overviewHtml()},
+  more:{label:holeLbl,title:()=>t("tool.advice"),body:()=>moreBody()},
+  calc:{label:()=>t("pl.noGps"),title:()=>t("tool.calc"),body:()=>viewSlag()},              // view-slag.js
 };
 function panelHtml(){
   const p=PANELS[ui.panel];if(!p)return"";
   return`<div class="sheet-bg" data-close="panel"></div>
   <div class="sheet panel${ui.panelAnim?" anim":""}" role="dialog" aria-modal="true" aria-label="${esc(p.title())}">
-    <div class="sheet-head">${(live.panelStack||[]).length?`<button type="button" class="sheet-back" data-act="panelBack" aria-label="Terug">‹</button>`:""}<div class="sheet-ttl"><span class="label">${esc(p.label())}</span><h2>${esc(p.title())}</h2></div>
-      <button type="button" class="sheet-x" data-act="panelClose" aria-label="Sluiten">✕</button></div>
+    <div class="sheet-head">${(live.panelStack||[]).length?`<button type="button" class="sheet-back" data-act="panelBack" aria-label="${t("c.back")}">‹</button>`:""}<div class="sheet-ttl"><span class="label">${esc(p.label())}</span><h2>${esc(p.title())}</h2></div>
+      <button type="button" class="sheet-x" data-act="panelClose" aria-label="${t("c.close")}">✕</button></div>
     ${p.body()}
   </div>`;
 }
-function holeLbl(){return"Hole "+holeNoOf(ui.hole);}
+function holeLbl(){return t("c.holeN",{no:String(holeNoOf(ui.hole))});}
 // Uitleg als Safari geen locatie mag gebruiken (live.js zet live.gpsErr)
 function gpsHelpBody(){
-  return`<ol class="steps"><li>Open <b>Instellingen</b> op je iPhone.</li><li>Ga naar <b>Privacy en beveiliging › Locatievoorzieningen</b>.</li>
-    <li>Zet Locatievoorzieningen aan en kies <b>Safari-websites</b>.</li><li>Kies <b>Bij gebruik van app</b> en zet <b>Nauwkeurige locatie</b> aan.</li>
-    <li>Open Mijn Caddy opnieuw en tik op <b>GPS aan</b>.</li></ol>
-    <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
+  return`<ol class="steps">${[1,2,3,4,5].map(i=>`<li>${t("gps.step"+i)}</li>`).join("")}</ol>
+    <button type="button" class="btn" data-act="panelClose">${t("c.done")}</button>`;
 }
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 // Vanuit een venster een ander venster openen: het vorige onthouden, zodat ‹ Terug ernaar teruggaat (✕ sluit alles)

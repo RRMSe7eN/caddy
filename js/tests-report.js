@@ -62,8 +62,15 @@ async function versionCheck(){
     eq(JSON.stringify(k),JSON.stringify({tab:"ronde",hole:3}),"alleen bewaarde velden");
   });
   // Elke tekstsleutel die de app gebruikt (t("…") in de code, data-i18n in index.html) staat in het Nederlandse woordenboek
+  // Een eigen variabele t (bijv. de aangeklikte knop) naast t("…") in dezelfde functie: dan werkt vertalen daar niet
+  test("Talen: geen eigen variabele t in een functie die teksten vertaalt",()=>{
+    const bad=code.replace(/\r/g,"").split(/\n(?=\S)/).filter(c=>/\bt\("/.test(c)&&/(?:const|let|var) t=|[(,]t[,)]\s*=>|(?<![\w.$])t=>|function \w*\((?:\w+,)*t[,)]|\[\w+,t\]/.test(c));
+    ok(!bad.length,"eigen t naast t(…): "+bad.map(c=>c.slice(0,50)).join(" | "));
+  });
   test("Talen: elke tekstsleutel in de code bestaat in het woordenboek",()=>{
-    const keys=new Set([...code.matchAll(/\bt\("([\w.]+)"/g)].map(m=>m[1]).concat([...idx.matchAll(/data-i18n(?:-aria|-title)?="([\w.]+)"/g)].map(m=>m[1])));
+    // Elke tekst "voorvoegsel.naam" in de code waarvan het voorvoegsel in het woordenboek voorkomt (ook in t(a?"x":"y")); "tee.col."+id e.d. tellen niet mee
+    const pre=new Set(Object.keys(I18N.nl).map(k=>k.split(".")[0])),lit=[...code.matchAll(/(?<!querySelector(?:All)?\()"([a-z]+)\.([\w.-]*[\w-])"(?!\s*\+)/g)].filter(m=>pre.has(m[1])).map(m=>m[1]+"."+m[2]);
+    const keys=new Set(lit.concat([...idx.matchAll(/data-i18n(?:-aria|-title)?="([\w.]+)"/g)].map(m=>m[1])));
     ok(keys.size>=10,`te weinig sleutels gevonden (${keys.size})`);
     const miss=[...keys].filter(k=>!(k in I18N.nl));ok(!miss.length,"onbekende sleutel: "+miss.slice(0,5).join(", "));
   });

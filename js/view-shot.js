@@ -15,38 +15,38 @@ function playCard(adv){
   const s=ui.shot;
   if(s&&live.prompt){
     const d=r(dist(s.start,live.askedAt||me()));
-    return`<div class="pcard" role="alert"><div class="pc-top"><span>Ligt je bal hier? <b>${esc(s.name)} · ${d} m</b></span></div>
-      <div class="pc-btns three"><button class="btn" type="button" data-act="shotGood">👍 Goed</button><button class="btn" type="button" data-act="shotBad">👎 Mislukt</button><button class="btn ghost" type="button" data-act="shotNo">Nee</button></div></div>`;
+    return`<div class="pcard" role="alert"><div class="pc-top"><span>${t("shot.ask")} <b>${esc(s.name)} · ${d} m</b></span></div>
+      <div class="pc-btns three"><button class="btn" type="button" data-act="shotGood">👍 ${t("shot.good")}</button><button class="btn" type="button" data-act="shotBad">👎 ${t("shot.bad")}</button><button class="btn ghost" type="button" data-act="shotNo">${t("shot.no")}</button></div></div>`;
   }
   if(s){
     const d=gpsFresh()?r(dist(s.start,me())):null;
-    return`<div class="pcard"><div class="pc-top"><span>Slag ${nextShotNo(ui.hole)} · <b>${esc(s.name)}</b> · ${d!=null?d+" m gelopen":"wachten op GPS…"}</span></div>
-      <div class="pc-btns"><button class="btn" type="button" data-act="shotHere">Bal ligt hier</button><button class="btn ghost" type="button" data-act="shotCancel" aria-label="Meting stoppen">✕</button></div></div>`;
+    return`<div class="pcard"><div class="pc-top"><span>${t("shot.n",{n:nextShotNo(ui.hole)})} · <b>${esc(s.name)}</b> · ${d!=null?t("shot.walked",{m:d}):t("shot.waitGps")}</span></div>
+      <div class="pc-btns"><button class="btn" type="button" data-act="shotHere">${t("shot.here")}</button><button class="btn ghost" type="button" data-act="shotCancel" aria-label="${t("shot.stop")}">✕</button></div></div>`;
   }
   const clubs=shotClubs(),sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
 
-  const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>Ik sla nu</button>`:"";
+  const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>${t("shot.go")}</button>`:"";
   return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}</div>`;
 }
 // Eén regel: club (tik = kiezen), het advies erachter (of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
 function playTop(a,clubs,sel,name,go){
-  const pick=clubs.length?`<label class="clubpick"><b>${esc(name)}</b> ▾<select id="shotClub" aria-label="Club kiezen">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:"";
-  if(!a)return`<div class="pc-top">${pick}<span>Geen advies voor deze hole</span>${go}</div>`;
-  const t=live.tap&&a.tap,s0=a.steps[0],advClub=t?t.club:s0.club;
-  const other=name&&advClub&&name!==advClub?` · advies ${esc(advClub)}`:"";
+  const pick=clubs.length?`<label class="clubpick"><b>${esc(name)}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("")}</select></label>`:"";
+  if(!a)return`<div class="pc-top">${pick}<span>${t("shot.noAdvice")}</span>${go}</div>`;
+  const tp=live.tap&&a.tap,s0=a.steps[0],advClub=tp?tp.club:s0.club;
+  const other=name&&advClub&&name!==advClub?" · "+t("shot.advClub",{club:esc(advClub)}):"";
   let txt;
-  const own=!t&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
-  if(op)txt=`${op.first.m} m${op.first.over?` · ${op.first.over} m te ver`:op.next?` · nog ${op.next.left} m`:""}`; // eigen club: wat jij ermee haalt (plan-draw.js)
-  else if(t)txt=`${Math.round(t.d)} m naar je punt${Math.round(t.plays)!==Math.round(t.d)?` · speelt ${Math.round(t.plays)}`:""}${t.short?" · te ver":""}`;
-  else{const pl=/speelt als (\d+) m/.exec(s0.txt||""),as=a.aim?aimSide(a.aim.txt.head):null,shine=aimShine(live.aimSh||(live.aimSh={}),as?as.dir+as.m:null,Date.now()); // glans één keer (aim.js)
-    txt=esc(pl?`speelt ${pl[1]}`:String(s0.txt||"").replace(/<[^>]+>/g,""))+(as?` <span class="aimtag ${as.dir}${shine!=null?" shine":""}"${shine?` style="--shd:-${shine}ms"`:""} aria-label="mik ${as.m} meter ${as.dir==="L"?"links":"rechts"}">${as.m} m</span>`:"");} // pijlvorm met afstand; recht = niets
-  const teeDot=live.lastZone==="tee"?`<button type="button" class="pc-tee" data-panel="tee" style="--tc:${teeColor(teeColNow()).bg}" aria-label="Tee ${esc(teeColor(teeColNow()).name)}: andere tee kiezen"></button>`:""; // tee-color.js
-  return`<div class="pc-top${t?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${t?`<button type="button" class="pc-x" data-act="clearTap" aria-label="Mikpunt weghalen">✕</button>`:""}${go}</div>`;
+  const own=!tp&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
+  if(op)txt=`${op.first.m} m${op.first.over?" · "+t("shot.tooFar",{m:op.first.over}):op.next?" · "+t("shot.left",{m:op.next.left}):""}`; // eigen club: wat jij ermee haalt (plan-draw.js)
+  else if(tp)txt=`${t("shot.toPoint",{m:Math.round(tp.d)})}${Math.round(tp.plays)!==Math.round(tp.d)?" · "+t("shot.plays",{m:Math.round(tp.plays)}):""}${tp.short?" · "+t("shot.short"):""}`;
+  else{const pl=/(?:speelt als|plays like) (\d+) m/.exec(s0.txt||""),as=a.aim?aimSide(a.aim.txt.head):null,shine=aimShine(live.aimSh||(live.aimSh={}),as?as.dir+as.m:null,Date.now()); // glans één keer (aim.js)
+    txt=esc(pl?t("shot.plays",{m:+pl[1]}):String(s0.txt||"").replace(/<[^>]+>/g,""))+(as?` <span class="aimtag ${as.dir}${shine!=null?" shine":""}"${shine?` style="--shd:-${shine}ms"`:""} aria-label="${t(as.dir==="L"?"shot.aimL":"shot.aimR",{m:as.m})}">${as.m} m</span>`:"");} // pijlvorm met afstand; recht = niets
+  const teeDot=live.lastZone==="tee"?`<button type="button" class="pc-tee" data-panel="tee" style="--tc:${teeColor(teeColNow()).bg}" aria-label="${t("shot.teeAria",{tee:esc(teeColor(teeColNow()).name)})}"></button>`:""; // tee-color.js
+  return`<div class="pc-top${tp?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${tp?`<button type="button" class="pc-x" data-act="clearTap" aria-label="${t("shot.clearTap")}">✕</button>`:""}${go}</div>`;
 }
 // Venster "Meer" (⋯ rechtsonder op de kaart): wat niet al in de gele kaart staat
 function moreBody(){
   const a=live.adv,h=curHole(),g=gpsInfo();
-  const far=g&&g.far?`<div class="small">Je bent ${nlNum(Math.round(g.center/100)/10)} km van deze green; live afstanden verschijnen zodra je op de hole staat.</div>`:"";
-  const speak=a&&canSpeak()?`<button type="button" class="pill speak" data-act="speak">🔊 Advies voorlezen</button>`:"";
-  return`${far}${speak}${live.tap&&a&&a.tap?`<h3>Naar je punt op de kaart</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">Geen advies voor deze hole.</div>`}`; // knoppen voor de hole: map-tools.js
+  const far=g&&g.far?`<div class="small">${t("more.far",{km:Math.round(g.center/100)/10})}</div>`:"";
+  const speak=a&&canSpeak()?`<button type="button" class="pill speak" data-act="speak">🔊 ${t("more.speak")}</button>`:"";
+  return`${far}${speak}${live.tap&&a&&a.tap?`<h3>${t("more.toPoint")}</h3>${aimHtml(a.tap,"tapwhy")}`:""}${a?adviceMore(a):`<div class="small">${t("shot.noAdvice")}.</div>`}`; // knoppen voor de hole: map-tools.js
 }

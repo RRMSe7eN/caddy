@@ -174,3 +174,4 @@ test("Zelf getekende green: telt als jouw green, cloud schoont op", () => {
   ok(cleanFixVal([[52,5],[52.1,5],[52.1,5.1]]).length===3&&cleanFixVal([[52,5],[52.1,5]])===undefined,"vlak: minstens 3 punten");
   eq(holeCheck({par:4,line:[[52,5],[52.003,5]],green:[[52,5],[52.1,5],[52.1,5.1]],gfix:[52.07,5.03],gdraw:true},[]).green,"me","getekend = door jou");
 });
+

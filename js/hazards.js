@@ -53,24 +53,23 @@ function hazardClubs(lo,hi,k){
    en welke club ervoor blijft. Afstanden langs de speellijn vanaf jou (of de tee). */
 // Pure tekst per hindernis (getest). k = wind/temperatuur (1 = geen), hc = {over,under} uit hazardClubs
 function hazardText(z,k,hc){
-  const what=z.t==="water"?"Water":"Bunker",r0=Math.round;
-  const where=z.green?"bij de green":z.side==="voor"?"op je lijn":`${z.side} van je lijn`;
-  const sp=Math.abs(k-1)>=0.02?` (speelt ${r0(z.hi*k)} m)`:"";
-  const dist=z.side==="voor"&&!z.green?`Begint op ${r0(z.lo)} m · eindigt op ${r0(z.hi)} m${sp}`
-    :`Van ${r0(z.lo)} tot ${r0(z.hi)} m${sp}`;
+  const what=t(z.t==="water"?"hz.water":"hz.bunker"),r0=Math.round; // z.side: vaste code voor/links/rechts (hazards.js)
+  const where=z.green?t("hz.atGreen"):z.side==="voor"?t("hz.onLine"):t(z.side==="links"?"hz.leftOf":"hz.rightOf");
+  const sp=Math.abs(k-1)>=0.02?" "+t("hz.plays",{m:r0(z.hi*k)}):"";
+  const dist=t(z.side==="voor"&&!z.green?"hz.startsEnds":"hz.fromTo",{lo:r0(z.lo),hi:r0(z.hi)})+sp;
   const tips=[];
-  if(hc&&hc.over)tips.push(`Erover: ${hc.over.name}`);
-  if(hc&&hc.under)tips.push(`Ervoor blijven: ${hc.under.name}`);
+  if(hc&&hc.over)tips.push(t("hz.over",{club:hc.over.name}));
+  if(hc&&hc.under)tips.push(t("hz.under",{club:hc.under.name}));
   return{title:`${z.t==="water"?"💧":"⛱"} ${what} ${where}`,dist,tips:tips.join(" · ")};
 }
 function hazardBody(a){
   const rows=hazardRows(a);
-  if(!rows.length)return`<div class="small">Geen water of bunkers op of naast je lijn.</div>`;
-  const items=rows.map((z,i)=>{const t=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1)); // tik = naar de kaart, hindernis licht op (play-actions.js)
-    return`<li><button type="button" class="hzitem ${z.t}" data-hz="${i}"><b>${esc(t.title)}</b><span>${esc(t.dist)}</span>${t.tips?`<span class="hztip">${esc(t.tips)}</span>`:""}<span class="hzmap">Toon op de kaart ›</span></button></li>`;}).join("");
-  return`<div class="small">Alles wat in de buurt van je lijn ligt, ${esc(a.where)}, van dichtbij naar ver.</div>
+  if(!rows.length)return`<div class="small">${t("hz.none")}</div>`;
+  const items=rows.map((z,i)=>{const x=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1)); // tik = naar de kaart, hindernis licht op (play-actions.js)
+    return`<li><button type="button" class="hzitem ${z.t}" data-hz="${i}"><b>${esc(x.title)}</b><span>${esc(x.dist)}</span>${x.tips?`<span class="hztip">${esc(x.tips)}</span>`:""}<span class="hzmap">${t("hz.showMap")} ›</span></button></li>`;}).join("");
+  return`<div class="small">${t("hz.intro",{where:esc(a.where)})}</div>
     <ul class="hzlist2">${items}</ul>
-    <div class="small">"Erover" = de kortste club die er met 10 m marge overheen vliegt. "Ervoor blijven" = de langste club die er 10 m voor stopt.</div>`;
+    <div class="small">${t("hz.legend")}</div>`;
 }
 // Pure (getest): ligt een vlak (water/bunker) bij deze hole? Een hoekpunt binnen maxM van de holelijn, of de lijn loopt erdoorheen (rechthoek eromheen)
 function featNearHole(pts,line,maxM){

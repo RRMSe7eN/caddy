@@ -88,19 +88,20 @@ function holePickHtml(){
   const rondeOnly=live.holesMode==="ronde"&&course&&course.picked;
   const home=ui.backHole!=null?ui.backHole:ui.hole;
   const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
-    return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="Hole ${esc(holeNoOf(i))}${i===home?" (hier ben je)":""}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
-  if(rondeOnly)return`<div class="hpround solo"><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}<button type="button" class="btn ghost" data-act="aboutCourse">Over deze baan · recensies, starttijd</button></div>`;
-  return`<div class="holepickgrid" role="group" aria-label="Kies een hole">${btns}</div>
-    <div class="small" style="text-align:center">● = de hole waar je bent. Groen = al gespeeld.</div>
-    <button type="button" class="btn ghost holefixlink" data-panel="holefix">Klopt hole ${esc(holeNoOf(ui.hole))} niet? Tee of green verplaatsen${holeChanged(curHole())?" ✓":""}</button>
-    ${course&&course.picked?`<div class="hpround"><span class="label">Ronde</span><div><b>${esc(course.name)}</b> <span class="small">· ${holeCount()} holes</span></div>${courseSwitch()}<button type="button" class="btn ghost" data-act="aboutCourse">Over deze baan · recensies, starttijd</button>${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">Ronde afronden of stoppen</button>`:""}</div>`:""}`;
+    return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="${t(i===home?"hp.holeHere":"c.holeN",{no:esc(holeNoOf(i))})}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
+  const about=`<button type="button" class="btn ghost" data-act="aboutCourse">${t("hp.about")}</button>`,nh=`<span class="small">· ${t("hp.nHoles",{n:holeCount()})}</span>`;
+  if(rondeOnly)return`<div class="hpround solo"><div><b>${esc(course.name)}</b> ${nh}</div>${courseSwitch()}${about}</div>`;
+  return`<div class="holepickgrid" role="group" aria-label="${t("hp.pickAria")}">${btns}</div>
+    <div class="small" style="text-align:center">${t("hp.legend")}</div>
+    <button type="button" class="btn ghost holefixlink" data-panel="holefix">${t("hp.fix",{no:esc(holeNoOf(ui.hole))})}${holeChanged(curHole())?" ✓":""}</button>
+    ${course&&course.picked?`<div class="hpround"><span class="label">${t("nav.round")}</span><div><b>${esc(course.name)}</b> ${nh}</div>${courseSwitch()}${about}${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">${t("hp.roundEnd")}</button>`:""}</div>`:""}`;
 }
 // Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte): naar een hole springen, de hole corrigeren, (vanaf Ronde › Wijzig alleen de ronde)
 // en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).
 // Het pilletje om terug te gaan
 function backHoleHtml(){
   if(ui.backHole==null||ui.backHole===ui.hole||ui.backHole>=holeCount())return"";
-  return`<button type="button" class="backpill" data-act="backHole" aria-label="Je bekijkt hole ${esc(holeNoOf(ui.hole))}: terug naar hole ${esc(holeNoOf(ui.backHole))}">${ico("back")}Terug naar hole ${esc(holeNoOf(ui.backHole))}</button>`; // klein pilletje onder Hole bovenaan (view-baan.js)
+  return`<button type="button" class="backpill" data-act="backHole" aria-label="${t("hp.backAria",{now:esc(holeNoOf(ui.hole)),no:esc(holeNoOf(ui.backHole))})}">${ico("back")}${t("hp.back",{no:esc(holeNoOf(ui.backHole))})}</button>`; // klein pilletje onder Hole bovenaan (view-baan.js)
 }
 // Klikken: true = afgehandeld
 function holePickClick(t){
@@ -125,13 +126,13 @@ function nextTeeOf(i){const n=course&&course.holes&&course.holes[i+1];return n&&
 // fromGreen: geen GPS, dus de afstand is gemeten vanaf de green. Zonder plek of afstand: alleen de naam.
 function nextTeeText(nt,from,fromGreen,short){
   if(!nt)return"";const d=from&&nt.pt?Math.round(dist(from,nt.pt)):null;
-  return(short?`Tee hole ${nt.no}`:`Volgende tee (hole ${nt.no})`)+(d!=null&&isFinite(d)?` · ${d} m${fromGreen?" van green":""}`:"");
+  return t(short?"tee.short":"tee.next",{no:String(nt.no)})+(d!=null&&isFinite(d)?" · "+t(fromGreen?"tee.mGreen":"tee.m",{m:d}):"");
 }
 // Hole bijna klaar: score ingevuld, of je staat op of vlak bij de green (p = GPS, gc = midden green)
 const nearDone=(i,p,gc)=>!!((round.holes[i]&&round.holes[i].score!=null)||(p&&gc&&dist(p,gc)<40));
 // Pilletje bovenaan als de hole bijna klaar is: kaart toont even green én volgende tee; daarna terug naar de hele hole
 function nextTeePill(){
   const nt=nextTeeOf(ui.hole),h=curHole(),no=esc(holeNoOf(ui.hole));if(!nt||!h||!nearDone(ui.hole,me(),greenCenter(h)))return"";
-  return live.peekTee===mapKey()?`<button class="backpill" data-act="mapFit" aria-label="Weer de hele hole ${no} in beeld">${ico("fit")}Hele hole ${no}</button>`
-    :`<button class="backpill" data-act="peekTee" aria-label="Laat de volgende tee zien, bij hole ${esc(nt.no)}">${ico("tee")}Volgende tee (hole ${esc(nt.no)})</button>`;
+  return live.peekTee===mapKey()?`<button class="backpill" data-act="mapFit" aria-label="${t("tee.fitAria",{no})}">${ico("fit")}${t("tee.fit",{no})}</button>`
+    :`<button class="backpill" data-act="peekTee" aria-label="${t("tee.peekAria",{no:esc(nt.no)})}">${ico("tee")}${t("tee.next",{no:esc(nt.no)})}</button>`;
 }

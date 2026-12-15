@@ -10,8 +10,8 @@ function adviceAim(ctx){
   const s0=ctx.steps[0];if(!s0)return null;
   const appr=s0.lbl==="Approach";
   // Doel van deze slag: de vlag/green bij de approach, anders het landingspunt uit het slagenplan
-  let target=ctx.pin||ctx.gc,doel=ctx.pin?"de vlag":"het midden van de green";
-  if(!appr&&ctx.plan&&ctx.plan.marks[0]&&!ctx.plan.marks[0].last){target=pointAlong(ctx.path,ctx.plan.marks[0].m);doel="je landingsplek";}
+  let target=ctx.pin||ctx.gc,doel=ctx.pin?"pin":"mid"; // code voor aimText (aim.to.* in lang-*.js)
+  if(!appr&&ctx.plan&&ctx.plan.marks[0]&&!ctx.plan.marks[0].last){target=pointAlong(ctx.path,ctx.plan.marks[0].m);doel="land";}
   let strat=0;
   if(appr){const gs=ctx.hz.filter(z=>z.green),L=gs.some(z=>z.side==="links"),R=gs.some(z=>z.side==="rechts");strat=L&&!R?STRAT_M:R&&!L?-STRAT_M:0;}
   const c=playable().find(x=>x.name===s0.club),sp=c?clubSpread(c):null;
@@ -28,7 +28,7 @@ function tapShot(ctx){
   // Daarna: de approach vanaf je punt naar de vlag (of het midden van de green), vanaf de fairway gerekend
   const to=ctx.pin||ctx.gc,m2=to?shotModel(live.tap,to,{wx:live.wx,temp:live.wx?live.wx.temp:ui.temp,ageMin:wxAgeMin()}):null;
   const p2=m2&&m2.plays>=30?pickClub(m2.plays,1):null; // korter dan 30 m: chippen of putten, geen club noemen
-  return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"je punt"),
+  return Object.assign(m,{club:p?p.club.name:null,alt:p&&p.alt?p.alt.name:null,short:p&&p.short,txt:aimText(m,"point"),
     next:p2?p2.club.name:null});
 }
 // HTML: het mikpunt als één regel (aimLine) en de uitleg erbij (aimWhy, voor de overlay "Uitleg bij het advies")
@@ -40,24 +40,26 @@ function aimLine(m){
 function aimWhy(m){
   if(!m)return[];
   const lines=[];
-  if(m.txt.parts.length)lines.push(`Zo is het mikpunt bepaald: ${m.txt.parts.join("; ")}.`);
-  if(m.spd>=3)lines.push(`Wind ${Math.round(m.spd)} km/u, ${windName({head:m.head,side:m.side,kmh:m.spd}).toLowerCase()}. ${Math.abs(m.windM)>=1?`Lengte: ${sgn(m.windM)} m door de wind.`:""} De bal is bij deze afstand ±${nlNum(Math.round(flightTime(m.d)*10)/10)} s in de lucht; hoe langer, hoe meer hij wegwaait.`);
-  if(m.conf.lvl!=="geen")lines.push(`Betrouwbaarheid: <b>${CONF_NL[m.conf.lvl]}</b>${m.band>=1?`, marge ±${Math.round(m.band)} m`:""}.${m.conf.why.length&&m.conf.lvl!=="hoog"?` Minder zeker door: ${m.conf.why.join(", ")}.`:""}`);
-  lines.push("Op de kaart: witte lijn = recht naar het doel, oranje = verwachte balvlucht, groen gestippeld = waar je op mikt.");
+  if(m.txt.parts.length)lines.push(t("aimw.how",{parts:m.txt.parts.join("; ")}));
+  if(m.spd>=3)lines.push(t("aimw.wind",{kmh:Math.round(m.spd),name:windName({head:m.head,side:m.side,kmh:m.spd}).toLowerCase()})+(Math.abs(m.windM)>=1?" "+t("aimw.len",{m:sgn(m.windM)}):"")+" "+t("aimw.air",{s:Math.round(flightTime(m.d)*10)/10}));
+  if(m.conf.lvl!=="geen")lines.push(t("aimw.conf",{lvl:confName(m.conf.lvl)})+(m.band>=1?t("aimw.band",{m:Math.round(m.band)}):"")+"."+(m.conf.why.length&&m.conf.lvl!=="hoog"?" "+t("aimw.less",{why:m.conf.why.join(", ")}):""));
+  lines.push(t("aimw.map"));
   return lines;
 }
 // Met uitklapbare uitleg (gebruikt bij de slag naar je getikte punt)
 function aimHtml(m,key){
   if(!m)return"";
-  return`${aimLine(m)}<details class="why" data-key="${key||"aimwhy"}"><summary>Hoe is dit mikpunt bepaald?</summary>${aimWhy(m).map(l=>`<p>${l}</p>`).join("")}</details>`;
+  return`${aimLine(m)}<details class="why" data-key="${key||"aimwhy"}"><summary>${t("aimw.summary")}</summary>${aimWhy(m).map(l=>`<p>${l}</p>`).join("")}</details>`;
 }
 // Mikaanwijzing kort voor één regel (getest): "Mik ±4 m links van het midden van de green" → "mik 4 m ←" (pijltje: korter, past op één regel)
 function shortAim(head){
-  const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");
-  return m?`mik ${m[1]} m ${m[2]==="links"?"←":"→"}`:/^Mik recht/.test(head||"")?"mik recht":"";
+  const m=AIM_RE.exec(head||"");
+  return m?t("aim.short",{m:m[1]})+" "+(/^(links|left)$/.test(m[2])?"←":"→"):/^(Mik recht|Aim straight)/.test(head||"")?t("aim.shortStraight"):"";
 }
 // Voor de gele balk (getest): {m:4,dir:"L"} bij mik links/rechts; recht of onbekend = null (dan staat er niets)
-function aimSide(head){const m=/^Mik ±(\d+) m (links|rechts)/.exec(head||"");return m?{m:+m[1],dir:m[2]==="links"?"L":"R"}:null;}
+// Herkent de kop in beide talen ("Mik ±4 m links …" / "Aim ±4 m left …")
+const AIM_RE=/^(?:Mik|Aim) ±(\d+) m (links|rechts|left|right)/;
+function aimSide(head){const m=AIM_RE.exec(head||"");return m?{m:+m[1],dir:/^(links|left)$/.test(m[2])?"L":"R"}:null;}
 // Glans op de pijlvorm (getest): alleen als richting/afstand nieuw is. st = {key,at}; geeft hoeveel ms de glans al loopt (null = geen glans)
 const AIM_SHINE_MS=900;
 function aimShine(st,key,now){

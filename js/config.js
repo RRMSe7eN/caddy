@@ -14,7 +14,7 @@ const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
 // Versie volgens major.minor.patch (vanaf 2.0.0; daarvoor datumversies zoals 2026.12.14-57). Bij elke upload ophogen:
 // major = grote verandering in gebruik of opslag, minor = nieuwe functie of zichtbare verbetering, patch = fout, tekst of kleine opmaak.
-const APP_VERSION="2.14.0";
+const APP_VERSION="2.16.0";
 // Zoals je hem ziet (getest): 2.0.0 → v2.0, 2.1.3 → v2.1.3; een oude datumversie blijft zoals hij was
 const versionLabel=v=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(v||""));return m?`v${m[1]}.${m[2]}${m[3]!=="0"?"."+m[3]:""}`:String(v||"");};
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.
@@ -31,6 +31,8 @@ const newRound=(n,course,pars)=>({course:course||"",started:new Date().toISOStri
 const WINDS=[{k:"Licht",v:10,b:"2–3 Bft"},{k:"Matig",v:20,b:"4 Bft"},{k:"Stevig",v:30,b:"5 Bft"},{k:"Hard",v:45,b:"6+ Bft"}];
 // n = volledige naam, s = korte naam op de knoppen (past op één regel), f = hoeveel van je normale afstand
 const LIES={tee:{n:"Afslag",s:"Tee",f:1},fairway:{n:"Fairway",s:"Fairway",f:1},rough:{n:"Lichte rough",s:"Rough",f:.95},deep:{n:"Zware rough",s:"Diep",f:.85},bunker:{n:"Fairwaybunker",s:"Bunker",f:.9}};
+// Naam (n) en kort label (s) in de gekozen taal: lie.<code> en lie.<code>.s in lang-*.js
+Object.keys(LIES).forEach(k=>Object.defineProperties(LIES[k],{n:{get:()=>t("lie."+k)},s:{get:()=>t("lie."+k+".s")}}));
 const lieOpts=keys=>keys.map(k=>[k,LIES[k].s]); // voor seg("lie",…)
 const COMPASS=["N","NO","O","ZO","Z","ZW","W","NW"];
 

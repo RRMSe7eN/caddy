@@ -8,21 +8,21 @@ function canSpeak(){return typeof window!=="undefined"&&"speechSynthesis" in win
 function speakText(h,a,holeNo){
   if(!a||!a.steps.length)return"";
 
-  const s0=a.steps[0],parts=[`Hole ${holeNo}, par ${h.par}.`,`${s0.lbl} ${a.where}: ${s0.club}, ${plain(s0.txt)}.`];
+  const s0=a.steps[0],parts=[`Hole ${holeNo}, par ${h.par}.`,`${stepLbl(s0.lbl)} ${a.where}: ${s0.club}, ${plain(s0.txt)}.`];
   if(a.aim&&a.aim.txt)parts.push(plain(a.aim.txt.head)+".");
-  if(a.steps.length>1)parts.push("Daarna: "+a.steps.slice(1).map(s=>`${s.club}, ${plain(s.txt)}`).join("; daarna ")+".");
-  const dog=(a.tips||[]).find(t=>/^Dogleg/.test(t));if(dog)parts.push(plain(dog));
+  if(a.steps.length>1)parts.push(t("sp.then")+": "+a.steps.slice(1).map(s=>`${s.club}, ${plain(s.txt)}`).join("; "+t("sp.then").toLowerCase()+" ")+".");
+  const dog=(a.tips||[]).find(x=>/^Dogleg/.test(x));if(dog)parts.push(plain(dog));
   return parts.join(" ");
 }
 function speakNow(text){
   if(!canSpeak()||!text)return false;
   const ss=window.speechSynthesis;ss.cancel();
   const u=new SpeechSynthesisUtterance(text);u.lang=langInfo().voice;u.rate=1;
-  const v=ss.getVoices().find(x=>/^nl/i.test(x.lang));if(v)u.voice=v;
+  const lc=langInfo().voice.slice(0,2).toLowerCase(),v=ss.getVoices().find(x=>String(x.lang).toLowerCase().startsWith(lc));if(v)u.voice=v; // stem in de taal van de app
   ss.speak(u);return true;
 }
 // Tekst zonder HTML en met uitgeschreven tekens, zodat de stem hem goed uitspreekt
-function plain(s){return String(s||"").replace(/<[^>]+>/g,"").replace(/±/g,"ongeveer ").replace(/\s*·/g,",").replace(/°/g," graden").replace(/\s+/g," ").trim();}
+function plain(s){return String(s||"").replace(/<[^>]+>/g,"").replace(/±/g,t("sp.about")+" ").replace(/\s*·/g,",").replace(/°/g," "+t("sp.degrees")).replace(/\s+/g," ").trim();}
 // Korte versie voor in je oor (bijv. Ray-Ban Meta via Bluetooth): hole, club met afstand, mikpunt
 function speakShortText(h,a,holeNo){
   if(!a||!a.steps.length)return"";

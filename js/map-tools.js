@@ -35,13 +35,15 @@ const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none
 // Alle knoppen; short = label onder de knop (past in 44 px), show = alleen als er iets te zien is, badge = bolletje op de hoek
 const MAP_TOOLS=[
   // Green: hellingen, bal en vlag. Geen hellingdata (bijv. buiten NL)? Dan zet de knop meteen de vlag op de kaart.
-  {id:"green",name:"Green en vlag",short:"Green",panel:"green",act:h=>greenLabel(h)?null:"placePin",show:h=>!!(h&&(h.green||h.line))},
-  {id:"hazards",name:"Hindernissen",short:"Hindernis",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
-  {id:"calc",name:"Zelf rekenen",short:"Reken",panel:"calc",show:()=>true},
-  {id:"advice",name:"Uitleg bij het advies",short:"Uitleg",panel:"more",show:()=>true},
-  {id:"note",name:"Notitie",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
-  {id:"layers",name:"Kaart",panel:"layers",show:()=>true}];
-const toolIds=()=>MAP_TOOLS.map(t=>t.id);
+  {id:"green",panel:"green",act:h=>greenLabel(h)?null:"placePin",show:h=>!!(h&&(h.green||h.line))},
+  {id:"hazards",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
+  {id:"calc",panel:"calc",show:()=>true},
+  {id:"advice",panel:"more",show:()=>true},
+  {id:"note",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
+  {id:"layers",panel:"layers",show:()=>true}];
+// Naam en kort label in de gekozen taal (lang-*.js: tool.<id> en tool.<id>.short; zonder .short is het label de naam)
+MAP_TOOLS.forEach(o=>Object.defineProperties(o,{name:{get:()=>t("tool."+o.id)},short:{get:()=>I18N.nl["tool."+o.id+".short"]?t("tool."+o.id+".short"):""}}));
+const toolIds=()=>MAP_TOOLS.map(o=>o.id);
 // Pure (getest): welke knoppen links en rechts staan. Nieuw: links Kaart, rechts Green en Hindernis.
 // Van vóór versie -38 (één rij vaste knoppen, ui.pins): die blijven rechts staan, zodat je niets kwijtraakt.
 function sidesFrom(ts,pins,pinsV){
@@ -71,21 +73,21 @@ function sideMove(s,id,dir){
   const a=[...s[k]],i=a.indexOf(id),j=i+dir;if(j<0||j>=a.length)return s;
   [a[i],a[j]]=[a[j],a[i]];return{...s,[k]:a};
 }
-function toolBtn(t,h,a){
-  const b=t.badge&&t.badge(h,a),act=typeof t.act==="function"?t.act(h):t.act,on=act==="placePin"&&live.placePin;
-  const label=on?"Stop":t.short||t.name;
-  return`<button type="button" class="pbtn tool" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${t.panel}"`} aria-label="${esc(t.name)}">${ico(t.id)}<small>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
+function toolBtn(o,h,a){
+  const b=o.badge&&o.badge(h,a),act=typeof o.act==="function"?o.act(h):o.act,on=act==="placePin"&&live.placePin;
+  const label=on?t("tool.stop"):o.short||o.name;
+  return`<button type="button" class="pbtn tool" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
 }
 // Eén kolom vaste knoppen (links of rechts); alleen knoppen die er nu toe doen (geen green = geen Green-knop)
 function toolCol(side,h,a){
-  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a));
-  return s[side].map(id=>vis.find(t=>t.id===id)).filter(Boolean).map(t=>toolBtn(t,h,a)).join("");
+  const s=sidesNow(),vis=MAP_TOOLS.filter(o=>o.show(h,a));
+  return s[side].map(id=>vis.find(o=>o.id===id)).filter(Boolean).map(o=>toolBtn(o,h,a)).join("");
 }
 // Rechterkolom: vaste knoppen rechts, dan Meer; open = daaronder de rest en Aanpassen
 function mapToolsHtml(h,a){
-  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a)),rest=moreNow(s).map(id=>vis.find(t=>t.id===id)).filter(Boolean),open=!!ui.toolsOpen;
-  const more=`<button type="button" class="pbtn tool${open?" on":""}" data-act="toolsToggle" aria-expanded="${open}" aria-label="${open?"Minder knoppen":"Meer knoppen"}">${ico(open?"close":"more")}<small>${open?"Minder":"Meer"}</small></button>`;
-  const list=open?`<div class="ptoollist">${rest.map(t=>toolBtn(t,h,a)).join("")}<button type="button" class="pbtn tool" data-panel="tools" aria-label="Knoppen op de kaart aanpassen">${ico("gear")}<small>Wijzig</small></button></div>`:"";
+  const s=sidesNow(),vis=MAP_TOOLS.filter(o=>o.show(h,a)),rest=moreNow(s).map(id=>vis.find(o=>o.id===id)).filter(Boolean),open=!!ui.toolsOpen;
+  const more=`<button type="button" class="pbtn tool${open?" on":""}" data-act="toolsToggle" aria-expanded="${open}" aria-label="${t(open?"tool.lessAria":"tool.moreAria")}">${ico(open?"close":"more")}<small>${t(open?"tool.less":"c.more")}</small></button>`;
+  const list=open?`<div class="ptoollist">${rest.map(o=>toolBtn(o,h,a)).join("")}<button type="button" class="pbtn tool" data-panel="tools" aria-label="${t("tool.editAria")}">${ico("gear")}<small>${t("tool.edit")}</small></button></div>`:"";
   return`<div class="ptools">${toolCol("R",h,a)}${more}${list}</div>`;
 }
 // Instellingen › Knoppen op de kaart: voorbeeldtekening en drie groepen (Links / Rechts / Meer) in de volgorde van
@@ -93,34 +95,34 @@ function mapToolsHtml(h,a){
 const GRIP=`<svg viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg>`;
 function toolsBody(){
   const s=sidesNow(),mini=k=>s[k].map(id=>`<i>${ico(id)}</i>`).join("");
-  const M=moreNow(s),tool=id=>MAP_TOOLS.find(t=>t.id===id);
-  const row=(t,k)=>`<div class="tsrow" data-id="${t.id}"><button type="button" class="grip" aria-label="Versleep ${esc(t.name)} (of gebruik pijltjes omhoog/omlaag)">${GRIP}</button>
-      <span class="tsic">${ico(t.id)}</span><span class="tsname">${esc(t.short||t.name)}${t.short&&t.short!==t.name?`<small>${esc(t.name)}</small>`:""}</span>
-      <div class="seg tsseg" role="group" aria-label="${esc(t.name)}: waar">${[["L","Links"],["R","Rechts"],["M","Meer"]].map(([v,l])=>`<button type="button" data-toolside="${t.id}" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div></div>`;
+  const M=moreNow(s),tool=id=>MAP_TOOLS.find(o=>o.id===id);
+  const row=(o,k)=>`<div class="tsrow" data-id="${o.id}"><button type="button" class="grip" aria-label="${esc(t("tool.dragAria",{name:o.name}))}">${GRIP}</button>
+      <span class="tsic">${ico(o.id)}</span><span class="tsname">${esc(o.short||o.name)}${o.short&&o.short!==o.name?`<small>${esc(o.name)}</small>`:""}</span>
+      <div class="seg tsseg" role="group" aria-label="${esc(t("tool.whereAria",{name:o.name}))}">${[["L","c.left"],["R","c.right"],["M","c.more"]].map(([v,l])=>`<button type="button" data-toolside="${o.id}" data-v="${v}" aria-pressed="${k===v}">${t(l)}</button>`).join("")}</div></div>`;
   const group=(k,title,ids)=>`<h3 class="tshead">${title}${k==="M"?"":` <small>${ids.length}/${SIDE_MAX}</small>`}</h3>
-    <div class="tsgroup" data-section="${k}">${ids.length?ids.map(id=>row(tool(id),k)).join(""):`<div class="empty">Sleep hier een knop heen</div>`}</div>`;
-  return`<div class="tsprev" aria-hidden="true"><div class="tsphone"><b class="tsarrow">‹</b><b class="tsarrow r">›</b><span class="tshole">Hole 1</span>
-      <div class="tscol"><i class="tswx">wind</i>${mini("L")}</div><div class="tscol r">${mini("R")}<i>${ico("more")}</i></div><span class="tscard">Ik sla nu</span></div></div>
-    <div class="small">Sleep een knop aan het greepje naar een andere plek, of kies Links, Rechts of Meer. Hooguit ${SIDE_MAX} per kant.</div>
-    <div class="tslist">${group("L","Links, onder het weer",s.L)}${group("R","Rechts, boven Meer",s.R)}${group("M","Onder ⋯ Meer",M)}</div>
-    <button type="button" class="btn" data-act="panelClose">Klaar</button>`;
+    <div class="tsgroup" data-section="${k}">${ids.length?ids.map(id=>row(tool(id),k)).join(""):`<div class="empty">${t("tool.dropHere")}</div>`}</div>`;
+  return`<div class="tsprev" aria-hidden="true"><div class="tsphone"><b class="tsarrow">‹</b><b class="tsarrow r">›</b><span class="tshole">${t("c.holeN",{no:1})}</span>
+      <div class="tscol"><i class="tswx">${t("tool.wind")}</i>${mini("L")}</div><div class="tscol r">${mini("R")}<i>${ico("more")}</i></div><span class="tscard">${t("shot.go")}</span></div></div>
+    <div class="small">${t("tool.help",{max:SIDE_MAX})}</div>
+    <div class="tslist">${group("L",t("tool.groupL"),s.L)}${group("R",t("tool.groupR"),s.R)}${group("M",t("tool.groupM"),M)}</div>
+    <button type="button" class="btn" data-act="panelClose">${t("c.done")}</button>`;
 }
 // Na slepen (dragsort.js): de nieuwe volgorde uit het scherm overnemen; te veel aan één kant = melding en terug
 function toolsCommit(){
   const ids=k=>[...view.querySelectorAll(`.tsgroup[data-section="${k}"] .tsrow[data-id]`)].map(r=>r.dataset.id);
   const L=ids("L"),R=ids("R");
-  if(L.length>SIDE_MAX||R.length>SIDE_MAX){toast(`Hooguit ${SIDE_MAX} knoppen ${L.length>SIDE_MAX?"links":"rechts"}`,{sub:"Zet er eerst één op Meer of de andere kant"});return;}
+  if(L.length>SIDE_MAX||R.length>SIDE_MAX){toast(t(L.length>SIDE_MAX?"tool.maxL":"tool.maxR",{max:SIDE_MAX}),{sub:t("tool.maxSub")});return;}
   ui.toolSides={L,R};ui.toolMore=ids("M");persist();
 }
 function toolSide(id,side){
   const n=sideSet(sidesNow(),id,side);
-  if(!n){toast(`Hooguit ${SIDE_MAX} knoppen ${side==="L"?"links":"rechts"}`,{sub:"Zet er eerst één op Meer of de andere kant"});return;}
+  if(!n){toast(t(side==="L"?"tool.maxL":"tool.maxR",{max:SIDE_MAX}),{sub:t("tool.maxSub")});return;}
   const m=moreNow(sidesNow()).filter(x=>x!==id);ui.toolSides=n;ui.toolMore=side==="M"?[...m,id]:m;persist(); // naar Meer: onderaan
 }
 function toolMove(id,dir){const s=sidesNow(),m=moreNow(s),i=m.indexOf(id);
   if(i<0)ui.toolSides=sideMove(s,id,dir);else{const j=i+dir;if(j<0||j>=m.length)return;[m[i],m[j]]=[m[j],m[i]];ui.toolMore=m;}persist();}
 // Groot scherm: kop en onderbalk weg, alleen de kaart. Niet bewaard: bij het openen van de app altijd gewoon.
-const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${live.full?"Terug naar normaal scherm":"Groot scherm: alleen de kaart"}">${ico(live.full?"shrink":"expand")}<small>${live.full?"Klein":"Groot"}</small></button>`;
+const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${t(live.full?"tool.fullOff":"tool.fullOn")}">${ico(live.full?"shrink":"expand")}<small>${t(live.full?"tool.small":"tool.full")}</small></button>`;
 // Knoppen onder ⋯ Meer: onder elkaar; pas een tweede kolom (links ernaast) als ze niet meer onder elkaar passen
 function fitToolList(){
   const l=document.querySelector(".ptoollist"),p=document.getElementById("play");if(!l||!p)return;

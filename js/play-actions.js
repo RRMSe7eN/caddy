@@ -2,11 +2,11 @@
    Knoppen en invoer van fase 2–4 (kaartlagen, tee, besparingsmodus, notities, doelhandicap, spelvorm).
    events.js roept playClick/playInput eerst aan; geven die true terug, dan is de actie afgehandeld. */
 "use strict";
-function playClick(t){
-  const d=t.dataset;
-  if(panelClick(t))return true;    // overlay.js: panelen openen en sluiten
+function playClick(btn){
+  const d=btn.dataset;
+  if(panelClick(btn))return true;    // overlay.js: panelen openen en sluiten
   if(hzClick(d))return true; // bunker of water tekenen en verwijderen (hieronder)
-  if(holePickClick(t))return true; // holeplay.js: hole kiezen en terug
+  if(holePickClick(btn))return true; // holeplay.js: hole kiezen en terug
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
   if(d.pinq){greenQuick(d.pinq);render();return true;} // view-green.js: vlag voor / midden / achter
@@ -66,9 +66,9 @@ function hzClick(d){
   if(d.act==="hzCancel"){live.drawHz=null;render();return true;}
   if(d.act==="hzDone"){const z=live.drawHz;if(!z||z.pts.length<3)return true;
     if(z.t==="green"){const h=curHole(),k=h.loop+"|"+h.no,was=grFixes()[k],wasFix=course.gfix&&course.gfix[k];setGreenDraw(h,z.pts);live.drawHz=null;render(); // green: zie coursedata.js
-      toast("Green getekend",{sub:"Onthouden voor deze baan",undo:()=>{const x=grFixes();if(was)x[k]=was;else delete x[k];storeSet(grFixKey(),JSON.stringify(x),true);if(wasFix)setGreenFix(h,wasFix);else{orientHoles(course.allHoles,course.feats);syncHoles();saveCourse();}render();}});return true;}const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
+      toast(t("bt.greenDrawn"),{sub:t("place.remember"),undo:()=>{const x=grFixes();if(was)x[k]=was;else delete x[k];storeSet(grFixKey(),JSON.stringify(x),true);if(wasFix)setGreenFix(h,wasFix);else{orientHoles(course.allHoles,course.feats);syncHoles();saveCourse();}render();}});return true;}const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
     toast(z.t==="water"?"Water toegevoegd":"Bunker toegevoegd",{sub:"Onthouden voor deze baan",undo:()=>{delOwnHz(id);render();}});return true;}
   if(d.hzdel){const id=d.hzdel,was=delOwnHz(id);render();
-    if(was)toast("Hindernis verwijderd",{undo:()=>{const x=hzFixes();x[id]=was;saveOwnHz(x);render();}});return true;}
+    if(was)toast(t("bt.hzDeleted"),{undo:()=>{const x=hzFixes();x[id]=was;saveOwnHz(x);render();}});return true;}
   return false;
 }
