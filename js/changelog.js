@@ -4,6 +4,8 @@
    Elke versie krijgt d: de dag als tekst (bijv. "16 december"); bij een nieuwe dag komt er een kopje met die datum. */
 "use strict";
 const CHANGELOG=[
+  {v:"2.9.0",d:"15 december",items:["Green zelf tekenen: in Klopt de hole niet? tik je bij Green op Tekenen en daarna punten rond de green op de luchtfoto. De app gebruikt dat vlak voor de afstanden naar voor, midden en achter.","Handig als de green ontbreekt of verkeerd staat. Terugzetten haalt je tekening weg; gaat mee naar je cloud."]},
+  {v:"2.8.2",d:"15 december",items:["Knoppen op de kaart: de volgorde onder Meer blijft nu staan als je sleept (of met de pijltjes), ook op de kaart.","iPhone: na typen in een notitie of ander veld zoomt het scherm niet meer in en verdwijnt het zwarte vlak onderin. Alle tekstvelden hebben nu minstens 16 px letters."]},
   {v:"2.8.1",d:"15 december",items:["Wat is er nieuw: versie 1 staat onderaan als één overzicht per onderdeel, in plaats van tientallen losse wijzigingen."]},
   {v:"2.8.0",d:"15 december",items:["Bunker of water zelf tekenen: in Klopt de hole niet? kies je Bunker of Water en tik je punten rond de hindernis op de luchtfoto. Met Punt terug en Klaar, en ongedaan te maken.","Je tekening telt als gewone hindernis: op de luchtfoto en de 2D-kaart, in de gevarenlijst en in het clubadvies. Verwijderen kan in hetzelfde venster. Gaat mee naar je cloud."]},
   {v:"2.7.1",d:"15 december",items:["Geen bereik? Laadt de luchtfoto niet, dan toont de kaart vanzelf de getekende 2D-kaart, met een korte melding. Na 2 minuten, of zodra je weer bereik hebt, komt de luchtfoto terug."]},

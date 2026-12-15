@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
-textarea{font-family:ui-monospace,Menlo,monospace;font-size:12px;min-height:90px}
+textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px;min-height:90px} /* <16px = iPhone zoomt in en niet terug */
 /* Afstand op Slag (.diststep; .stepper is de score-teller in play.css) */
 .diststep{display:grid;grid-template-columns:48px 40px minmax(0,1fr) 40px 48px;gap:6px;align-items:stretch}
 .diststep button{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;font-family:var(--display);font-weight:600;font-size:18px;min-height:56px;padding:0}

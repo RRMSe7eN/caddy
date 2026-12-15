@@ -163,3 +163,14 @@ test("Baan uit de cloud: alleen een geldige baan wordt gebruikt", () => {
   ok(!validCourse({ name: "B", allHoles: [{ line: [[52, "x"]] }] }), "rare punten"); ok(!validCourse(null), "leeg");
   eq(syncCountText({ club: 2, shot: 1, rounds: 1 }), "2 wijzigingen in je clubs, 1 meting, 1 ronde", "korte samenvatting");
 });
+
+test("Knoppen onder Meer: jouw volgorde blijft, nieuwe knoppen achteraan", () => {
+  eq(moreOrder(["calc","note","advice"],["note","advice","calc"]).join(),"note,advice,calc","gesleepte volgorde");
+  eq(moreOrder(["calc","note","advice"],["advice"]).join(),"advice,calc,note","niet bewaard: achteraan in de vaste volgorde");
+  eq(moreOrder(["calc","note"],null).join(),"calc,note","nog nooit gesleept: vaste volgorde");
+});
+
+test("Zelf getekende green: telt als jouw green, cloud schoont op", () => {
+  ok(cleanFixVal([[52,5],[52.1,5],[52.1,5.1]]).length===3&&cleanFixVal([[52,5],[52.1,5]])===undefined,"vlak: minstens 3 punten");
+  eq(holeCheck({par:4,line:[[52,5],[52.003,5]],green:[[52,5],[52.1,5],[52.1,5.1]],gfix:[52.07,5.03],gdraw:true},[]).green,"me","getekend = door jou");
+});

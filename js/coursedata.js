@@ -146,3 +146,11 @@ function applyOwnHz(){if(!course||!Array.isArray(course.feats))return;const x=hz
 function saveOwnHz(x){storeSet(hzFixKey(),JSON.stringify(x),true);if(typeof syncSoon==="function")syncSoon("bag");applyOwnHz();saveCourse();}
 function addOwnHz(t,pts){const x=hzFixes(),id="h"+Date.now().toString(36);x[id]={t:t==="water"?"water":"bunker",p:pts.slice(0,60).map(q=>[rd6(q[0]),rd6(q[1])])};saveOwnHz(x);return id;}
 function delOwnHz(id){const x=hzFixes(),was=x[id];delete x[id];saveOwnHz(x);return was;}
+/* Zelf getekende green (play-actions.js hzClick, t:"green"): per hole {"L|6":[[lat,lon],…]}. Wint van een verplaatste green;
+   holes.js maakt er het green-vlak van en het midden wordt het eind van de holelijn. Gaat mee naar je cloud. */
+const grFixKey=()=>LS+".grfix."+course.type+course.id;
+function grFixes(){return course?storeGet(grFixKey(),{})||{}:{};}
+function setGreenDraw(h,pts){if(!h||!course.allHoles)return;const k=h.loop+"|"+h.no,x=grFixes();
+  x[k]=pts.slice(0,60).map(q=>[rd6(q[0]),rd6(q[1])]);storeSet(grFixKey(),JSON.stringify(x),true);
+  if(course.gfix&&course.gfix[k]){delete course.gfix[k];saveFixes();}else if(typeof syncSoon==="function")syncSoon("bag");
+  orientHoles(course.allHoles,course.feats);syncHoles();live.elevGreen={};live.tap=null;saveCourse();if(typeof ensureElev==="function")ensureElev();}

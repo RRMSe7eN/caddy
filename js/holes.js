@@ -48,7 +48,7 @@ function matchGreen(h,greens){
 function applyFlips(){
   if(!course)return;
   const greens=course.feats.filter(f=>f.t==="green").map(f=>f.pts);
-  const flips=course.flips||{},fix=course.gfix||{},tfix=course.tfix||{};
+  const flips=course.flips||{},fix=course.gfix||{},tfix=course.tfix||{},gdraw=grFixes(); // gdraw: zelf getekende greens (coursedata.js)
   // Oude opslag (true = "omdraaien") is niet betrouwbaar meer nu de automatische richting beter is: weglaten
   Object.keys(flips).forEach(k=>{if(!Array.isArray(flips[k]))delete flips[k];});
   course.allHoles.forEach(h=>{
@@ -59,7 +59,8 @@ function applyFlips(){
     // Zelf geplaatste tee: begin van de holelijn
     if(tfix[k]){h.tfix=tfix[k];h.line=[tfix[k],...h.line.slice(1)];}else delete h.tfix;
     // Zelf geplaatste green: een green-vlak van ±25 m doorsnee rond het gekozen punt, en de holelijn eindigt daar
-    if(fix[k]){h.gfix=fix[k];h.green=circlePoly(fix[k],12);h.line=[...h.line.slice(0,-1),fix[k]];}else delete h.gfix;
+    if(Array.isArray(gdraw[k])&&gdraw[k].length>2){const c=centroid(gdraw[k]);h.gfix=[rd6(c[0]),rd6(c[1])];h.gdraw=true;h.green=gdraw[k];h.line=[...h.line.slice(0,-1),h.gfix];} // zelf getekend: vlak zoals jij het tikte
+    else if(fix[k]){h.gfix=fix[k];delete h.gdraw;h.green=circlePoly(fix[k],12);h.line=[...h.line.slice(0,-1),fix[k]];}else{delete h.gfix;delete h.gdraw;}
     if(h.line.length<2)h.line=[h.line[0],h.line[0]];
     h.len=lineLen(h.line);
   });
@@ -69,5 +70,5 @@ function syncHoles(){
   if(!course||!course.allHoles)return;
   applyFlips();
   course.holes.forEach(h=>{const m=course.allHoles.find(x=>x.loop===h.loop&&x.no===h.no);if(m&&m!==h){h.line=m.line;h.green=m.green;h.flipped=m.flipped;h.len=m.len;h.osm=m.osm;
-    if(m.gfix)h.gfix=m.gfix;else delete h.gfix;if(m.tfix)h.tfix=m.tfix;else delete h.tfix;}});
+    if(m.gfix)h.gfix=m.gfix;else delete h.gfix;if(m.gdraw)h.gdraw=true;else delete h.gdraw;if(m.tfix)h.tfix=m.tfix;else delete h.tfix;}});
 }

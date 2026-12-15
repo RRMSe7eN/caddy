@@ -85,8 +85,8 @@ function nextTeeLayer(P,fs,vb,box,it,ib,p,gc){
 // Bunker of water tekenen (play-actions.js): de punten die je tikte, en vanaf 3 punten het vlak
 function drawHzLayer(P,fs){
   const d=live.drawHz;if(!d||!d.pts.length)return"";
-  const wt=d.t==="water",c=wt?"#7CC8FF":"#F3E2B3",V=d.pts.map(P),f=v=>v.toFixed(1);
+  const wt=d.t==="water",gr=d.t==="green",c=wt?"#7CC8FF":gr?"#BFF09A":"#F3E2B3",V=d.pts.map(P),f=v=>v.toFixed(1);
   const path=V.map((v,i)=>(i?"L":"M")+f(v[0])+" "+f(v[1])).join("")+(V.length>2?"Z":"");
-  return`<path d="${path}" fill="${V.length>2?(wt?"rgba(80,170,255,.3)":"rgba(243,226,179,.35)"):"none"}" stroke="${c}" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`+
+  return`<path d="${path}" fill="${V.length>2?(wt?"rgba(80,170,255,.3)":gr?"rgba(170,235,130,.3)":"rgba(243,226,179,.35)"):"none"}" stroke="${c}" stroke-width="2" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`+
     V.map((v,i)=>`<circle cx="${f(v[0])}" cy="${f(v[1])}" r="${f(fs*(i===V.length-1?0.38:0.28))}" fill="${c}" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("");
 }

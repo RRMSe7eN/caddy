@@ -132,7 +132,7 @@
 .cistars{display:flex;gap:4px}
 .cistars button{width:44px;height:44px;font-size:24px;line-height:1;border:0;background:none;color:var(--line);cursor:pointer;padding:0}
 .cistars button[aria-pressed="true"]{color:#e3b341}
-#cinfoNote{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit;resize:vertical}
+#cinfoNote{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit;resize:vertical}
 .cistar{color:#e3b341;font-size:12px;font-weight:600}
 /* Kopregel: logo en de knoppen GPS en Scherm aan altijd op één regel (ook op een smalle iPhone) */
 header{flex-wrap:nowrap}
@@ -153,7 +153,7 @@ header .hpill .hico,header .hpill .hico svg{width:18px;height:18px}
 .gmates{display:flex;flex-wrap:wrap;gap:6px}
 .cirow{display:flex;flex-direction:column;gap:4px}
 .cictl{display:flex;gap:6px;align-items:stretch}
-.cictl select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit}
+.cictl select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:16px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:inherit}
 .cictl .btn{flex:0 0 auto;width:106px;padding-left:6px;padding-right:6px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 /* ✕ om een veld leeg te maken (events-input.js); verborgen zolang het veld leeg is */
 .clearwrap{position:relative;display:block}

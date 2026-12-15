@@ -46,3 +46,8 @@ function lockScroll(on){
   else if(!on&&lockY!=null){document.body.classList.remove("locked");document.body.style.top="";window.scrollTo(0,lockY);lockY=null;}
 }
 function seg(name,opts,cur){return`<div class="seg" role="group">${opts.map(([v,t])=>`<button type="button" data-set="${name}" data-val="${v}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join("")}</div>`;}
+// iPhone: na het toetsenbord (notitie, namen, zoeken) blijft Safari soms verschoven staan, met een zwart vlak onderin.
+// Bij het verlaten van een tekstveld zetten we het beeld terug: bij een open venster naar boven, anders naar waar je was.
+document.addEventListener("focusout",e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return; // naar een ander veld: niets doen
+    if(document.body.classList.contains("locked")||document.getElementById("play"))window.scrollTo(0,0);},60);},true);

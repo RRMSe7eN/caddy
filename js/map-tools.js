@@ -54,6 +54,9 @@ function sidesFrom(ts,pins,pinsV){
   return{L:[...SIDES_DEFAULT.L],R:[...SIDES_DEFAULT.R]};
 }
 const sidesNow=()=>sidesFrom(ui.toolSides,ui.pins,ui.pinsV);
+// Pure (getest): volgorde onder ⋯ Meer. saved = ui.toolMore (zoals jij ze sleepte); nieuwe of onbekende knoppen achteraan
+function moreOrder(ids,saved){const s=Array.isArray(saved)?saved:[],ix=id=>{const i=s.indexOf(id);return i<0?999+ids.indexOf(id):i;};return[...ids].sort((a,b)=>ix(a)-ix(b));}
+const moreNow=s=>moreOrder(toolIds().filter(id=>!s.L.includes(id)&&!s.R.includes(id)),ui.toolMore);
 // Pure (getest): knop naar links, rechts of Meer ("M"). Staat hij daar al? Dan verandert er niets. Vol? Dan null.
 function sideSet(s,id,side){
   const cur=s.L.includes(id)?"L":s.R.includes(id)?"R":"M";if(cur===side)return{L:[...s.L],R:[...s.R]};
@@ -80,7 +83,7 @@ function toolCol(side,h,a){
 }
 // Rechterkolom: vaste knoppen rechts, dan Meer; open = daaronder de rest en Aanpassen
 function mapToolsHtml(h,a){
-  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a)),rest=vis.filter(t=>!s.L.includes(t.id)&&!s.R.includes(t.id)),open=!!ui.toolsOpen;
+  const s=sidesNow(),vis=MAP_TOOLS.filter(t=>t.show(h,a)),rest=moreNow(s).map(id=>vis.find(t=>t.id===id)).filter(Boolean),open=!!ui.toolsOpen;
   const more=`<button type="button" class="pbtn tool${open?" on":""}" data-act="toolsToggle" aria-expanded="${open}" aria-label="${open?"Minder knoppen":"Meer knoppen"}">${ico(open?"close":"more")}<small>${open?"Minder":"Meer"}</small></button>`;
   const list=open?`<div class="ptoollist">${rest.map(t=>toolBtn(t,h,a)).join("")}<button type="button" class="pbtn tool" data-panel="tools" aria-label="Knoppen op de kaart aanpassen">${ico("gear")}<small>Wijzig</small></button></div>`:"";
   return`<div class="ptools">${toolCol("R",h,a)}${more}${list}</div>`;
@@ -90,7 +93,7 @@ function mapToolsHtml(h,a){
 const GRIP=`<svg viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg>`;
 function toolsBody(){
   const s=sidesNow(),mini=k=>s[k].map(id=>`<i>${ico(id)}</i>`).join("");
-  const M=toolIds().filter(id=>!s.L.includes(id)&&!s.R.includes(id)),tool=id=>MAP_TOOLS.find(t=>t.id===id);
+  const M=moreNow(s),tool=id=>MAP_TOOLS.find(t=>t.id===id);
   const row=(t,k)=>`<div class="tsrow" data-id="${t.id}"><button type="button" class="grip" aria-label="Versleep ${esc(t.name)} (of gebruik pijltjes omhoog/omlaag)">${GRIP}</button>
       <span class="tsic">${ico(t.id)}</span><span class="tsname">${esc(t.short||t.name)}${t.short&&t.short!==t.name?`<small>${esc(t.name)}</small>`:""}</span>
       <div class="seg tsseg" role="group" aria-label="${esc(t.name)}: waar">${[["L","Links"],["R","Rechts"],["M","Meer"]].map(([v,l])=>`<button type="button" data-toolside="${t.id}" data-v="${v}" aria-pressed="${k===v}">${l}</button>`).join("")}</div></div>`;
@@ -107,14 +110,15 @@ function toolsCommit(){
   const ids=k=>[...view.querySelectorAll(`.tsgroup[data-section="${k}"] .tsrow[data-id]`)].map(r=>r.dataset.id);
   const L=ids("L"),R=ids("R");
   if(L.length>SIDE_MAX||R.length>SIDE_MAX){toast(`Hooguit ${SIDE_MAX} knoppen ${L.length>SIDE_MAX?"links":"rechts"}`,{sub:"Zet er eerst één op Meer of de andere kant"});return;}
-  ui.toolSides={L,R};persist();
+  ui.toolSides={L,R};ui.toolMore=ids("M");persist();
 }
 function toolSide(id,side){
   const n=sideSet(sidesNow(),id,side);
   if(!n){toast(`Hooguit ${SIDE_MAX} knoppen ${side==="L"?"links":"rechts"}`,{sub:"Zet er eerst één op Meer of de andere kant"});return;}
-  ui.toolSides=n;persist();
+  const m=moreNow(sidesNow()).filter(x=>x!==id);ui.toolSides=n;ui.toolMore=side==="M"?[...m,id]:m;persist(); // naar Meer: onderaan
 }
-function toolMove(id,dir){ui.toolSides=sideMove(sidesNow(),id,dir);persist();}
+function toolMove(id,dir){const s=sidesNow(),m=moreNow(s),i=m.indexOf(id);
+  if(i<0)ui.toolSides=sideMove(s,id,dir);else{const j=i+dir;if(j<0||j>=m.length)return;[m[i],m[j]]=[m[j],m[i]];ui.toolMore=m;}persist();}
 // Groot scherm: kop en onderbalk weg, alleen de kaart. Niet bewaard: bij het openen van de app altijd gewoon.
 const fullBtn=()=>`<button type="button" class="zfull${live.full?" on":""}" data-act="fullToggle" aria-pressed="${!!live.full}" aria-label="${live.full?"Terug naar normaal scherm":"Groot scherm: alleen de kaart"}">${ico(live.full?"shrink":"expand")}<small>${live.full?"Klein":"Groot"}</small></button>`;
 // Knoppen onder ⋯ Meer: onder elkaar; pas een tweede kolom (links ernaast) als ze niet meer onder elkaar passen

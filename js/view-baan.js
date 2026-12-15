@@ -46,7 +46,7 @@ const placing=()=>!!(live.placePin||live.placeTee||live.placeGreen||live.drawHz)
 function placeBar(){
   if(!placing())return"";
   if(live.drawHz){const z=live.drawHz,n=z.pts.length; // bunker of water tekenen (play-actions.js)
-    return`<div class="pcard placebar" role="status"><div class="pc-top"><span><b>Tik punten rond ${z.t==="water"?"het water":"de bunker"}</b><small>${n?`${n} punt${n>1?"en":""}`:"Inzoomen mag"} · minstens 3 · onthouden voor deze baan</small></span></div>
+    return`<div class="pcard placebar" role="status"><div class="pc-top"><span><b>Tik punten rond ${z.t==="water"?"het water":z.t==="green"?"de green":"de bunker"}</b><small>${n?`${n} punt${n>1?"en":""}`:"Inzoomen mag"} · minstens 3 · onthouden voor deze baan</small></span></div>
     <div class="pc-btns hzb"><button class="btn ghost" type="button" data-act="hzCancel">Annuleren</button><button class="btn ghost" type="button" data-act="hzUndo" ${n?"":"disabled"}>Punt terug</button><button class="btn" type="button" data-act="hzDone" ${n>2?"":"disabled"}>Klaar</button></div></div>`;}
   const pin=live.placePin,what=pin?"⚑ Tik op de green waar de vlag staat":live.placeTee?"Tik op de afslagplaats (tee)":"Tik op het midden van de green";
   const sub=pin?(live.pinMsg?esc(live.pinMsg):"Alleen voor deze ronde"):"Onthouden voor deze baan";

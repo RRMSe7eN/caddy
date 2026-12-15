@@ -120,6 +120,7 @@ function setGreenFix(h,pt){
   if(!h||!course.allHoles)return;
   course.gfix=course.gfix||{};const k=h.loop+"|"+h.no;
   if(pt)course.gfix[k]=[rd6(pt[0]),rd6(pt[1])];else delete course.gfix[k];
+  const gd=grFixes();if(gd[k]){delete gd[k];storeSet(grFixKey(),JSON.stringify(gd),true);} // verplaatsen of terugzetten: getekende green weg
   saveFixes();orientHoles(course.allHoles,course.feats);syncHoles();
   live.elevGreen={};live.tap=null;saveCourse();ensureElev();
 }

@@ -60,10 +60,12 @@ function playChange(el){
 }
 // Eigen bunker of water (coursedata.js addOwnHz): starten vanuit "Klopt de hole niet?", tikken op de kaart (map.js), klaar of terug
 function hzClick(d){
-  if(d.act==="hzDraw"){live.drawHz={t:d.t==="water"?"water":"bunker",pts:[]};live.placeTee=live.placeGreen=live.placePin=false;live.tap=null;ui.tab="baan";closePanel();return true;}
+  if(d.act==="hzDraw"){live.drawHz={t:["water","green"].includes(d.t)?d.t:"bunker",pts:[]};live.placeTee=live.placeGreen=live.placePin=false;live.tap=null;ui.tab="baan";closePanel();return true;}
   if(d.act==="hzUndo"){if(live.drawHz){live.drawHz.pts.pop();render();}return true;}
   if(d.act==="hzCancel"){live.drawHz=null;render();return true;}
-  if(d.act==="hzDone"){const z=live.drawHz;if(!z||z.pts.length<3)return true;const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
+  if(d.act==="hzDone"){const z=live.drawHz;if(!z||z.pts.length<3)return true;
+    if(z.t==="green"){const h=curHole(),k=h.loop+"|"+h.no,was=grFixes()[k],wasFix=course.gfix&&course.gfix[k];setGreenDraw(h,z.pts);live.drawHz=null;render(); // green: zie coursedata.js
+      toast("Green getekend",{sub:"Onthouden voor deze baan",undo:()=>{const x=grFixes();if(was)x[k]=was;else delete x[k];storeSet(grFixKey(),JSON.stringify(x),true);if(wasFix)setGreenFix(h,wasFix);else{orientHoles(course.allHoles,course.feats);syncHoles();saveCourse();}render();}});return true;}const id=addOwnHz(z.t,z.pts);live.drawHz=null;render();
     toast(z.t==="water"?"Water toegevoegd":"Bunker toegevoegd",{sub:"Onthouden voor deze baan",undo:()=>{delOwnHz(id);render();}});return true;}
   if(d.hzdel){const id=d.hzdel,was=delOwnHz(id);render();
     if(was)toast("Hindernis verwijderd",{undo:()=>{const x=hzFixes();x[id]=was;saveOwnHz(x);render();}});return true;}
