@@ -1,0 +1,126 @@
+/* Mijn Caddy - tests-features.js
+   Tests van de Golfshot-achtige functies: vlag plaatsen, spreiding per club, hellingen op de green, handicap en Stableford.
+   Gebruikt test(), eq(), near(), ok() en de hulpjes uit tests.js (dat eerst wordt geladen). */
+"use strict";
+/* ---------- Vlag plaatsen ---------- */
+test("Vlag 6 m achter het midden: advies rekent tot de vlag (7-ijzer in plaats van 8-ijzer)", () => {
+  testBag(); neutral(); testCourse(9); ui.hole = 0; round.pins = {};
+  setPin(0, P(126, 0));
+  const a = holeAdvice(curHole(), null);
+  eq(a.steps[0].club, "7-ijzer", "club tot de vlag"); ok(a.pin, "advies weet dat er een vlag staat"); ok(a.steps[0].txt.includes("vlag"), "tekst noemt de vlag");
+  setPin(0, null); eq(holeAdvice(curHole(), null).steps[0].club, "8-ijzer", "zonder vlag weer het midden");
+});
+
+/* ---------- Spreiding per club ---------- */
+function longHoleWithWaterRight(){
+  course = { name: "Spreidingbaan", loops: ["L"], holes: [{ loop: "L", no: "1", par: 4, len: 400, line: [P(0, 0), P(400, 0)], green: square(400, 0, 10) }],
+    feats: [{ t: "water", pts: [P(190, 15), P(190, 40), P(240, 40), P(240, 15), P(190, 15)] }] };
+  course.allHoles = course.holes; ui.hole = 0; round.pins = {};
+}
+const driverShots = offs => offs.map(o => ({ club: "t0", name: "Driver", d: 220, q: "good", hole: 0, date: "2026-12-01", off: o }));
+test("Spreiding: links/rechts van je lijn wordt goed gemeten", () => {
+  near(lateralOff(O, P(200, 20), 0), 20, 1, "20 m rechts"); near(lateralOff(O, P(200, -15), 0), -15, 1, "15 m links");
+});
+test("Spreiding: lengte en breedte van 8 op de 10 slagen", () => {
+  testBag(); bag.shots = driverShots([-20, -10, -5, 0, 0, 5, 10, 15, 20, 30]);
+  const sp = clubSpread(bag.clubs[0]);
+  eq(sp.n, 10, "aantal"); near(sp.avgOff, 4.5, 0.01, "gemiddeld naar rechts"); ok(sp.latLo < -5 && sp.latHi > 15, "breedte");
+  eq(clubSpread(bag.clubs[1]).n, 0, "5-ijzer zonder slagen");
+});
+test("Slim advies: Driver gaat 4 van de 10 keer in het water rechts → 5-ijzer", () => {
+  testBag(); neutral(); longHoleWithWaterRight();
+  bag.shots = [];
+  eq(holeAdvice(curHole(), null).steps[0].club, "Driver", "zonder metingen: vuistregel, water 15 m naast de lijn = Driver");
+  bag.shots = driverShots([25, 28, 30, 22, 0, -5, 5, 3, -8, 2]);
+  const a = holeAdvice(curHole(), null);
+  eq(a.steps[0].club, "5-ijzer", "met je spreiding"); ok(a.tips.some(t => t.includes("4 van de 10")), "uitleg met 4 van de 10");
+  bag.shots = driverShots([0, 2, -3, 5, -6, 4, 1, -2, 3, 0]);
+  eq(holeAdvice(curHole(), null).steps[0].club, "Driver", "rechte Driver: gewoon Driver");
+});
+
+/* ---------- Hellingen op de green (hoogtekaart AHN) ---------- */
+test("RD-coördinaten: Amersfoort (Onze Lieve Vrouwetoren) = 155000, 463000, en terug", () => {
+  const q = wgsToRd([52.15517440, 5.38720621]); near(q[0], 155000, 0.5, "x"); near(q[1], 463000, 0.5, "y");
+  const p = rdToWgs(wgsToRd([52.37, 4.89])); near(p[0], 52.37, 0.00002, "lat terug"); near(p[1], 4.89, 0.00002, "lon terug");
+});
+test("Hoogtekaart uitpakken: 'floating point predictor' geeft de getallen terug", () => {
+  // Zelf inpakken zoals TIFF dat doet: bytes per niveau groeperen (belangrijkste eerst) en dan verschillen opslaan
+  const vals = [12.5, 12.75, -0.25], w = vals.length, raw = new Uint8Array(w * 4), dv = new DataView(new ArrayBuffer(4));
+  vals.forEach((v, j) => { dv.setFloat32(0, v, false); for (let k = 0; k < 4; k++) raw[k * w + j] = dv.getUint8(k); });
+  const enc = raw.slice(); for (let i = enc.length - 1; i > 0; i--) enc[i] = (raw[i] - raw[i - 1]) & 255;
+  const out = new Float32Array(w); unpredictFloatRow(enc, w, out, 0);
+  eq(Array.from(out).join(), vals.join(), "terug dezelfde hoogtes");
+});
+// Nep-hoogtekaart: 40 × 40 m, 0,5 m per pixel, die met 'pct' procent naar het oosten afloopt
+function fakeGrid(pct){
+  const W = 80, H = 80, data = new Float32Array(W * H);
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) data[r * W + c] = 10 - (c * 0.5) * pct / 100;
+  return { W, H, data, x0: 1000, y0: 2040, sx: 0.5, sy: 0.5 };
+}
+const fakeGreen = [[1005, 2005], [1035, 2005], [1035, 2035], [1005, 2035], [1005, 2005]];
+test("Helling: vlak dat 2% naar het oosten afloopt", () => {
+  const gs = greenSlope(fakeGrid(2), fakeGreen);
+  near(gs.pct, 2, 0.05, "procent"); near(gs.dir, 90, 1, "richting oost"); near(gs.rise, 0.54, 0.05, "hoogteverschil binnen de green");
+  ok(gs.arrows.length > 20 && gs.arrows.every(a => Math.abs(a.dir - 90) < 2), "pijltjes wijzen naar het oosten");
+  ok(gs.tiles.length > 800, "vakjes van 1 m");
+});
+test("Helling: vanaf het zuiden gezien helt een oost-helling naar rechts; tips noemen de hoge kant", () => {
+  eq(sideOf(90, 0), "rechts", "speelrichting noord"); eq(sideOf(180, 0), "voor", "naar jou toe"); eq(sideOf(90, 90), "achter", "speelrichting oost");
+  const t = greenTips({ pct: 2, dir: 180 }, 0, false).join(" ");
+  ok(t.includes("voor") && t.includes("kort"), "helt naar voren: blijf kort");
+  ok(greenTips({ pct: 0.4, dir: 0 }, 0, false)[0].includes("vlak"), "vlakke green");
+  ok(greenTips({ pct: 2.2, dir: 270 }, 0, false).some(x => x.includes("rechterkant")), "helt naar links: mik rechts");
+});
+test("Helling bij de vlag: dichtstbijzijnde meting", () => {
+  const gs = greenSlope(fakeGrid(3), fakeGreen); near(slopeAt(gs, [1020, 2020]).pct, 3, 0.1, "3%");
+  eq(slopeAt(gs, [5000, 5000]).pct, gs.pct, "ver weg: hele green");
+});
+
+/* ---------- Handicap en Stableford ---------- */
+test("Playing handicap: 24,5 / CR 71,2 / slope 128 / par 72 = 27 slagen; 9 holes = 13", () => {
+  eq(playingHcp(24.5, 71.2, 128, 72, 18), 27); eq(playingHcp(24.5, 71.2, 128, 36, 9), 13, "9 holes met 18-holeswaarden");
+  eq(playingHcp(null, 71.2, 128, 72, 18), null, "zonder handicap");
+});
+test("Slagen per hole: eerst op de moeilijkste holes; plushandicap levert in", () => {
+  const ranks = Array.from({ length: 18 }, (_, i) => i + 1);
+  const s = strokesPerHole(20, ranks); eq(s.reduce((a, b) => a + b, 0), 20, "totaal"); eq(s[0], 2, "SI 1: 2 slagen"); eq(s[2], 1, "SI 3: 1 slag");
+  const p = strokesPerHole(-2, ranks); eq(p[17], -1, "makkelijkste hole −1"); eq(p[0], 0, "moeilijkste 0");
+});
+test("Stableford: netto par = 2 punten, nooit minder dan 0", () => {
+  eq(stableford(4, 5, 1), 2, "bogey met 1 slag"); eq(stableford(4, 3, 1), 4, "birdie met 1 slag"); eq(stableford(4, 9, 1), 0, "geen negatief");
+});
+test("Strokeindex: van de baan als die er is, anders geschat op lengte", () => {
+  eq(siRanks([{ hcp: 7 }, { hcp: 1 }, { hcp: 15 }]).ranks.join(), "2,1,3");
+  const e = siRanks([{ par: 4, len: 300 }, { par: 4, len: 400 }, { par: 3, len: 190 }]);
+  ok(e.estimated, "geschat"); eq(e.ranks.join(), "3,1,2", "lange par 4 het moeilijkst");
+});
+test("WHS: differential en geschatte handicap uit 3 rondes", () => {
+  const rd = (sc, hi) => ({ cr: 72, slope: 113, hi, holes: Array.from({ length: 18 }, (_, i) => ({ par: 4, score: sc, si: i + 1 })) });
+  eq(scoreDiff(rd(5, 18)), 18, "18 boven de course rating");
+  eq(scoreDiff(rd(9, 18)), 54, "per hole hooguit netto double bogey (4+2+1=7)");
+  eq(scoreDiff({ cr: 72, slope: 113, hi: 18, holes: [{ par: 4, score: null }] }), null, "onvolledig telt niet");
+  const e = hcpEstimate([rd(5, 18), rd(6, 18), rd(5, 18)]); eq(e.n, 3); eq(e.index, 16, "beste 1 (18) − 2");
+  eq(hcpEstimate([rd(5, 18)]).index, null, "te weinig rondes");
+});
+test("Stableford van een bewaarde ronde", () => {
+  const x = { cr: 36, slope: 113, hi: 18, holes: Array.from({ length: 9 }, (_, i) => ({ par: 4, score: 5, si: i + 1 })) };
+  const sf = roundStableford(x); eq(sf.ph, 9, "9 holes, halve handicap"); eq(sf.total, 18, "elke hole netto par");
+});
+
+/* ---------- UX-ronde: afslag met GPS aan, skins ---------- */
+test("Met GPS bij de tee: gewoon afslag (Driver mag, geen ligging); 150 m verder: volgende slag zonder Driver", () => {
+  testBag(); neutral(); course = { name: "Teebaan", loops: ["L"], holes: [{ loop: "L", no: "1", par: 5, len: 470, line: [P(0, 0), P(470, 0)], green: square(470, 0, 10) }], feats: [] };
+  course.allHoles = course.holes; ui.hole = 0; round.pins = {};
+  live.pos = { lat: P(5, 3)[0], lon: P(5, 3)[1], acc: 5, t: Date.now() };
+  let a = holeAdvice(curHole(), gpsInfo());
+  ok(a.atTee, "herkent dat je bij de tee staat"); eq(a.steps[0].lbl, "Afslag", "label Afslag"); eq(a.steps[0].club, "Driver", "Driver op de tee"); eq(a.lie, "tee", "geen ligging op de tee");
+  live.pos = { lat: P(150, 0)[0], lon: P(150, 0)[1], acc: 5, t: Date.now() };
+  a = holeAdvice(curHole(), gpsInfo());
+  ok(!a.atTee, "niet meer bij de tee"); eq(a.steps[0].lbl === "Afslag", false, "geen afslag meer"); ok(a.steps[0].club !== "Driver", "geen Driver van de fairway");
+  live.pos = null;
+});
+test("Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagina", () => {
+  eq(applySkin("bestaat-niet"), "klassiek", "onbekend = klassiek"); ok(!document.documentElement.dataset.skin, "klassiek heeft geen data-skin");
+  eq(applySkin("neon"), "neon", "neon"); eq(document.documentElement.dataset.skin, "neon", "pagina krijgt neon");
+  applySkin("klassiek");
+});

@@ -1,0 +1,65 @@
+/* Mijn Caddy - tests-report.js
+   Toont de uitslag van alle tests, ingedeeld per onderwerp in uitklapbare groepen. Groepen met een fout staan
+   bovenaan en zijn al open. De indeling gaat op de naam van de test (eerste regel die past wint).
+   Elke test heeft een nummer (groep.test) en klapt open met uitleg uit tests-info-a.js en tests-info-b.js. */
+"use strict";
+const TEST_GROUPS=[
+  ["Handicap en Stableford","🏌",/andicap|Stableford|Strokeindex|WHS|Course rating|Slagen per hole/],
+  ["Opslaan, back-up en cloud","💾",/Back-up|Opslag|Samenvoegen|Cloud|ynchron|Inloglink|E-mail|Notitie en tee|Verwijderde ronde|Opgeslagen banen|Rondegeschiedenis/],
+  ["Wind en weer","💨",/[Ww]ind|Kou|koude|[Ww]eer|Betrouwbaarheid|°C|speelt als/],
+  ["Green en putten","⛳",/Helling|Hoogtekaart|Puttadvies|Green 5 m/],
+  ["Ronde en score","📋",/[Rr]onde|Hole |Gemeten slag|Scorekaart|Lus van|Eerste 9|Statistieken|Waar verlies|Trend|Matchplay|Skins:|Scramble/],
+  ["Tas en clubs","🎒",/[Tt]as|[Cc]lub|Volgorde|Foute meting|Training/],
+  ["Advies, mikpunt en hindernissen","🎯",/[Aa]dvies|[Mm]ik|Vlag|Spreiding|[Hh]indernis|Water dwars|Bunker rechts|Dogleg|Vuistregel|GPS bij de tee|lijn wordt/],
+  ["Kaart, GPS en route","🗺",/Afstand|[Rr]ichting|polygoon|Kaart|hertekenen|Besparingsmodus|Route|GPX|RD-|Waar sta je|komma/],
+  ["Scherm en bediening","📱",/./]];
+function testGroup(name){return TEST_GROUPS.find(g=>g[2].test(name))[0];}
+function showResults(){
+  const pass=results.filter(r=>r.ok).length,fail=results.length-pass;
+  const out=document.getElementById("out"),sum=document.getElementById("sum"),ver=document.getElementById("ver");
+  if(ver)ver.textContent="Versie "+versionLabel(APP_VERSION);
+  sum.textContent=fail?`${fail} van ${results.length} tests mislukt`:`Alle ${results.length} tests geslaagd`;
+  sum.className=fail?"bad":"good";
+  const groups=TEST_GROUPS.map(g=>({name:g[0],icon:g[1],list:results.filter(r=>testGroup(r.name)===g[0])})).filter(g=>g.list.length);
+  groups.sort((a,b)=>b.list.filter(r=>!r.ok).length-a.list.filter(r=>!r.ok).length);
+  const esc2=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // Nummer = groep.test in de vaste volgorde van TEST_GROUPS, zodat een nummer niet verspringt als er iets misgaat
+  groups.forEach(g=>g.no=TEST_GROUPS.findIndex(x=>x[0]===g.name)+1);
+  const info=n=>typeof TEST_INFO!=="undefined"&&TEST_INFO[n]?TEST_INFO[n]:"Geen extra uitleg.";
+  const when=new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  out.innerHTML=`<div class="tbtns"><button type="button" id="rerun">↻ Opnieuw draaien</button><button type="button" id="openAll">Alles uitklappen</button><button type="button" id="closeAll">Alles inklappen</button><span class="twhen">Gedraaid om ${when}</span></div>`+
+    groups.map(g=>{const f=g.list.filter(r=>!r.ok).length;
+      return`<details class="tgroup ${f?"bad":"good"}" ${f?"open":""}><summary><span>${g.no}. ${g.icon} ${esc2(g.name)}</span><b>${f?`✗ ${f} fout`:`✓ ${g.list.length}`}</b></summary><ul>${
+        g.list.map((r,i)=>`<li class="${r.ok?"good":"bad"}"><details ${r.ok?"":"open"}><summary><em>${g.no}.${i+1}</em> ${r.ok?"✓":"✗"} ${esc2(r.name)}</summary><p>${esc2(info(r.name))}${r.ok?"":`<br><b>Fout:</b> ${esc2(r.msg)}`}</p></details></li>`).join("")}</ul></details>`;}).join("");
+  // Opnieuw draaien = de pagina opnieuw laden; de tests draaien bij elke keer laden
+  document.getElementById("rerun").onclick=()=>location.reload();
+  document.getElementById("openAll").onclick=()=>out.querySelectorAll("details").forEach(d=>d.open=true);
+  document.getElementById("closeAll").onclick=()=>out.querySelectorAll("details").forEach(d=>d.open=false);
+  document.title=(fail?"✗ ":"✓ ")+"Mijn Caddy tests";
+}
+// Versie overal gelijk: config.js (APP_VERSION), sw.js en elke ?v= in index.html en tests.html. Vergeet je er één,
+// dan krijgt de iPhone een oud bestand uit de opslag van de service worker. Leest bestanden, dus pas daarna tonen.
+async function versionCheck(){
+  const read=async u=>{try{const r=await fetch(u+"?vc="+Date.now(),{cache:"no-store"});return r.ok?await r.text():"";}catch(e){return"";}};
+  const idx=await read("index.html"),sw=await read("sw.js");
+  test("Versienummer overal gelijk: app, service worker, index.html en tests.html",()=>{
+    ok(idx&&sw,"index.html of sw.js kon niet gelezen worden");
+    eq((sw.match(/const VERSION="([^"]+)"/)||[])[1],APP_VERSION,"versie in sw.js");
+    const own=[...document.querySelectorAll("script[src],link[href]")].map(e=>e.getAttribute("src")||e.getAttribute("href")).filter(u=>u.includes("?v="));
+    const all=own.map(u=>"tests.html "+u).concat((idx.match(/[\w./-]+\?v=[\w.]+/g)||[]).map(u=>"index.html "+u));
+    ok(all.length>100,`te weinig ?v= gevonden (${all.length})`);
+    const wrong=all.filter(u=>u.split("?v=")[1]!==APP_VERSION);
+    ok(!wrong.length,`oude versie bij ${wrong.length} bestand(en), bv. ${wrong.slice(0,3).join(", ")}`);
+  });
+  // Elk ui-veld dat de app gebruikt staat op precies één lijst in state.js: bewaren (UI_KEEP) of tijdelijk (UI_TEMP)
+  const srcs=(idx.match(/js\/[\w-]+\.js(?=\?v=)/g)||[]).filter(u=>!/tests/.test(u)),code=(await Promise.all(srcs.map(read))).join("\n");
+  test("Instellingen: elk ui-veld staat op de bewaar- of tijdelijke lijst, en alleen bewaarde velden worden opgeslagen",()=>{
+    ok(srcs.length>50&&code.length>100000,`te weinig code gelezen (${srcs.length} bestanden)`);
+    const names=new Set([...code.matchAll(/(?<![\w.$])ui\.([A-Za-z_]\w*)/g)].map(m=>m[1]).concat([...code.matchAll(/\bseg\("(\w+)"/g)].map(m=>m[1]).filter(n=>n!=="loop2")));
+    const both=UI_KEEP.filter(n=>UI_TEMP.includes(n)),miss=[...names].filter(n=>!UI_KEEP.includes(n)&&!UI_TEMP.includes(n));
+    ok(!both.length,"op beide lijsten: "+both.join(", "));ok(!miss.length,"op geen enkele lijst: "+miss.join(", "));
+    const k=uiKeep({tab:"ronde",hole:3,panel:"privacy",sheet:{x:1},confirmStop:true,acctMsg:"x",oudVeld:1});
+    eq(JSON.stringify(k),JSON.stringify({tab:"ronde",hole:3}),"alleen bewaarde velden");
+  });
+}
+versionCheck().then(showResults);

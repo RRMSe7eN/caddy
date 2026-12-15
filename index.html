@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- App-pictogram, bovenaan zodat Safari het meteen vindt: apple-touch-icon (180×180) voor beginscherm en favorieten, daarnaast een groot en een klein favicon -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2.13.2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2.13.2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2.13.2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2.13.2">
+<!-- Beveiliging: de app mag alleen eigen scripts draaien en alleen praten met de diensten die hij nodig heeft -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://service.pdok.nl https://server.arcgisonline.com; connect-src 'self' https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://api.open-meteo.com https://nominatim.openstreetmap.org https://photon.komoot.io https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://service.pdok.nl; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Laadscherm met voortgang: als eerste script en zonder defer; alle andere scripts hebben defer -->
+<script src="js/loader.js?v=2.13.2"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caddy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1E5E39">
+<title>Mijn Caddy</title>
+<link rel="manifest" href="manifest.webmanifest?v=2.13.2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="css/styles.css?v=2.13.2">
+<link rel="stylesheet" href="css/screens.css?v=2.13.2">
+<link rel="stylesheet" href="css/play.css?v=2.13.2">
+<link rel="stylesheet" href="css/flow.css?v=2.13.2">
+<link rel="stylesheet" href="css/baan.css?v=2.13.2">
+<link rel="stylesheet" href="css/skins.css?v=2.13.2">
+<link rel="stylesheet" href="css/touch.css?v=2.13.2">
+<link rel="stylesheet" href="css/toast.css?v=2.13.2">
+<link rel="stylesheet" href="css/map-tools.css?v=2.13.2">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hbrand"><h1>Mijn <span>Caddy</span></h1><button type="button" class="hver" id="hdrVer" aria-label="Versie: wat is er nieuw?"></button></div>
+    <div class="hdr-actions">
+      <button class="pill hpill" id="gpsBtn" type="button" aria-label="GPS: uit" title="GPS"><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><i class="dot" id="gpsDot"></i></span><span class="gpsacc" id="gpsAcc">–</span></button>
+      <button class="pill hpill" id="wakeBtn" type="button" aria-pressed="false" aria-label="Scherm aan houden: uit" title="Scherm aan houden"><span class="hico"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg><i class="dot" id="wakeDot"></i></span></button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabs" aria-label="Onderdelen"><div>
+  <button type="button" data-tab="baan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Baan</span></button>
+  <button type="button" data-tab="ronde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span>Ronde</span></button>
+  <button type="button" data-tab="tas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 7h8l-1 14H9z"/><path d="M10 7V3M13 7V2M15 7l2-4"/></svg><span>Tas</span></button>
+  <button type="button" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/></svg><span>Meer</span></button>
+</div></nav>
+
+<!-- ?v= = versie (gelijk aan APP_VERSION in js/config.js): verhoog bij elke upload, dan laadt de iPhone de nieuwe bestanden.
+     Volgorde is belangrijk: eerst instellingen en hulpjes, dan de onderdelen, als laatste main.js (start de app) -->
+<script defer src="js/config.js?v=2.13.2"></script>
+<script defer src="js/util.js?v=2.13.2"></script>
+<script defer src="js/toast.js?v=2.13.2"></script>
+<script defer src="js/state.js?v=2.13.2"></script>
+<script defer src="js/store.js?v=2.13.2"></script>
+<script defer src="js/skins.js?v=2.13.2"></script>
+<script defer src="js/bag.js?v=2.13.2"></script>
+<script defer src="js/holes.js?v=2.13.2"></script>
+<script defer src="js/course.js?v=2.13.2"></script>
+<script defer src="js/coursedata.js?v=2.13.2"></script>
+<script defer src="js/tee-color.js?v=2.13.2"></script>
+<script defer src="js/rounds.js?v=2.13.2"></script>
+<script defer src="js/stats.js?v=2.13.2"></script>
+<script defer src="js/handicap.js?v=2.13.2"></script>
+<script defer src="js/coach.js?v=2.13.2"></script>
+<script defer src="js/training.js?v=2.13.2"></script>
+<script defer src="js/games.js?v=2.13.2"></script>
+<script defer src="js/backup.js?v=2.13.2"></script>
+<script defer src="js/account.js?v=2.13.2"></script>
+<script defer src="js/sync-items.js?v=2.13.2"></script>
+<script defer src="js/sync.js?v=2.13.2"></script>
+<script defer src="js/sync-courses.js?v=2.13.2"></script>
+<script defer src="js/mine.js?v=2.13.2"></script>
+<script defer src="js/holeplay.js?v=2.13.2"></script>
+<script defer src="js/trail.js?v=2.13.2"></script>
+<script defer src="js/live.js?v=2.13.2"></script>
+<script defer src="js/spread.js?v=2.13.2"></script>
+<script defer src="js/slope.js?v=2.13.2"></script>
+<script defer src="js/putt.js?v=2.13.2"></script>
+<script defer src="js/ahn.js?v=2.13.2"></script>
+<script defer src="js/hazards.js?v=2.13.2"></script>
+<script defer src="js/dogleg.js?v=2.13.2"></script>
+<script defer src="js/wind.js?v=2.13.2"></script>
+<script defer src="js/advice-why.js?v=2.13.2"></script>
+<script defer src="js/advice.js?v=2.13.2"></script>
+<script defer src="js/aim.js?v=2.13.2"></script>
+<script defer src="js/plan-draw.js?v=2.13.2"></script>
+<script defer src="js/map.js?v=2.13.2"></script>
+<script defer src="js/map-wind.js?v=2.13.2"></script>
+<script defer src="js/render.js?v=2.13.2"></script>
+<script defer src="js/mapzoom.js?v=2.13.2"></script>
+<script defer src="js/view-baan.js?v=2.13.2"></script>
+<script defer src="js/view-shot.js?v=2.13.2"></script>
+<script defer src="js/round-flow.js?v=2.13.2"></script>
+<script defer src="js/swipe.js?v=2.13.2"></script>
+<script defer src="js/view-advice.js?v=2.13.2"></script>
+<script defer src="js/view-green.js?v=2.13.2"></script>
+<script defer src="js/view-course.js?v=2.13.2"></script>
+<script defer src="js/view-slag.js?v=2.13.2"></script>
+<script defer src="js/view-ronde.js?v=2.13.2"></script>
+<script defer src="js/view-history.js?v=2.13.2"></script>
+<script defer src="js/view-coach.js?v=2.13.2"></script>
+<script defer src="js/view-game.js?v=2.13.2"></script>
+<script defer src="js/view-account.js?v=2.13.2"></script>
+<script defer src="js/view-shots.js?v=2.13.2"></script>
+<script defer src="js/view-extra.js?v=2.13.2"></script>
+<script defer src="js/map-tools.js?v=2.13.2"></script>
+<script defer src="js/view-strava.js?v=2.13.2"></script>
+<script defer src="js/changelog.js?v=2.13.2"></script>
+<script defer src="js/view-tas.js?v=2.13.2"></script>
+<script defer src="js/picker-options.js?v=2.13.2"></script>
+<script defer src="js/view-settings.js?v=2.13.2"></script>
+<script defer src="js/overlay.js?v=2.13.2"></script>
+<script defer src="js/speak.js?v=2.13.2"></script>
+<script defer src="js/play-actions.js?v=2.13.2"></script>
+<script defer src="js/events.js?v=2.13.2"></script>
+<script defer src="js/events-input.js?v=2.13.2"></script>
+<script defer src="js/dragsort.js?v=2.13.2"></script>
+<script defer src="js/main.js?v=2.13.2"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+# Mijn Caddy
+
+Een golf-caddy-app voor je telefoon (en ook voor tablet of laptop): clubadvies, holekaart met luchtfoto, GPS-afstanden, weer en wind, slagenplan, scorekaart, slagen meten en je eigen tas met afstanden.
+
+## Gebruiken
+
+Open de app in **Safari** op je iPhone en kies **Deel → Zet op beginscherm**.
+Sta locatie toe als de app erom vraagt.
+
+## Opbouw
+
+Gewone website zonder installatie- of bouwstappen. De scripts worden in deze volgorde geladen (zie `index.html`):
+
+| Bestand | Inhoud |
+|---|---|
+| `index.html` | Pagina, beveiligingsregels (Content Security Policy) en de volgorde van de scripts |
+| `icons/` + `manifest.webmanifest` | App-pictogram (iPhone: `apple-touch-icon.png` 180×180) en app-gegevens voor het beginscherm |
+| `css/styles.css` | Basis van de opmaak: kleuren, licht en donker thema, kaarten, knoppen, velden en tabbalk |
+| `css/screens.css` | Opmaak per scherm: eerdere rondes, score-venster, Baan, statistieken, spreiding, handicap en green |
+| `css/play.css` | Opmaak tijdens de ronde: hole afronden, kaart zoomen, opgeslagen banen, samenvatting |
+| `css/flow.css` | Indeling voor op de baan: compact advies, knoppenrijen, instellingen en de inhoud van overlays |
+| `css/baan.css` | Opmaak van Baan tijdens een ronde: kaart vol beeld, knoppen erop, onderpaneel, kleine schermen |
+| `css/touch.css` | Aanraken op de iPhone (geen dubbeltik-zoom, vensterhoogte boven de Safari-balk, vensters omlaag vegen) en licht/donker |
+| `css/toast.css` | Opmaak van de meldingen bovenin: donker en half doorzichtig zoals de kaartknoppen, gekleurd rondje, aftelbalkje |
+| `css/map-tools.css` | Opmaak van de knoppen rechtsonder op de kaart (rijtje onder Meer) en het tee-rondje in het blok onderin |
+| `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
+| `js/loader.js` | Laadscherm (app en testpagina): procent, resttijd, welke onderdelen binnen zijn en welke nog komen; bij een fout de melding en Opnieuw laden. Laadt ook het lettertype zonder de weergave op te houden. Staat als eerste script zonder defer; alle andere scripts hebben `defer` |
+| `js/config.js` | Versie (major.minor.patch vanaf 2.0.0, versionLabel toont v2.0); Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
+| `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
+| `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
+| `js/state.js` | Toestand van de app en opslag op het apparaat |
+| `js/store.js` | Veilig bewaren: bij een volle opslag eerst tijdelijke gegevens opruimen, nooit rondes; anders een melding. Opgeslagen banen beheren |
+| `js/skins.js` | Uiterlijk (skins): kiezen, bewaren en toepassen; kleuren in `css/skins.css` |
+| `js/bag.js` | Tas: speelbare clubs, sorteren, schattingen, gemeten slagen, tasadvies |
+| `js/holes.js` | Holerichting (tee/green), omdraaien, eigen tee/green toepassen |
+| `js/course.js` | Banen zoeken, holes ophalen, lussen kiezen, ronde starten |
+| `js/rounds.js` | Eerdere rondes: bewaren, terugkijken, verwijderen |
+| `js/training.js` | Trainingsadviezen (hooguit 3) uit je rondes, spreiding en tas |
+| `js/games.js` | Korte namen op de scorekaart (playerTags); Spelvorm Scores (flight, Stableford per speler), uitslag in één regel, vaste flightgenoten; Spelvormen: matchplay, skins en scramble (rekenwerk) |
+| `js/coach.js` | Coach (rekenwerk): officiële/schaduw-handicap, prognose, doel, trends, waar verlies je slagen |
+| `js/stats.js` | Statistieken over je bewaarde rondes; jouw rondes per baan voor het baanblad (courseHist) |
+| `js/handicap.js` | Stableford-punten en geschatte handicap (WHS) |
+| `js/backup.js` | Back-up als tekst maken en veilig terugzetten (ook je baanbeoordelingen) |
+| `js/account.js` | Inloggen met een e-maillink (Firebase Authentication) |
+| `js/sync.js` | Synchroniseren met Firestore: na een wijziging wegschrijven, hooguit elk kwartier ophalen, samenvoegen per onderdeel. Na inloggen met een andere tas: vragen welke je houdt. Vangnet: vorige tas terug na een wijziging uit de cloud |
+| `js/sync-items.js` | Pure logica: tas, metingen, instellingen, baanbeoordelingen, notities, correcties en gespeelde banen als losse onderdelen met een tijd; per onderdeel wint de nieuwste; voorbeeldtas telt nooit tegen een echte tas |
+| `js/sync-courses.js` | Per baan naar de cloud: notities en tee, hole-correcties, gespeelde banen; elke gespeelde baan ook als eigen document (`users/<id>/courses/<baan>`), zodat hij op een nieuw apparaat in ±1 s klaarstaat |
+| `js/mine.js` | Jouw gegevens per baan: notities per hole en je tee (nooit automatisch opgeruimd) |
+| `js/holeplay.js` | Slagen per hole in de ronde, hole afronden (slagen + putts + strafslagen). Ook (voorheen holepick.js): hole kiezen via het holenummer en terug; menu Hole en ronde (Hole 1 ▾, Par · lengte): holes, "Klopt hole X niet?", Holes kiezen, Andere baan, Over deze baan, Ronde afronden of stoppen; vanaf Ronde › Wijzig alleen de ronde-knoppen |
+| `js/live.js` | GPS (met nauwkeurigheid ±1 t/m ±9+ achter de knop), weer (nu + regen en de komende 4 uur, onweerwaarschuwing), hoogte, afstanden tot de green, vlag van vandaag. Ook (voorheen weather-tap.js): weer verversen met een tik, met korte melding |
+| `js/spread.js` | Spreiding per club en kans op een hindernis (uit je gemeten slagen), en de spreidingsovaal op de kaart |
+| `js/slope.js` | Hellingen op de green berekenen uit hoogtegegevens |
+| `js/putt.js` | Puttadvies: bergop/bergaf en hoeveel cm naast de hole je mikt (vuistregel) |
+| `js/ahn.js` | Hoogtekaart AHN (PDOK) ophalen en uitpakken, RD-coördinaten, hellingen per green bewaren |
+| `js/hazards.js` | Speellijn en hindernissen (water, bunkers) met afstanden. Ook (voorheen hazard-view.js): venster Hindernissen in gewone zinnen |
+| `js/dogleg.js` | Holes met een bocht: herkent de bocht en bomen op de rechte lijn, zodat het advies naar de bocht speelt |
+| `js/wind.js` | Windmodel: lengte, zijwind (op basis van vluchttijd), temperatuur, betrouwbaarheid en mikpunt; één berekening voor advies, foto en kaart |
+| `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt |
+| `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
+| `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen; vlag voor of achter op de green = tip om op het midden te mikken |
+| `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, lijnen aan/uit, je punt verslepen en de afstand bij water en bunkers op de kaart |
+| `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
+| `js/plan-draw.js` | Gedeeld kaartlabel (mapLabel), ook voor een getikt punt; Het slagenplan op de kaart, labels als "afstand · club" (net als bij een getikt punt); met je eigen club een eigen lijn en de approach-club; label van slag 1 in je tee-kleur |
+| `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
+| `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
+| `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = weervenster met de komende 4 uur; blauw druppeltje = regen op komst), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
+| `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer |
+| `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
+| `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
+| `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
+| `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap eerst de vlag en dan de bal tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
+| `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (keuzeregels Starttijd, Recensies en Baangegevens per land, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
+| `js/coursedata.js` | Scorekaartgegevens die niet op OpenStreetMap staan (par, SI, course rating en slope per tee; nu Welderen par 3/4), je eigen par-correcties per baan, en links voor het baanblad (courseLinks), land van een baan (courseCountry), clubgegevens ook van het clubhuis (mergeClubTags), banen in de buurt uit twee bronnen (mergeNearby) en keuzelijsten per land (courseOptions) |
+| `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
+| `js/round-flow.js` | Ook de link "Route tot nu naar Strava"; Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
+| `js/trail.js` | Je looproute tijdens een ronde en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes |
+| `js/view-strava.js` | Overlay "Naar Strava": km, duur en de route delen of bewaren als GPX |
+| `js/view-slag.js` | Venster Zelf rekenen: afstand, wind en ligging zelf invullen (zonder GPS of holedata, of op de range) |
+| `js/view-ronde.js` | Zonder lopende ronde: melding "Nog geen ronde bezig"; Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
+| `js/view-history.js` | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
+| `js/view-coach.js` | Kaart Coach op Ronde: handicap, doel met voortgang, waar verlies je slagen, trendgrafiek en training deze week |
+| `js/view-game.js` | Uitleg spelvormen (gameHelp), aantal spelers per vorm; Spelvorm-venster zonder lege speler, lege rijen opruimen (gamePrune); Flightscores als concept tot Opslaan, Wis-knop; Flight- en spelvormrijen op de scorekaart, spelvorm bewaren bij de ronde; Kaart Spelvorm op Ronde en de scores van je flightgenoten per hole |
+| `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
+| `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
+| `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
+| `js/map-tools.js` | Knop Groot / Normaal (fullBtn); Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening |
+| `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
+| `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
+| `js/changelog.js` | Versiegeschiedenis (tik op het versienummer onderaan Tas). Bij elke versie een regel toevoegen |
+| `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up |
+| `js/picker-options.js` | De lijst bij Club toevoegen / wisselen: per club een knop Toevoegen, en clubs die je al hebt (met Naar reserve / In je tas) |
+| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Met icoon / Alleen woord); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/events.js` | Knoppen (tikken) en hole afronden |
+| `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen |
+| `js/dragsort.js` | Slepen om te sorteren: clubs in de Tas en de knoppen op de kaart |
+| `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |
+| `tests.html` + `js/tests*.js` | Tests van de rekenkern; de uitslag staat per onderwerp in uitklapbare groepen (`js/tests-report.js`), groepen met een fout bovenaan en open. Elke test heeft een nummer en uitleg (`js/tests-info-a.js`, `js/tests-info-b.js`); knop Opnieuw draaien. Link vanuit Instellingen › Versie |
+| `sw.js` | Service worker: bewaart de app-bestanden zodat de app zonder internet opent (alleen via https). Alleen de app zelf wordt als startpagina bewaard, niet de testpagina |
+
+Richtlijn: houd elk bestand onder ±250 regels / ±15 KB en bij één onderwerp; dit wordt bij elke wijziging nagelopen. Rekenwerk staat in pure functies (testbaar); de `view-`bestanden maken er alleen HTML van.
+
+## Nieuwe versie uitbrengen
+
+1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken). Open daarna `tests.html`: de test "Versienummer overal gelijk" meldt het als je er één vergeten bent.
+2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
+3. Wacht tot bij het tabblad **Actions** van de repository een groen vinkje staat (meestal 1–5 minuten). Pas dan staat de nieuwe versie online.
+4. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.
+
+Het `?v=`-nummer zorgt dat apparaten de nieuwe CSS- en JS-bestanden ophalen in plaats van oude uit hun geheugen.
+
+## Testen
+
+Open `tests.html` (bijv. `https://jouwnaam.github.io/mijn-caddy/tests.html`). Alle tests horen groen te zijn. Draai ze na elke wijziging; ze raken je opgeslagen gegevens niet.
+
+## Inloggen en cloud (Firebase)
+
+Inloggen is niet verplicht. Wie inlogt (tabblad **Tas → Inloggen**) krijgt een link per mail; daarna staan tas, metingen en eerdere rondes ook in Firebase Firestore en zijn ze op elk apparaat gelijk.
+
+- De app praat met Firebase via de REST-API (gewone `fetch`), zonder extra bibliotheek.
+- Op het beginscherm-icoon: houd de link in de mail ingedrukt, kies **Kopieer link** en plak hem in de app.
+- Samenvoegen per onderdeel: per club, meting, instelling, notitie en hole-correctie wint de nieuwste wijziging; rondes van alle apparaten blijven bewaard, verwijderde blijven weg. Een voorbeeldtas wint nooit van een echte tas.
+- In de cloud: tas en metingen, handicap(doel), course rating en tee-kleur, rondes, notities en tee per baan, hole-correcties, gespeelde banen (elk ook als eigen document onder users/&lt;id&gt;/courses). Niet: luchtfoto's, hellingen, gelopen routes, uiterlijk.
+- Zuinig met de gratis daglimiet (Firestore: 50.000× lezen, 20.000× schrijven per dag): een wijziging wordt na 10 s rust in één keer weggeschreven zonder eerst te lezen; automatisch ophalen gebeurt hooguit elk kwartier; na ophalen wordt alleen geschreven als er iets veranderd is. Eén gebruiker zit op een golfdag rond de 20–50 keer lezen en schrijven.
+- Benodigde instellingen in Firebase: Authentication met **Email link** aan, je GitHub-adres bij **Authorized domains**, en deze Firestore-regels:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+## Veiligheid en privacy
+
+- Geen eigen server en geen wachtwoorden. Zonder inloggen blijven tas, scores en metingen alleen op je apparaat.
+- De Firebase-gegevens in `js/config.js` (apiKey, projectId) zijn bedoeld om openbaar te zijn; de beveiliging zit in de Firestore-regels: alleen de ingelogde gebruiker kan zijn eigen gegevens lezen en schrijven.
+- Gegevens uit de cloud worden net zo gecontroleerd en opgeschoond als een back-up.
+- Een Content Security Policy staat alleen de eigen scripts toe en alleen verbindingen met de diensten die de app nodig heeft.
+- Gegevens van buiten (baannamen, zoekresultaten) worden ontsmet voordat ze op het scherm komen.
+- Voor weer, hoogte en baangegevens wordt je locatie naar Open-Meteo, PDOK (hoogtekaart, alleen in Nederland) en de OpenStreetMap-diensten gestuurd.
+
+## Bronnen
+
+- Baan- en holegegevens: © OpenStreetMap-bijdragers (Overpass, Nominatim, Photon)
+- Weer: Open-Meteo; hoogte buiten Nederland: Open-Meteo
+- Hoogte en hellingen in Nederland: Actueel Hoogtebestand Nederland (AHN, 0,5 m maaiveld) via PDOK
+- Luchtfoto Nederland: PDOK / Beeldmateriaal Nederland
+- Luchtfoto buiten Nederland: Esri World Imagery
