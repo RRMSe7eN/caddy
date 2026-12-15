@@ -1,7 +1,7 @@
 /* Mijn Caddy - view-history.js
    Tabblad Ronde, onderste deel: statistieken over je bewaarde rondes (met handicap) en de lijst eerdere rondes. */
 "use strict";
-// Statistieken over alle bewaarde rondes (rekenwerk in stats.js)
+// Statistieken over alle bewaarde rondes (rekenwerk in rounds.js)
 function statsCard(){
   const s=roundStats(roundHistory);
   if(!s)return"";
@@ -49,7 +49,7 @@ function historyCard(){
       </div>`;}).join("")}</div>
   </section>`;
 }
-// Na de laatste hole: samenvatting van de ronde die net is bewaard (stats.js › roundSummary)
+// Na de laatste hole: samenvatting van de ronde die net is bewaard (rounds.js › roundSummary)
 function summaryCard(){
   if(!ui.summary)return"";
   const e=roundHistory.find(x=>x.id===round.archiveId)||roundHistory[0];const s=roundSummary(e);if(!s)return"";

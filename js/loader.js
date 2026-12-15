@@ -36,7 +36,7 @@
   function build(){
     if(box)return;const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
     box=document.createElement("div");box.id="boot";box.setAttribute("role","status");box.setAttribute("aria-live","polite");
-    box.innerHTML=`<div class="bx"><h2>Mijn <span>Caddy</span></h2><div class="st">${L("De app wordt geladen…","Loading the app…")}</div>
+    box.innerHTML=`<div class="bx"><h2>${L("Mijn","My")} <span>Caddy</span></h2><div class="st">${L("De app wordt geladen…","Loading the app…")}</div>
       <div class="bar"><i></i></div><div class="row"><b class="pc">0%</b><span class="eta"></span></div>
       <div class="row"><span class="cnt"></span><span class="now"></span></div>
       <details><summary>${L("Toon onderdelen","Show parts")}</summary><ul></ul></details><div class="errs"></div></div>`;

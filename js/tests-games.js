@@ -100,3 +100,13 @@ test("Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik", () =>
     live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");}
   finally{live.folds=was;}
 });
+test("Kaart: tik op een hindernis vindt die hindernis, ook vlak naast de rand", () => {
+  const P=(x,y)=>[52+y/M_DEG,5+x/(M_DEG*Math.cos(52*DEG))],sq=(x,y,s)=>[P(x-s,y-s),P(x+s,y-s),P(x+s,y+s),P(x-s,y+s)];
+  const rows=[{t:"water",pts:[sq(0,100,10)]},{t:"bunker",pts:[sq(40,200,4)]}]; // pts = lijst van vlakken, zoals in hazardRows
+  eq(hazardAt(rows,P(2,102),6),0,"midden in het water");eq(hazardAt(rows,P(45,200),6),1,"1 m naast een kleine bunker telt mee");
+  eq(hazardAt(rows,P(52,200),6),-1,"8 m ernaast: gewoon meten");eq(hazardAt([],P(0,0),6),-1,"geen hindernissen");
+});
+test("Gele balk: glans elke 30 s; naam volgt de taal", () => {
+  const st={};eq(aimShine(st,"L4",1000,true),0,"meteen");eq(aimShine(st,"L4",61000,true),60000,"blijft lopen (herhalen)");eq(aimShine(st,"L4",61000,false),null,"zonder herhalen: één keer");
+  const was=LANG;try{LANG="en";eq(t("app.name")+"/"+t("app.my"),"My Caddy/My","Engels");LANG="nl";eq(t("app.name"),"Mijn Caddy","Nederlands");}finally{LANG=was;}
+});

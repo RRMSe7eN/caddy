@@ -112,7 +112,7 @@ function bagAdvice(){
   const use={};let hn="";const add=(c,role)=>{use[c.id]=use[c.id]||{tee:[],layup:[],appr:[]};if(!use[c.id][role].includes(hn))use[c.id][role].push(hn);};
   holes.forEach((h,i)=>{hn=String(h.lap===2?(course.startPos||1)+i:h.no);
     const L=h.len||0;if(!L)return;
-    // Dogleg (dogleg.js): net als het advies per hole eerst naar de bocht, niet recht over de bomen
+    // Dogleg (wind.js): net als het advies per hole eerst naar de bocht, niet recht over de bomen
     const dl=h.line&&h.line.length>2?doglegToFollow(h.line,greenCenter(h),course.feats):null;
     if(!dl&&(h.par===3||L<=longest.carry+5)){add(pick(L),"appr");return;}
     const first=dl?cornerClub(cand,dl,tot):longest;

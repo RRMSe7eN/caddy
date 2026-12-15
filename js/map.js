@@ -55,7 +55,7 @@ function mapSvg(h,g){
   }
   const plan=lastPlan&&lastPlan.h===h?lastPlan:null;
   out+=`<path d="${path(h.line)}" fill="none" stroke="var(--map-line)" stroke-width="1.5" stroke-dasharray="5 5" vector-effect="non-scaling-stroke" opacity="${plan?".45":".9"}"/>`;
-  // Slagenplan (plan-draw.js): lijnen per slag met de clubs; met je eigen club een eigen lijn
+  // Slagenplan (aim.js): lijnen per slag met de clubs; met je eigen club een eigen lijn
   let planMarks="";
   if(plan){const ps=planSvg(plan,P,fs);out+=ps.lines;planMarks=ps.marks;}
   // Vlag: op de geplaatste vlag van vandaag, anders in het midden van de green
@@ -78,7 +78,7 @@ function mapSvg(h,g){
     const A=P(from),B=P(live.tap);
     const d1=dist(from,live.tap),d2=dist(live.tap,pin||gc);
     out+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="${B[0]}" y1="${B[1]}" x2="${G[0]}" y2="${G[1]}" stroke="var(--flag)" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>
-      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${(()=>{const tc=tapClubs(),txt=(d,c)=>c?`${d} · ${clubLbl(c)}`:String(d);return mapLabel(A,txt(r(d1),tc.first),showMe?"":"tee",fs)+mapLabel(B,txt(r(d2),tc.next),"appr",fs);})()}`; // plan-draw.js: zelfde labels als het advies
+      <circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*1.3}" fill="transparent"/><circle data-drag="tap" cx="${B[0]}" cy="${B[1]}" r="${fs*0.45}" fill="var(--flag)" stroke="#000" stroke-width="1" vector-effect="non-scaling-stroke"/>${(()=>{const tc=tapClubs(),txt=(d,c)=>c?`${d} · ${clubLbl(c)}`:String(d);return mapLabel(A,txt(r(d1),tc.first),showMe?"":"tee",fs)+mapLabel(B,txt(r(d2),tc.next),"appr",fs);})()}`; // aim.js (slagenplan): zelfde labels als het advies
   }
   if(showMe){const M=P(p);out+=`<circle cx="${M[0]}" cy="${M[1]}" r="${Math.min(live.pos.acc,60)}" fill="var(--map-me)" opacity=".15"/><circle cx="${M[0]}" cy="${M[1]}" r="${fs*0.45}" fill="var(--map-me)" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`;}
   out+="</svg>";
@@ -105,6 +105,7 @@ function mapTap(ev){
   if(live.placeGreen||live.placeTee){const h=curHole(),k=h.loop+"|"+h.no,tee=live.placeTee,fx=tee?course.tfix:course.gfix,was=fx&&fx[k]?fx[k].slice():null,set=tee?setTeeFix:setGreenFix;
     set(h,pt2);live.placeGreen=live.placeTee=false;render();
     toast(t(tee?"msg.teeMoved":"msg.greenMoved"),{sub:t("hz.remembered"),undo:()=>{set(h,was);render();}});return;}
+  {const hz=hazardAt(hazardRows(live.adv),pt2,6);if(hz>=0){openHazard(hz);return;}} // tik op bunker of water: Hindernissen (hazards.js)
   live.tap=pt2;ui.shotClub=null;render(); // nieuw punt: de club volgt weer het advies (naar dit punt)
 }
 // Green zelf neerzetten: onthouden per baan en hole

@@ -64,7 +64,7 @@ const fmtYmd=(d,year)=>{const p=String(d).split("-");if(p.length!==3)return Stri
 // Vaste teksten in index.html: data-i18n (tekst), data-i18n-aria (aria-label), data-i18n-title (title)
 function applyStaticText(root){
   if(typeof document==="undefined")return;
-  document.documentElement.lang=LANG;
+  document.documentElement.lang=LANG;document.title=t("app.name");
   (root||document).querySelectorAll("[data-i18n]").forEach(e=>{e.textContent=t(e.dataset.i18n);});
   (root||document).querySelectorAll("[data-i18n-aria]").forEach(e=>{e.setAttribute("aria-label",t(e.dataset.i18nAria));});
   (root||document).querySelectorAll("[data-i18n-title]").forEach(e=>{e.setAttribute("title",t(e.dataset.i18nTitle));});

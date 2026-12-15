@@ -28,7 +28,7 @@ body.playing header{flex-wrap:nowrap}
 .pnotes .flagline,.pnotes .backhole{margin:0}
 .pcard{background:var(--pc-bg,var(--flag));color:var(--pc-ink,var(--flag-ink));border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .pc-top{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 2px 0 6px;font-size:14px;line-height:1.25}
-.pc-top>span{flex:1;min-width:0}
+.pc-top>span{flex:1;min-width:0}.pc-top>.pc-txt{cursor:pointer;-webkit-tap-highlight-color:transparent} /* tik = Uitleg (cursor nodig voor tikken in Safari) */
 .pc-top b{font-family:var(--display);font-size:20px;text-transform:uppercase;white-space:nowrap}
 .clubpick{position:relative;display:inline-flex;align-items:center;gap:2px;padding:2px 8px;margin-left:-6px;border-radius:10px;background:rgba(0,0,0,.1);white-space:nowrap;flex-shrink:0}
 .clubpick select{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}
@@ -94,6 +94,9 @@ button.hzitem.water{border-left-color:#6FA8DC}
 .ptop .backpill .ico{width:15px;height:15px;stroke-width:2.4} /* terug naar je eigen hole */
 .aimtag.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.6) 50%,transparent 70%);animation:aimshL .9s ease-out var(--shd,0ms) 1 both;pointer-events:none} /* één glans in de mikrichting */
 .aimtag.R.shine::after{animation-name:aimshR}
+.aimtag.shine.rep::after{animation:aimshLr 30s linear var(--shd,0ms) infinite both}.aimtag.R.shine.rep::after{animation-name:aimshRr} /* meteen, daarna elke 30 s */
+@keyframes aimshLr{0%{transform:translateX(100%);animation-timing-function:ease-out}3%,100%{transform:translateX(-100%)}}
+@keyframes aimshRr{0%{transform:translateX(-100%);animation-timing-function:ease-out}3%,100%{transform:translateX(100%)}}
 @keyframes aimshL{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 @keyframes aimshR{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.aimtag.shine::after{display:none}}

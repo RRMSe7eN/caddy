@@ -109,7 +109,8 @@ textarea{font-family:ui-monospace,Menlo,monospace;font-size:16px;min-height:90px
 .picklist button span:last-child{color:var(--muted);font-size:13px;white-space:nowrap}
 .club.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{background:var(--flag)}100%{background:transparent}}
-@media (prefers-reduced-motion:reduce){.club.flash{animation:none;background:var(--green-soft)}}
+.hzitem.flash{animation:flash 1.5s ease-out 2} /* op de kaart aangetikte hindernis */
+@media (prefers-reduced-motion:reduce){.club.flash,.hzitem.flash{animation:none;background:var(--green-soft)}}
 .del{width:28px;height:38px;border-radius:8px;color:var(--muted);font-size:18px}
 .mv{width:28px;height:38px;border-radius:8px;color:var(--muted);display:flex;align-items:center;justify-content:center}
 .mv svg{width:18px;height:18px}

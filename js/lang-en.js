@@ -4,6 +4,9 @@
    (My Bag, Hazards, plays like, Next tee, All square, Penalty stroke). Distances stay in metres. */
 "use strict";
 I18N.en={
+  // App name (logo, title). The icon only says CADDY, so it works in every language
+  "app.my":"My",
+  "app.name":"My Caddy",
   // Tab bar
   "nav.aria":"Sections",
   "nav.course":"Course",
@@ -47,6 +50,7 @@ I18N.en={
   "tool.calc.short":"Calc",
   "tool.advice":"Why this advice",
   "tool.advice.short":"Why",
+  "shot.whyAria":"Why this advice",
   "tool.note":"Note",
   "tool.layers":"Map",
   "tool.stop":"Stop",
@@ -208,7 +212,7 @@ I18N.en={
   "gps.step2":"Go to <b>Privacy & Security › Location Services</b>.",
   "gps.step3":"Turn on Location Services and choose <b>Safari Websites</b>.",
   "gps.step4":"Choose <b>While Using the App</b> and turn on <b>Precise Location</b>.",
-  "gps.step5":"Open Mijn Caddy again and tap <b>Turn on GPS</b>.",
+  "gps.step5":"Open My Caddy again and tap <b>Turn on GPS</b>.",
   "map.noSignal":"No signal: map instead of aerial photo",
   "map.noSignalSub":"The aerial photo will come back by itself",
 
@@ -315,7 +319,7 @@ I18N.en={
   "cs.more":"Looking for more courses…",
   "cs.none":"No golf course found. Try another part of the name or the town.",
   "cs.noneFor":"No golf course found for “{q}”. Try another part of the name or the town.",
-  "cs.otherDevice":"Already using Mijn Caddy on another device? {btn} to fetch your bag, rounds and courses played.",
+  "cs.otherDevice":"Already using My Caddy on another device? {btn} to fetch your bag, rounds and courses played.",
   "cs.title":"Choose your course",
   "cs.searchLbl":"Search by name or town",
   "cs.searchPh":"E.g. Kennemer or Zandvoort",
@@ -856,7 +860,7 @@ I18N.en={
   "hz.addedBunker":"Bunker added",
   "hz.remembered":"Remembered for this course",
 
-  // Bag: clubs, picker, overview, bag advice and backup (view-tas.js, bag.js, events*.js, dragsort.js)
+  // Bag: clubs, picker, overview, bag advice and backup (view-tas.js, bag.js, events*.js)
   "club.iron":"{d}-iron",
   "club.wood":"{d}-wood",
   "club.hybrid":"Hybrid {d}",
@@ -895,7 +899,7 @@ I18N.en={
   "tas.total":"Total",
   "tas.inBag":"In my bag",
   "tas.nClubs":"{n}/14 clubs",
-  "tas.example":"This is an <b>example bag</b>. Already using Mijn Caddy on another device? {acc} Or fill in your own clubs, or restore a backup below.",
+  "tas.example":"This is an <b>example bag</b>. Already using My Caddy on another device? {acc} Or fill in your own clubs, or restore a backup below.",
   "tas.exCloud":"Your bag will arrive from the cloud shortly.",
   "tas.exLogin":"{btn} to fetch your bag, measurements and rounds.",
   "tas.over14":"You have more than 14 clubs in your bag: that's not allowed in competition. Take one out with the arrow.",
@@ -1062,7 +1066,7 @@ I18N.en={
   "set.repSub":"something not right?",
   "set.version":"Version {v}",
   "set.whatsNew":"what's new?",
-  "set.madeBy":"Mijn Caddy · made by R.M. · © 2026",
+  "set.madeBy":"My Caddy · made by R.M. · © 2026",
   "sto.inUse":" · in use now",
   "sto.del":"Delete",
   "sto.none":"No courses saved yet.",
@@ -1085,7 +1089,7 @@ I18N.en={
   "pv.delQ":"Permanently delete account {email} and everything in the cloud? This can't be undone. Your data stays on this device; you can delete it separately afterwards.",
   "pv.delYes":"Delete permanently",
   "pv.del":"Delete account and cloud data",
-  "wel.title":"Welcome to Mijn Caddy",
+  "wel.title":"Welcome to My Caddy",
   "wel.sub":"Three things to get started. You can change everything later.",
   "wel.hcp":"Your handicap",
   "wel.hcpInfo":"For your Stableford points and the strokes you get per hole. No handicap? Leave the field empty.",
@@ -1129,7 +1133,7 @@ I18N.en={
   "acc.step3":"Paste it below and tap <b>Log in</b>.",
   "acc.link":"Link from your email",
   "acc.back":"New link or different email address",
-  "acc.safari":"If you use Mijn Caddy in regular Safari (not from the Home Screen), you can also just tap the link in the email.",
+  "acc.safari":"If you use My Caddy in regular Safari (not from the Home Screen), you can also just tap the link in the email.",
   "acc.optional":"(optional)",
   "acc.intro":"Log in with your email address to keep your bag, measurements and rounds in the cloud and use them on more devices. Everything works without logging in; your data then stays on this device only.",
   "acc.send":"Send login link",
@@ -1275,7 +1279,7 @@ I18N.en={
   "ci.google":"Search with Google",
   "ci.bookQ":"book tee time",
 
-  // To Strava and read aloud (view-strava.js, speak.js)
+  // To Strava and read aloud (trail.js, speak.js)
   "stv.desc":"{h} holes, {s} strokes ({vs})",
   "stv.sf":"{n} Stableford points",
   "stv.none":"No route yet. Turn on GPS during your round and the app records your walking route (on this device only).",

@@ -22,7 +22,7 @@ const PANELS={
   game:{label:()=>t("pl.thisRound"),title:()=>t("pn.game"),body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>t("pl.thisRound"),title:()=>t("pn.hcp"),body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
   speak:{label:()=>t("pl.settings"),title:()=>t("pn.speak"),body:()=>speakBody()},               // speak.js
-  strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // view-strava.js
+  strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // trail.js
   account:{label:()=>t("pl.settings"),title:()=>t(account?"pn.account":"pn.login"),body:()=>accountCard()},  // view-account.js
   skin:{label:()=>t("pl.settings"),title:()=>t("pn.skin"),body:()=>skinCard()},
   storage:{label:()=>t("pl.settings"),title:()=>t("pn.storage"),body:()=>storageCard()},    // view-settings.js

@@ -94,7 +94,7 @@ function holeAdvice(h,g){
   else if(onHole&&lie==="bunker")tips.push(t("tip.bunker"));
   else if(onHole&&lie==="rough")tips.push(t("tip.rough"));
   if(wetNow(live.wx))tips.push(t("tip.wet")); // regen nu (live.js)
-  // Dogleg (dogleg.js): buigt de hole om bomen heen, dan niet recht naar de green maar eerst naar de bocht
+  // Dogleg (wind.js): buigt de hole om bomen heen, dan niet recht naar de green maar eerst naar de bocht
   const dl=doglegToFollow(path,gc,course&&course.feats);
   if((plays<=longest.carry+5||h.par===3)&&!dl){
     const p=pickClub(plays,lf);

@@ -66,10 +66,27 @@ function hazardBody(a){
   const rows=hazardRows(a);
   if(!rows.length)return`<div class="small">${t("hz.none")}</div>`;
   const items=rows.map((z,i)=>{const x=hazardText(z,a.k||1,hazardClubs(z.lo,z.hi,a.k||1)); // tik = naar de kaart, hindernis licht op (play-actions.js)
-    return`<li><button type="button" class="hzitem ${z.t}" data-hz="${i}"><b>${esc(x.title)}</b><span>${esc(x.dist)}</span>${x.tips?`<span class="hztip">${esc(x.tips)}</span>`:""}<span class="hzmap">${t("hz.showMap")} ›</span></button></li>`;}).join("");
+    const pk=live.hzPick&&live.hzPick.i===i&&Date.now()<live.hzPick.until?" flash":""; // op de kaart aangetikt: even knipperen
+    return`<li><button type="button" class="hzitem ${z.t}${pk}" data-hz="${i}"><b>${esc(x.title)}</b><span>${esc(x.dist)}</span>${x.tips?`<span class="hztip">${esc(x.tips)}</span>`:""}<span class="hzmap">${t("hz.showMap")} ›</span></button></li>`;}).join("");
   return`<div class="small">${t("hz.intro",{where:esc(a.where)})}</div>
     <ul class="hzlist2">${items}</ul>
     <div class="small">${t("hz.legend")}</div>`;
+}
+// Pure (getest): welke hindernis uit de lijst ligt op dit punt, of binnen tol meter van de rand (kleine bunkers)? -1 = geen
+function hazardAt(rows,pt,tol){
+  const kx=M_DEG*Math.cos(pt[0]*DEG),xy=p=>[(p[1]-pt[1])*kx,(p[0]-pt[0])*M_DEG]; // meters, met het punt als nulpunt
+  const segD=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/l)):0;return Math.hypot(a[0]+u*dx,a[1]+u*dy);};
+  for(let i=0;i<(rows||[]).length;i++)for(const P of rows[i].pts||[]){ // pts = een of meer vlakken
+    if(!P||P.length<3)continue;if(pip(pt,P))return i;
+    const q=P.map(xy);for(let j=0;j<q.length;j++)if(segD(q[j],q[(j+1)%q.length])<=tol)return i;}
+  return -1;
+}
+// Op de kaart op een hindernis getikt (map.js): venster Hindernissen, die rij knippert en de hindernis licht op de kaart op
+function openHazard(i){
+  const z=hazardRows(live.adv)[i];if(!z)return;const until=Date.now()+3000;
+  live.hzPick={i,until};live.hzFlash={pts:z.pts,until};openPanel("hazards");
+  const el=document.querySelector(`.hzitem[data-hz="${i}"]`);if(el)el.scrollIntoView({block:"nearest"});
+  setTimeout(()=>{if(live.hzPick&&Date.now()>=live.hzPick.until){live.hzPick=null;live.hzFlash=null;render();}},3100);
 }
 // Pure (getest): ligt een vlak (water/bunker) bij deze hole? Een hoekpunt binnen maxM van de holelijn, of de lijn loopt erdoorheen (rechthoek eromheen)
 function featNearHole(pts,line,maxM){

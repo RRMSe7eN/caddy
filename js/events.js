@@ -36,6 +36,7 @@ function onViewClick(e){
   if(ui.toolsOpen&&!e.target.closest(".ptools")){ui.toolsOpen=false;if(e.target.closest("#mapsvg")){render();return;}}
   if(e.target.closest("#mapsvg")){mapTap(e);return;}
   {const gsv=e.target.closest(".greensvg.tap");if(gsv){greenTap(e,gsv);return;}} // view-green.js: vlag of bal op de green
+  if(e.target.closest(".pc-txt")){openPanel("more");return;} // tik op het advies in de gele balk = Uitleg (view-shot.js)
   {const pt=e.target.closest("[data-pt]");if(pt){ui.trendPick=ui.trendPick===+pt.dataset.pt?null:+pt.dataset.pt;render();return;}}
   if(e.target.classList.contains("sheet-bg")){ui.sheet=null;ui.panel=null;live.panelStack=[];render();return;}
   const btn=e.target.closest("button");if(!btn||btn.disabled)return;

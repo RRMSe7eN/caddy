@@ -28,7 +28,7 @@ function playCard(adv){
   const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${gpsFresh()?"":"disabled"}>${t("shot.go")}</button>`:"";
   return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}</div>`;
 }
-// Eén regel: club (tik = kiezen), het advies erachter (of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
+// Eén regel: club (tik = kiezen), het advies erachter (tik = Uitleg; of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
 function playTop(a,clubs,sel,name,go){
   const pick=clubs.length?`<label class="clubpick"><b>${esc(clubLbl(name))}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(clubLbl(c.name))}</option>`).join("")}</select></label>`:"";
   if(!a)return`<div class="pc-top">${pick}<span>${t("shot.noAdvice")}</span>${go}</div>`;
@@ -36,12 +36,12 @@ function playTop(a,clubs,sel,name,go){
   const other=name&&advClub&&name!==advClub?" · "+t("shot.advClub",{club:esc(clubLbl(advClub))}):"";
   let txt;
   const own=!tp&&other&&ui.shotClub&&bag.clubs.find(c=>c.id===ui.shotClub),op=own&&lastPlan&&ownPlan(pathLen(lastPlan.path),own);
-  if(op)txt=`${op.first.m} m${op.first.over?" · "+t("shot.tooFar",{m:op.first.over}):op.next?" · "+t("shot.left",{m:op.next.left}):""}`; // eigen club: wat jij ermee haalt (plan-draw.js)
+  if(op)txt=`${op.first.m} m${op.first.over?" · "+t("shot.tooFar",{m:op.first.over}):op.next?" · "+t("shot.left",{m:op.next.left}):""}`; // eigen club: wat jij ermee haalt (aim.js)
   else if(tp)txt=`${t("shot.toPoint",{m:Math.round(tp.d)})}${Math.round(tp.plays)!==Math.round(tp.d)?" · "+t("shot.plays",{m:Math.round(tp.plays)}):""}${tp.short?" · "+t("shot.short"):""}`;
-  else{const pl=/(?:speelt als|plays like) (\d+) m/.exec(s0.txt||""),as=a.aim?aimSide(a.aim.txt.head):null,shine=aimShine(live.aimSh||(live.aimSh={}),as?as.dir+as.m:null,Date.now()); // glans één keer (aim.js)
-    txt=esc(pl?t("shot.plays",{m:+pl[1]}):String(s0.txt||"").replace(/<[^>]+>/g,""))+(as?` <span class="aimtag ${as.dir}${shine!=null?" shine":""}"${shine?` style="--shd:-${shine}ms"`:""} aria-label="${t(as.dir==="L"?"shot.aimL":"shot.aimR",{m:as.m})}">${as.m} m</span>`:"");} // pijlvorm met afstand; recht = niets
+  else{const pl=/(?:speelt als|plays like) (\d+) m/.exec(s0.txt||""),as=a.aim?aimSide(a.aim.txt.head):null,shine=aimShine(live.aimSh||(live.aimSh={}),as?as.dir+as.m:null,Date.now(),!ui.saver); // glans meteen en daarna elke 30 s, niet bij Batterij sparen (aim.js)
+    txt=esc(pl?t("shot.plays",{m:+pl[1]}):String(s0.txt||"").replace(/<[^>]+>/g,""))+(as?` <span class="aimtag ${as.dir}${shine!=null?" shine":""}${shine!=null&&!ui.saver?" rep":""}"${shine?` style="--shd:-${shine}ms"`:""} aria-label="${t(as.dir==="L"?"shot.aimL":"shot.aimR",{m:as.m})}">${as.m} m</span>`:"");} // pijlvorm met afstand; recht = niets
   const teeDot=live.lastZone==="tee"?`<button type="button" class="pc-tee" data-panel="tee" style="--tc:${teeColor(teeColNow()).bg}" aria-label="${t("shot.teeAria",{tee:esc(teeColor(teeColNow()).name)})}"></button>`:""; // tee-color.js
-  return`<div class="pc-top${tp?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span>${txt}${other}</span>${tp?`<button type="button" class="pc-x" data-act="clearTap" aria-label="${t("shot.clearTap")}">✕</button>`:""}${go}</div>`;
+  return`<div class="pc-top${tp?" tapped":""}">${teeDot}${pick||`<b>${esc(advClub||"–")}</b>`}<span class="pc-txt" role="button" tabindex="0" aria-label="${t("shot.whyAria")}">${txt}${other}</span>${tp?`<button type="button" class="pc-x" data-act="clearTap" aria-label="${t("shot.clearTap")}">✕</button>`:""}${go}</div>`;
 }
 // Venster "Meer" (⋯ rechtsonder op de kaart): wat niet al in de gele kaart staat
 function moreBody(){

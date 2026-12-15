@@ -4,6 +4,9 @@
    Sleutels per onderdeel: nav (tabbalk), hdr (kop), set (Meer › instellingen). Termen: zie taalaudit (terminologielijst). */
 "use strict";
 I18N.nl={
+  // Naam van de app (logo, titel). Het icoon zegt alleen CADDY, zodat het in elke taal klopt
+  "app.my":"Mijn",
+  "app.name":"Mijn Caddy",
   // Tabbalk
   "nav.aria":"Onderdelen",
   "nav.course":"Baan",
@@ -47,6 +50,7 @@ I18N.nl={
   "tool.calc.short":"Reken",
   "tool.advice":"Uitleg bij het advies",
   "tool.advice.short":"Uitleg",
+  "shot.whyAria":"Uitleg bij dit advies",
   "tool.note":"Notitie",
   "tool.layers":"Kaart",
   "tool.stop":"Stop",
@@ -856,7 +860,7 @@ I18N.nl={
   "hz.addedBunker":"Bunker toegevoegd",
   "hz.remembered":"Onthouden voor deze baan",
 
-  // Tas: clubs, kiezer, overzicht, tasadvies en back-up (view-tas.js, bag.js, events*.js, dragsort.js)
+  // Tas: clubs, kiezer, overzicht, tasadvies en back-up (view-tas.js, bag.js, events*.js)
   "club.iron":"{d}-ijzer",
   "club.wood":"{d}-hout",
   "club.hybrid":"Hybride {d}",
@@ -1275,7 +1279,7 @@ I18N.nl={
   "ci.google":"Zoeken via Google",
   "ci.bookQ":"starttijd reserveren",
 
-  // Naar Strava en voorlezen (view-strava.js, speak.js)
+  // Naar Strava en voorlezen (trail.js, speak.js)
   "stv.desc":"{h} holes, {s} slagen ({vs})",
   "stv.sf":"{n} Stablefordpunten",
   "stv.none":"Nog geen route. Zet GPS aan tijdens je ronde, dan legt de app je looproute vast (alleen op dit apparaat).",

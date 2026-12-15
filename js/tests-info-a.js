@@ -84,4 +84,6 @@ const TEST_INFO={
 "Talen: datums en vensterknoppen volgen de taal":"Controleert dat een opgeslagen datum (2026-12-05) in het Nederlands als 05-12-2026 en in het Engels als 05/12/2026 verschijnt, en dat de knoppen in Wat is er nieuw? meevertalen.",
 "Platform: GPS, voorlezen, delen en opslag gaan via één laag (klaar voor de app)":"Alles wat per apparaat verschilt (GPS, voorlezen, delen, kopiëren, scherm aan, opslag) gaat via platform.js. Straks in de echte app vervangen we alleen die laag. De test kijkt of alle onderdelen er zijn, of GPS echt via die laag loopt en of een vervangen onderdeel (zoals voorlezen) ook echt gebruikt wordt.",
 "Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik":"Het overzicht van versie 1 staat dicht onderaan Wat is er nieuw. Tik je erop, dan klapt het open en blijft het open als het scherm ververst.",
+"Kaart: tik op een hindernis vindt die hindernis, ook vlak naast de rand":"Tik je op de kaart op water of een bunker, dan opent Hindernissen met die hindernis. Kleine bunkers zijn lastig te raken, dus tot 6 m naast de rand telt ook. Verder weg blijft een tik gewoon een meetpunt.",
+"Gele balk: glans elke 30 s; naam volgt de taal":"De glans op de pijl komt elke 30 seconden terug en loopt door als het scherm ververst (niet bij Batterij sparen). De naam is Mijn Caddy of My Caddy.",
 };

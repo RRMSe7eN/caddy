@@ -166,7 +166,7 @@ test("Talen: Tas in het Engels (clubnamen, tasadvies, wind)", () => {
   } finally { LANG = was; }
 });
 test("Talen: meldingen, weer en account in het Engels", () => {
-  const was = LANG; LANG = "en";
+  const was = LANG, keepLS = storeLS, fs = fakeStore(); LANG = "en"; storeLS = () => fs; // authErr schrijft in het foutlogboek: nep-opslag, nooit je echte
   try {
     const hs = [{ t: "15:00", pp: 10, mm: 0, code: 1 }, { t: "16:00", pp: 60, mm: 0.5, code: 61 }];
     eq(wxSummary({ code: 1, mm: 0, hours: hs }), "Dry now · chance of rain from 16:00 (60%)", "weer in één zin");
@@ -175,7 +175,7 @@ test("Talen: meldingen, weer en account in het Engels", () => {
     eq(authErr("EXPIRED_OOB_CODE"), "This link has expired. Request a new link.", "inlogfout");
     eq(SKINS[1].name + "/" + THEMES[2][1] + "/" + t("gps.denied"), "Bright sunlight/Dark/Safari isn't allowed to use your location.", "skin, thema en GPS");
     LANG = "nl"; eq(SKINS[1].name + "/" + authErr("EXPIRED_OOB_CODE"), "Fel zonlicht/Deze link is verlopen. Vraag een nieuwe link aan.", "Nederlands ongewijzigd");
-  } finally { LANG = was; }
+  } finally { LANG = was; storeLS = keepLS; }
 });
 test("Talen: datums en vensterknoppen volgen de taal", () => {
   const was = LANG;

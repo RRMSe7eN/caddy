@@ -38,7 +38,6 @@ const MAP_TOOLS=[
   {id:"green",panel:"green",act:h=>greenLabel(h)?null:"placePin",show:h=>!!(h&&(h.green||h.line))},
   {id:"hazards",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
   {id:"calc",panel:"calc",show:()=>true},
-  {id:"advice",panel:"more",show:()=>true},
   {id:"note",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
   {id:"layers",panel:"layers",show:()=>true}];
 // Naam en kort label in de gekozen taal (lang-*.js: tool.<id> en tool.<id>.short; zonder .short is het label de naam)
@@ -91,7 +90,7 @@ function mapToolsHtml(h,a){
   return`<div class="ptools">${toolCol("R",h,a)}${more}${list}</div>`;
 }
 // Instellingen › Knoppen op de kaart: voorbeeldtekening en drie groepen (Links / Rechts / Meer) in de volgorde van
-// het scherm. Verslepen met het greepje (zoals in de Tas, dragsort.js) of per knop Links / Rechts / Meer kiezen.
+// het scherm. Verslepen met het greepje (zoals in de Tas, events-input.js) of per knop Links / Rechts / Meer kiezen.
 const GRIP=`<svg viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg>`;
 function toolsBody(){
   const s=sidesNow(),mini=k=>s[k].map(id=>`<i>${ico(id)}</i>`).join("");
@@ -107,7 +106,7 @@ function toolsBody(){
     <div class="tslist">${group("L",t("tool.groupL"),s.L)}${group("R",t("tool.groupR"),s.R)}${group("M",t("tool.groupM"),M)}</div>
     <button type="button" class="btn" data-act="panelClose">${t("c.done")}</button>`;
 }
-// Na slepen (dragsort.js): de nieuwe volgorde uit het scherm overnemen; te veel aan één kant = melding en terug
+// Na slepen (events-input.js): de nieuwe volgorde uit het scherm overnemen; te veel aan één kant = melding en terug
 function toolsCommit(){
   const ids=k=>[...view.querySelectorAll(`.tsgroup[data-section="${k}"] .tsrow[data-id]`)].map(r=>r.dataset.id);
   const L=ids("L"),R=ids("R");
