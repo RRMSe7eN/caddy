@@ -108,8 +108,8 @@ function onViewClick(e){
   if(a==="sheetClose"){ui.sheet=null;render();}
   if(a==="holeDone")openSheet(ui.hole,nextIdx());
   if(a==="mapIn"){mapZoomStep(1.6);render();}
-  if(a==="mapOut"){mapZoomStep(1/1.6);render();}
-  if(a==="mapFit"){live.mapView=null;render();}
+  if(a==="mapOut"){if(!live.mapView){toast("De hele hole staat al in beeld",{kind:"info"});return;}mapZoomStep(1/1.6);render();}
+  if(a==="mapFit"){if(!live.mapView){toast("De hele hole staat al in beeld",{kind:"info"});return;}live.mapView=null;render();} // alleen het beeld, verder niets
   if(a==="summaryClose"){ui.summary=false;render();}
   if(a==="clearTap"){const was=live.tap;live.tap=null;render();toast("Punt verwijderd",{undo:()=>{live.tap=was;render();}});}
   if(a==="wxTap"){openPanel("wx");ensureWeather();} // weervenster (view-baan.js); ververst als het weer ouder is dan 10 min
