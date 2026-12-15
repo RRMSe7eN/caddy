@@ -119,5 +119,5 @@ function aimText(m,doel){
   if(Math.abs(m.drift)>=1)parts.push(t("aim.drift",{m:Math.abs(Math.round(m.drift)),side:lr(m.drift)}));
   if(Math.abs(m.strat)>=1)parts.push(t("aim.strat",{m:Math.abs(Math.round(m.strat)),side:lr(m.strat),to}));
   if(Math.abs(m.spread)>=1)parts.push(t("aim.spread",{m:Math.abs(Math.round(m.spread)),side:lr(m.spread)}));
-  return{head,parts};
+  return{head,parts,m:Math.abs(s)<1?0:Math.abs(s),dir:Math.abs(s)<1?null:s>0?"R":"L"}; // m en dir: voor de pijl in de gele balk, los van de taal
 }

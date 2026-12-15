@@ -10,7 +10,7 @@
 (function(){
   const t0=performance.now(),down=new Set(),ran=new Set(),bad=new Set(),errs=[];let done=false,box=null,tick=0;
   // Dit scherm draait vóór i18n.js: eigen mini-woordenlijst, taal uit dezelfde opslag (caddy.v2.lang, i18n.js)
-  const EN=(()=>{try{return localStorage.getItem("caddy.v2.lang")==="en";}catch(e){return false;}})(),L=(nl,en)=>EN?en:nl;
+  const LC=(()=>{try{return localStorage.getItem("caddy.v2.lang")||"";}catch(e){return"";}})(),EN=!!LC&&LC!=="nl",L=(nl,en)=>EN?en:nl; // elke andere taal: Engels
   // Lettertype van Google: niet laten wachten (eerder hield dit de eerste weergave op). Alleen als de pagina het toestaat
   // (de app wel, de testpagina niet: die mag alleen eigen bestanden laden)
   const font=document.createElement("link");font.rel="stylesheet";

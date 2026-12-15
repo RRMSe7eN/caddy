@@ -5,7 +5,13 @@
    drie groepen om te verslepen en per knop Links / Rechts / Meer, met een kleine voorbeeldtekening.
    Iconen: eigen lijntekeningen (ICON), zodat ze op elk apparaat hetzelfde uitzien. */
 "use strict";
-const SIDE_MAX=4,SIDES_DEFAULT={L:["layers"],R:["green","hazards"]};
+const SIDE_MAX=4,SIDES_DEFAULT={L:["layers","aim","spread"],R:["green","hazards"]};
+// Kaartweergaven waar de knop Kaart doorheen wisselt (later misschien een derde, bijv. "pov": achter de bal)
+const MAP_VIEWS=["photo","map"];
+const mapViewNow=()=>ui.mapStyle==="map"||ui.saver?"map":"photo"; // batterij sparen: altijd kaart
+// Pure (getest): beschikbare weergaven; bij Batterij sparen geen luchtfoto
+const mapViews=saver=>MAP_VIEWS.filter(v=>!(saver&&v==="photo"));
+const layerOn=k=>(ui.mapLayers==null?"as":ui.mapLayers).includes(k); // a = mikpunt (met windboog), s = spreidingsovaal (map-wind.js tekent ze)
 // Lijn-iconen (24×24, kleur = tekstkleur)
 const ICON={
   back:`<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`, // terug naar je eigen hole (holeplay.js)
@@ -17,6 +23,8 @@ const ICON={
   calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7"/><path d="M8.8 12h.01M12 12h.01M15.2 12h.01M8.8 16h.01M12 16h.01M15.2 16h.01" stroke-width="2.8"/>',
   advice:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><path d="M12 17h.01" stroke-width="2.8"/>',
   layers:'<path d="M12 3.5 3 8.5l9 5 9-5z"/><path d="m3 13.5 9 5 9-5"/>',
+  aim:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>',
+  spread:'<ellipse cx="12" cy="12" rx="9.5" ry="6" stroke-dasharray="2.6 2.4"/><path d="M8.5 11.5h.01M12.5 14h.01M15 10.5h.01M11.5 9.5h.01" stroke-width="2.6"/>',
   more:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/>',
   close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
@@ -39,7 +47,11 @@ const MAP_TOOLS=[
   {id:"hazards",panel:"hazards",show:(h,a)=>hazardRows(a).length>0,badge:(h,a)=>hazardRows(a).length},
   {id:"calc",panel:"calc",show:()=>true},
   {id:"note",panel:"note",show:()=>true,badge:h=>holeNote(h)?"✓":""},
-  {id:"layers",panel:"layers",show:()=>true}];
+  // Kaart: elke tik de volgende weergave (luchtfoto ↔ kaart); het label zegt wat je nu ziet
+  {id:"layers",act:"mapView",show:()=>true,label:()=>t(mapViewNow()==="map"?"tool.layers":"pn.photo")},
+  // Mikpunt (met windboog) en spreidingsovaal aan/uit (map-wind.js layerOn)
+  {id:"aim",act:"layerA",show:()=>true,on:()=>layerOn("a")},
+  {id:"spread",act:"layerS",show:()=>true,on:()=>layerOn("s")}];
 // Naam en kort label in de gekozen taal (lang-*.js: tool.<id> en tool.<id>.short; zonder .short is het label de naam)
 MAP_TOOLS.forEach(o=>Object.defineProperties(o,{name:{get:()=>t("tool."+o.id)},short:{get:()=>I18N.nl["tool."+o.id+".short"]?t("tool."+o.id+".short"):""}}));
 const toolIds=()=>MAP_TOOLS.map(o=>o.id);
@@ -73,9 +85,9 @@ function sideMove(s,id,dir){
   [a[i],a[j]]=[a[j],a[i]];return{...s,[k]:a};
 }
 function toolBtn(o,h,a){
-  const b=o.badge&&o.badge(h,a),act=typeof o.act==="function"?o.act(h):o.act,on=act==="placePin"&&live.placePin;
-  const label=on?t("tool.stop"):o.short||o.name;
-  return`<button type="button" class="pbtn tool" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small${label.length>8?` class="lg"`:""}>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
+  const b=o.badge&&o.badge(h,a),act=typeof o.act==="function"?o.act(h):o.act,stop=act==="placePin"&&live.placePin,on=stop||!!(o.on&&o.on());
+  const label=stop?t("tool.stop"):o.label?o.label():o.short||o.name;
+  return`<button type="button" class="pbtn tool${on&&!stop?" on":""}" ${act?`data-act="${act}" aria-pressed="${!!on}"`:`data-panel="${o.panel}"`} aria-label="${esc(o.name)}">${ico(o.id)}<small${label.length>8?` class="lg"`:""}>${esc(label)}</small>${b?`<em class="pbadge">${esc(String(b))}</em>`:""}</button>`;
 }
 // Eén kolom vaste knoppen (links of rechts); alleen knoppen die er nu toe doen (geen green = geen Green-knop)
 function toolCol(side,h,a){
@@ -85,6 +97,8 @@ function toolCol(side,h,a){
 // Rechterkolom: vaste knoppen rechts, dan Meer; open = daaronder de rest en Aanpassen
 function mapToolsHtml(h,a){
   const s=sidesNow(),vis=MAP_TOOLS.filter(o=>o.show(h,a)),rest=moreNow(s).map(id=>vis.find(o=>o.id===id)).filter(Boolean),open=!!ui.toolsOpen;
+  // Niets verborgen? Dan geen Meer maar meteen Wijzig (tandwiel)
+  if(!rest.length)return`<div class="ptools">${toolCol("R",h,a)}<button type="button" class="pbtn tool" data-panel="tools" aria-label="${t("tool.editAria")}">${ico("gear")}<small>${t("tool.edit")}</small></button></div>`;
   const more=`<button type="button" class="pbtn tool${open?" on":""}" data-act="toolsToggle" aria-expanded="${open}" aria-label="${t(open?"tool.lessAria":"tool.moreAria")}">${ico(open?"close":"more")}<small>${t(open?"tool.less":"c.more")}</small></button>`;
   const list=open?`<div class="ptoollist">${rest.map(o=>toolBtn(o,h,a)).join("")}<button type="button" class="pbtn tool" data-panel="tools" aria-label="${t("tool.editAria")}">${ico("gear")}<small>${t("tool.edit")}</small></button></div>`:"";
   return`<div class="ptools">${toolCol("R",h,a)}${more}${list}</div>`;
@@ -97,11 +111,11 @@ function toolsBody(){
   const M=moreNow(s),tool=id=>MAP_TOOLS.find(o=>o.id===id);
   const row=(o,k)=>`<div class="tsrow" data-id="${o.id}"><button type="button" class="grip" aria-label="${esc(t("tool.dragAria",{name:o.name}))}">${GRIP}</button>
       <span class="tsic">${ico(o.id)}</span><span class="tsname">${esc(o.short||o.name)}${o.short&&o.short!==o.name?`<small>${esc(o.name)}</small>`:""}</span>
-      <div class="seg tsseg" role="group" aria-label="${esc(t("tool.whereAria",{name:o.name}))}">${[["L","c.left"],["R","c.right"],["M","c.more"]].map(([v,l])=>`<button type="button" data-toolside="${o.id}" data-v="${v}" aria-pressed="${k===v}">${t(l)}</button>`).join("")}</div></div>`;
+      <div class="seg tsseg" role="group" aria-label="${esc(t("tool.whereAria",{name:o.name}))}">${[["L","c.left"],["R","c.right"],["M","tool.hidden"]].map(([v,l])=>`<button type="button" data-toolside="${o.id}" data-v="${v}" aria-pressed="${k===v}">${t(l)}</button>`).join("")}</div></div>`;
   const group=(k,title,ids)=>`<h3 class="tshead">${title}${k==="M"?"":` <small>${ids.length}/${SIDE_MAX}</small>`}</h3>
     <div class="tsgroup" data-section="${k}">${ids.length?ids.map(id=>row(tool(id),k)).join(""):`<div class="empty">${t("tool.dropHere")}</div>`}</div>`;
   return`<div class="tsprev" aria-hidden="true"><div class="tsphone"><b class="tsarrow">‹</b><b class="tsarrow r">›</b><span class="tshole">${t("c.holeN",{no:1})}</span>
-      <div class="tscol"><i class="tswx">${t("tool.wind")}</i>${mini("L")}</div><div class="tscol r">${mini("R")}<i>${ico("more")}</i></div><span class="tscard">${t("shot.go")}</span></div></div>
+      <div class="tscol"><i class="tswx">${t("tool.wind")}</i>${mini("L")}</div><div class="tscol r">${mini("R")}<i>${ico(M.length?"more":"gear")}</i></div><span class="tscard">${t("shot.go")}</span></div></div>
     <div class="small">${t("tool.help",{max:SIDE_MAX})}</div>
     <div class="tslist">${group("L",t("tool.groupL"),s.L)}${group("R",t("tool.groupR"),s.R)}${group("M",t("tool.groupM"),M)}</div>
     <button type="button" class="btn" data-act="panelClose">${t("c.done")}</button>`;

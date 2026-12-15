@@ -18,9 +18,9 @@ const PANELS={
   why:{label:holeLbl,title:()=>t("tool.advice"),body:()=>moreBody()},            // view-advice.js (nu samen met "more")
   hazards:{label:holeLbl,title:()=>t("tool.hazards"),body:()=>hazardBody(live.adv)},
   green:{label:holeLbl,title:()=>t("pn.green"),body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
-  layers:{label:()=>t("tool.layers"),title:()=>t("pn.layers"),body:()=>(ui.saver?"":seg("mapStyle",[["photo",t("pn.photo")],["map",t("tool.layers")]],ui.mapStyle==="map"?"map":"photo"))+layerPills()+`<p class="small">${t("pn.layersHelp")}</p>`},
   game:{label:()=>t("pl.thisRound"),title:()=>t("pn.game"),body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>t("pl.thisRound"),title:()=>t("pn.hcp"),body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
+  lang:{label:()=>t("pl.settings"),title:()=>t("set.language"),body:()=>langBody()},                 // view-settings.js
   speak:{label:()=>t("pl.settings"),title:()=>t("pn.speak"),body:()=>speakBody()},               // speak.js
   strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // trail.js
   account:{label:()=>t("pl.settings"),title:()=>t(account?"pn.account":"pn.login"),body:()=>accountCard()},  // view-account.js

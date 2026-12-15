@@ -8,7 +8,7 @@ function settingsCard(){
   const row=(p,l,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${l}</span><span class="small">${v} ›</span></button>`;
   const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
   return`<section class="card settings"><h2>${t("set.title")}</h2>
-    <div class="setrow setseg"><span>${t("set.language")}</span><div class="seg" role="group" aria-label="${t("set.language")}">${Object.keys(LANGS).map(l=>`<button type="button" data-act="lang" data-val="${l}" lang="${l}" aria-pressed="${l===LANG}">${LANGS[l].name}</button>`).join("")}</div></div>
+    ${row("lang",t("set.language"),esc(langInfo().name))}
     ${row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional"))}
     ${canSpeak()?row("speak",t("pn.speak"),t(ui.speakAuto?"set.auto":"set.onAsk")):""}
     ${row("skin",t("pn.skin"),esc(sk.name))}
@@ -107,4 +107,9 @@ async function reportSend(how){
   if(how==="share"&&Plat.canShare()){try{await Plat.share({title:"Mijn Caddy · probleem",text});}catch(e){}return;} // Annuleren in het deelmenu is geen fout
   try{await Plat.copy(text);toast(t("rep.copied"),{kind:"ok"});}
   catch(e){toast(t("rep.copyFail"),{kind:"warn"});}
+}
+// Venster Taal / Language: elke taal in haar eigen naam, ✓ bij je keuze. Past ook als er later veel talen bij komen.
+function langBody(){
+  return`<div class="langlist" role="radiogroup" aria-label="${t("set.language")}">${Object.keys(LANGS).map(l=>`<button type="button" class="setrow langrow" role="radio" data-act="lang" data-val="${l}" lang="${l}" aria-checked="${l===LANG}"><span>${esc(LANGS[l].name)}</span><span class="small">${l===LANG?"✓":""}</span></button>`).join("")}</div>
+    <p class="small">${t("set.langHelp")}</p>`;
 }

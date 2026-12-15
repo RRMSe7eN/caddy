@@ -12,26 +12,41 @@ function adviceHead(a){
 }
 // Pure (getest): tips die alleen een hindernis opsommen staan al bij Hindernissen; die hier weglaten.
 // Een tip die de clubkeuze uitlegt ("… daarom Hybride 4") blijft staan.
-function adviceTips(tips){
-  // Herkent de opsomming in beide talen (tip.hzLine/hzAlong/hzSide in lang-*.js)
-  const list=x=>/^(Water|Bunker) (op je lijn|langs je lijn|links|rechts|on your line|along your line|left|right)/.test(x)&&!/daarom|so take/i.test(x);
+function adviceTips(tips,hzTips){
+  // hzTips (holeAdvice): welke tips een opsomming zijn; werkt in elke taal. Zonder lijst: oude herkenning op tekst (nl/en)
+  const list=Array.isArray(hzTips)?x=>hzTips.includes(x):x=>/^(Water|Bunker) (op je lijn|langs je lijn|links|rechts|on your line|along your line|left|right)/.test(x)&&!/daarom|so take/i.test(x);
   const own=(tips||[]).filter(x=>!list(x));
   return{own,hz:(tips||[]).length-own.length};
 }
-// Venster "Uitleg bij het advies" (één venster, voorheen Advies en tips + Waarom): plan, ligging, vlag, waarom, mikpunt, tips
+// Venster "Uitleg bij het advies": bovenaan wat je moet weten (plan), daaronder uitklapblokken met een korte regel:
+// waarom deze club, het mikpunt, tips, hindernissen (eigen venster) en wat je op de kaart ziet. Onderaan waarvandaan gerekend is.
 // Ligging kiezen (alleen onderweg, niet op de tee): verandert het advies en de slag naar je punt
 const lieRow=a=>a&&a.onHole&&!a.atTee?`<div class="qa-opt">${seg("lie",lieOpts(["fairway","rough","deep","bunker"]),a.lie)}</div>`:"";
 // noLie: de ligging staat al boven (bij een punt op de kaart, view-shot.js)
 function adviceMore(a,noLie){
   if(!a)return"";
-  const s0=a.steps[0],w=a.why,tp=adviceTips(a.tips),nh=hazardRows(a).length;
-  return`<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(clubLbl(s.club))}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>
-    ${noLie?"":lieRow(a)}
+  const s0=a.steps[0],w=a.why,tp=adviceTips(a.tips,a.hzTips),nh=hazardRows(a).length;
+  const plain=x=>String(x).replace(/<[^>]+>/g,"");
+  return`${noLie?"":lieRow(a)}<ol class="plan">${a.steps.map((s,i)=>`<li><span class="pn">${i+1}</span><b>${esc(clubLbl(s.club))}</b><span class="small">${s.txt}</span></li>`).join("")}</ol>
+    <div class="folds">
     ${w?`<details class="fold" data-fold="why"${foldOpen("why")}><summary><h3>${t(w.club!==s0.club?"am.whyAppr":"am.why",{club:esc(clubLbl(w.club))})}${w.diff?` (${w.diff>0?"+":"−"}${t("am.nClub",{n:Math.abs(w.diff)})})`:""}</h3><span class="small">${esc(w.short||"")}</span></summary>${w.lines.map(l=>`<p>${l}</p>`).join("")}</details>`:""}
     ${a.aim?`<details class="fold" data-fold="aim"${foldOpen("aim")}><summary><h3>${t("am.aim")}</h3>${aimLine(a.aim)}</summary>${aimWhy(a.aim).map(l=>`<p>${l}</p>`).join("")}</details>`:""}
-    ${tp.own.length?`<h3>${t("am.tips")}</h3><ul class="tips">${tp.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`:""}
-    ${nh?`<button type="button" class="linkbtn more" data-panel="hazards">⚠ ${t("am.hz",{n:nh})} ›</button>`:""}
-    <p class="small">${a.onHole?t(a.pin?"am.livePin":"am.liveMid",{m:r(a.d)}):t("am.fromTee")}</p>`;
+    ${tp.own.length?`<details class="fold" data-fold="tips"${foldOpen("tips")}><summary><h3>${t("am.tips")} <small>${t("am.tipsN",{n:tp.own.length})}</small></h3><span class="small one">${esc(plain(tp.own[0]))}</span></summary><ul class="tips">${tp.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul></details>`:""}
+    ${nh?`<button type="button" class="fold foldlink" data-panel="hazards"><h3>⚠ ${t("am.hzHead",{n:nh})}</h3><span class="small">${t("am.hzSub")}</span></button>`:""}
+    ${mapLegend()}
+    </div>
+    <p class="small advfoot">${a.onHole?t(a.pin?"am.livePin":"am.liveMid",{m:r(a.d)}):t("am.fromTee")}</p>`;
+}
+// Uitklapblok "Wat zie je op de kaart?": per lijn een voorbeeldje in dezelfde kleur als op de kaart (map-wind.js, map.js)
+function mapLegend(){
+  const sw=d=>`<svg class="lgsw" viewBox="0 0 40 24" aria-hidden="true"><rect width="40" height="24" rx="5" fill="#1F4A2C"/>${d}</svg>`;
+  const it=[[`<path d="M5 18 35 6" stroke="#7CF29A" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="33" cy="7" r="3.5" fill="#7CF29A" stroke="#0B3D1E" stroke-width="1.5"/>`,"map.lgAim"],
+    [`<path d="M5 19C14 4 26 4 35 12" stroke="#FF9F1C" stroke-width="7" opacity=".25" fill="none" stroke-linecap="round"/><path d="M5 19C14 4 26 4 35 12" stroke="#FF9F1C" stroke-width="2" fill="none"/>`,"map.lgWind"],
+    [`<ellipse cx="20" cy="12" rx="14" ry="7" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/>`,"map.lgEst"],
+    [`<ellipse cx="20" cy="12" rx="14" ry="7" fill="rgba(255,255,255,.15)" stroke="#fff" stroke-width="1.5"/>`,"map.lgOwn"],
+    [`<path d="M4 20C14 16 24 10 36 4" stroke="#fff" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>`,"map.lgRoute"]];
+  return`<details class="fold" data-fold="map"${foldOpen("map")}><summary><h3>${t("map.legend")}</h3><span class="small">${t("map.legendSub")}</span></summary>
+    <ul class="legend">${it.map(([d,k])=>`<li>${sw(d)}<span>${t(k)}</span></li>`).join("")}</ul><p class="small">${t("map.lgTap")}</p></details>`;
 }
 const whyBody=a=>a?adviceMore(a):`<div class="small">${t("shot.noAdvice")}.</div>`; // oude naam (venster "why")
 // Hindernissen bij het advies (venster: hazards.js)

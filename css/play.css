@@ -108,3 +108,14 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .sgrow>b{text-align:right;font-variant-numeric:tabular-nums}
 .sgbar{position:relative;height:10px}.sgbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
 .sgbar i{position:absolute;top:0;bottom:0;border-radius:4px}.sgbar i.pos{left:calc(50% + 1px);background:var(--green)}.sgbar i.neg{right:calc(50% + 1px);background:var(--warn)}
+/* Taalkeuze (view-settings.js langBody) */
+.langlist{display:grid;gap:6px;margin-bottom:8px}.langrow[aria-checked="true"]{color:var(--green);font-weight:600}
+/* Uitleg bij het advies (view-advice.js): uitklapblokken, hindernissen als regel met ›, kaartlegenda */
+.folds{margin-top:6px}.folds .fold{margin:0}.fold summary h3 small{font-weight:500;color:var(--muted);font-size:.8em;margin-left:4px}
+.fold .one{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fold[open] .one{display:none}
+.foldlink{display:flex;flex-direction:column;gap:2px;width:100%;min-height:44px;padding:10px 26px 10px 0;position:relative;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.foldlink h3{margin:0}.foldlink::after{content:"›";position:absolute;right:4px;top:10px;font-size:20px;color:var(--muted)}
+.folds>.fold:last-child{border-bottom:1px solid var(--line);padding-bottom:4px}.advfoot{margin-top:10px}
+.legend{list-style:none;margin:6px 0;padding:0;display:grid;gap:8px}.legend li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.lgsw{flex:none;width:40px;height:24px;margin-top:1px}
+.folds .fold summary{padding-bottom:10px}

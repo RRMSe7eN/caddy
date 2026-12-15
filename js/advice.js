@@ -82,7 +82,7 @@ function holeAdvice(h,g){
   const path=playPath(h,from,onHole&&!atTee);if(pin)path[path.length-1]=pin;
   const hz=hazardsAlong(path);
   const viaPath=lineLen(path)*(plays/Math.max(d,1)); // lengte langs de bocht, met dezelfde correcties
-  const tips=[],steps=[];
+  const tips=[],steps=[],hzTips=[],hzPush=s=>{tips.push(s);hzTips.push(s);}; // hzTips: tips die alleen een hindernis opsommen (view-advice.js laat ze weg)
   // Met GPS op de hole rekent alles vanaf jouw plek (ook na je afslag); anders vanaf de tee
   const where=t(onHole&&!atTee?"adv.fromMe":"adv.fromTee");
   // Vanaf de fairway geen driver
@@ -98,7 +98,7 @@ function holeAdvice(h,g){
   const dl=doglegToFollow(path,gc,course&&course.feats);
   if((plays<=longest.carry+5||h.par===3)&&!dl){
     const p=pickClub(plays,lf);
-    steps.push({lbl:"Approach",club:p.club.name,txt:t("adv.plays",{m:r(plays)})+(pin?" · "+t("adv.tgtPin"):"")});
+    steps.push({lbl:"Approach",club:p.club.name,plays:r(plays),txt:t("adv.plays",{m:r(plays)})+(pin?" · "+t("adv.tgtPin"):"")});
     if(p.short)tips.push(t("tip.outOfRange"));
   }else{
     // Eerste slag zo ver mogelijk, maar niet in een hindernis die op landingsafstand ligt
@@ -168,12 +168,12 @@ function holeAdvice(h,g){
     else if(z.side==="voor"&&z.hi-z.lo<=60){
       // Automatisch: welke club komt er (met wind en temperatuur) veilig overheen, en welke blijft er veilig voor?
       const hc=hazardClubs(z.lo,z.hi,d>0?plays/d:1);
-      tips.push(t("tip.hzLine",{hz:nm,lo:r(z.lo),hi:r(z.hi),over:hc.over?t("tip.hzOver",{club:esc(clubLbl(hc.over.name))}):t("tip.hzOverNo"),under:hc.under?t("tip.hzUnder",{club:esc(clubLbl(hc.under.name))}):t("tip.hzUnderNo")}));}
-    else if(z.side==="voor")tips.push(t("tip.hzAlong",{hz:nm,lo:r(z.lo),hi:r(z.hi),where}));
-    else tips.push(t("tip.hzSide",{hz:nm,side:sideName(z.side),lo:r(z.lo),hi:r(z.hi),where}));});
+      hzPush(t("tip.hzLine",{hz:nm,lo:r(z.lo),hi:r(z.hi),over:hc.over?t("tip.hzOver",{club:esc(clubLbl(hc.over.name))}):t("tip.hzOverNo"),under:hc.under?t("tip.hzUnder",{club:esc(clubLbl(hc.under.name))}):t("tip.hzUnderNo")}));}
+    else if(z.side==="voor")hzPush(t("tip.hzAlong",{hz:nm,lo:r(z.lo),hi:r(z.hi),where}));
+    else hzPush(t("tip.hzSide",{hz:nm,side:sideName(z.side),lo:r(z.lo),hi:r(z.hi),where}));});
   // Eindadvies: één mikpunt met strategie, wind en je eigen neiging (aim.js); en de slag naar een getikt punt
   const ctx={from,path,pin,gc,elev,lf,onHole,atTee,steps,hz,plan:lastPlan};
   const aim=adviceAim(ctx),tap=tapShot(ctx);lastPlan.aim=aim;lastPlan.tapShot=tap;
   // k: hoeveel langer (of korter) de slagen spelen door wind en temperatuur, voor de hindernislijst
-  return{steps,tips:tips.slice(0,5),why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap};
+  return{steps,tips:tips.slice(0,5),hzTips,why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap};
 }

@@ -1,17 +1,20 @@
 /* Mijn Caddy - i18n.js
    Meertaligheid zonder framework. De teksten staan per taal in één woordenboek (lang-nl.js, lang-en.js) met
    dezelfde sleutels; in de code staat t('sleutel', {plaatshouders}). Nederlands is de standaard en de terugval.
-   Een taal toevoegen: één regel in LANGS en een woordenboek lang-xx.js (zelfde sleutels), in index.html laden.
+   Een taal toevoegen: één regel in LANGS (bundled:false) en een woordenboek lang-xx.js (zelfde sleutels); zie LANGS.
    - t('baan.nextTee', {hole:2, m:33}) → "Volgende tee (hole 2) · 33 m" / "Next tee (hole 2) · 33 m"
    - meervoud: in het woordenboek {one:"…", other:"…"}, gekozen met {n} via Intl.PluralRules
    - getallen en datums via Intl in de opmaak van de taal (18,4 / 18.4); opgeslagen waarden blijven getallen
    - ontbreekt een tekst: Nederlands tonen, sleutel één keer melden in de console en in I18N_MISSING */
 "use strict";
+// Talen. name = de naam in die taal zelf (zo vind je hem altijd in de lijst). bundled = woordenboek staat in index.html
+// en is er altijd; anders wordt js/lang-xx.js pas geladen als je die taal kiest (langLoad). Zet zo'n bestand dan ook als
+// <link rel="prefetch" href="js/lang-xx.js?v=…"> in index.html, zodat de service worker het bewaart (werkt offline).
 const LANGS={
-  nl:{name:"Nederlands",locale:"nl-NL",voice:"nl-NL"},
-  en:{name:"English",locale:"en-GB",voice:"en-GB"}
+  nl:{name:"Nederlands",locale:"nl-NL",voice:"nl-NL",bundled:true},
+  en:{name:"English",locale:"en-GB",voice:"en-GB",bundled:true}
 };
-const LANG_DEFAULT="nl";
+const LANG_DEFAULT="nl",LANG_FALLBACK="en"; // ontbreekt een tekst: eerst Engels (voor elke andere taal), dan Nederlands
 const I18N={};              // I18N.nl / I18N.en: gevuld door de woordenboeken
 const I18N_MISSING=new Set(); // "en:sleutel" van teksten die ontbraken (testpagina toont ze)
 let LANG=LANG_DEFAULT;
@@ -27,11 +30,11 @@ const pluralCat=n=>{const l=langInfo().locale;try{return(pluralRules[l]=pluralRu
 // Een plaatshouder invullen: getallen in de opmaak van de taal, al het andere als tekst (HTML-veilig maken doet de aanroeper)
 const i18nVar=v=>typeof v==="number"?fmtNum(v):String(v);
 
-// Pure (getest): tekst opzoeken in een taal, met terugval naar Nederlands. Nooit de sleutel zelf of een lege tekst.
+// Pure (getest): tekst opzoeken in een taal, met terugval naar Engels en dan Nederlands. Nooit de sleutel zelf of een lege tekst.
 function tIn(lang,key,vars){
   const dict=I18N[lang]||{},base=I18N[LANG_DEFAULT]||{};
   let s=dict[key];
-  if(s==null){if(lang!==LANG_DEFAULT)i18nMissing(lang,key);s=base[key];}
+  if(s==null){if(lang!==LANG_DEFAULT)i18nMissing(lang,key);s=lang!==LANG_FALLBACK&&lang!==LANG_DEFAULT&&I18N[LANG_FALLBACK]?I18N[LANG_FALLBACK][key]:null;if(s==null)s=base[key];}
   if(s==null){i18nMissing(LANG_DEFAULT,key);return"…";}
   if(typeof s==="object"){const n=vars&&vars.n!=null?vars.n:0;s=s[pluralCat(n)]!=null?s[pluralCat(n)]:s.other;}
   return String(s).replace(/\{(\w+)\}/g,(m,k)=>vars&&vars[k]!=null?i18nVar(vars[k]):m);
@@ -69,14 +72,28 @@ function applyStaticText(root){
   (root||document).querySelectorAll("[data-i18n-aria]").forEach(e=>{e.setAttribute("aria-label",t(e.dataset.i18nAria));});
   (root||document).querySelectorAll("[data-i18n-title]").forEach(e=>{e.setAttribute("title",t(e.dataset.i18nTitle));});
 }
-// Bij het starten (main.js): de bewaarde keuze, anders Nederlands
+// Pure (getest): taal van het apparaat die de app kent (navigator.languages, bijv. ["de-DE","en"]), anders null
+function langFromDevice(list){for(const x of list||[]){const c=String(x||"").slice(0,2).toLowerCase();if(LANGS[c])return c;}return null;}
+// Woordenboek van een taal die niet in index.html staat ophalen (bewaard door de service worker, dus ook offline)
+function langLoad(l){
+  if(I18N[l])return Promise.resolve(true);
+  if(typeof document==="undefined"||!LANGS[l])return Promise.resolve(false);
+  return new Promise(ok=>{const s=document.createElement("script");s.src=`js/lang-${l}.js?v=${typeof APP_VERSION!=="undefined"?APP_VERSION:""}`;
+    s.onload=()=>ok(!!I18N[l]);s.onerror=()=>ok(false);document.head.appendChild(s);});
+}
+// Bij het starten (main.js): de bewaarde keuze. Eerste keer (nog niets bewaard): de taal van je iPhone, anders Nederlands.
 function loadLang(){
-  let l=null;try{l=storeLS().getItem(langKey());}catch(e){}
-  LANG=LANGS[l]?l:LANG_DEFAULT;applyStaticText();
+  let l=null,fresh=false;
+  try{const st=storeLS();l=st.getItem(langKey());fresh=!l&&![...Array(st.length)].some((_,i)=>/^caddy\./.test(st.key(i)||""));}catch(e){}
+  if(!l&&fresh&&typeof navigator!=="undefined"){l=langFromDevice(navigator.languages||[navigator.language]);if(l)storeSet(langKey(),l,false);} // bewaren, zodat de volgende start dezelfde taal heeft; bestaande gebruikers houden Nederlands
+  LANG=LANGS[l]&&I18N[l]?l:LANG_DEFAULT;applyStaticText();
+  if(LANGS[l]&&!I18N[l])langLoad(l).then(okk=>{if(okk){LANG=l;applyStaticText();if(typeof render==="function")render();}}); // niet ingebouwd: even Nederlands, dan je taal
 }
 // Taal wisselen: bewaren, vaste teksten en het hele scherm opnieuw. Ronde, hole, club, kaart en GPS blijven staan.
+// Een taal die nog niet geladen is: eerst ophalen (lukt dat niet, bijv. zonder internet, dan een melding)
 function setLang(l){
   if(!LANGS[l]||l===LANG)return false;
+  if(!I18N[l]){langLoad(l).then(okk=>{if(okk)setLang(l);else if(typeof toast==="function")toast(t("set.langFail"),{kind:"warn"});});return false;}
   LANG=l;storeSet(langKey(),l,false);applyStaticText();
   if(typeof gpsPill==="function")gpsPill();
   if(typeof wakeShow==="function"&&typeof wb!=="undefined"&&wb)wakeShow(wb.getAttribute("aria-pressed")==="true");

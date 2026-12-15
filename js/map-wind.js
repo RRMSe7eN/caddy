@@ -6,7 +6,6 @@
    Daarnaast de spreidingsovaal rond je landingsplek (spreadLayer). */
 "use strict";
 // Welke lagen staan aan (Kaart › Lijnen). Doellijn en losse balvlucht zijn sinds -39 weg: de boog hoort bij Mikpunt.
-const layerOn=k=>(ui.mapLayers==null?"as":ui.mapLayers).includes(k); // a = mikpunt (met windboog), s = spreidingsovaal
 function windLayers(P,fs,m){
   if(!m||!m.flight)return"";
   const pt=q=>{const v=P(q);return v[0].toFixed(1)+" "+v[1].toFixed(1);};
@@ -27,10 +26,6 @@ function windBadge(){
   const w=live.wx;if(!w||!mapProj||!(w.spd>=1))return"";
   const th=Math.atan2(mapProj.s,mapProj.c)/DEG,rot=((w.dir+180)-th+720)%360;
   return`<div class="windbadge" aria-label="${t("sl.wind")} ${Math.round(w.spd)} ${t("u.kmh")}"><i style="transform:rotate(${rot.toFixed(0)}deg)">↑</i><b>${Math.round(w.spd)}</b><span>${t("u.kmh")}</span></div>`;
-}
-function layerPills(){
-  const b=(k,l)=>`<button type="button" class="pill" data-layer="${k}" aria-pressed="${layerOn(k)}">${l}</button>`;
-  return`<div class="maptools layers" role="group" aria-label="${t("pn.linesAria")}">${b("a",t("pn.aim"))}${b("s",t("pn.spread"))}</div>`;
 }
 // Schermpunt → [lat,lon] (zelfde omrekening als tikken op de kaart)
 function mapLatLon(svg,x,y){

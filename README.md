@@ -26,7 +26,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `css/skins.css` | Kleuren van de skins (Fel zonlicht, Neon Sunset, Clubhouse) |
 | `js/loader.js` | Laadscherm (app en testpagina): procent, resttijd, welke onderdelen binnen zijn en welke nog komen; bij een fout de melding en Opnieuw laden. Laadt ook het lettertype zonder de weergave op te houden. Staat als eerste script zonder defer; alle andere scripts hebben `defer` |
 | `js/config.js` | Versie (major.minor.patch vanaf 2.0.0, versionLabel toont v2.0); Instellingen, bronnen, clubcatalogus, merken, wind en ligging |
-| `js/i18n.js` | Meertaligheid: tekst opzoeken met t("sleutel", {plaatshouders}), meervoud, getallen en datums per taal, taal kiezen en onthouden, terugval naar Nederlands |
+| `js/i18n.js` | Meertaligheid: tekst opzoeken met t("sleutel", {plaatshouders}), meervoud, getallen en datums per taal, taal kiezen en onthouden (eerste keer: taal van het apparaat), terugval via Engels naar Nederlands, woordenboeken van extra talen pas laden als je ze kiest |
 | `js/lang-nl.js` / `js/lang-en.js` | Woordenboeken Nederlands (standaard) en Engels, met dezelfde sleutels. Uitzondering op de groottegrens: alleen teksten, geen logica |
 | `js/util.js` | Hulpjes: afstand, richting, polygonen, tekst ontsmetten |
 | `js/toast.js` | Korte melding bovenin (één regel, eventueel een klein regeltje eronder) die vanzelf verdwijnt; tik = weg; eventueel een knop (Terug, Bijwerken). Ook (voorheen version-check.js): controleren op een nieuwe versie online, met melding Bijwerken |
@@ -56,14 +56,14 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/aim.js` | Eindadvies: één mikpunt (strategie + wind + eigen neiging) en de slag naar je getikte punt. Onderaan het slagenplan op de kaart (was plan-draw.js): labels "afstand · club", eigen club een eigen lijn. Ook het blok "Naar je punt op de kaart" in Uitleg (tapBlock): club, afstand, mikpunt en wat er daarna over is |
 | `js/advice.js` | Rekenkern: wind, temperatuur, clubkeuze, slagenplan (geeft gegevens, geen HTML) |
 | `js/advice-why.js` | "Waarom deze club?": wat wind, temperatuur, hoogte en ligging schelen; vlag voor of achter op de green = tip om op het midden te mikken |
-| `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, lijnen aan/uit, je punt verslepen en de afstand bij water en bunkers op de kaart |
+| `js/map-wind.js` | Mikpunt (groen gestippeld + lichte windboog), spreiding, windpijl, je punt verslepen en de afstand bij water en bunkers op de kaart |
 | `js/map.js` | Holekaart (luchtfoto/kaart) en meten op de kaart |
 | `js/render.js` | Het scherm tekenen; niet automatisch hertekenen tijdens typen of verschuiven van de kaart |
 | `js/mapzoom.js` | Kaart zoomen en verschuiven (knijpen, slepen, + / − / passend) |
 | `js/view-baan.js` | Tabblad Baan: kaart vol beeld, bovenop hole; daaronder met GPS een platte strook met de afstand; linksboven het weer (tik = weervenster met de komende 4 uur; blauw druppeltje = regen op komst), onderin de kaart met club, advies en Ik sla nu (bij vlag/tee/green plaatsen: een plaatsbalk met Annuleren); 🏁 op de laatste hole. Bij een nieuwe baan: balk met stap 1 of 2 en geschatte voortgang |
 | `js/view-shot.js` | De gele kaart onderin Baan (één regel): club kiezen, advies of je punt, Ik sla nu, Bal ligt hier; inhoud van het venster Meer. Is je bal hier?: ook de ligging kiezen (voorstel van de kaart). Uitleg met een punt op de kaart: eerst jouw punt, dan het advies van de app |
 | `js/swipe.js` | Vensters omlaag vegen om te sluiten. Ook (voorheen play-sheet.js): baan op één schermhoogte, kaart past tussen de knoppen |
-| `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (slagplan, waarom deze club, mikpunt, tips; hindernis-opsommingen staan bij Hindernissen) |
+| `js/view-advice.js` | Het advies op Baan en het venster Uitleg advies (bovenaan het slagplan, daaronder uitklapblokken: waarom deze club, mikpunt, tips, hindernissen en "Wat zie je op de kaart?") |
 | `js/overlay.js` | Vensters over de app (één manier voor alle vensters), met ‹ Terug naar het vorige venster |
 | `js/view-green.js` | De green van dichtbij: kort puttadvies bovenaan, hellingen; stap voor stap eerst de vlag en dan de bal tikken, daarna slepen; snelknoppen Voor/Midden/Achter voor de vlag (rechtsonder in de tekening); ↺ Opnieuw wist ze |
 | `js/view-course.js` | Baan kiezen en lussen/holes kiezen; baanblad (keuzeregels Starttijd, Recensies en Baangegevens per land, jouw rondes, eigen sterren en notitie); vóór de start handicap, course rating en slope (onthouden per baan + lus) |
@@ -79,12 +79,12 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/view-account.js` | Kaarten Account en Uiterlijk op Tas: inloggen, synchronisatie, skin kiezen |
 | `js/view-shots.js` | Tabblad Tas: gemeten slagen en spreiding per club |
 | `js/view-extra.js` | Inhoud van notitie, tee (kleur en lengte) en kaart corrigeren; batterij sparen |
-| `js/map-tools.js` | Knop Groot / Normaal (fullBtn); Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening |
+| `js/map-tools.js` | Knop Groot / Normaal (fullBtn); Kaart wisselt luchtfoto ↔ kaart (MAP_VIEWS, klaar voor een derde weergave); Mikpunt en Spreiding aan/uit; niets verborgen = Wijzig in plaats van Meer; Knoppen op de kaart (44×44, eigen lijn-iconen): links onder het weer en rechts onder de volgende-hole-knop, hooguit 4 per kant; ⋯ Meer klapt omlaag open. Green = hellingen en vlag. Instellingen › Knoppen op de kaart: drie groepen om te verslepen of Links/Rechts/Meer, met voorbeeldtekening (keuze Links/Rechts/Verborgen) |
 | `js/speak.js` | Advies voorlezen: op verzoek (🔊), of automatisch bij elke hole en slag, lang of kort. Handig met Ray-Ban Meta of oortjes via Bluetooth |
 | `js/play-actions.js` | Knoppen en invoer van deze kaarten (events.js roept ze eerst aan) |
 | `js/changelog.js` | Versiegeschiedenis (tik op het versienummer bovenin). Nieuwste bovenaan; versie 1 en 2 als ingeklapte samenvatting. Bij elke versie een regel toevoegen |
 | `js/view-tas.js` | Tabblad Tas: clubs, merk, overzicht, tasadvies, gemeten slagen; inhoud van het venster Back-up; de lijst bij Club toevoegen / wisselen (voorheen picker-options.js) |
-| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Met icoon / Alleen woord); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
+| `js/view-settings.js` | Tabblad Meer, keuze onderbalk (Volledig / Compact), taalkeuze als lijst (langBody); Tabblad Instellingen: account, uiterlijk, voorlezen, batterij, opgeslagen banen, back-up, versie, en wie de app maakte. Ook (voorheen view-storage.js): kaart Opgeslagen banen |
 | `js/events.js` | Knoppen (tikken) en hole afronden |
 | `js/events-input.js` | ✕ om velden leeg te maken, getallen selecteren bij tikken, keuze in het baanblad onthouden; Typen en velden wijzigen, inloggen met de maillink, clubkeuze, toetsen. Onderaan slepen om te sorteren (was dragsort.js): clubs in de Tas en de knoppen op de kaart |
 | `js/main.js` | Opstarten (als laatste geladen), Scherm aan en de GPS-knop bovenin (vaste tekst, bolletje = stand) |
@@ -101,7 +101,7 @@ De app is Nederlands (standaard) en Engels. Je kiest de taal bij Meer › Taal /
 - Ontbreekt een sleutel, dan toont de app de Nederlandse tekst en noteert de sleutel in `I18N_MISSING`; een technische sleutel komt nooit in beeld.
 - Opgeslagen gegevens (clubs, spelvormen, windrichtingen) blijven intern Nederlands; alleen de weergave wordt vertaald. Back-ups en rondes werken dus in beide talen.
 - Bewust niet vertaald: baan- en lusnamen van OpenStreetMap, zelf getypte namen, de oude versiegeschiedenis, de meldtekst van Probleem melden en de testpagina.
-- Een taal toevoegen: kopieer `js/lang-en.js` naar bijvoorbeeld `js/lang-de.js`, vertaal de teksten, voeg de taal toe aan `LANGS` in `js/i18n.js` en laad het bestand in `index.html` en `tests.html`. De test "elke tekstsleutel bestaat" controleert of er niets ontbreekt.
+- Een taal toevoegen: kopieer `js/lang-en.js` naar bijvoorbeeld `js/lang-de.js` (begint met `I18N.de={`), vertaal de teksten en voeg de taal toe aan `LANGS` in `js/i18n.js` met `bundled:false`. Zet het bestand als `<link rel="prefetch" href="js/lang-de.js?v=…">` in `index.html` (dan bewaart de service worker het en werkt het offline) en laad het voor de tests in `tests.html`. De test "elke tekstsleutel bestaat" controleert of er niets ontbreekt.
 
 ## Nieuwe versie uitbrengen
 

@@ -59,13 +59,15 @@ function tapBlock(m){
 }
 // Mikaanwijzing kort voor één regel (getest): "Mik ±4 m links van het midden van de green" → "mik 4 m ←" (pijltje: korter, past op één regel)
 function shortAim(head){
+  if(head&&typeof head==="object"){const s=aimSide(head);return s?t("aim.short",{m:s.m})+" "+(s.dir==="L"?"←":"→"):t("aim.shortStraight");}
   const m=AIM_RE.exec(head||"");
   return m?t("aim.short",{m:m[1]})+" "+(/^(links|left)$/.test(m[2])?"←":"→"):/^(Mik recht|Aim straight)/.test(head||"")?t("aim.shortStraight"):"";
 }
 // Voor de gele balk (getest): {m:4,dir:"L"} bij mik links/rechts; recht of onbekend = null (dan staat er niets)
 // Herkent de kop in beide talen ("Mik ±4 m links …" / "Aim ±4 m left …")
 const AIM_RE=/^(?:Mik|Aim) ±(\d+) m (links|rechts|left|right)/;
-function aimSide(head){const m=AIM_RE.exec(head||"");return m?{m:+m[1],dir:/^(links|left)$/.test(m[2])?"L":"R"}:null;}
+function aimSide(head){if(head&&typeof head==="object")return head.dir?{m:head.m,dir:head.dir}:null; // aimText-object: elke taal
+  const m=AIM_RE.exec(head||"");return m?{m:+m[1],dir:/^(links|left)$/.test(m[2])?"L":"R"}:null;}
 // Glans op de pijlvorm (getest): alleen als richting/afstand nieuw is. st = {key,at}; geeft hoeveel ms de glans al loopt (null = geen glans)
 const AIM_SHINE_MS=900;
 // rep: daarna elke 30 s opnieuw (CSS: aimshLr/aimshRr); dan altijd de verstreken tijd, zodat de glans bij verversen doorloopt
