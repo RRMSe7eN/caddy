@@ -26,6 +26,7 @@ function statsCard(){
     ${Object.keys(s.byPar).length?`<div class="label">${t("st.byPar")}</div>
     <div class="breakdown">${Object.entries(s.byPar).map(([p,v])=>`<span>Par ${p} <span class="small">(${v.n}×)</span></span><span>${n1(v.avg)} <span class="small">(${vs(v.vs)})</span></span>`).join("")}</div>`:""}
     ${s.best?`<div class="label">${t("st.best")}</div><div>${esc(s.best.course)} · ${esc(fmt(s.best.date))}: ${t("st.bestLine",{n:s.best.strokes,vs:vs(s.best.vs),h:s.best.played})}</div>`:""}
+    ${sgStatsHtml()}
     <div class="small">${t("st.seeCoach")}</div>
   </section>`;
 }
@@ -45,6 +46,7 @@ function historyCard(){
           ${sf?`<div class="small">${t("hi.played",{hi:x.hi<0?"+"+fmtNum(-x.hi):fmtNum(x.hi),cr:fmtNum(x.cr),slope:x.slope,ph:sf.ph,pts:sf.total})}</div>`:""}
           ${x.game?`<div class="small"><b>${esc(gameLine(x.game))}</b></div>`:""}
           <div class="small">${detailLine(x)}</div>
+          ${sgHtml(x)}
           ${trailOf(x.id)?`<button type="button" class="btn ghost" data-gpx="${esc(x.id)}">${t("hi.gpx")}</button>`:""}
           <button type="button" class="btn ${armed?"warn":"ghost"}" data-delround="${esc(x.id)}">${t(armed?"hi.delSure":"hi.del")}</button>`:""}
       </div>`;}).join("")}</div>

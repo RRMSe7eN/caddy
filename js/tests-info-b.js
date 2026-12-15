@@ -1,6 +1,7 @@
 /* Mijn Caddy - tests-info-b.js: uitleg per test (deel 2), vult TEST_INFO uit tests-info-a.js aan */
 "use strict";
 Object.assign(TEST_INFO,{
+"v3: lengte eerste putt bewaren, ook in back-up; zonder putts geen lengte":"Strokes Gained bij het putten heeft de lengte van je eerste putt nodig.",
 "Uitleg met een punt op de kaart: jouw club en wat daarna":"Zet je een punt, dan moet de uitleg over dát punt gaan en niet over het gewone advies.",
 "v3: slag bewaart ligging en afstand tot de vlag; oude rondes en back-ups blijven geldig":"Basis voor Strokes Gained (wat je per slag wint of verliest). Oude rondes en v2-back-ups mogen niets kwijtraken.",
 "Ronde bewaren: totaal, par en geen dubbele bij opnieuw bewaren":"Een ronde twee keer bewaren geeft geen twee rondes in je geschiedenis.",

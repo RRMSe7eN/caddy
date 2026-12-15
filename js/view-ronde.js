@@ -28,6 +28,7 @@ function scoreSheet(){
     ${ch&&ch.parTagged===false?`<div class="parhint"><span class="small">${t("sh.parGuess")}</span>${parSeg(ch,s.from)}</div>`:""}
     <div class="label">Putts</div>
     <div class="seg">${[0,1,2,3,4].map(v=>`<button type="button" data-sheet="putts" data-val="${v}" aria-pressed="${s.putts===v}">${v}</button>`).join("")}</div>
+    ${s.putts>0?`<div class="label">${t("sh.p1Q")}</div><div class="seg p1seg">${PUTT_D.map(v=>`<button type="button" data-sheet="p1" data-val="${v}" aria-pressed="${s.p1===v}">${v===12?"12+":v} m</button>`).join("")}</div>`:""}
     <div class="sheetcount"><div><span class="label">${t("sh.toGreen")}</span>${step("shots",s.shots,0)}${s.measured?`<span class="small">${t("sh.nMeasured",{n:s.measured})}</span>`:""}</div>
       <div><span class="label">${t("sh.pen")}</span>${step("pen",s.pen,0)}</div></div>
     ${shotList}

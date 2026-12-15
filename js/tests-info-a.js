@@ -3,6 +3,9 @@
    als je een test openklapt (tests-report.js). Sleutel = exacte naam van de test. */
 "use strict";
 const TEST_INFO={
+"Strokes Gained over je laatste rondes: zwakste onderdeel, putlengte en training":"Tip en oefening moeten bij je zwakste onderdeel horen.",
+"Strokes Gained: verwachting per plek, handicap maakt het zwaarder":"Het rekenmodel: zonder kloppende verwachting per plek klopt geen enkel Strokes Gained-getal.",
+"Strokes Gained: hole slag voor slag, of alleen totaal en putten":"Uitsplitsen mag alleen als alle slagen bekend zijn; anders geen verzonnen getallen, wel het totaal.",
 "Afstand: 0,001° noord is ±111 m":"De basis van elke afstand in de app. Klopt dit niet, dan kloppen alle afstanden tot de green niet.",
 "Richting: noord = 0°, oost = 90°":"Richting is nodig voor wind (tegen, mee, zij) en om de kaart goed te draaien.",
 "Punt in polygoon":"Bepaalt of een punt in een vlak ligt: sta je op de green, in de bunker, ligt de bal in het water.",

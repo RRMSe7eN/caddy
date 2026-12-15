@@ -99,3 +99,12 @@ ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 /* Is je bal hier?: ligging kiezen (view-shot.js) */
 .pc-lie{margin:6px 0 2px}.pc-lie .seg button{min-height:44px}
 .pc-btns.three .btn{min-width:44px} /* ook "No" in het Engels minstens 44 px breed */
+/* Lengte eerste putt in het scorevenster (view-ronde.js): 6 knoppen, past ook op 320 px */
+.p1seg{gap:2px}.p1seg button{padding-left:2px;padding-right:2px;font-size:14px;white-space:nowrap;min-height:44px}
+/* Strokes Gained bij een geopende ronde (sg.js): staafje vanuit het midden, rechts winst, links verlies */
+.sgbox{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.sghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-bottom:4px}
+.sgrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(48px,1fr) 3.2em;align-items:center;gap:8px;min-height:28px}
+.sgrow>b{text-align:right;font-variant-numeric:tabular-nums}
+.sgbar{position:relative;height:10px}.sgbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
+.sgbar i{position:absolute;top:0;bottom:0;border-radius:4px}.sgbar i.pos{left:calc(50% + 1px);background:var(--green)}.sgbar i.neg{right:calc(50% + 1px);background:var(--warn)}

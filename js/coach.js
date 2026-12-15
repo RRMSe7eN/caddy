@@ -4,7 +4,7 @@
    - trends over tijd per ronde (score t.o.v. par, putts, differential, Stableford)
    - waar verlies je slagen: score − par is precies te splitsen in
        lange spel (slagen tot op de green boven "par − 2") + putten (boven 2 per hole) + strafslagen.
-     Eenvoudig en eerlijk: geen Strokes Gained (daarvoor zijn afstanden per slag van álle slagen nodig). */
+     Eenvoudig en eerlijk. Strokes Gained (sg.js, sinds 3.3) is preciezer als er genoeg gegevens zijn; trainingTips gebruikt dat dan eerst. */
 "use strict";
 const TREND_N=20;
 // Rondes met ten minste 9 gespeelde holes, oudste eerst
@@ -79,8 +79,11 @@ function targetProgress(start,now,target){
 //   een club met grote verschillen in lengte, een gat tussen twee clubs, gemiste fairways aan één kant.
 //   Elk advies heeft een concrete oefening met aantallen voor op de driving range.
 function trainingTips(hist,clubs,shots){
-  const out=[],lost=strokesLost(hist,10);
-  if(lost&&lost.worst){
+  const out=[],lost=strokesLost(hist,10),sg=typeof sgSummary==="function"?sgSummary(hist,sgRef(),10):null;
+  // Strokes Gained (sg.js) weet het preciezer: putlengte, rond de green, afslag. Anders het eenvoudige model hieronder.
+  if(sg&&sg.worst){const w=sg.worst,id=w.key==="putt"?(w.band==="l"?"putt":"puttShort"):w.key==="arg"?"chip":w.key==="tee"?"tee":"appr";
+    out.push({w:-w.v,t:t("tr."+id),d:t("tr."+id+".d",{n:fmtNum(Math.round(-w.v*10)/10)})});}
+  else if(lost&&lost.worst){
     const k=lost.worst.key;
     const v=Math.round(lost.worst.v*10)/10,id=k==="putt"?"putt":k==="pen"?"pen":"appr";
     out.push({w:lost.worst.v,t:t("tr."+id),d:t("tr."+id+".d",{n:v})});

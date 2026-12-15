@@ -50,6 +50,8 @@ function hcpRound(){
   const si=currentSi().ranks,rt=roundRating();
   return{holes:round.holes.map((h,i)=>({par:h.par,score:h.score,si:si[i]})),cr:rt.cr||null,slope:rt.slope||null,hi:bag.hcp!=null?bag.hcp:null};
 }
+// Lengte van hole i vanaf je tee (meter), als de baan die kent: {len} of {}
+const lenOf=i=>{const c=course&&course.holes&&course.holes[i];return c&&c.len>0?{len:Math.round(holeLen(c))}:{};};
 // De huidige ronde bewaren in de geschiedenis. Nog een keer bewaren werkt dezelfde ronde bij (geen dubbele).
 function archiveRound(){
   const t=roundTotals(round.holes);if(!t.played)return null;
@@ -58,7 +60,7 @@ function archiveRound(){
     course:round.course||(course&&course.name)||"Ronde",loop:course&&course.holes&&course.holes[0]?course.holes[0].loop||"":"",
     cr:hr.cr,slope:hr.slope,hi:hr.hi,
     holes:round.holes.map((h,i)=>({no:String(holeLabel(i)),par:h.par,score:h.score,putts:h.putts,fw:h.fw||null,si:hr.holes[i].si,
-      pen:h.pen||0,shots:(h.shots||[]).map(archShot)})),...t,v:ROUND_V};
+      pen:h.pen||0,shots:(h.shots||[]).map(archShot),...(PUTT_D.includes(h.p1)?{p1:h.p1}:{}),...lenOf(i)})),...t,v:ROUND_V}; // p1: eerste putt, len: holelengte vanaf jouw tee (v3, Strokes Gained)
   const gm=typeof gameArchive==="function"?gameArchive():null; // view-game.js: spelvorm en flight mee bewaren
   if(gm){entry.game=gm;bag.mates=matesNext(bag.mates,gm.players);}
   round.archiveId=entry.id;
@@ -140,4 +142,5 @@ function courseHist(rounds,name){
   return{n:rs.length,last,best:Math.min(...vs),avg:Math.round(vs.reduce((s,v)=>s+v,0)/vs.length)};
 }
 // v3: hoeveel slagen van deze ronde details hebben (ligging en afstand tot de vlag). Oudere rondes: zonder slagdetails
-function detailLine(x){const n=(x.holes||[]).reduce((s,h)=>s+(h.shots||[]).filter(k=>k&&k.toPin!=null).length,0);return n?t("hi.detailed",{n}):t("hi.noDetail");}
+function detailLine(x){const H=x.holes||[],n=H.reduce((s,h)=>s+(h.shots||[]).filter(k=>k&&k.toPin!=null).length,0),p=H.filter(h=>h&&h.p1!=null).length;
+  return n||p?[n?t("hi.detailed",{n}):"",p?t("hi.p1",{n:p}):""].filter(Boolean).join(" · "):t("hi.noDetail");}

@@ -45,7 +45,7 @@ function parseBackup(text){
       holes:x.holes.slice(0,36).map(h=>({no:String(h&&h.no||"").slice(0,4),par:clampInt(h&&h.par,3,6,4),
         score:h&&h.score!=null?clampInt(h.score,1,20,null):null,putts:h&&h.putts!=null?clampInt(h.putts,0,10,null):null,
         fw:h&&["left","hit","right"].includes(h.fw)?h.fw:null,si:h&&h.si!=null?clampInt(h.si,1,36,null):null,
-        pen:h&&h.pen?clampInt(h.pen,0,10,0):0,shots:h&&Array.isArray(h.shots)?h.shots.slice(0,15).map(cleanArchShot):[]}))
+        pen:h&&h.pen?clampInt(h.pen,0,10,0):0,...(h&&PUTT_D.includes(h.p1)?{p1:h.p1}:{}),...(h&&h.len>0?{len:clampInt(h.len,30,900,null)}:{}),shots:h&&Array.isArray(h.shots)?h.shots.slice(0,15).map(cleanArchShot):[]}))
     })).map(x=>Object.assign(x,roundTotals(x.holes)));
   }
   return{bag:newBag,history:rounds,mine:cleanMine(d.mine)};

@@ -116,3 +116,27 @@ test("Voorlezen: met een punt op de kaart eerst je punt", () => {
   const keep=live.tap;try{live.tap=[52,5];eq(speakText({par:4},a,1),"Hole 1. Naar je punt: SW 56, speelt 64 meter. Mik recht op je punt.","punt");
     live.tap=null;ok(/9-ijzer/.test(speakText({par:4},a,1)),"zonder punt: het advies");}finally{live.tap=keep;}
 });
+/* ---------- Strokes Gained (sg.js) ---------- */
+const sgNear=(a,b,m)=>ok(a!=null&&Math.abs(a-b)<0.01,m+": "+(a==null?"null":Math.round(a*1000)/1000)+" ≈ "+b);
+test("Strokes Gained: verwachting per plek, handicap maakt het zwaarder", () => {
+  eq(sgExpect(0,"green",0),1,"in de hole");sgNear(sgExpect(3,"green",0),1.47,"3 m putt");sgNear(sgExpect(380,"tee",0),4.16,"tee 380 m");
+  ok(sgExpect(150,"rough",0)>sgExpect(150,"fairway",0)&&sgExpect(150,"fairway",0)>sgExpect(100,"fairway",0),"rough zwaarder, verder zwaarder");
+  sgNear(sgExpect(380,"tee",18)-sgExpect(380,"tee",0),3.16*18*0.0182,"handicap 18: ±1 slag per hole extra");eq(sgExpect(null,"green",0),null,"onbekend");
+});
+test("Strokes Gained: hole slag voor slag, of alleen totaal en putten", () => {
+  const full={par:4,score:4,putts:2,p1:3,pen:0,len:380,shots:[{c:"Driver",d:230,lie:"tee",toPin:380},{c:"8-ijzer",d:140,lie:"fairway",toPin:150}]};
+  let s=sgHole(full,0);sgNear(s.tee,0.135,"afslag");sgNear(s.app,0.555,"naar de green");sgNear(s.putt,-0.53,"putten");sgNear(s.total,0.16,"totaal");eq(s.long,null,"geen restblok");
+  s=sgHole({par:4,score:5,putts:2,p1:8,len:380,shots:[]},0);sgNear(s.total,-0.84,"totaal vanaf de tee");sgNear(s.putt,-0.16,"putten");sgNear(s.long,-0.68,"lang spel");
+  s=sgHole(Object.assign({},full,{pen:1,score:5}),0);eq(s.tee,null,"strafslag: niet uitsplitsen");sgNear(s.total,-0.84,"wel totaal");
+  eq(sgHole({par:4,score:5,putts:2},0),null,"oude hole zonder lengte of putt: niets");
+  const r=sgRound({holes:[full,{par:4,score:5,putts:2,p1:8,len:380},{par:3,score:null}]},0);sgNear(r.total.v,-0.68,"ronde totaal");eq(r.total.n,2,"2 holes");eq(r.putt.n,2,"putten op 2 holes");
+  eq(sgFmt(0.16)+"/"+sgFmt(-0.84)+"/"+sgFmt(0.01),"+0,2/−0,8/0","notatie");eq(sgRound({holes:[]},0),null,"lege ronde");
+});
+test("Strokes Gained over je laatste rondes: zwakste onderdeel, putlengte en training", () => {
+  const H=()=>({par:4,score:6,putts:3,p1:3,len:380}),R=(id,n)=>({id,holes:Array.from({length:n},H)});
+  let sm=sgSummary([R("a",6),R("b",6)],0,10);sgNear(sm.cats.putt.v,-1.53*18,"putten per 18 holes");sgNear(sm.cats.long.v,-0.31*18,"lang spel");
+  eq(sm.worst.key+"/"+sm.worst.band,"putt/m","zwakste: putten van 3 tot 5 m");eq(sgWorstText(sm),"Grootste winst te halen: putten van 3 tot 5 m (−27,5 per 18 holes).","zin");
+  eq(sgSummary([R("a",6)],0,10).worst,null,"1 ronde: nog geen conclusie");eq(sgSummary([R("a",5)],0,10),null,"te weinig holes");
+  eq(sgHole({par:4,score:4,putts:2,p1:3,len:380,shots:[{lie:"tee",toPin:380},{lie:"fairway",toPin:150}]},0).arg,0,"volledig gemeten: rond de green telt als 0");
+  const keep=bag.hcp;bag.hcp=0;try{eq(trainingTips([R("a",6),R("b",6)],[],[])[0].t,"Korte putts","coach kiest de oefening bij het zwakste onderdeel");}finally{bag.hcp=keep;}
+});

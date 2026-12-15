@@ -35,6 +35,8 @@ function restoreMine(m){Object.keys(m||{}).forEach(id=>{const k=LS+".mine."+id,c
 /* v3 (slag voor slag): een slag in de ronde heeft club, afstand en goed/mis, en sinds 3.0 ook waar je stond (from),
    de ligging (lie) en de afstand tot de vlag (toPin). Rondes van vóór 3.0 hebben die details niet; ze blijven zoals ze zijn. */
 const ROUND_V=3,SHOT_LIES=["tee","fairway","rough","deep","bunker","green"];
+// Lengte van je eerste putt (meter, gekozen bij het afronden van een hole; 12 = 12 m of meer). Voor Strokes Gained bij het putten.
+const PUTT_D=[1,2,3,5,8,12];
 // Pure (getest): slag zoals hij in een bewaarde ronde staat (kort: c = club, d = meters)
 function archShot(x){const o={c:x.name,d:x.d};if(SHOT_LIES.includes(x.lie))o.lie=x.lie;if(x.toPin!=null&&isFinite(x.toPin))o.toPin=Math.round(x.toPin);return o;}
 const holeShots=i=>{const h=round.holes[i];return h&&Array.isArray(h.shots)?h.shots:[];};
@@ -56,8 +58,8 @@ const nextShotNo=i=>holeShots(i).length+1;
 function sheetStart(i,to){
   const h=round.holes[i]||{};const n=holeShots(i).length;
   if(h.score!=null){const putts=h.putts!=null?h.putts:0,pen=h.pen||0;
-    return{from:i,to,shots:Math.max(0,h.score-putts-pen),putts:h.putts!=null?h.putts:null,pen,fw:h.fw||null,measured:n};}
-  return{from:i,to,shots:n||null,putts:null,pen:0,fw:h.fw||null,measured:n};
+    return{from:i,to,shots:Math.max(0,h.score-putts-pen),putts:h.putts!=null?h.putts:null,pen,fw:h.fw||null,measured:n,p1:PUTT_D.includes(h.p1)?h.p1:null};}
+  return{from:i,to,shots:n||null,putts:null,pen:0,fw:h.fw||null,measured:n,p1:PUTT_D.includes(h.p1)?h.p1:null};
 }
 // Totaal van het formulier; null zolang slagen of putts nog niet bekend zijn
 const sheetTotal=s=>s&&s.shots!=null&&s.putts!=null?s.shots+s.putts+(s.pen||0):null;
@@ -73,12 +75,14 @@ function sheetSet(s,k,v){
   if(k==="putts"){s.putts=Math.max(0,Math.min(10,v));if(s.want!=null)sheetSetTotal(s,s.want);}
   else if(k==="shots"){s.shots=Math.max(0,Math.min(15,v));s.want=null;}
   else if(k==="pen")s.pen=Math.max(0,Math.min(10,v));
+  else if(k==="p1")s.p1=s.p1===v||!PUTT_D.includes(v)?null:v; // nog een keer tikken = weer leeg
   return s;
 }
 // Opslaan in de ronde: score is altijd slagen + putts + straf
 function sheetApply(s){
   const h=round.holes[s.from];const tot=sheetTotal(s);if(!h||tot==null||tot<1)return false;
   h.score=tot;h.putts=s.putts;h.pen=s.pen||0;if(h.par>3)h.fw=s.fw;
+  if(s.putts>0&&PUTT_D.includes(s.p1))h.p1=s.p1;else delete h.p1; // zonder putts geen puttlengte
   return true;
 }
 

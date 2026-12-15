@@ -63,6 +63,14 @@ test("Hole opnieuw openen: slagen = score − putts − straf", () => {
   round=newRound(3,"T",[4,4,4]);Object.assign(round.holes[1],{score:6,putts:2,pen:1});
   const s=sheetStart(1,2);eq(s.shots,3,"slagen");eq(sheetTotal(s),6,"zelfde totaal");
 });
+test("v3: lengte eerste putt bewaren, ook in back-up; zonder putts geen lengte", () => {
+  round=newRound(3,"T",[4,4,4]);let s=sheetStart(0,1);sheetSet(s,"putts",2);sheetSet(s,"shots",3);sheetSet(s,"p1",5);eq(s.p1,5,"gekozen");
+  sheetSet(s,"p1",5);eq(s.p1,null,"nog eens tikken = leeg");sheetSet(s,"p1",7);eq(s.p1,null,"alleen vaste waarden");sheetSet(s,"p1",8);
+  ok(sheetApply(s),"opgeslagen");eq(round.holes[0].p1,8,"bij de hole");eq(sheetStart(0,1).p1,8,"weer openen");
+  s=sheetStart(0,1);sheetSet(s,"putts",0);sheetApply(s);ok(!("p1" in round.holes[0]),"0 putts: weg");
+  const txt=JSON.stringify({clubs:[],history:[{id:"r1",date:"2026-12-15",course:"T",holes:[{no:"1",par:4,score:4,putts:2,p1:12},{no:"2",par:4,score:5,putts:2,p1:4}]}]});
+  const hs=parseBackup(txt).history[0].holes;eq(hs[0].p1+"/"+("p1" in hs[1]),"12/false","back-up houdt geldige lengte");eq(detailLine({holes:hs}),"eerste putt bij 1 hole","label");
+});
 test("Gemeten slag weghalen", () => {
   round=newRound(3,"T",[4,4,4]);addRoundShot(0,{t:5,name:"PW",d:90,q:"good"});removeRoundShot(0,5);eq(holeShots(0).length,0,"weg");
 });
