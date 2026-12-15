@@ -1,0 +1,118 @@
+/* Mijn Caddy - tests-games.js
+   Tests van fase 3 en 4: handicapoverzicht, trends, waar verlies je slagen, notities/tee/doel in de back-up (voorheen
+   tests-coach.js), spelvormen (matchplay, skins, scramble), spreidingsovaal, trainingsadvies en tasadvies per hole. */
+"use strict";
+/* ===== Voorheen tests-coach.js (samengevoegd zodat de upload onder 100 bestanden blijft) ===== */
+// Ronde van 18 holes par 4 met overal dezelfde score, putts en strafslagen
+function rnd(id,date,score,putts,pen,cr,slope,fw){
+  const holes=Array.from({length:18},(_,i)=>({no:String(i+1),par:4,score,putts,pen:pen||0,si:i+1,fw:fw?fw(i):null}));
+  return Object.assign({id,date,course:"T",cr:cr||null,slope:slope||null,hi:null,holes},roundTotals(holes));
+}
+test("Waar verlies je slagen: score − par = lange spel + putten + strafslagen", () => {
+  const h=[rnd("a","2026-12-01",6,3,1)];const s=strokesLost(h,10);
+  near(s.total,36,1e-9,"+36 t.o.v. par");
+  near(s.parts.find(p=>p.key==="putt").v,18,1e-9,"1 putt te veel per hole");
+  near(s.parts.find(p=>p.key==="pen").v,18,1e-9,"strafslagen");
+  near(s.parts.find(p=>p.key==="long").v,0,1e-9,"lange spel op regulation");
+  near(s.threePutts,18,1e-9,"18 drie-putts");ok(lostTip(s),"er is een tip");
+});
+test("Waar verlies je slagen: gemiste fairway kost slagen; te weinig holes = nog niets", () => {
+  const h=[rnd("a","2026-12-01",5,2,0,null,null,i=>i%2?"hit":"left")];
+  h[0].holes.forEach((x,i)=>{if(i%2===0)x.score=6;});
+  const s=strokesLost(h,10);near(s.fwCost,1,1e-9,"1 slag per gemiste fairway");eq(s.worst.key,"long","lange spel grootste verlies");
+  eq(strokesLost([{id:"x",holes:[{par:4,score:5,putts:2}]}],10),null,"te weinig holes");
+});
+test("Trend: score t.o.v. par per 18 holes, oudste eerst; lopend gemiddelde", () => {
+  const h=[rnd("b","2026-12-08",5,2),rnd("a","2026-12-01",6,2)]; // history: nieuwste eerst
+  const t=trendSeries(h,"vs");eq(t.length,2,"2 rondes");eq(t[0].id,"a","oudste eerst");eq(t[0].v,36,"+36");eq(t[1].v,18,"+18");
+  const m=movingAvg([10,20,30],2);eq(m[2],25,"gemiddelde van laatste 2");
+  eq(trendSeries(h,"diff").length,0,"zonder course rating geen differential");
+});
+test("Handicap: schaduw uit rondes, prognose na deze ronde, doel en voortgang", () => {
+  const h=[1,2,3].map(i=>rnd("r"+i,"2026-12-0"+i,5,2,0,72,113)); // 90 op CR 72 / slope 113 → differential 18
+  const cur={holes:h[0].holes.map(x=>Object.assign({},x,{score:4})),cr:72,slope:113,hi:null}; // 72 → differential 0
+  const o=hcpOverview(h,20,15,cur,null);
+  eq(o.shadow.index,16,"beste 1 van 3, −2");eq(o.forecast.diff,0,"differential van deze ronde");ok(o.forecast.change<0,"handicap daalt");
+  eq(o.toGo,1,"nog 1 te gaan");eq(grossForDiff(15,72,113),87,"87 slagen voor differential 15");
+  near(targetProgress(20,17.5,15),0.5,1e-9,"halverwege");eq(targetProgress(null,17,15),null,"geen start");
+  eq(hcpOverview(h,20,null,cur,"r1").shadow.n,2,"de ronde zelf telt niet dubbel");
+});
+test("Back-up bewaart notities, tee en handicapdoel (en schoont ze op)", () => {
+  const txt=JSON.stringify({clubs:[],hcpTarget:18,hcpStart:24.3,mine:{way1:{notes:{"|3":"Water links","|4":"  "},tee:-20}},history:[]});
+  const r=parseBackup(txt);eq(r.bag.hcpTarget,18,"doel");eq(r.bag.hcpStart,24.3,"start");
+  eq(r.mine.way1.notes["|3"],"Water links","notitie");eq(r.mine.way1.notes["|4"],undefined,"lege weg");eq(r.mine.way1.tee,-20,"tee");
+  eq(Object.keys(parseBackup(JSON.stringify({clubs:[],mine:"onzin"})).mine).length,0,"rommel genegeerd");
+});
+/* ===== Spelvormen en meer ===== */
+// 18 holes par 4, SI 1..18; zonder course rating, dus slagen = handicapverschil
+const gRd=()=>({holes:Array.from({length:18},(_,i)=>({par:4,score:null,si:i+1})),cr:null,slope:null});
+const pl=(name,hi,scores)=>({name,hi,scores});
+test("Matchplay: stand, slagen op de moeilijkste holes en '3&2'", () => {
+  const rd=gRd();
+  const a=pl("Jij",10,Array(18).fill(null)),b=pl("Piet",12,Array(18).fill(null));
+  const st=gameStrokes(rd,[a,b]);eq(st[1][0],1,"Piet krijgt een slag op SI 1");eq(st[1][2],0,"niet op SI 3");eq(st[0][0],0,"jij niets");
+  a.scores[0]=4;b.scores[0]=5;eq(matchPlay(rd,[a,b]).up,0,"5 − 1 slag = netto 4: gedeeld");
+  for(let i=1;i<=16;i++){a.scores[i]=4;b.scores[i]=i<=2?5:4;}
+  // hole 2 (SI 2): Piet 5−1=4 gedeeld; hole 3 (SI 3): geen slag, 5 → jij wint. Daarna alles gelijk
+  let m=matchPlay(rd,[a,b]);eq(m.up,1,"1 up");eq(m.left,1,"nog 1 hole");ok(m.text.includes("dormie"),"dormie");
+  const c=pl("Jij",0,Array(18).fill(null)),e=pl("Kees",0,Array(18).fill(null));
+  for(let i=0;i<16;i++){c.scores[i]=i<3?3:4;e.scores[i]=4;}
+  m=matchPlay(rd,[c,e]);ok(m.done,"klaar");ok(m.text.includes("3&2"),"3&2: "+m.text);
+});
+test("Skins: gelijk = doorschuiven, daarna wint de laagste alles", () => {
+  const rd=gRd(),ps=[pl("Jij",0,[4,4,3]),pl("A",0,[4,4,4]),pl("B",0,[5,4,4])];
+  const s=skinsGame(rd,ps);eq(s.holes[0].w,null,"hole 1 gelijk");eq(s.holes[2].w,0,"hole 3 jij");eq(s.holes[2].val,3,"3 skins");eq(s.totals[0],3,"totaal");
+});
+test("Scramble: teamhandicap volgens WHS (35% + 15%) en netto score", () => {
+  const rd=gRd();rd.holes.forEach(h=>{h.score=4;});
+  const r=scrambleHcp(rd,[pl("Jij",20,[]),pl("A",10,[])]);eq(r.team,Math.round(10*0.35+20*0.15),"6,5 → 7");eq(r.net,72-7,"netto");ok(r.whs,"WHS-regel");
+  ok(!scrambleHcp(rd,[pl("a",1,[]),pl("b",2,[]),pl("c",3,[])]).whs,"3 spelers: geen WHS-regel (vermeld)");
+});
+test("Spreidingsovaal: zonder eigen slagen een geschatte ovaal, met slagen je eigen spreiding", () => {
+  const est=shotSpread(null,150);ok(!est.own,"geschat");near(est.a,10.5,0.01,"±7% lengte");near(est.b,12,0.01,"±8% opzij");
+  const c={id:"x",name:"7-ijzer"},shots=[130,135,140,145,150].map((d,i)=>({club:"x",name:"7-ijzer",d,off:[-6,-2,0,3,5][i],q:"good"}));
+  const own=shotSpread(c,140,shots);ok(own.own,"eigen");ok(own.a>3&&own.a<12,"lengte uit metingen: "+own.a);
+});
+test("Training: grootste verlies eerst, en een gat tussen clubs", () => {
+  const holes=Array.from({length:18},(_,i)=>({par:4,score:5,putts:3,pen:0,fw:null}));
+  const h=[Object.assign({id:"a",holes},roundTotals(holes))];
+  const clubs=[{id:"1",name:"PW",carry:100},{id:"2",name:"7-ijzer",carry:135},{id:"3",name:"Driver",carry:200}];
+  const t=trainingTips(h,clubs,[]);eq(t[0].t,"Putten op lengte","putten eerst");ok(t.some(x=>x.t==="Afstand tussen je clubs"),"gat gevonden");ok(t.length<=3,"hooguit 3");
+});
+test("Tasadvies: bij elke club staat op welke holes je hem gebruikt", () => {
+  testBag(); neutral(); testCourse(9);
+  const adv=bagAdvice(),c8=adv.take.find(x=>x.c.name==="8-ijzer");
+  ok(c8&&/approach op hole/.test(c8.why),"8-ijzer: "+(c8&&c8.why));
+  ok(/hole[s]? \d/.test(c8.why),"met holenummer");
+});
+test("Platform: GPS, voorlezen, delen en opslag gaan via één laag (klaar voor de app)", () => {
+  ["hasGeo","geoWatch","geoClear","geoOnce","canSpeak","speak","canShare","share","copy","canWake","wakeOn","store","online","reload","isApp","use"].forEach(k=>ok(typeof Plat[k]==="function","Plat."+k));
+  ok(!Plat.isApp(),"in Safari geen app");
+  ok(/Plat\.geoWatch/.test(startGps.toString())&&!/navigator\.geolocation/.test(startGps.toString()),"GPS via Plat");
+  const was=Plat.speak,cs=Plat.canSpeak;let said=null;
+  try{Plat.use({canSpeak:()=>true,speak:(tx,v)=>{said=tx+"|"+v;}});ok(speakNow("Hole 1"),"voorlezen gelukt");eq(said,"Hole 1|"+langInfo().voice,"tekst en stem via Plat");}
+  finally{Plat.use({speak:was,canSpeak:cs});}
+  eq(Plat.speak,was,"terugzetten werkt");
+});
+test("Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik", () => {
+  const was=live.folds;
+  try{live.folds={};let h=changelogHtml();ok(/<details class="fold clfold" data-fold="cl1"><summary><h3>Versie 1/.test(h),"ingeklapt");ok(!/<h3 class="clsep">Versie 1/.test(h),"geen losse kop meer");
+    live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");
+    live.folds={};h=changelogHtml();ok(/data-fold="cl2"><summary><h3>Versie 2 · 14 en 15 december/.test(h),"versie 2 ook ingeklapt");ok(!/2\.21\.0/.test(h),"geen losse 2.x-regels meer");}
+  finally{live.folds=was;}
+});
+test("Kaart: tik op een hindernis vindt die hindernis, ook vlak naast de rand", () => {
+  const P=(x,y)=>[52+y/M_DEG,5+x/(M_DEG*Math.cos(52*DEG))],sq=(x,y,s)=>[P(x-s,y-s),P(x+s,y-s),P(x+s,y+s),P(x-s,y+s)];
+  const rows=[{t:"water",pts:[sq(0,100,10)]},{t:"bunker",pts:[sq(40,200,4)]}]; // pts = lijst van vlakken, zoals in hazardRows
+  eq(hazardAt(rows,P(2,102),6),0,"midden in het water");eq(hazardAt(rows,P(45,200),6),1,"1 m naast een kleine bunker telt mee");
+  eq(hazardAt(rows,P(52,200),6),-1,"8 m ernaast: gewoon meten");eq(hazardAt([],P(0,0),6),-1,"geen hindernissen");
+});
+test("Gele balk: glans elke 30 s; naam volgt de taal", () => {
+  const st={};eq(aimShine(st,"L4",1000,true),0,"meteen");eq(aimShine(st,"L4",61000,true),60000,"blijft lopen (herhalen)");eq(aimShine(st,"L4",61000,false),null,"zonder herhalen: één keer");
+  const was=LANG;try{LANG="en";eq(t("app.name")+"/"+t("app.my"),"My Caddy/My","Engels");LANG="nl";eq(t("app.name"),"Mijn Caddy","Nederlands");}finally{LANG=was;}
+});
+test("Voorlezen: met een punt op de kaart eerst je punt", () => {
+  const m={club:"SW 56",plays:64,txt:{head:"Mik recht op je punt"}},a={steps:[{club:"9-ijzer",txt:"speelt 120 m",lbl:"tee"}],where:"",tips:[],tap:m};
+  const keep=live.tap;try{live.tap=[52,5];eq(speakText({par:4},a,1),"Hole 1. Naar je punt: SW 56, speelt 64 meter. Mik recht op je punt.","punt");
+    live.tap=null;ok(/9-ijzer/.test(speakText({par:4},a,1)),"zonder punt: het advies");}finally{live.tap=keep;}
+});
