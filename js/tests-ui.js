@@ -28,10 +28,12 @@ test("Advies in elke taal: pijl, speelt-als en hindernistips uit gegevens, niet 
   eq(tp.own.join("|") + " / " + tp.hz, "Eigen tip / 1", "opsomming herkend via lijst");
 });
 test("Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is", () => {
-  eq(mapViews(false).join(","), "photo,map,persp", "satelliet, standaard en perspectief");
-  eq(mapViews(true).join(","), "map,persp", "batterij sparen: geen satelliet");
-  const ms = ui.mapStyle, ts = ui.toolSides; ui.mapStyle = "persp"; ui.toolSides = { L: ["layers"], R: [] }; const lab = toolCol("L", {}, null); ui.mapStyle = ms; ui.toolSides = ts;
-  ok(/class="lg wr">Perspec­/.test(lab), "knop Perspectief breekt netjes af over twee regels");
+  const ms = ui.mapStyle, ts = ui.toolSides, bt = ui.beta; ui.beta = {};
+  eq(mapViews(false).join(","), "map,photo", "kaart en satelliet; POV pas met bèta");
+  ui.mapStyle = "persp"; eq(mapViewNow() + perspOn(), "mapfalse", "POV gekozen maar bèta uit: gewoon de kaart");
+  ui.beta = { pov: true }; eq(mapViews(false).join(","), "map,photo,persp", "bèta aan: Kaart, Satelliet, POV"); eq(mapViews(true).join(","), "map,persp", "batterij sparen: geen satelliet");
+  ui.toolSides = { L: ["layers"], R: [] }; const lab = toolCol("L", {}, null); ui.mapStyle = ms; ui.toolSides = ts; ui.beta = bt;
+  ok(/<small>POV</.test(lab), "knop POV past op één regel");
   const keep = ui.toolSides, keepO = ui.toolsOpen;
   try {
     ui.toolsOpen = false;
@@ -78,13 +80,14 @@ test("Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdee
   try { const h = toursBody(); eq((h.match(/data-act="tour"/g) || []).length, TOURS.length, "lijst met alle rondleidingen"); ok(/✓ /.test(h), "✓ bij gedaan"); }
   finally { ui.tourDone = keep; }
 });
-test("Meer: vijf groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen", () => {
+test("Meer: zes groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen", () => {
   const keep = { a: ui.speakAuto, s: ui.saver };
   try {
     ui.speakAuto = false; ui.saver = true;
     const h = settingsCard();
-    eq((h.match(/class="setgrp"/g) || []).length, 5, "vijf kopjes");
-    eq((h.match(/class="card setcard"/g) || []).length, 5, "elke groep een eigen vlak");
+    eq((h.match(/class="setgrp"/g) || []).length, 6, "zes kopjes");
+    eq((h.match(/class="card setcard"/g) || []).length, 6, "elke groep een eigen vlak (ook Bèta)");
+    ok(/data-beta="pov" role="switch"/.test(h) && /data-act="trailFine" role="switch"/.test(h), "schakelaars POV (bèta) en Strava-route nauwkeurig");
     ok(/<h2 class="vh">/.test(h), "titel Instellingen alleen voor VoiceOver");
     ok(/data-act="navStyle" data-val="labels" role="switch" aria-checked="false"/.test(h), "onderbalk compact is een schakelaar (uit)");
     ok(/data-saver="1" role="switch" aria-checked="true"/.test(h), "batterij sparen is een schakelaar die aan staat");
@@ -162,13 +165,12 @@ test("Kaartscherm: hoogte klopt ook als de pagina nog vastgezet of gescrold is (
 Object.assign(TEST_INFO, {
   "Slimste afslag (Monte Carlo): hybride als de driver in het water komt, weg van water opzij": "Bij de afslag en lange slagen vergelijkt de app per club en mikpunt 300 denkbeeldige ballen. Ligt er water op driverafstand, dan wint een kortere club; water opzij betekent de andere kant op mikken.",
   "Slimste mikpunt (Monte Carlo): weg van water, op de vlag als niets in de weg ligt": "Bij de approach slaat de app in gedachten 300 ballen per mikpunt met jouw spreiding en kiest de plek met de minste verwachte slagen. Ligt er water naast de green, dan mik je de andere kant op; ligt er niets, dan op de vlag.",
-  "Meer: vijf groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen": "Meer is ingedeeld in vlakken: Account, Op de baan, Weergave, Gegevens en Hulp en info. Aan/uit zet je direct in de lijst; regels met › openen een venster.",
+  "Meer: zes groepen in eigen vlakken, schakelaars in de lijst, geen venster Voorlezen": "Meer is ingedeeld in vlakken: Account, Op de baan, Weergave, Gegevens, Bèta en Hulp en info. Aan/uit zet je direct in de lijst; regels met › openen een venster.",
   "Rondleidingen: elke stap heeft tekst in elke taal, stappen zonder onderdeel worden overgeslagen": "Elke rondleiding heeft voor elke stap een tekst in elke taal. Staat een onderdeel er (nog) niet, dan slaat de rondleiding die stap over.",
   "Grijze knop zegt waarom: Ik sla nu zonder vers GPS": "Tik je op een grijze Ik sla nu, dan zegt een korte melding waarom: GPS uit, nog zoeken, geen toestemming of geen vers signaal.",
   "Talen: taal van het apparaat, ontbrekende tekst eerst in het Engels": "De eerste keer kiest de app de taal van je iPhone als die er is. Ontbreekt een tekst in een taal, dan zie je Engels, en pas daarna Nederlands.",
   "Advies in elke taal: pijl, speelt-als en hindernistips uit gegevens, niet uit tekst": "De pijl bij het mikpunt en de hindernistips komen uit de berekening zelf, zodat ze in elke nieuwe taal blijven werken.",
-  "Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is": "Staan alle knoppen links of rechts, dan zie je Wijzig in plaats van Meer. De kaartknop wisselt tussen Satelliet, Standaard en Perspectief; bij batterij sparen zonder Satelliet.",
-  "Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit": "In Perspectief is de kaart gekanteld. Tik je erop, dan rekent de app terug naar de juiste plek op de baan, zodat afstand en advies kloppen.",
+  "Kaartknoppen: Mikpunt, Spreiding, Kaart wisselt, Wijzig als niets verborgen is": "Staan alle knoppen links of rechts, dan zie je Wijzig in plaats van Meer. De kaartknop wisselt tussen Kaart, Satelliet en (met bèta aan) POV; bij batterij sparen zonder Satelliet.",
   "Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda": "Bovenaan het plan; waarom, mikpunt, tips, hindernissen en wat je op de kaart ziet klap je uit.",
   "Kaartscherm: hoogte klopt ook als de pagina nog vastgezet of gescrold is (rondleiding vanuit Meer)": "Start je een rondleiding vanaf een omlaag gescrolde pagina, dan past het kaartscherm toch precies boven de onderbalk en zie je de gele kaart meteen."
 });

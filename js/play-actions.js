@@ -24,6 +24,10 @@ function playClick(btn){
   if(d.act==="lang"){setLang(d.val);return true;} // Meer › Taal / Language (i18n.js)
   // Rondleiding starten (tour.js; eerst laden als dat nog niet gebeurd is)
   if(d.act==="tour"){const go=()=>tourStart(d.val);if(typeof tourStart==="function")go();else loadScript(tourSrc()).then(ok=>ok?go():toast(t("set.langFail"),{kind:"warn"}));return true;}
+  if(d.beta){const k=d.beta;ui.beta=Object.assign({},ui.beta,{[k]:!betaOn(k)});if(!ui.beta[k])delete ui.beta[k];persist();render();return true;} // Meer › Bèta (config.js)
+  if(d.act==="trailFine"){ui.trailFine=!ui.trailFine;persist();render();return true;} // Meer › Strava-route nauwkeurig (trail.js)
+  if(d.act==="bkTrails"){ui.bkTrails=!ui.bkTrails;render();return true;} // Back-up: routes meenemen (backup.js)
+  if(d.act==="restore"&&typeof trailFromBackup==="function")trailFromBackup(document.getElementById("backup").value); // routes erbij; de rest doet events.js
   if(d.act==="navStyle"){ui.navStyle=d.val==="labels"?"labels":null;persist();render();return true;} // Meer › Onderbalk
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
   if(d.act==="speak"&&!course){speakNow(t("spk.sample"));return true;} // Meer › Voorlezen proberen zonder baan: een voorbeeldzin

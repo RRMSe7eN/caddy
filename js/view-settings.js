@@ -1,5 +1,5 @@
 /* Mijn Caddy - view-settings.js
-   Tabblad Meer (instellingen) in vijf groepen: Account, Op de baan, Weergave, Gegevens, Hulp en info. Ook de welkomstkaart voor de eerste keer.
+   Tabblad Meer (instellingen) in zes groepen: Account, Op de baan, Weergave, Gegevens, Bèta (proeffuncties, config.js BETA), Hulp en info. Ook de welkomstkaart voor de eerste keer.
    Aan/uit (voorlezen, batterij) en de onderbalk stel je direct in de lijst in; een regel met › opent een venster (overlay.js). */
 "use strict";
 function viewSettings(){return settingsCard();}
@@ -20,6 +20,7 @@ function settingsCard(){
     ${grp("acct",row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional")))}
     ${grp("play",`${speak}
     ${sw('data-saver="1"',ui.saver,t("saver.title"),t("saver.sub"))}
+    ${sw('data-act="trailFine"',ui.trailFine,t("set.trailFine"),t("set.trailFineSub"))}
     ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}`)}
     ${grp("look",`${row("lang",t("set.language"),esc(langInfo().name))}
     ${row("skin",t("pn.skin"),esc(sk.name))}
@@ -27,6 +28,8 @@ function settingsCard(){
     ${grp("data",`${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
     ${row("backup",t("pn.backup"),t("set.asText"))}
     ${row("privacy",t("pn.privacy"),t("set.privSub"))}`)}
+    ${grp("beta",`${BETA.map(b=>sw(`data-beta="${b.k}"`,betaOn(b.k),t("beta."+b.k),t("beta."+b.k+"Sub"))).join("")}
+    <p class="small setinfo">${t("beta.info")}</p>`)}
     ${grp("help",`${row("tours",t("set.tours"),t("set.toursSub"))}
     <button type="button" class="setrow" data-act="repOpen"><span>${t("pn.report")}</span><span class="small">${t("set.repSub")} ›</span></button>
     ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}`)}

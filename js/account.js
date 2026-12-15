@@ -115,6 +115,7 @@ async function deleteCloud(){
     const docs=(j&&j.documents)||[];if(!docs.length)break;
     for(const d of docs)await dbFetch("DELETE",null,null,false,"/courses/"+encodeURIComponent(d.name.split("/").pop()));
   }
+  try{await dbFetch("DELETE",null,null,false,"/trails/last");}catch(e){} // Strava-routes (trail.js)
   await dbFetch("DELETE");
 }
 async function deleteAccount(){

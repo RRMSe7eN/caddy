@@ -25,7 +25,7 @@ function mapSvg(h,g){
   const fill={fairway:"var(--map-fair)",green:"var(--map-green)",bunker:"var(--map-sand)",water:"var(--map-water)",tee:"var(--map-tee)",wood:"var(--map-wood)"};
   // Ingezoomd? Dan een kleiner venster (mapzoom.js); letters en stippen schalen mee met wat je ziet
   const vb=mapViewBox(x0,y0,w,hh),fs=vb.w/20;
-  const photo=ui.mapStyle!=="map"&&!ui.saver&&!photoDown(Plat.online(),live.tileFail,Date.now()); // geen bereik (photoDown hieronder) of besparingsmodus: geen luchtfoto (scheelt data en batterij)
+  const photo=mapViewNow()==="photo"&&!photoDown(Plat.online(),live.tileFail,Date.now()); // alleen bij Satelliet; POV ligt op de kaart. Geen bereik (photoDown hieronder) of besparingsmodus: geen satellietfoto (scheelt data en batterij)
   let out=`<svg id="mapsvg"${pv?` data-persp="1" style="height:${(perspK()*100).toFixed(1)}%;transform:perspective(${Math.round(PERSP.p*H0)}px) rotateX(${PERSP.a}deg)"`:""} viewBox="${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${t(photo?"msg.mapPhoto":"msg.mapPlain",{hole:esc(holeName(h))})}">
     <rect x="${x0}" y="${y0}" width="${w}" height="${hh}" fill="var(--map-rough)"/>`;
   if(photo){

@@ -108,8 +108,8 @@
 @keyframes dotpulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.dot.wait{animation:none}}
 /* Weer: druppel op het weerknopje en het weervenster (view-baan.js weatherBody) */
-.pbadge.rain{background:#2F80D9;color:#fff;padding:0;width:18px;display:grid;place-items:center}
-.pbadge.rain .ico{width:11px;height:11px}
+.pbtn .pbadge.wxb{color:#7CC4FF;box-shadow:0 0 0 1.5px #7CC4FF;padding:0;width:18px;display:grid;place-items:center} /* weer: blauw accent, bliksem geel */
+.pbtn .pbadge.wxb.storm{color:var(--flag);box-shadow:0 0 0 1.5px var(--flag)}.pbadge.wxb .ico{width:12px;height:12px}
 .wxsum{font-weight:700;font-size:16px;padding:10px 12px;border-radius:10px;background:var(--surface-2);margin-bottom:10px}
 .wxsum.wet{background:rgba(47,128,217,.18)}
 .wxtab{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:8px}

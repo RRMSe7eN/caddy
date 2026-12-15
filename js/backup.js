@@ -3,8 +3,9 @@
    want de tekst kan door iedereen zijn aangepast. Pure logica (geen scherm), zodat het te testen is. */
 "use strict";
 
-function backupText(){
-  return JSON.stringify({fmt:3,clubs:bag.clubs, // fmt 3 = v3 (slag voor slag); back-ups zonder fmt (v2) worden net zo gelezenfav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
+function backupText(withTrails){
+  // fmt 3 = v3 (slag voor slag); back-ups zonder fmt (v2) worden net zo gelezen. trails: alleen als je dat aanzet (trail.js)
+  return JSON.stringify({fmt:3,...(withTrails&&typeof trailPacked==="function"?{trails:trailPacked(trailStore())}:{}),clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
     hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},mates:bag.mates||[],
     mine:typeof collectMine==="function"?collectMine():{},history:roundHistory});
 }

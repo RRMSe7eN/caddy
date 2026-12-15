@@ -7,10 +7,10 @@
 "use strict";
 const SIDE_MAX=4,SIDES_DEFAULT={L:["layers","aim","spread"],R:["green","hazards"]};
 // Kaartweergaven waar de knop doorheen wisselt
-const MAP_VIEWS=["photo","map","persp"]; // Satelliet, Standaard, Perspectief (achter de bal; mapzoom.js)
-const mapViewNow=()=>ui.mapStyle==="persp"?"persp":ui.mapStyle==="map"||ui.saver?"map":"photo"; // batterij sparen: geen satelliet
+const MAP_VIEWS=["map","photo","persp"]; // Kaart, Satelliet, POV (bèta: gekantelde kaart achter de bal; mapzoom.js)
+const mapViewNow=()=>ui.mapStyle==="persp"&&betaOn("pov")?"persp":ui.mapStyle==="map"||ui.mapStyle==="persp"||ui.saver?"map":"photo"; // batterij sparen: geen satelliet
 // Pure (getest): beschikbare weergaven; bij Batterij sparen geen luchtfoto
-const mapViews=saver=>MAP_VIEWS.filter(v=>!(saver&&v==="photo"));
+const mapViews=saver=>MAP_VIEWS.filter(v=>!(saver&&v==="photo")&&(v!=="persp"||betaOn("pov")));
 const layerOn=k=>(ui.mapLayers==null?"as":ui.mapLayers).includes(k); // a = mikpunt (met windboog), s = spreidingsovaal (map-wind.js tekent ze)
 // Lijn-iconen (24×24, kleur = tekstkleur)
 const ICON={
@@ -38,7 +38,9 @@ const ICON={
   storm:'<path d="M7 14.5h10a3.6 3.6 0 0 0 .3-7.2 5 5 0 0 0-9.6 1.4A2.9 2.9 0 0 0 7 14.5z"/><path d="m12.5 15-2 3.5h3l-2 3.5"/>',
   fog:'<path d="M4 9h16M6 13h12M4 17h16"/>',
   snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',
-  drop:'<path d="M12 3.5c3 4 5 6.6 5 9.3a5 5 0 0 1-10 0c0-2.7 2-5.3 5-9.3z" fill="currentColor"/>'};
+  drop:'<path d="M12 3.5c3 4 5 6.6 5 9.3a5 5 0 0 1-10 0c0-2.7 2-5.3 5-9.3z" fill="currentColor"/>',
+  drops:'<g fill="currentColor" stroke="none"><path d="M6.5 2.5c2 2.6 3.4 4.3 3.4 6.1a3.4 3.4 0 0 1-6.8 0c0-1.8 1.4-3.5 3.4-6.1z"/><path d="M17.5 2.5c2 2.6 3.4 4.3 3.4 6.1a3.4 3.4 0 0 1-6.8 0c0-1.8 1.4-3.5 3.4-6.1z"/><path d="M12 11.5c2 2.6 3.4 4.3 3.4 6.1a3.4 3.4 0 0 1-6.8 0c0-1.8 1.4-3.5 3.4-6.1z"/></g>',
+  bolt:'<path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z" fill="currentColor" stroke="none"/>'};
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[n]||""}</svg>`;
 // Alle knoppen; short = label onder de knop (past in 44 px), show = alleen als er iets te zien is, badge = bolletje op de hoek
 const MAP_TOOLS=[
@@ -143,7 +145,7 @@ function fitZoomBtns(p){
   map.classList.remove("zr");
   const zt=z.getBoundingClientRect().top-4,W=p.clientWidth,bs=[...p.querySelectorAll(".pbtn")].filter(b=>b.offsetParent&&!z.contains(b)&&!(dock&&dock.contains(b)));
   const low=right=>Math.max(0,...bs.map(b=>b.getBoundingClientRect()).filter(r=>right?r.left>W/2:r.right<W/2).map(r=>r.bottom));
-  if(low(false)>zt&&low(true)<=z.getBoundingClientRect().bottom-52)map.classList.add("zr"); // rechts naast elkaar: één knop hoog
+  if(low(false)>zt&&low(true)<=z.getBoundingClientRect().bottom-40)map.classList.add("zr"); // rechts naast elkaar: één knop hoog, 6 px lager (play.css)
 }
 function fitToolList(){
   const l=document.querySelector(".ptoollist"),p=document.getElementById("play");if(p)fitZoomBtns(p);if(!l||!p)return;

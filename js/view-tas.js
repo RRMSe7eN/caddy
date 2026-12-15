@@ -106,12 +106,15 @@ function swapText(m){
 }
 // Inhoud van de overlay "Back-up en herstel"
 function backupBody(){
+  // Strava-routes: schakelaar, standaard uit (trail.js). Met grootte, zodat je weet hoeveel langer de tekst wordt.
+  const tr=trailStore(),kb=Math.max(1,Math.round(JSON.stringify(trailPacked(tr)).length/1024));
   return`
-    <div class="small">${t("bk.intro")}</div><div class="flagline soft small"><i></i><div>${t("bk.noRoutes",{n:TRAIL_KEEP})}</div></div>
+    <div class="small">${t("bk.intro")}</div>
+    ${tr.length?`<button type="button" class="setrow setsw" data-act="bkTrails" role="switch" aria-checked="${!!ui.bkTrails}"><span>${t("bk.trails")}<small>${t("bk.trailsSub",{n:tr.length,kb})}</small></span><i class="sw" aria-hidden="true"></i></button>`:""}
     ${ui.confirmReset?`<div class="confirm"><span>${t("bk.resetQ")}</span><button class="btn warn" type="button" data-act="resetBagYes">${t("bk.resetYes")}</button><button class="btn ghost" type="button" data-act="resetBagNo">${t("c.cancel")}</button></div>`
       :`<button class="btn ghost" type="button" data-act="resetBag">${t("bk.reset")}</button>`}
     <div class="label">${t("bk.asText")}</div>
-    <span class="clearwrap"><textarea id="backup" spellcheck="false" placeholder="${t("bk.ph")}">${esc(backupText())}</textarea><button type="button" class="clearx" data-clearfor="backup" aria-label="${t("c.clearField")}">✕</button></span>
+    <span class="clearwrap"><textarea id="backup" spellcheck="false" placeholder="${t("bk.ph")}">${esc(backupText(ui.bkTrails))}</textarea><button type="button" class="clearx" data-clearfor="backup" aria-label="${t("c.clearField")}">✕</button></span>
     <div class="row"><button class="btn ghost" type="button" data-act="copyBackup">${t("bk.copy")}</button><button class="btn ghost" type="button" data-act="restore">${t("bk.restore")}</button><span class="small" id="bkMsg" aria-live="polite"></span></div>
   `;
 }

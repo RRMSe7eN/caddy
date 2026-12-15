@@ -207,6 +207,15 @@ function wxSummary(w){
 }
 // Druppeltje op het weerknopje: het regent nu of het komende uur waarschijnlijk wel
 const rainSoon=w=>!!w&&(wetNow(w)||!!(w.hours&&w.hours[0]&&wetHour(w.hours[0])));
+// Pure (getest): bolletje bij de weerknop. null = droog (geen bolletje), "light" = 1 druppel, "heavy" = 3 druppels
+// (harde regen: WMO-code 65/67/82 of vanaf 2 mm in het komende uur), "storm" = bliksem (onweer nu of binnen een uur)
+const HEAVY_CODES=[65,67,82];
+function rainKind(w){
+  if(!rainSoon(w))return null;
+  const h=(w.hours&&w.hours[0])||{};
+  if(wxKind(w.code)==="storm"||(h.code!=null&&wxKind(h.code)==="storm"))return"storm";
+  return HEAVY_CODES.includes(w.code)||HEAVY_CODES.includes(h.code)||Math.max(w.mm||0,h.mm||0)>=2?"heavy":"light";
+}
 // Onweer in de komende 4 uur: één keer per verwachting een duidelijke melding
 function stormCheck(w){
   const st=(w.hours||[]).find(h=>wxKind(h.code)==="storm")||(wxKind(w.code)==="storm"?{t:"nu"}:null);

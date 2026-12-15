@@ -153,3 +153,30 @@ test("Kaartwolk: dezelfde 300 ballen als de berekening, gekleurd naar ligging", 
   ok(cl.every(q => q.p.length === 2 && ["water", "green", "bunker", "fairway", "rough", "baan"].includes(q.lie)), "elke bal heeft een plek en een ligging");
   eq(abCloud(pin, b, sg, null, []).every(q => q.lie === "baan"), true, "geen kaartgegevens: alles 'baan'");
 });
+test("Strava-route: Normaal (15 m) of Nauwkeurig (8 m), ingepakt bewaren, samenvoegen en terugzetten", () => {
+  const t0 = Date.UTC(2026, 11, 16, 9), keep = ui.trailFine;
+  let p = trailNext([], [52, 5], 5, t0); p = trailNext(p, [52.0001, 5], 5, t0 + 9000, 15);
+  eq(p.length, 1, "Normaal: 11 m verder nog geen punt"); eq(trailNext(p, [52.0001, 5], 5, t0 + 9000, 8).length, 2, "Nauwkeurig: wel");
+  ui.trailFine = false; eq(trailMinM(), 15, "standaard Normaal"); ui.trailFine = true; eq(trailMinM(), 8, "Nauwkeurig aan"); ui.trailFine = keep;
+  const pts = []; for (let i = 0; i < 600; i++) pts.push([+(52.1 + i * 1.3e-4).toFixed(6), +(5.2 + Math.sin(i / 9) * 2e-4).toFixed(6), t0 + i * 14000]);
+  const z = trailPack(pts), back = trailUnpack(z);
+  eq(back.length, 600, "alle punten terug"); ok(back.every((q, i) => dist(q, pts[i]) < 1.2 && Math.abs(q[2] - pts[i][2]) < 1000), "op ±1 m en 1 s gelijk");
+  ok(z.length < JSON.stringify(pts).length / 3, "ingepakt minstens 3× kleiner (" + Math.round(z.length / 1024) + " kB voor 600 punten)");
+  eq(trailUnpack("1,2;kapot").length, 0, "kapotte tekst: niets"); eq(trailUnpack("9999999,0,0;1,1,1").length, 0, "onmogelijke plek: niets");
+  const r = (id, h) => ({ id, pts: [[52, 5, t0 + h * 3600e3], [52.001, 5, t0 + h * 3600e3 + 60e3]] });
+  const m = trailMerge([r("a", 1), r("b", 2), r("c", 3)], [r("c", 3), r("d", 4), r("e", 5), r("f", 6)]);
+  eq(m.map(x => x.id).join(""), "fedcb", "samen hooguit 5, nieuwste eerst, geen dubbele");
+  const lst = trailFromList([{ id: "a", z: trailPack(r("a", 1).pts) }, { id: "old", pts: r("x", 0).pts }, { id: 5, z: "1,1,1" }, { id: "kort", z: "1,1,1" }]);
+  eq(lst.map(x => x.id).join(","), "a,old", "ingepakt en oud formaat gelezen, rommel weg");
+  ok(Array.isArray(JSON.parse(backupText(true)).trails), "back-up met routes"); ok(!("trails" in JSON.parse(backupText())), "standaard zonder routes");
+});
+test("Weerknop: bolletje alleen als er iets valt, met 1 druppel, 3 druppels of bliksem", () => {
+  const dry = { t: "10:00", pp: 10, mm: 0, code: 1 };
+  eq(rainKind({ code: 1, mm: 0, hours: [dry] }), null, "droog: geen bolletje");
+  eq(rainKind({ code: 61, mm: 0.2, hours: [dry] }), "light", "lichte regen nu: 1 druppel");
+  eq(rainKind({ code: 2, mm: 0, hours: [{ ...dry, pp: 70, mm: 0.6, code: 61 }] }), "light", "lichte regen binnen een uur");
+  eq(rainKind({ code: 65, mm: 1, hours: [dry] }), "heavy", "harde regen: 3 druppels");
+  eq(rainKind({ code: 3, mm: 0, hours: [{ ...dry, pp: 90, mm: 3.5, code: 63 }] }), "heavy", "3,5 mm in het komende uur: 3 druppels");
+  eq(rainKind({ code: 3, mm: 0, hours: [{ ...dry, pp: 40, mm: 0, code: 95 }] }), "storm", "onweer binnen een uur: bliksem");
+  eq(rainKind(null), null, "nog geen weer");
+});

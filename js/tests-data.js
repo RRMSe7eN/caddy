@@ -42,9 +42,10 @@ test("Statistieken: trend laatste 5 tegen de 5 daarvoor", () => {
 
 /* ---------- Back-up ---------- */
 test("Back-up: heen en terug geeft dezelfde tas en rondes", () => {
-  testBag(); roundHistory = [mkRound("r1", [[4, 5, 2, "hit"]])];
+  testBag(); roundHistory = [mkRound("r1", [[4, 5, 2, "hit"]])]; bag.fav = 120; bag.manual = true; bag.shots = [{ date: "2026-12-01", club: bag.clubs[0].id, d: 152 }];
   const res = parseBackup(backupText());
   eq(res.bag.clubs.length, bag.clubs.length, "clubs"); eq(res.bag.clubs[0].carry, 200, "carry"); eq(res.history[0].strokes, 5, "ronde");
+  eq(res.bag.shots.length, 1, "metingen gaan mee"); eq(res.bag.shots[0].d, 152, "afstand meting"); eq(res.bag.fav, 120, "favoriete afstand"); eq(res.bag.manual, true, "handmatig");
 });
 test("Back-up: rare waarden worden opgeschoond, kapotte tekst geweigerd", () => {
   const res = parseBackup(JSON.stringify({ clubs: [{ name: "<b>x</b>".repeat(10), carry: "9999", total: -5 }], fav: 5000,

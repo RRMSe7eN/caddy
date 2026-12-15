@@ -67,13 +67,14 @@ function gpsLine(g){
   if(g)return""; // ver van de hole: staat in het venster Meer (view-shot.js moreBody)
   return`<div class="flagline soft"><i></i><div style="flex:1">${live.gpsErr?esc(t(live.gpsErr)):t("baan.gpsForDist")}${live.gpsErr&&live.gpsDenied?` <button type="button" class="linkbtn" data-panel="gps">${t("baan.how")}</button>`:""}</div>${live.watch==null?`<button class="btn" type="button" data-act="gps">${t("baan.gpsOn")}</button>`:`<button class="btn ghost" type="button" data-panel="calc">${t("tool.calc")}</button>`}</div>`;
 }
-// Linksboven: wind (pijl ten opzichte van de hole), stoten en temperatuur. Tik = weervenster (weatherBody, "wx"); druppel = regen op komst.
+// Linksboven: wind (pijl ten opzichte van de hole), stoten en temperatuur. Tik = weervenster (weatherBody, "wx").
+// Bolletje (zelfde stijl als bij Hindernis) alleen als er nu of binnen een uur iets valt: 1 druppel, 3 druppels (hard) of bliksem.
 // Tijdens ophalen draait er een rondje; daarna licht het knopje even op (ook bij automatisch verversen).
 function wxChip(){
   const w=live.wx,old=live.wxAt&&Date.now()-live.wxAt>3600000,age=live.wxFlash?Date.now()-live.wxFlash:9e9;
   const gust=w&&w.gust>=w.spd+8?r(w.gust):null; // flinke windstoten: erbij in de knop
-  const cls=live.wxBusy?" busy":age<1200?" fresh":"";
-  return`<button type="button" class="pbtn wxchip${cls}" data-act="wxTap" ${age<1200?`style="animation-delay:-${age}ms"`:""} aria-label="${t("wx.chip")}${w&&rainSoon(w)?t("wx.chipRain"):""}${w?t("wx.chipNow",{kmh:r(w.spd),temp:r(w.temp),g:gust?t("wx.gusts",{g:gust}):""}):""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${t("wx.short")}</small>`}${live.wxBusy?`<i class="wxspin" aria-hidden="true"></i>`:""}${rainSoon(w)?`<em class="pbadge rain" aria-hidden="true">${ico("drop")}</em>`:""}</button>`;
+  const cls=live.wxBusy?" busy":age<1200?" fresh":"",rk=rainKind(w); // bolletje: druppel, drie druppels of bliksem (live.js)
+  return`<button type="button" class="pbtn wxchip${cls}" data-act="wxTap" ${age<1200?`style="animation-delay:-${age}ms"`:""} aria-label="${t("wx.chip")}${rk?t({light:"wx.chipRain",heavy:"wx.chipHeavy",storm:"wx.chipStorm"}[rk]):""}${w?t("wx.chipNow",{kmh:r(w.spd),temp:r(w.temp),g:gust?t("wx.gusts",{g:gust}):""}):""}">${w?`${windBadge()||`<b>${r(w.spd)}</b>`}${gust?`<small class="gst">↯${gust}</small>`:""}<small>${r(w.temp)}°${old?" !":""}</small>`:`<small>${t("wx.short")}</small>`}${live.wxBusy?`<i class="wxspin" aria-hidden="true"></i>`:""}${rk?`<em class="pbadge wxb ${rk}" aria-hidden="true">${ico({light:"drop",heavy:"drops",storm:"bolt"}[rk])}</em>`:""}</button>`;
 }
 
 // Baan ophalen (course.js): 2 stappen bij OpenStreetMap. De kaartserver zegt niet hoe ver hij is, dus de balk is een

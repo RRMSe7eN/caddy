@@ -32,7 +32,7 @@ const mapPtrs=new Map();let mapG=null;
 /* Perspectief (achter de bal): de kaart kantelt naar achteren rond de onderrand, met een horizon bovenin.
    De iPhone kantelt zelf (CSS); hier alleen het rekenwerk om een tik terug te rekenen naar de kaart (getest). */
 const PERSP={a:35,p:2}; // kanteling in graden; kijkafstand in schermhoogtes
-const perspOn=()=>ui.mapStyle==="persp";
+const perspOn=()=>ui.mapStyle==="persp"&&betaOn("pov"); // POV is bèta (config.js)
 // Zoveel keer hoger moet de kaart zijn om na het kantelen tot de bovenrand te reiken
 function perspK(){const a=PERSP.a*DEG;return PERSP.p/(PERSP.p*Math.cos(a)-Math.sin(a));}
 // Kaartpunt → scherm en terug. X opzij, Y omhoog (negatief), beide vanaf het midden van de onderrand; H = schermhoogte van de kaart
