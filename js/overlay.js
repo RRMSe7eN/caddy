@@ -28,7 +28,8 @@ const PANELS={
   account:{label:()=>t("pl.settings"),title:()=>t(account?"pn.account":"pn.login"),body:()=>accountCard()},  // view-account.js
   plan:{label:()=>course?course.name:t("nav.course"),title:()=>t("rp.btn"),body:()=>planBody()}, // plan.js
   rules:{label:()=>t("pl.settings"),title:()=>t("pn.rules"),body:()=>rulesBody()}, // view-settings.js
-  storage:{label:()=>t("pl.settings"),title:()=>t("pn.storage"),body:()=>storageCard()},    // view-settings.js
+  storage:{label:()=>t("pl.settings"),title:()=>t("pn.storage"),body:()=>storageCard()},    // store.js
+  courses:{label:()=>t("pl.settings"),title:()=>t("pn.courses"),body:()=>coursesCard()},    // store.js (3.18.0: los venster)
   backup:{label:()=>t("pl.settings"),title:()=>t("pn.backup"),body:()=>backupBody()},     // view-tas.js
   privacy:{label:()=>t("pl.settings"),title:()=>t("pn.privacy"),body:()=>privacyBody()}, // view-settings.js
   report:{label:()=>t("pl.settings"),title:()=>t("pn.report"),body:()=>reportBody()}, // view-settings.js

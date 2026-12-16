@@ -179,3 +179,17 @@ test("Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden o
     ok(h.indexOf('data-act="chooser"') < h.indexOf('data-act="roundEnd"'), "afronden onderaan");
   } finally { course = keep.c; ui.hole = keep.h; live.holesMode = keep.m; ui.confirmCourse = keep.cc; stub.forEach(k => { delete globalThis[k]; }); }
 });
+// 3.18.0: Tas sorteren in één regel met zichtbare keuze; Opslag en data in vier groepen; Opgeslagen banen als los venster
+test("Tas sorteren en opslagvenster: keuze zichtbaar, Aangepast na slepen, vier groepen, los venster banen", () => {
+  const km = bag.manual, kc = bag.clubs.slice();
+  try {
+    testBag(); bag.manual = false; let h = tasSortRow();
+    ok(/data-act="sortClub" aria-pressed="true"/.test(h) && /data-act="sortCarry" aria-pressed="false"/.test(h) && !/sortopt on/.test(h), "op club gekozen");
+    bag.manual = "dist"; h = tasSortRow(); ok(/data-act="sortCarry" aria-pressed="true"/.test(h) && !/sortopt on/.test(h), "op afstand blijft zichtbaar gekozen");
+    bag.clubs.reverse(); sortBag(); ok(bag.clubs.every((c, i, a) => !i || (+a[i - 1].carry || -1) >= (+c.carry || -1)), "op afstand: blijft op afstand");
+    bag.manual = true; h = tasSortRow(); ok(/sortopt on/.test(h) && h.includes(t("tas.ownOrder")) && !/aria-pressed="true"/.test(h), "na slepen: Aangepast");
+    eq(JSON.stringify(stoGroups({ courses: 10, rounds: 1, bag: 2, fixes: 3, trails: 4, wx: 5, errlog: 6 }, 7)), '{"courses":10,"mine":10,"temp":11,"app":7}', "vier groepen");
+    ok((typeof PANELS === "undefined" || PANELS.courses) && /class="courses"/.test(coursesCard()), "Opgeslagen banen: eigen venster");
+    const s = storageCard(); ok(/data-panel="courses"/.test(s) && /data-panel="privacy"/.test(s) && /<details class="fold">/.test(s), "banen ›, jouw gegevens ›, uitleg ingeklapt");
+  } finally { bag.manual = km; bag.clubs = kc; }
+});

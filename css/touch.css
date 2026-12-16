@@ -85,7 +85,20 @@ section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
 .daychips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .daychips .chip{flex:none;min-height:44px;padding-inline:14px}
 .viewpill .ico{width:16px;height:16px;vertical-align:-3px}
-/* Tas: volgorde in de kaart, boven de lijst */
-.tassort{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin:8px 0 4px}
-.tassort .seg{flex:1 1 200px}.tassort .seg button{min-height:44px}
-.tashint{margin:0 0 6px}
+/* Tas: Sorteren op Club · Afstand · Aangepast (3.18.0), één regel; elke keuze 44 px hoog, het pilletje zelf kleiner */
+.tassort{display:flex;align-items:center;flex-wrap:wrap;gap:0 2px;margin:2px 0}
+.tassort>.small{margin-right:4px}
+.sortopt{min-height:44px;padding:0 2px;background:none;border:0;color:inherit;font:inherit;display:inline-flex;align-items:center}
+.sortopt>span{padding:5px 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.sortopt[aria-pressed="true"]>span,.sortopt.on>span{background:var(--green);border-color:var(--green);color:var(--green-ink);font-weight:600}
+/* Opslag en data (3.18.0): groot totaal, balk per groep met 2 px tussenruimte, rijen van 44 px */
+.stobig{font-size:26px;font-weight:700;line-height:1.2;margin:2px 0 4px}
+.stobar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:6px 0}
+.stobar i,.stokey i{display:block;background:var(--muted)}
+.stokey{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted)}.stokey span{display:inline-flex;align-items:center;gap:5px}.stokey i{width:9px;height:9px;border-radius:2px}
+.sb-courses{background:var(--green)!important}.sb-mine{background:var(--map-water)!important}.sb-temp{background:var(--warn)!important}.sb-app{background:var(--muted)!important}
+.stolist{margin:8px 0 2px}
+.storow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.stolist>.storow:first-child{border-top:0}
+.storow>span:first-child{display:flex;flex-direction:column;gap:1px;min-width:0}.storow>i{font-style:normal;font-size:20px;color:var(--muted)}
+.storow .pill{min-height:44px}

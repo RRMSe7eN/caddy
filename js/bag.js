@@ -22,7 +22,7 @@ function clubRank(c){
 }
 function sortByClub(){bag.clubs.sort((x,y)=>clubRank(x)-clubRank(y));}
 function sortByCarry(){bag.clubs.sort((x,y)=>(+y.carry||-1)-(+x.carry||-1));}
-function sortBag(){if(!bag.manual)sortByClub();}
+function sortBag(){if(!bag.manual)sortByClub();else if(bag.manual==="dist")sortByCarry();} // "dist": blijft op afstand, ook na een nieuwe club of afstand
 function estimate(opt){
   // Schat de afstand van een nieuwe club op basis van hoe ver jij met je huidige clubs slaat t.o.v. een gemiddelde speler
   const ratios=bag.example?[]:bag.clubs.map(c=>{const k=CATALOG.find(x=>sameName(x.name,c.name));return k&&k.carry>0&&+c.carry>0?c.carry/k.carry:null;}).filter(Boolean).sort((a,b)=>a-b);
@@ -187,4 +187,9 @@ function bagAdvGroups(adv){
   return{add:adv.take.filter(x=>!inB(x.c)),
     stay:adv.take.filter(x=>inB(x.c)).concat(adv.extra.filter(x=>inB(x.c)).map(x=>({c:x.c,why:t("ba.may",{why:x.why})}))),
     out:adv.leave.filter(x=>inB(x.c)&&!ex.has(x.c.id)),home:adv.leave.filter(x=>!inB(x.c)&&!ex.has(x.c.id)),room:adv.extra.filter(x=>!inB(x.c))};
+}
+// Tas (3.18.0): Sorteren op Club · Afstand, Aangepast na slepen (uitleg slepen: rondleiding). bag.manual: false = op club, "dist" = op afstand, true = eigen volgorde.
+function tasSortRow(){
+  const m=bag.manual,b=(act,on,k)=>`<button type="button" class="sortopt" data-act="${act}" aria-pressed="${on}"><span>${t(k)}</span></button>`;
+  return`<div class="tassort" role="group" aria-labelledby="tasSortL"><span class="small" id="tasSortL">${t("tas.sort")}</span>${b("sortClub",!m,"tas.byClub")}${b("sortCarry",m==="dist","tas.byDist")}${m===true?`<span class="sortopt on" role="status"><span>${t("tas.ownOrder")}</span></span>`:""}</div>`;
 }

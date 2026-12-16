@@ -77,6 +77,7 @@ async function versionCheck(){
 }
 versionCheck().then(showResults);
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Tas sorteren en opslagvenster: keuze zichtbaar, Aangepast na slepen, vier groepen, los venster banen": "Op Tas zie je of je op club of op afstand sorteert, en Aangepast als je zelf hebt gesleept. Opslag en data toont vier groepen, en Opgeslagen banen heeft een eigen venster.",
   "Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan": "Holes 1 t/m 9 op één rij en 10 t/m 18 eronder. De rondeknoppen staan als lijst; afronden staat apart onderaan.",
   "Route: alleen punten bij de baan en niet sneller dan 25 km/u": "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.",
   "Meer: handicap, licht/donker als schakelaars, regels en etiquette": "Je handicap pas je altijd aan in Meer. Licht of donker gaat met twee schakelaars, en er is een venster met regels, etiquette en veiligheid.",

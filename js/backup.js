@@ -5,7 +5,7 @@
 
 function backupText(withTrails){
   // fmt 3 = v3 (slag voor slag); back-ups zonder fmt (v2) worden net zo gelezen. trails: alleen als je dat aanzet (trail.js)
-  return JSON.stringify({fmt:3,...(withTrails&&typeof trailPacked==="function"?{trails:trailPacked(trailStore())}:{}),clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:!!bag.manual,
+  return JSON.stringify({fmt:3,...(withTrails&&typeof trailPacked==="function"?{trails:trailPacked(trailStore())}:{}),clubs:bag.clubs,fav:bag.fav,shots:bag.shots||[],autoLearn:bag.autoLearn!==false,manual:bag.manual==="dist"?"dist":!!bag.manual,
     hcp:bag.hcp!=null?bag.hcp:null,hcpTarget:bag.hcpTarget??null,hcpStart:bag.hcpStart??null,ratings:bag.ratings||{},teeCols:bag.teeCols||{},reviews:bag.reviews||{},mates:bag.mates||[],
     mine:typeof collectMine==="function"?collectMine():{},history:roundHistory});
 }
@@ -33,7 +33,7 @@ function parseBackup(text){
   if(!d||!Array.isArray(d.clubs))throw new Error("geen clubs");
   const newBag={
     clubs:d.clubs.slice(0,40).map((c,i)=>({id:String(c&&c.id||"r"+i).slice(0,30),name:String(c&&c.name||"Club").slice(0,24),carry:clubNum(c&&c.carry),total:clubNum(c&&c.total),brand:String(c&&c.brand||"").slice(0,24),inBag:!c||c.inBag!==false})),
-    fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:!!d.manual,autoLearn:d.autoLearn!==false,
+    fav:clampInt(d.fav,30,200,90),example:false,version:BAG_VERSION,orderV:1,manual:d.manual==="dist"?"dist":!!d.manual,autoLearn:d.autoLearn!==false,
     shots:Array.isArray(d.shots)?d.shots.filter(s=>s&&typeof s.d==="number"&&isFinite(s.d)).slice(-500).map(cleanShot):[],
     hcp:numOr(d.hcp,-10,54),hcpTarget:numOr(d.hcpTarget,-10,54),hcpStart:numOr(d.hcpStart,-10,54),ratings:cleanRatings(d.ratings),teeCols:cleanTeeCols(d.teeCols),reviews:cleanReviews(d.reviews),mates:cleanMates(d.mates)
   };

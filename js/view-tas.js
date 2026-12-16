@@ -63,8 +63,7 @@ function viewTas(){
     ${bag.example?`<div class="flagline soft"><i></i><div>${t("tas.example",{acc:account?t("tas.exCloud"):t("tas.exLogin",{btn:`<button type="button" class="linkbtn" data-panel="account">${t("pn.login")}</button>`})})}</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(swapText(ui.swapMsg))}</div></div>`:""}
     ${n>14?`<div class="warnnote">${t("tas.over14")}</div>`:""}
-    <div class="tassort"><span class="small" id="tasSortL">${t("tas.sort")}${bag.manual?" "+t("tas.ownOrder"):""}</span><div class="seg" role="group" aria-labelledby="tasSortL"><button type="button" data-act="sortClub" aria-pressed="${!bag.manual}">${t("tas.byClub")}</button><button type="button" data-act="sortCarry" aria-pressed="false">${t("tas.byDist")}</button></div></div>
-    <div class="small tashint">${t("tas.hint")}</div>
+    ${tasSortRow()}
     <div class="bag" data-section="in">
       ${head}
       ${inBag.length?inBag.map(clubRow).join(""):`<div class="empty">${t("tas.empty")}</div>`}

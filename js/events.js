@@ -160,7 +160,7 @@ function onViewClick(e){
   if(a==="addClubOut"){openPicker("new-out");}
   if(a==="pickCancel"){ui.picking=null;ui.pickQ="";render();}
   if(a==="sortClub"){bag.manual=false;sortByClub();persist();render();}
-  if(a==="sortCarry"){bag.manual=true;sortByCarry();persist();render();}
+  if(a==="sortCarry"){bag.manual="dist";sortByCarry();persist();render();}
   if(a==="resetBag"){ui.confirmReset=true;render();}
   if(a==="resetBagNo"){ui.confirmReset=false;render();}
   if(a==="resetBagYes"){const fav=bag.fav;bag=myBag();bag.fav=fav||90;ui.confirmReset=false;ui.swapMsg=["tas.resetDone"];persist();render();window.scrollTo(0,0);}

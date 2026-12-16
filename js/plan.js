@@ -163,7 +163,7 @@ function planClick(btn){
   if(a==="viewStop"){ui.viewOnly=false;leaveRound();persist();closePanel();return true;}
   if(a==="farNo"){ui.confirmFar=false;render();return true;}
   // Meer › Opslag en data (view-settings.js, store.js): weer, foutlogboek en de datateller opschonen
-  if(a==="stoWx"||a==="stoErr"){storeDel(LS+(a==="stoWx"?".wx":".errlog"));live.sto=null;toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
+  if(a==="stoTemp"){storeDel(LS+".wx");storeDel(LS+".errlog");live.sto=null;kbMemo=null;toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
   if(a==="stoData"){dataReset();toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
   if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;ui.startMode=null;
     if(ui.plan&&course&&planSame(ui.plan.c,course)){ui.plan=null;live.planWx=null;} // de geplande ronde begint: weerkaart weg

@@ -56,7 +56,7 @@ function chooser(){
     <button class="btn ghost wide" type="button" data-act="nearby">${t("cs.nearbyBtn")}</button>
     <div id="courseList">${courseListHtml()}</div>
     ${course?`<button class="btn ghost" type="button" data-act="chooserBack">${t("cs.backTo",{name:esc(course.name)})}</button>`:""}
-    ${savedCourses().length?`<button type="button" class="linkbtn" data-panel="storage">${t("cs.manage",{n:savedCourses().length})} ›</button>`:""}
+    ${savedKeys().length?`<button type="button" class="linkbtn" data-panel="courses">${t("cs.manage",{n:savedKeys().length})} ›</button>`:""}
     <div class="small">${t("cs.osm")}</div>
   </section>`;
 }
