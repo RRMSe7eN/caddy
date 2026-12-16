@@ -8,7 +8,6 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
 .sheet.panel{max-height:85vh;max-height:85dvh}
 .sheet>*{flex-shrink:0}
 .sheet-bg{cursor:pointer}
-.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:-8px auto -2px;flex-shrink:0}
 .sheet.dragging{transition:none!important}
 .sheet.settle{transition:transform .2s ease-out}
 /* Licht/donker vast kiezen (alleen Klassiek; de andere uiterlijken hebben vaste kleuren) */
@@ -113,3 +112,11 @@ section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
 .setfold[open]>summary .setsum{display:none}
 .setsum{flex:1 1 100%;opacity:.75}
 .setfold+.setfold,.settings h2+.setfold{margin-top:4px}
+/* Vensters (3.21.0): de kop (streepje, label, titel, ‹ en ✕) blijft bovenin staan; alleen de inhoud scrollt.
+   top = −padding van .sheet, zodat de kop tegen de bovenrand plakt. Gescrold (.scrolled, swipe.js): label weg, titel kleiner, lijntje eronder. */
+.sheet-head{position:sticky;top:-16px;z-index:3;background:var(--surface);margin:-16px -16px 0;padding:18px 16px 8px;align-items:center}
+.sheet-head::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+.sheet-head h2{transition:font-size .15s}
+.sheet.scrolled>.sheet-head{border-bottom:1px solid var(--line);padding-bottom:6px}
+.sheet.scrolled>.sheet-head .label{display:none}
+.sheet.scrolled>.sheet-head h2{font-size:17px}

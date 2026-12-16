@@ -58,7 +58,8 @@ const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 function openPanel(name){ui.toolsOpen=false;const hz=name==="hazards";if(hz){live.folds=Object.assign({},live.folds,{hz:true});name="why";}live.panelStack=panelPush(live.panelStack,ui.panel,name);ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;
   if(hz)sheetScrollTo(document.querySelector('details[data-fold="hz"]'));}
 // Alleen het venster schuiven (niet de pagina eronder), zodat el bovenaan in beeld staat
-function sheetScrollTo(el,pad){const sh=el&&el.closest(".sheet");if(sh)sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-(pad==null?8:pad);}
+function sheetScrollTo(el,pad){const sh=el&&el.closest(".sheet");if(!sh)return;const hd=sh.querySelector(".sheet-head"); // de vaste kop (3.21.0) niet over el heen
+  sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-(hd?hd.offsetHeight:0)-(pad==null?8:pad);}
 function panelBack(){if(ui.panel==="game"&&typeof gamePrune==="function")gamePrune();const s=live.panelStack||[];ui.panel=s.length?s[s.length-1]:null;live.panelStack=s.slice(0,-1);render();}
 // Pure (getest): nieuwe stapel na openen. Zelfde venster of geen venster open = geen stap terug erbij
 function panelPush(stack,from,to){const s=(stack||[]).filter(n=>n!==to);return from&&from!==to?[...s.filter(n=>n!==from),from].slice(-5):from?s:[];}

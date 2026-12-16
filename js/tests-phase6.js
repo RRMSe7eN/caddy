@@ -49,6 +49,7 @@ test("Handicap 28,6 op Welderen par 3/4 geel: 7 slagen over 9 holes", () => {
 test("Vegen: venster dicht bij genoeg afstand of een snelle veeg", () => {
   ok(swipeCloses(120,600),"ver genoeg");ok(swipeCloses(40,50),"snelle korte veeg");
   ok(!swipeCloses(40,400),"langzaam en kort: blijft open");ok(!swipeCloses(20,10),"te kort");
+  ok(swipeCanStart(30,true,200)&&swipeCanStart(30,false,0)&&!swipeCanStart(30,false,120)&&!swipeCanStart(-30,true,0),"kop altijd, inhoud alleen bovenaan");
 });
 test("Korte mikaanwijzing voor de gele regel", () => {
   eq(shortAim("Mik ±4 m links van het midden van de green"),"mik 4 m ←","links");
