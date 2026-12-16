@@ -9,7 +9,8 @@ html,button,a,label,select,input,.seg,.sheet,.sheet-bg{touch-action:manipulation
 .sheet>*{flex-shrink:0}
 .sheet-bg{cursor:pointer}
 .sheet.dragging{transition:none!important}
-.sheet.settle{transition:transform .2s ease-out}
+.sheet.settle{transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.sheet-bg.settle{transition:opacity .24s ease-out}
 /* Licht/donker vast kiezen (alleen Klassiek; de andere uiterlijken hebben vaste kleuren) */
 :root[data-theme="dark"]:not([data-skin]){
   --bg:#0D1611; --surface:#15221A; --surface-2:#1B2B21; --ink:#E7EEE5; --muted:#93A396; --line:#2A3B30;
@@ -120,3 +121,7 @@ section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
 .sheet.scrolled>.sheet-head{border-bottom:1px solid var(--line);padding-bottom:6px}
 .sheet.scrolled>.sheet-head .label{display:none}
 .sheet.scrolled>.sheet-head h2{font-size:17px}
+/* Voorkeursclub (3.22.0): ster achter de clubnaam in Tas, knop in de clubkiezer */
+.club .favst{color:var(--gold,#e0b43c);font-size:13px;margin-left:3px;flex:none}
+.picker .favbtn{min-height:44px;width:100%;justify-content:flex-start}
+.picker .favbtn[aria-pressed="true"]{border-color:var(--gold,#e0b43c);color:inherit}

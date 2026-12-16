@@ -179,3 +179,18 @@ test("Weerknop: bolletje alleen als er iets valt, met 1 druppel, 3 druppels of b
   eq(rainKind({ code: 3, mm: 0, hours: [{ ...dry, pp: 40, mm: 0, code: 95 }] }), "storm", "onweer binnen een uur: bliksem");
   eq(rainKind(null), null, "nog geen weer");
 });
+/* 3.22.0: voorkeursclub (★) en gelijke afstand (advice.js pickClub) */
+test("Voorkeursclub: gelijke afstand = meeste loft, ★ wint als hij past, alles ★ = gewone regel", () => {
+  const b0 = bag; testBag();
+  bag.clubs = bag.clubs.filter(c => !/^[56]-ijzer/.test(c.name)); /* anders foute meting */
+  bag.clubs.splice(1, 0, { id: "h5", name: "5-hout", carry: 130, total: 140, brand: "", inBag: true });
+  const p = () => pickClub(128, 1), c7 = bag.clubs.find(c => c.name === "7-ijzer"), h5 = bag.clubs.find(c => c.id === "h5");
+  eq(p().club.name, "7-ijzer", "zonder ★: ijzer"); eq(p().alt.name, "5-hout", "hout = alt");
+  h5.fav = true; eq(p().club.name, "5-hout", "★ op het hout"); ok(p().fav && p().alt === c7, "ijzer = alt");
+  bag.clubs.forEach(c => { c.fav = true; }); eq(p().club.name, "7-ijzer", "alles ★");
+  bag.clubs.forEach(c => { delete c.fav; }); bag.clubs.find(c => c.name === "Driver").fav = true; eq(p().club.name, "7-ijzer", "★ te ver");
+  bag.clubs.find(c => c.name === "9-ijzer").fav = true; eq(pickClub(118, 1).club.name, "8-ijzer", "★ te kort");
+  delete bag.clubs.find(c => c.name === "9-ijzer").fav; bag.clubs.find(c => c.name === "8-ijzer").fav = true;
+  eq(pickClub(112, 1).club.name, "8-ijzer", "★ 8 m verder past");
+  bag = b0;
+});

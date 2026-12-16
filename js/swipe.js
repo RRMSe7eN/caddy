@@ -1,18 +1,25 @@
 /* Mijn Caddy - swipe.js
    Vensters (scoreformulier en overlays) omlaag vegen om te sluiten, zoals in iOS-apps. Alleen als het venster
-   bovenaan staat (anders scroll je gewoon). Het venster volgt je vinger; ver genoeg of snel genoeg = dicht. */
+   bovenaan staat (anders scroll je gewoon). Het venster volgt je vinger; ver genoeg of snel genoeg = dicht.
+   Sinds 3.22.1 zoals iOS: loslaten voor de helft = terugveren, voorbij de helft = dicht. Een snelle veeg telt mee
+   via de "projectie": waar zou het venster uitkomen als het met deze snelheid doorschuift (SWIPE.proj ms).
+   Tijdens het trekken wordt de donkere achtergrond lichter. */
 "use strict";
-const SWIPE={start:8,close:90,flick:0.6}; // px voordat vegen begint, px om te sluiten, px/ms voor een snelle veeg
+const SWIPE={start:8,min:40,half:0.5,proj:300,calm:0.5}; // px voor vegen begint, min. px om te sluiten, deel van de hoogte, ms vooruitkijken, onder calm px/ms = rustig (geen flick)
 let swipeT=null;
-// Pure beslissing (getest): sluiten bij genoeg afstand, of bij een snelle veeg van minstens 30 px
-function swipeCloses(dy,ms){return dy>=SWIPE.close||(dy>=30&&dy/Math.max(ms,1)>=SWIPE.flick);}
+// Pure beslissing (getest): dy = getrokken px, v = snelheid bij loslaten (px/ms, + = omlaag), h = hoogte van het venster
+function swipeCloses(dy,v,h){v=v||0;if(v>0&&v<SWIPE.calm)v=0;return dy>=SWIPE.min&&dy+Math.max(-2,Math.min(3,v))*SWIPE.proj>=h*SWIPE.half;}
+// Snelheid uit de laatste ±100 ms van de veeg (niet de hele veeg: rustig trekken en dan loslaten = geen flick)
+function swipeVel(pts){const a=pts[pts.length-1];if(!a)return 0;const b=pts.find(p=>a.t-p.t<=100)||a;return a.t>b.t?(a.y-b.y)/(a.t-b.t):0;}
 // Pure beslissing (getest, 3.21.0): omlaag vegen sluit vanaf de kop altijd, vanuit de inhoud alleen als het venster bovenaan staat
 function swipeCanStart(dy,onHead,scrollTop){return dy>0&&(onHead||scrollTop<=0);}
 function swipeClose(){ui.sheet=null;ui.panel=null;live.panelStack=[];render();}
+const swipeBg=(s,o)=>{if(s.bg){s.bg.style.opacity=o==null?"":String(o);}};
 document.addEventListener("touchstart",e=>{
   const sh=e.target.closest&&e.target.closest(".sheet");swipeT=null;
   if(!sh||e.touches.length>1||e.target.closest("input,textarea,select,.greensvg [data-mk],.grip"))return;
-  swipeT={el:sh,y:e.touches[0].clientY,t:Date.now(),dy:0,on:false,top:sh.scrollTop<=0,head:!!e.target.closest(".sheet-head")};
+  const bg=sh.previousElementSibling;
+  swipeT={el:sh,y:e.touches[0].clientY,t:Date.now(),dy:0,on:false,top:sh.scrollTop<=0,head:!!e.target.closest(".sheet-head"),pts:[],bg:bg&&bg.classList.contains("sheet-bg")?bg:null};
 },{passive:true});
 document.addEventListener("touchmove",e=>{
   const s=swipeT;if(!s)return;
@@ -20,16 +27,20 @@ document.addEventListener("touchmove",e=>{
   if(!s.on){
     if(Math.abs(dy)<SWIPE.start)return;
     if(!swipeCanStart(dy,s.head,s.top?s.el.scrollTop:1)){swipeT=null;return;} // omhoog of midden in de inhoud: gewoon scrollen
-    s.on=true;s.el.classList.add("dragging");s.y=e.touches[0].clientY;s.t=Date.now();
+    s.on=true;s.el.classList.add("dragging");if(s.bg)s.bg.classList.add("dragging");s.y=e.touches[0].clientY;s.t=Date.now();s.h=s.el.offsetHeight||600;
   }
   e.preventDefault();s.dy=Math.max(0,e.touches[0].clientY-s.y);
   s.el.style.transform=`translateY(${s.dy}px)`;
+  const now=Date.now();s.pts.push({y:s.dy,t:now});while(s.pts.length>2&&now-s.pts[0].t>160)s.pts.shift();
+  swipeBg(s,Math.max(0.15,1-s.dy/s.h));
 },{passive:false});
 function swipeEnd(){
   const s=swipeT;swipeT=null;if(!s||!s.on)return;
-  s.el.classList.remove("dragging");
-  if(swipeCloses(s.dy,Date.now()-s.t)){swipeClose();return;}
-  s.el.classList.add("settle");s.el.style.transform="";setTimeout(()=>s.el.classList.remove("settle"),220);
+  s.el.classList.remove("dragging");if(s.bg)s.bg.classList.remove("dragging");
+  const el=s.el;el.classList.add("settle");if(s.bg)s.bg.classList.add("settle");
+  if(swipeCloses(s.dy,swipeVel(s.pts),s.h)){ // eerst helemaal omlaag schuiven, dan pas weg
+    el.style.transform="translateY(100%)";swipeBg(s,0);setTimeout(swipeClose,190);return;}
+  el.style.transform="";swipeBg(s,null);setTimeout(()=>{el.classList.remove("settle");if(s.bg)s.bg.classList.remove("settle");},260);
 }
 document.addEventListener("touchend",swipeEnd,{passive:true});
 // Kop compacter zodra je in een venster scrollt (met marge, zodat hij niet heen en weer springt)

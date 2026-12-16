@@ -14,7 +14,7 @@ const FB_DB=`https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/
 // (dan haalt de iPhone gegarandeerd de nieuwe bestanden op in plaats van oude uit zijn geheugen)
 // Versie volgens major.minor.patch (vanaf 2.0.0; daarvoor datumversies zoals 2026.12.14-57). Bij elke upload ophogen:
 // major = grote verandering in gebruik of opslag, minor = nieuwe functie of zichtbare verbetering, patch = fout, tekst of kleine opmaak.
-const APP_VERSION="3.21.0";
+const APP_VERSION="3.22.1";
 // Zoals je hem ziet (getest): 2.0.0 → v2.0, 2.1.3 → v2.1.3; een oude datumversie blijft zoals hij was
 const versionLabel=v=>{const m=/^(\d+)\.(\d+)\.(\d+)$/.exec(String(v||""));return m?`v${m[1]}.${m[2]}${m[3]!=="0"?"."+m[3]:""}`:String(v||"");};
 // Voorbeeldtas voor nieuwe gebruikers (gemiddelde amateur, carry / totaal in meters). Ieder past hem aan of zet een eigen back-up terug.

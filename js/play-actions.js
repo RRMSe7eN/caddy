@@ -9,6 +9,7 @@ function playClick(btn){
   if(holePickClick(btn))return true; // holeplay.js: hole kiezen en terug
   if(planClick(btn))return true; // plan.js: ronde plannen, Alleen bekijken, waarschuwing ver van de baan
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
+  if(d.act==="favClub"){const c=bag.clubs.find(x=>x.id===d.id);if(c){if(c.fav)delete c.fav;else c.fav=true;bag.example=false;persist();render();}return true;} // ★ voorkeursclub (advice.js pickClub)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
   if(d.pinq){greenQuick(d.pinq);render();return true;} // view-green.js: vlag voor / midden / achter
   if(d.toolside){toolSide(d.toolside,d.v);render();return true;} // map-tools.js: Knoppen op de kaart

@@ -32,7 +32,7 @@ function playCard(adv){
 }
 // Eén regel: club (tik = kiezen), het advies erachter (tik = Uitleg; of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"
 function playTop(a,clubs,sel,name,go){
-  const pick=clubs.length?`<label class="clubpick"><b>${esc(clubLbl(name))}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(clubLbl(c.name))}</option>`).join("")}</select></label>`:"";
+  const pick=clubs.length?`<label class="clubpick"><b>${esc(clubLbl(name))+favMark(name)}</b> ▾<select id="shotClub" aria-label="${t("shot.pickClub")}">${clubs.map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(clubLbl(c.name))}</option>`).join("")}</select></label>`:"";
   if(!a)return`<div class="pc-top">${pick}<span>${t("shot.noAdvice")}</span>${go}</div>`;
   const tp=live.tap&&a.tap,s0=a.steps[0],advClub=tp?tp.club:s0.club;
   const other=name&&advClub&&name!==advClub?" · "+t("shot.advClub",{club:esc(clubLbl(advClub))}):"";

@@ -20,6 +20,7 @@ function pickerHtml(){
   const cur=!String(ui.picking).startsWith("new")&&bag.clubs.find(c=>c.id===ui.picking);
   return`<div class="picker">
     <span class="clearwrap"><input id="pickq" type="search" placeholder="${t(cur?"tas.searchBrand":"tas.searchClub")}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" value="${esc(ui.pickQ||"")}"><button type="button" class="clearx" data-clearfor="pickq" aria-label="${t("c.clearField")}">✕</button></span>
+    ${cur?`<button type="button" class="btn ghost favbtn" data-act="favClub" data-id="${esc(cur.id)}" aria-pressed="${!!cur.fav}">${t(cur.fav?"tas.prefOn":"tas.prefOff")}</button><div class="small">${t("tas.prefSub")}</div>`:""}
     ${cur?`<div class="label">${t("tas.brandOf",{club:cN(cur)})}${cur.brand?t("tas.brandNow",{b:esc(cur.brand)}):""}</div><div class="chips" id="brandChips">${brandChips(cur)}</div>`:""}
     <div class="label">${cur?t("tas.swapFor",{club:cN(cur)}):t("tas.tapAdd")}</div>
     <div class="picklist" id="pickList" role="listbox">${pickOptions()}</div>
@@ -45,7 +46,7 @@ function clubRow(c){
   const out=c.inBag===false,n=cN(c);
   return`<div class="club${ui.flash===c.id?" flash":""}${out?" out":""}" data-id="${esc(c.id)}">
     <button type="button" class="grip" aria-label="${t("tas.dragAria",{club:n})}"><svg viewBox="0 0 14 20" fill="currentColor" aria-hidden="true"><circle cx="4" cy="4" r="1.7"/><circle cx="10" cy="4" r="1.7"/><circle cx="4" cy="10" r="1.7"/><circle cx="10" cy="10" r="1.7"/><circle cx="4" cy="16" r="1.7"/><circle cx="10" cy="16" r="1.7"/></svg></button>
-    <button type="button" class="pick" data-picking="${esc(c.id)}" aria-haspopup="listbox" aria-expanded="${ui.picking===c.id}" aria-label="${t("tas.pickAria",{club:n+(c.brand?", "+esc(c.brand):"")})}"><span class="cn">${n}</span>${c.brand?`<em class="ab" title="${esc(c.brand)}">${esc(brandAbbr(c.brand))}</em>`:""}<i aria-hidden="true">▾</i></button>
+    <button type="button" class="pick" data-picking="${esc(c.id)}" aria-haspopup="listbox" aria-expanded="${ui.picking===c.id}" aria-label="${t("tas.pickAria",{club:n+(c.brand?", "+esc(c.brand):"")})}"><span class="cn">${n}</span>${c.fav?`<b class="favst" aria-label="${t("tas.prefAria")}">★</b>`:""}${c.brand?`<em class="ab" title="${esc(c.brand)}">${esc(brandAbbr(c.brand))}</em>`:""}<i aria-hidden="true">▾</i></button>
     <input id="${esc(c.id)}-carry" class="n" type="text" inputmode="numeric" value="${c.carry||""}" data-f="carry" aria-label="${t("tas.carryAria",{club:n})}" placeholder="–">
     <input id="${esc(c.id)}-total" class="n" type="text" inputmode="numeric" value="${c.total||""}" data-f="total" aria-label="${t("tas.totalAria",{club:n})}" placeholder="–">
     <button type="button" class="mv" data-move="${esc(c.id)}" aria-label="${t(out?"tas.inAria":"tas.outAria",{club:n})}" title="${t(out?"tas.in":"tas.out")}">${out?ARROW_UP:ARROW_DOWN}</button>

@@ -14,7 +14,7 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     const base=direct?d:Math.max(0,playsA/(1+windPct+tempPct));
     const wM=base*windPct,tM=base*tempPct;
     const lfA=direct?lf:1;
-    const pl=playable(),c0=pickClub(base,1).club,c1=pickClub(playsA,lfA).club;
+    const pl=playable(),c0=pickClub(base,1).club,pk=pickClub(playsA,lfA),c1=pk.club;
     const diff=pl.indexOf(c1)-pl.indexOf(c0);
     const parts=[];
     if(Math.abs(wM)>=1)parts.push(t(head>0?"why.head":"why.tail",{kmh:r(Math.abs(head)),m:sgn(wM)}));
@@ -27,6 +27,7 @@ function adviceWhy({steps,head,temp,elev,plays,d,lf,lie,pin,onHole,g,pdep}){
     if(diff>0)lines.push(t("why.more",{c0:esc(clubLbl(c0.name)),n:nw(diff),c1:esc(clubLbl(c1.name))}));
     else if(diff<0)lines.push(t("why.less",{c0:esc(clubLbl(c0.name)),n:nw(-diff),c1:esc(clubLbl(c1.name))}));
     else if(parts.length)lines.push(t("why.same",{c1:esc(clubLbl(c1.name))}));
+    if(pk.fav&&pk.alt)lines.push(t("why.fav",{c1:esc(clubLbl(c1.name)),alt:esc(clubLbl(pk.alt.name))}));
     if(head>=5)lines.push(t("why.headTip"));
     else if(head<=-5)lines.push(t("why.tailTip"));
     if(temp<12)lines.push(t("why.coldTip"));

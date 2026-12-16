@@ -7,7 +7,7 @@
 function adviceHead(a){
   if(!a)return"";
   const s0=a.steps[0];
-  return`<div class="qa-top"><span class="label">${stepLbl(s0.lbl)} ${a.where}</span><b>${esc(clubLbl(s0.club))}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="${t("more.speak")}">🔊</button>`:""}</div>
+  return`<div class="qa-top"><span class="label">${stepLbl(s0.lbl)} ${a.where}</span><b>${esc(clubLbl(s0.club))+favMark(s0.club)}</b><span class="small">${s0.txt}</span>${canSpeak()?`<button type="button" class="pill speak" data-act="speak" aria-label="${t("more.speak")}">🔊</button>`:""}</div>
     ${aimLine(a.aim)}`;
 }
 // Pure (getest): tips die alleen een hindernis opsommen staan al bij Hindernissen; die hier weglaten.

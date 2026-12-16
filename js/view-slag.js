@@ -28,7 +28,7 @@ function viewSlag(){
     const flagTxt=ui.pin!=="mid"&&pickF&&pickF.club.id!==pick.club.id?`<div class="flagline"><i></i><div>${t("sl.direct",{m:r(pf.plays),club:esc(clubLbl(pickF.club.name))})}</div></div>`:"";
     res=`<section class="card result" aria-live="polite">
       <div class="res-top">
-        <div><div class="label">${t("sl.advice")}</div><div class="club-big">${esc(clubLbl(pick.club.name))}</div>
+        <div><div class="label">${t("sl.advice")}</div><div class="club-big">${esc(clubLbl(pick.club.name))+favMark(pick.club.name)}</div>
           <div class="alt">${pick.alt?t("sl.orFirm",{club:esc(clubLbl(pick.alt.name))}):t("sl.carry",{m:r(pick.eff)})+(lieF<1?t("sl.inLie"):"")}</div></div>
         <div class="plays"><div class="label">${t("sl.playsLike")}</div><b class="num">${r(pc.plays)}</b> m</div>
       </div>

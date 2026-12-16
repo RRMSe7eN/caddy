@@ -55,7 +55,7 @@ Object.assign(TEST_INFO,{
 "Routes per ronde: vervangen bij opnieuw bewaren, nieuwste eerst, hooguit 5":"Routes nemen niet ongemerkt al je opslag in.",
 "Scorekaart Welderen par 3/4: par en SI, eigen correctie wint":"De echte scorekaart wordt gebruikt; je eigen correctie gaat voor.",
 "Handicap 28,6 op Welderen par 3/4 geel: 7 slagen over 9 holes":"Een echt voorbeeld van je eigen baan rekent goed uit.",
-"Vegen: venster dicht bij genoeg afstand of een snelle veeg":"Een venster sluit met een veeg naar beneden, niet per ongeluk bij een kleine beweging.",
+"Vegen: dicht voorbij de helft of met een flick":"Rustig een stukje omlaag trekken en loslaten laat het venster terugveren. Voorbij de helft, of met een duidelijke snelle veeg, gaat het dicht. Vanaf de kop kan dat altijd, vanuit de inhoud alleen als die bovenaan staat.",
 "Korte mikaanwijzing voor de gele regel":"De mikaanwijzing in het blok onderin past op één regel.",
 "Weer verversen: korte, duidelijke melding":"Meldingen over het weer zijn kort genoeg om in één oogopslag te lezen.",
 "Waar sta je: tee, green, bunker, fairway, rough":"De app weet waar je staat; dat bepaalt onder andere de kleur van het blok onderin.",
