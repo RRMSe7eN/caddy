@@ -1046,6 +1046,8 @@ I18N.en={
   "ba.xGap":"fills the gap between your {lo} ({a} m) and {hi} ({b} m)",
   "ba.xWind":"in {spd} km/h wind: one club longer than your {club}, for headwind or hitting it low",
   "ba.may":"can come along, there's room: {why}",
+  "ba.favPre":"preferred club ★, but ",
+  "ba.xFav":"your preferred club ★ (not strictly needed on these holes)",
   "tas.addIn":"Add to your bag ({n})",
   "tas.takeOut":"Take out ({n})",
   "tas.stay":"Stays in your bag ({n})",

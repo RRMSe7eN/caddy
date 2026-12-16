@@ -165,3 +165,13 @@ test("Route: alleen punten bij de baan en niet sneller dan 25 km/u", () => {
   ok(trailOk(last, P(60, 0), 11000, [h]), "golfkarretje: 60 m in 11 s (±20 km/u)");
   ok(!trailOk(last, P(150, 0), 11000, [h]), "auto: 150 m in 11 s (±49 km/u)");
 });
+test("Tasadvies kiest als op de baan: ijzer 7 vóór even ver hout 5, ★ wint en komt anders als extra", () => {
+  const b0=bag,c0=course;testBag();neutral();testCourse(9);course.holes.forEach(h=>{h.len=128;});
+  bag.clubs=bag.clubs.filter(c=>!/^[56]-ijzer/.test(c.name));bag.clubs.splice(1,0,{id:"h5",name:"5-hout",carry:130,total:140,brand:"",inBag:true});
+  const has=(a,n)=>a.take.some(x=>x.c.name===n),why=(a,n)=>(a.leave.find(x=>x.c.name===n)||{}).reason||"";
+  let a=bagAdvice();ok(has(a,"7-ijzer")&&!has(a,"5-hout"),"ijzer mee");ok(/7-ijzer/.test(why(a,"5-hout")),"hout: "+why(a,"5-hout"));
+  bag.clubs[1].fav=true;a=bagAdvice();ok(has(a,"5-hout")&&!has(a,"7-ijzer"),"★ hout mee");
+  delete bag.clubs[1].fav;bag.clubs.find(c=>c.name==="Driver").fav=true;a=bagAdvice();
+  ok(!has(a,"Driver")&&a.extra[0]&&a.extra[0].c.name==="Driver"&&/★/.test(a.extra[0].why),"★ driver als eerste extra");
+  bag=b0;course=c0;
+});

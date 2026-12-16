@@ -118,7 +118,7 @@ function bagAdvice(wx){
   const odd=new Set(all.filter(a=>{const ta=typ(a);return ta&&all.some(b=>{const tb=typ(b);return b!==a&&tb&&tb<=ta-20&&+b.carry>+a.carry+5;});}).map(c=>c.id));
   const cand=all.filter(c=>!odd.has(c.id)).sort((a,b)=>a.carry-b.carry);
   if(!cand.length)return null;
-  const pick=d=>cand.find(c=>c.carry>=d-2)||cand[cand.length-1];
+  const pick=d=>chooseClub(cand,d,c=>+c.carry).club; // advice.js: zelfde regel als op de baan (loft, ★)
   const longest=cand[cand.length-1];
   const fwy=cand.filter(c=>!/driver/i.test(c.name));const fw=fwy.length?fwy:cand;
   // Per club onthouden op wélke holes je hem gebruikt (holenummer zoals op de scorekaart, ook bij 2× een lus van 9)
@@ -148,7 +148,7 @@ function bagAdvice(wx){
   for(let i=1;i<k.length;i++){const gap=k[i].carry-k[i-1].carry;if(gap>20){const mid=cand.find(c=>!keep.has(c.id)&&c.carry>k[i-1].carry+6&&c.carry<k[i].carry-6);if(mid){keep.add(mid.id);k=kept();i=0;}}}
   // Maximaal 14 clubs: minst gebruikte vallen af
   let list=bag.clubs.filter(c=>keep.has(c.id));
-  if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee.length+u.layup.length+u.appr.length:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
+  if(list.length>14){const score=c=>{const u=use[c.id];return(c.fav?99:0)+(u?u.tee.length+u.layup.length+u.appr.length:0);}; /* ★ gaat als laatste weg */list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
   const keepIds=new Set(list.map(c=>c.id));
   // Waarom meenemen: welke slag, op welke holes en welke afstand (afgerond op 5 m: "±120" of "135–150")
   const r5=x=>Math.round(x/5)*5,rng=a=>{const lo=r5(Math.min(...a)),hi=r5(Math.max(...a));return lo===hi?"±"+lo:lo+"–"+hi;};
@@ -168,25 +168,18 @@ function bagAdvice(wx){
     if(near&&Math.abs(near.carry-c.carry)<=6)return t("ba.same",{club:clubLbl(near.name),a:Math.round(+c.carry),b:Math.round(+near.carry)});
     const lo=[...took].reverse().find(k=>+k.carry<+c.carry),hi=took.find(k=>+k.carry>+c.carry);
     return lo&&hi?t("ba.between",{lo:clubLbl(lo.name),a:Math.round(+lo.carry),hi:clubLbl(hi.name),b:Math.round(+hi.carry)}):t("ba.notNeeded");};
-  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:leaveWhy(c)}));
+  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:(c.fav?t("ba.favPre"):"")+leaveWhy(c)}));
   // Ruimte over (minder dan 14 clubs)? Stel nuttige extra's voor: een club die een gat van meer dan 15 m vult, en bij harde wind
   // een club langer dan je langste approach (laag slaan, of een club meer). Niet automatisch: jij kiest.
   const extra=[],room=14-list.length,kc=cand.filter(c=>keepIds.has(c.id)),free=cand.filter(c=>!keepIds.has(c.id)&&!odd.has(c.id));
   if(room>0){let best=null;
-    for(let i=1;i<kc.length;i++){const lo=kc[i-1],hi=kc[i],g=hi.carry-lo.carry,m=g>15&&free.find(c=>+c.carry>+lo.carry+5&&+c.carry<+hi.carry-5);if(m&&(!best||g>best.g))best={g,c:m,lo,hi};}
-    if(best)extra.push({c:best.c,why:t("ba.xGap",{lo:clubLbl(best.lo.name),a:Math.round(+best.lo.carry),hi:clubLbl(best.hi.name),b:Math.round(+best.hi.carry)})});
+    free.filter(c=>c.fav).slice(0,room).forEach(c=>extra.push({c,why:t("ba.xFav")})); /* ★ niet nodig: als eerste voorgesteld (3.22.2) */
+    const fr=free.filter(c=>!extra.some(x=>x.c===c));
+    for(let i=1;i<kc.length;i++){const lo=kc[i-1],hi=kc[i],g=hi.carry-lo.carry,m=g>15&&fr.find(c=>+c.carry>+lo.carry+5&&+c.carry<+hi.carry-5);if(m&&(!best||g>best.g))best={g,c:m,lo,hi};}
+    if(best&&extra.length<room)extra.push({c:best.c,why:t("ba.xGap",{lo:clubLbl(best.lo.name),a:Math.round(+best.lo.carry),hi:clubLbl(best.hi.name),b:Math.round(+best.hi.carry)})});
     const ap=kc.filter(c=>use[c.id]&&use[c.id].appr.length).pop(),w=wx&&wx.spd>=25&&ap&&extra.length<room&&free.find(c=>+c.carry>+ap.carry+5&&!extra.some(x=>x.c===c));
     if(w)extra.push({c:w,why:t("ba.xWind",{club:clubLbl(ap.name),spd:Math.round(wx.spd)})});}
   return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds,extra,room};
-}
-// Na "Zet je tas zo klaar": advies volgen, en een voorgestelde extra die al in je tas zit mag blijven
-const bagAdvKeep=(adv,c)=>adv.keepIds.has(c.id)||(c.inBag!==false&&adv.extra.some(x=>x.c.id===c.id));
-// Ingedeeld voor het scherm (view-shots.js): erbij pakken, eruit halen, wat blijft, en extra's die nog thuis liggen
-function bagAdvGroups(adv){
-  const inB=c=>c.inBag!==false,ex=new Set(adv.extra.map(x=>x.c.id));
-  return{add:adv.take.filter(x=>!inB(x.c)),
-    stay:adv.take.filter(x=>inB(x.c)).concat(adv.extra.filter(x=>inB(x.c)).map(x=>({c:x.c,why:t("ba.may",{why:x.why})}))),
-    out:adv.leave.filter(x=>inB(x.c)&&!ex.has(x.c.id)),home:adv.leave.filter(x=>!inB(x.c)&&!ex.has(x.c.id)),room:adv.extra.filter(x=>!inB(x.c))};
 }
 // Tas (3.18.0): Sorteren op Club · Afstand, Aangepast na slepen (uitleg slepen: rondleiding). bag.manual: false = op club, "dist" = op afstand, true = eigen volgorde.
 function tasSortRow(){

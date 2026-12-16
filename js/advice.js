@@ -29,14 +29,18 @@ function playsLike(d){
    1. De kortste club die er komt (minstens tot 2 m voor het doel).
    2. Gaan twee clubs even ver: die met de meeste loft (ijzer 7 vóór hout 5; volgorde CATALOG, clubRank in bag.js).
    3. Voorkeursclub (★ in Tas): komt er precies één ook en gaat die hooguit FAV_OVER m verder, dan die.
-      Geen, meerdere of alle clubs ★: gewoon regel 1 en 2. De gewone keuze wordt dan het alternatief. */
+      Geen, meerdere of alle clubs ★: gewoon regel 1 en 2. De gewone keuze wordt dan het alternatief.
+   Sinds 3.22.2 één gedeelde regel (chooseClub): het tasadvies (bag.js bagAdvice) kiest precies zo. */
 const FAV_OVER=8;
 const favMark=n=>bag.clubs.some(c=>c.fav&&c.name===n)?" ★":"";
 function pickClub(p,lieF){
   const list=playable();if(!list.length)return null;
-  const eff=c=>c.carry*lieF;
+  const eff=c=>c.carry*lieF,res=chooseClub(list,p,eff);res.eff=eff(res.club);return res;
+}
+// list: clubs op carry (kort → lang); eff(c) = hoe ver de club hier gaat. Geeft {club, alt?, fav?, short?}
+function chooseClub(list,p,eff){
   const idx=list.findIndex(c=>eff(c)>=p-2);
-  if(idx<0)return{club:list[list.length-1],eff:eff(list[list.length-1]),short:true};
+  if(idx<0)return{club:list[list.length-1],short:true};
   const same=list.filter(c=>Math.abs(eff(c)-eff(list[idx]))<1);
   let c=same.reduce((a,x)=>clubRank(x)>clubRank(a)?x:a,same[0]),alt=null;
   if(same.length>1)alt=same.find(x=>x!==c);
@@ -44,7 +48,7 @@ function pickClub(p,lieF){
   const favs=list.filter(x=>x.fav&&eff(x)>=p-2&&eff(x)<=Math.max(eff(c),p)+FAV_OVER),allFav=list.every(x=>x.fav);
   let fav=false;
   if(!allFav&&favs.length===1&&favs[0]!==c){alt=c;c=favs[0];fav=true;}
-  const res={club:c,eff:eff(c)};if(alt)res.alt=alt;if(fav)res.fav=true;
+  const res={club:c};if(alt)res.alt=alt;if(fav)res.fav=true;
   return res;
 }
 

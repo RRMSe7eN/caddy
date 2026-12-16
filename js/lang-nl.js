@@ -1046,6 +1046,8 @@ I18N.nl={
   "ba.xGap":"vult het gat tussen je {lo} ({a} m) en {hi} ({b} m)",
   "ba.xWind":"bij {spd} km/u wind: een club langer dan je {club}, voor tegenwind of laag slaan",
   "ba.may":"mag mee, er is plek: {why}",
+  "ba.favPre":"voorkeursclub ★, maar ",
+  "ba.xFav":"je voorkeursclub ★ (op deze holes niet per se nodig)",
   "tas.addIn":"Erbij pakken ({n})",
   "tas.takeOut":"Eruit halen ({n})",
   "tas.stay":"Blijft in je tas ({n})",

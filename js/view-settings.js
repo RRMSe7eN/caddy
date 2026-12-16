@@ -135,3 +135,14 @@ function setSum(k){
     :k==="look"?esc(langInfo().name)+" · "+t("theme."+th):k==="data"?fmtSize(storeKbNow()*1024)+" · "+t("set.nCourses",{n:savedKeys().length})
     :k==="beta"?t("set.betaOn",{n:on,m:BETA.length}):k==="help"?t("set.version",{v:esc(versionLabel(APP_VERSION))}):"";
 }
+
+// Tasadvies ingedeeld voor het scherm (sinds 3.22.2 hier i.p.v. bag.js, dat vol zat)
+// Na "Zet je tas zo klaar": advies volgen, en een voorgestelde extra die al in je tas zit mag blijven
+const bagAdvKeep=(adv,c)=>adv.keepIds.has(c.id)||(c.inBag!==false&&adv.extra.some(x=>x.c.id===c.id));
+// Ingedeeld voor het scherm (view-shots.js): erbij pakken, eruit halen, wat blijft, en extra's die nog thuis liggen
+function bagAdvGroups(adv){
+  const inB=c=>c.inBag!==false,ex=new Set(adv.extra.map(x=>x.c.id));
+  return{add:adv.take.filter(x=>!inB(x.c)),
+    stay:adv.take.filter(x=>inB(x.c)).concat(adv.extra.filter(x=>inB(x.c)).map(x=>({c:x.c,why:t("ba.may",{why:x.why})}))),
+    out:adv.leave.filter(x=>inB(x.c)&&!ex.has(x.c.id)),home:adv.leave.filter(x=>!inB(x.c)&&!ex.has(x.c.id)),room:adv.extra.filter(x=>!inB(x.c))};
+}
