@@ -122,18 +122,20 @@ function bagAdvice(wx){
   const longest=cand[cand.length-1];
   const fwy=cand.filter(c=>!/driver/i.test(c.name));const fw=fwy.length?fwy:cand;
   // Per club onthouden op wélke holes je hem gebruikt (holenummer zoals op de scorekaart, ook bij 2× een lus van 9)
-  const use={};let hn="";const add=(c,role)=>{use[c.id]=use[c.id]||{tee:[],layup:[],appr:[]};if(!use[c.id][role].includes(hn))use[c.id][role].push(hn);};
+  // m: bij een approach de afstand naar de green, bij een lay-up wat je daarna overhoudt (voor "waarom meenemen", 3.16.0)
+  const use={};let hn="";const add=(c,role,m)=>{const u=use[c.id]=use[c.id]||{tee:[],layup:[],appr:[],m:[],left:[],n:0};u.n++;if(!u[role].includes(hn))u[role].push(hn);
+    if(m!=null)(role==="appr"?u.m:u.left).push(m);};
   holes.forEach((h,i)=>{hn=String(h.lap===2?(course.startPos||1)+i:h.no);
     const L=Math.round((h.len||0)*(1+holeWindPct(h,wx)));if(!L)return;
     // Dogleg (wind.js): net als het advies per hole eerst naar de bocht, niet recht over de bomen
     const dl=h.line&&h.line.length>2?doglegToFollow(h.line,greenCenter(h),course.feats):null;
-    if(!dl&&(h.par===3||L<=longest.carry+5)){add(pick(L),"appr");return;}
+    if(!dl&&(h.par===3||L<=longest.carry+5)){add(pick(L),"appr",L);return;}
     const first=dl?cornerClub(cand,dl,tot):longest;
     add(first,"tee");let left=L-tot(first),n=0;
     while(left>3&&n<4){n++;
       const maxC=fw[fw.length-1];
-      if(left<=maxC.carry+3){add(pick(left),"appr");left=0;}
-      else{const want=left-bag.fav;let c=maxC;if(want<tot(maxC))c=fw.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,fw[0]);add(c,"layup");left-=Math.min(tot(c),left);}
+      if(left<=maxC.carry+3){add(pick(left),"appr",left);left=0;}
+      else{const want=left-bag.fav;let c=maxC;if(want<tot(maxC))c=fw.reduce((a,x)=>Math.abs(tot(x)-want)<Math.abs(tot(a)-want)?x:a,fw[0]);add(c,"layup",Math.max(0,left-tot(c)));left-=Math.min(tot(c),left);}
     }
   });
   const keep=new Set(Object.keys(use));
@@ -148,9 +150,14 @@ function bagAdvice(wx){
   let list=bag.clubs.filter(c=>keep.has(c.id));
   if(list.length>14){const score=c=>{const u=use[c.id];return u?u.tee.length+u.layup.length+u.appr.length:0;};list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}
   const keepIds=new Set(list.map(c=>c.id));
+  // Waarom meenemen: welke slag, op welke holes en welke afstand (afgerond op 5 m: "±120" of "135–150")
+  const r5=x=>Math.round(x/5)*5,rng=a=>{const lo=r5(Math.min(...a)),hi=r5(Math.max(...a));return lo===hi?"±"+lo:lo+"–"+hi;};
+  const most=Math.max(0,...list.filter(c=>!/putter/i.test(c.name)).map(c=>use[c.id]?use[c.id].n:0));
   const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return t("ba.putt");if(!u)return t(c.id===cand[0].id?"ba.short":"ba.gap");
     const hs=a=>t("ba.holes",{n:a.length,h:a.join(", ")});
-    const p=[];if(u.tee.length)p.push(u.tee.length>4?t("ba.teeN",{n:u.tee.length}):t("ba.tee",{h:hs(u.tee)}));if(u.layup.length)p.push(t("ba.lay",{h:hs(u.layup)}));if(u.appr.length)p.push(t("ba.appr",{h:hs(u.appr)}));return p.join(" · ");};
+    const p=[];if(u.tee.length)p.push(u.tee.length>4?t("ba.teeN",{n:u.tee.length}):t("ba.tee",{h:hs(u.tee)}));
+    if(u.layup.length)p.push(t("ba.lay",{h:hs(u.layup),m:rng(u.left)}));if(u.appr.length)p.push(t("ba.appr",{h:hs(u.appr),m:rng(u.m)}));
+    if(u.n>=3&&u.n===most)p.push(t("ba.most",{n:u.n}));return p.join(" · ");};
   // Waarom thuislaten: concreet per club (getest in tests-games.js)
   const gone=cand.filter(c=>keep.has(c.id)&&!keepIds.has(c.id)),took=cand.filter(c=>keepIds.has(c.id));
   const leaveWhy=c=>{
@@ -162,5 +169,22 @@ function bagAdvice(wx){
     const lo=[...took].reverse().find(k=>+k.carry<+c.carry),hi=took.find(k=>+k.carry>+c.carry);
     return lo&&hi?t("ba.between",{lo:clubLbl(lo.name),a:Math.round(+lo.carry),hi:clubLbl(hi.name),b:Math.round(+hi.carry)}):t("ba.notNeeded");};
   const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:leaveWhy(c)}));
-  return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
+  // Ruimte over (minder dan 14 clubs)? Stel nuttige extra's voor: een club die een gat van meer dan 15 m vult, en bij harde wind
+  // een club langer dan je langste approach (laag slaan, of een club meer). Niet automatisch: jij kiest.
+  const extra=[],room=14-list.length,kc=cand.filter(c=>keepIds.has(c.id)),free=cand.filter(c=>!keepIds.has(c.id)&&!odd.has(c.id));
+  if(room>0){let best=null;
+    for(let i=1;i<kc.length;i++){const lo=kc[i-1],hi=kc[i],g=hi.carry-lo.carry,m=g>15&&free.find(c=>+c.carry>+lo.carry+5&&+c.carry<+hi.carry-5);if(m&&(!best||g>best.g))best={g,c:m,lo,hi};}
+    if(best)extra.push({c:best.c,why:t("ba.xGap",{lo:clubLbl(best.lo.name),a:Math.round(+best.lo.carry),hi:clubLbl(best.hi.name),b:Math.round(+best.hi.carry)})});
+    const ap=kc.filter(c=>use[c.id]&&use[c.id].appr.length).pop(),w=wx&&wx.spd>=25&&ap&&extra.length<room&&free.find(c=>+c.carry>+ap.carry+5&&!extra.some(x=>x.c===c));
+    if(w)extra.push({c:w,why:t("ba.xWind",{club:clubLbl(ap.name),spd:Math.round(wx.spd)})});}
+  return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds,extra,room};
+}
+// Na "Zet je tas zo klaar": advies volgen, en een voorgestelde extra die al in je tas zit mag blijven
+const bagAdvKeep=(adv,c)=>adv.keepIds.has(c.id)||(c.inBag!==false&&adv.extra.some(x=>x.c.id===c.id));
+// Ingedeeld voor het scherm (view-shots.js): erbij pakken, eruit halen, wat blijft, en extra's die nog thuis liggen
+function bagAdvGroups(adv){
+  const inB=c=>c.inBag!==false,ex=new Set(adv.extra.map(x=>x.c.id));
+  return{add:adv.take.filter(x=>!inB(x.c)),
+    stay:adv.take.filter(x=>inB(x.c)).concat(adv.extra.filter(x=>inB(x.c)).map(x=>({c:x.c,why:t("ba.may",{why:x.why})}))),
+    out:adv.leave.filter(x=>inB(x.c)&&!ex.has(x.c.id)),home:adv.leave.filter(x=>!inB(x.c)&&!ex.has(x.c.id)),room:adv.extra.filter(x=>!inB(x.c))};
 }

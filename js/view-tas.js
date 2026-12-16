@@ -51,27 +51,14 @@ function clubRow(c){
     <button type="button" class="mv" data-move="${esc(c.id)}" aria-label="${t(out?"tas.inAria":"tas.outAria",{club:n})}" title="${t(out?"tas.in":"tas.out")}">${out?ARROW_UP:ARROW_DOWN}</button>
   </div>${ui.picking===c.id?pickerHtml():""}`;
 }
-function bagAdviceCard(){
-  // Geplande ronde op deze baan met weer (plan.js)? Dan rekent het advies met de verwachte wind en temperatuur
-  const ps=ui.plan&&course&&planSame(ui.plan.c,course)?planSumNow():null,adv=bagAdvice(planWxOf(ps));
-  if(!adv)return`<section class="card"><h2>${t("tas.advTitle")}</h2><div class="small">${t("tas.advNone")}</div></section>`;
-  const same=bag.clubs.every(c=>(c.inBag!==false)===adv.keepIds.has(c.id));
-  return`<section class="card">
-    <h2>${t("tas.advTitle")}</h2>
-    <div class="small">${t("tas.advSub",{course:esc(course.name),n:adv.holes})}${ps?` ${t("rp.tasNote",{when:esc(dayLbl(ui.plan.at)+" "+hhmm(ui.plan.at))})}`:""}</div>
-    <div class="label">${t("tas.take",{n:adv.take.length})}</div>
-    <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.take.map(({c,why})=>`<span><b>${cN(c)}</b></span><span class="small" style="text-align:left">${esc(why)}</span>`).join("")}</div>
-    ${adv.leave.length?`<div class="label">${t("tas.leave",{n:adv.leave.length})}</div>
-    <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.leave.map(({c,reason})=>`<span>${cN(c)}</span><span class="small" style="text-align:left">${esc(reason)}</span>`).join("")}</div>`:""}
-    ${same?`<div class="small">${t("tas.ready")}</div>`:`<button class="btn" type="button" data-act="applyBagAdvice">${t("tas.apply")}</button>
-    `}
-  </section>`;
-}
 function viewTas(){
   const inBag=bag.clubs.filter(c=>c.inBag!==false),outBag=bag.clubs.filter(c=>c.inBag===false);
   const n=inBag.length;
   const head=`<div class="club head"><span></span><span>${t("tas.club")}</span><span>${t("tas.carry")}</span><span>${t("tas.total")}</span><span></span></div>`;
+  // Favoriete afstand: welke club is dat ongeveer? (binnen 10 m)
+  const fc=playable().reduce((a,c)=>!a||Math.abs(c.carry-bag.fav)<Math.abs(a.carry-bag.fav)?c:a,null),fcOk=fc&&Math.abs(fc.carry-bag.fav)<=10;
   return `
+  <div class="row tassort"><span class="small">${t("tas.sort")}</span><button class="pill" type="button" data-act="sortClub" aria-pressed="${!bag.manual}">${t("tas.byClub")}</button><button class="pill" type="button" data-act="sortCarry">${t("tas.byDist")}</button>${bag.manual?`<span class="small">${t("tas.ownOrder")}</span>`:""}</div>
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>${t("tas.inBag")}</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="pill" type="button" data-panel="overview" aria-label="${t("pn.overview")}">📊</button><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${t("tas.nClubs",{n})}</span></span></div>
     ${bag.example?`<div class="flagline soft"><i></i><div>${t("tas.example",{acc:account?t("tas.exCloud"):t("tas.exLogin",{btn:`<button type="button" class="linkbtn" data-panel="account">${t("pn.login")}</button>`})})}</div></div>`:""}
@@ -82,17 +69,17 @@ function viewTas(){
       ${inBag.length?inBag.map(clubRow).join(""):`<div class="empty">${t("tas.empty")}</div>`}
     </div>
     ${ui.picking==="new"?pickerHtml():`<button class="btn" type="button" data-act="addClub">${t("tas.add")}</button>`}
-    <div class="row"><span class="small">${t("tas.sort")}</span><button class="pill" type="button" data-act="sortClub" aria-pressed="${!bag.manual}">${t("tas.byClub")}</button><button class="pill" type="button" data-act="sortCarry">${t("tas.byDist")}</button>${bag.manual?`<span class="small">${t("tas.ownOrder")}</span>`:""}</div>
-    <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">${t("tas.fav")}</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="${t("tas.favAria")}"><span class="small">m</span></div>
+    <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">${t("tas.fav")}${fcOk?` <b>${t("tas.favClub",{club:cN(fc)})}</b>`:""}</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="${t("tas.favAria")}"><span class="small">m</span></div>
+    <div class="small">${t("tas.favSub")}</div>
     <div class="small">${t("tas.hint")}</div>
   </section>
-  <section class="card">
-    <div class="row" style="justify-content:space-between"><h2>${t("tas.outBag")}</h2><span class="pill num" style="font-size:14px">${t("tas.nOut",{n:outBag.length})}</span></div>
+  <section class="card"><details class="fold" data-fold="tasOut"${foldOpen("tasOut")||(ui.picking==="new-out"||outBag.some(c=>c.id===ui.picking)?" open":"")}>
+    <summary><h2>${t("tas.outBag")}</h2><span class="pill num" style="font-size:14px">${t("tas.nOut",{n:outBag.length})}</span></summary>
     <div class="bag" data-section="out">
       ${outBag.length?head+outBag.map(clubRow).join(""):`<div class="empty">${t("tas.outEmpty")}</div>`}
     </div>
     ${ui.picking==="new-out"?pickerHtml():`<button class="btn ghost" type="button" data-act="addClubOut">${t("tas.add")}</button>`}
-  </section>
+  </details></section>
 
   ${bagAdviceCard()}
   ${measuredCard()}

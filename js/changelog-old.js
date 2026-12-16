@@ -3,7 +3,7 @@
    Laden na changelog.js: voegt deze twee achteraan toe. */
 "use strict";
 CHANGELOG.push(
-  {v:"2",h:"Versie 2 · 14 en 15 december",items:[ // versie 2 (2.0.0 t/m 2.22.0) samengevat per onderdeel
+  {v:"2",h:"Versie 2 · 14 en 15 december 2026",items:[ // versie 2 (2.0.0 t/m 2.22.0) samengevat per onderdeel
     ["Kaart en knoppen","Teebox in je tee-kleur en de volgende tee met holenummer en afstand","Kaartknoppen 44 × 44, zelf in te delen onder Meer door te slepen","Hele hole en Groot; zoomen met twee vingers","Zonder bereik toont de kaart vanzelf de getekende 2D-kaart"],
     ["Gele balk","Moet je links of rechts mikken: de meters in een pijlvorm, met een glans als het verandert","Tik op het advies voor de uitleg"],
     ["Hindernissen","Tik in de lijst om de hindernis op de kaart te zien, of op de kaart om hem in de lijst te zien","Bunker, water en green zelf tekenen als ze ontbreken"],

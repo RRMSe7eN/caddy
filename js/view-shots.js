@@ -40,4 +40,24 @@ function spreadPlot(sp){
     <rect x="${sp.latLo}" y="${y(sp.dHi)}" width="${Math.max(1,sp.latHi-sp.latLo)}" height="${Math.max(1,sp.dHi-sp.dLo)}" rx="${M*0.08}" fill="var(--green)" opacity=".45"/>
     ${sp.shots.map(s=>`<circle cx="${s.off}" cy="${y(s.d)}" r="${M*0.075}" fill="${s.q==="bad"?"var(--warn)":"var(--ink)"}" stroke="var(--surface)" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join("")}
   </svg>`;
-}
+}
+/* Tasadvies (verplaatst uit view-tas.js in 3.16.0): ingeklapt, met in de kop wat er verandert.
+   Ingedeeld naar wat je moet doen: erbij pakken, eruit halen, en ingeklapt wat blijft. Plus "ruimte over": nuttige extra's (bag.js). */
+// Geplande ronde op deze baan met weer (plan.js)? Dan rekent het advies met de verwachte wind en temperatuur
+function bagAdvNow(){const ps=ui.plan&&course&&planSame(ui.plan.c,course)?planSumNow():null;return{ps,adv:bagAdvice(planWxOf(ps))};}
+function bagAdviceCard(){
+  const{ps,adv}=bagAdvNow();
+  if(!adv)return`<section class="card"><details class="fold" data-fold="tasAdv"${foldOpen("tasAdv")}><summary><h2>${t("tas.advTitle")}</h2></summary><div class="small">${t("tas.advNone")}</div></details></section>`;
+  const g=bagAdvGroups(adv),n=g.add.length+g.out.length;
+  const rows=(l,k)=>`<div class="breakdown advlist">${l.map(x=>`<span><b>${cN(x.c)}</b></span><span class="small">${esc(x[k])}</span>`).join("")}</div>`;
+  const sub=(key,l,k)=>l.length?`<details class="fold advsub" data-fold="${key}"${foldOpen(key)}><summary><span class="label">${t(key==="tasStay"?"tas.stay":"tas.home",{n:l.length})}</span></summary>${rows(l,k)}</details>`:"";
+  return`<section class="card"><details class="fold" data-fold="tasAdv"${foldOpen("tasAdv")}>
+    <summary><h2>${t("tas.advTitle")}</h2><span class="small">${n?t("tas.nChanges",{n}):t("tas.advOk")}</span></summary>
+    <div class="small">${t("tas.advSub",{course:esc(course.name),n:adv.holes})}${ps?` ${t("rp.tasNote",{when:esc(dayLbl(ui.plan.at)+" "+hhmm(ui.plan.at))})}`:""}</div>
+    ${g.add.length?`<div class="label">${t("tas.addIn",{n:g.add.length})}</div>${rows(g.add,"why")}`:""}
+    ${g.out.length?`<div class="label">${t("tas.takeOut",{n:g.out.length})}</div>${rows(g.out,"reason")}`:""}
+    ${n?`<button class="btn" type="button" data-act="applyBagAdvice">${t("tas.apply")}</button>`:`<div class="small">${t("tas.ready")}</div>`}
+    ${g.room.length?`<div class="label">${t("tas.room",{n:adv.room})}</div>${rows(g.room,"why")}`:""}
+    ${sub("tasStay",g.stay,"why")}${sub("tasHome",g.home,"reason")}
+  </details></section>`;
+}

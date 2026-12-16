@@ -27,7 +27,7 @@ function settingsCard(){
     ${sw('data-act="themeAuto"',th==="auto",t("set.themeAuto"),t("set.themeAutoSub"))}
     ${th!=="auto"?sw('data-act="themeDark"',th==="dark",t("theme.dark"),t("set.themeDarkSub")):""}
     ${sw(`data-act="navStyle" data-val="${nav?"both":"labels"}"`,nav,t("set.navCompact"),t("set.navSub"))}`)}
-    ${grp("data",`${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
+    ${grp("data",`${row("storage",t("pn.storage"),t("sto.rowSub",{kb:fmtSize(storeKb()*1024),n:t("set.nCourses",{n})}))}
     ${row("backup",t("pn.backup"),t("set.asText"))}
     ${row("privacy",t("pn.privacy"),t("set.privSub"))}`)}
     ${grp("beta",`${BETA.map(b=>sw(`data-beta="${b.k}"`,betaOn(b.k),t("beta."+b.k),t("beta."+b.k+"Sub"))).join("")}
@@ -60,11 +60,31 @@ function storageCard(){
   const rows=list.length?list.map(c=>`<li><div><b>${esc(c.name)}</b><span class="small">${c.holes} holes · ±${c.kb} kB${c.current?t("sto.inUse"):""}</span></div>
       ${c.current?"":`<button type="button" class="pill" data-forget="${esc(c.id)}">${t("sto.del")}</button>`}</li>`).join("")
     :`<li><span class="small">${t("sto.none")}</span></li>`;
-  return`<section class="card"><h2>${t("pn.storage")}</h2>
-    <div class="small">${t("sto.info",{kb:storeKb()})}</div>
+  // Sinds 3.16.0: eerst wat er per onderdeel op dit apparaat staat (store.js storeParts), dan de banen, dan het dataverbruik
+  if(!live.sto)setTimeout(stoMeasure,0);
+  const p=storeParts(),s=live.sto||{},sz=b=>fmtSize(b),tot=Object.values(p).reduce((a,b)=>a+b,0);
+  const part=(k,b,note,act)=>`<li><div><b>${t("sto.p."+k)}</b><span class="small">${b==null?"…":sz(b)}${note?" · "+note:""}</span></div>${act?`<button type="button" class="pill" data-act="${act}">${t("sto.clean")}</button>`:""}</li>`;
+  const d=dataGet(),cats=Object.keys(d.c).sort((a,b)=>d.c[b][0]-d.c[a][0]),dsum=cats.reduce((a,k)=>a+d.c[k][0],0);
+  return`<section class="card"><h2>${t("sto.here")}</h2>
+    <div class="small">${t("sto.intro")}</div>
+    <ul class="courses">${part("courses",p.courses||0,t("set.nCourses",{n:list.length}))}${part("rounds",p.rounds||0,t("sto.keepPriv"))}${part("bag",p.bag||0,t("sto.keepPriv"))}
+      ${part("fixes",p.fixes||0,t("sto.keep"))}${part("trails",p.trails||0,t("sto.trailsNote"))}
+      ${part("wx",p.wx||0,"",p.wx?"stoWx":"")}${part("errlog",p.errlog||0,"",p.errlog?"stoErr":"")}${part("app",s.app,t(s.app===0?"sto.appNone":"sto.appNote"))}</ul>
+    <div class="small">${t("sto.total",{kb:sz(tot)})}${s.total?" "+t("sto.safari",{mb:sz(s.total)}):""}</div>
+    <div class="small">${t("sto.tiles")}</div></section>
+  <section class="card"><h2>${t("pn.courses")}</h2>
+    <div class="small">${t("sto.info")}</div>
     <ul class="courses">${rows}</ul>
+  </section>
+  <section class="card"><h2>${t("sto.data")}</h2>
+    <ul class="courses">${cats.length?cats.map(k=>`<li><div><b>${t("sto.d."+k)}</b><span class="small">${d.c[k][2]?"≈ ":""}${sz(d.c[k][0])} · ${t("sto.nTimes",{n:d.c[k][1]})}</span></div></li>`).join(""):`<li><span class="small">${t("sto.noData")}</span></li>`}</ul>
+    ${cats.length?`<div class="small">${t("sto.dataTot",{kb:sz(dsum)})}</div>`:""}
+    <div class="small">${t("sto.dataNote")}</div>
+    ${cats.length?`<button class="btn ghost" type="button" data-act="stoData">${t("sto.dataReset")}</button>`:""}
   </section>`;
 }
+// 512 kB → "512 kB", 3,4 MB → "3,4 MB"
+const fmtSize=b=>!b?"0 kB":b<1048576?Math.max(1,Math.round(b/1024))+" kB":fmtFix(b/1048576,1)+" MB";
 
 /* Venster "Privacy en gegevens": wat de app bewaart en waar, wat er naar andere diensten gaat, en wissen (account.js) */
 function privacyBody(){

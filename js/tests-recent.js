@@ -1,18 +1,9 @@
 /* Mijn Caddy - tests-recent.js (tests van de nieuwste versies; oudere staan in de andere tests-bestanden)
-   3.14.0: Strava-route alleen bij de baan, redenen bij clubs die thuis kunnen blijven, hindernissen als uitklapblok,
+   3.14.0 (de Strava-route-test staat in tests-games.js): redenen bij clubs die thuis kunnen blijven, hindernissen als uitklapblok,
    Meer (handicap, licht/donker, regels en etiquette), de hole-kiezer in rijen van 9. (Loslaten van de kaart: alleen in de app te testen, daar staat de kaart.)
-   3.15.0: ronde plannen (verwachting per uur of per dag, kleding, tasadvies met wind) en Alleen bekijken. De vaste kop: alleen in de app te zien. */
+   3.15.0: ronde plannen (verwachting per uur of per dag, kleding, tasadvies met wind) en Alleen bekijken. De vaste kop: alleen in de app te zien.
+   3.16.0: tasadvies (erbij pakken, eruit halen, ruimte over, afstanden), Tas-blokken onthouden open/dicht, versiegeschiedenis 3.0–3.11 samengevat, opslag en dataverbruik. */
 "use strict";
-test("Route: alleen punten bij de baan en niet sneller dan 25 km/u", () => {
-  const h = { line: [P(0, 0), P(400, 0)], green: square(400, 0, 10) };
-  ok(trailOk(null, P(200, 250), 0, [h]), "250 m naast de fairway telt");
-  ok(!trailOk(null, P(200, 450), 0, [h]), "450 m ernaast (parkeerplaats, thuis) telt niet");
-  ok(trailOk(null, P(5000, 0), 0, []), "zonder holes geen controle");
-  const last = [...P(0, 0), 0];
-  ok(trailOk(last, P(15, 0), 11000, [h]), "lopen: 15 m in 11 s");
-  ok(trailOk(last, P(60, 0), 11000, [h]), "golfkarretje: 60 m in 11 s (±20 km/u)");
-  ok(!trailOk(last, P(150, 0), 11000, [h]), "auto: 150 m in 11 s (±49 km/u)");
-});
 test("Tasadvies: bij thuis laten een concrete reden per club", () => {
   testBag(); neutral(); testCourse(9);
   bag.clubs.push({ id: "tx", name: "Hybride", carry: 0, total: 0, brand: "", inBag: true });
@@ -111,12 +102,50 @@ test("Alleen bekijken: geen ronde, geen route, geen slagen; ver van de baan eers
     live.pos = { lat: P(300, 0)[0], lon: P(300, 0)[1], acc: 5, t: Date.now() }; eq(farFromCourse(), 0, "op de baan: niet vragen");
   } finally { ui.viewOnly = keep.v; course = keep.c; live.pos = keep.p; ui.shot = keep.s; trailMem = JSON.parse(keep.tm); live.prompt = false; }
 });
+test("Tasadvies: waarom meenemen met afstanden, erbij pakken en eruit halen, ruimte over", () => {
+  testBag(); neutral(); testCourse(9);
+  const adv = bagAdvice(), w = adv.take.map(x => x.why).join(" | ");
+  ok(/approach op holes? [\d, ]+ \((±\d+|\d+–\d+) m\)/.test(w), "approach met afstand: " + w);
+  ok(Array.isArray(adv.extra) && adv.room === 14 - adv.keepIds.size, "ruimte over: " + adv.room);
+  const c8 = bag.clubs.find(c => c.name === "8-ijzer"), keep = c8.inBag;
+  try {
+    c8.inBag = false; let g = bagAdvGroups(bagAdvice());
+    ok(g.add.some(x => x.c === c8), "8-ijzer staat thuis maar is nodig: erbij pakken");
+    c8.inBag = true; g = bagAdvGroups(bagAdvice());
+    ok(!g.add.some(x => x.c === c8) && g.stay.some(x => x.c === c8), "zit al in je tas: blijft");
+    g.out.forEach(x => ok(x.c.inBag !== false && x.reason, "eruit halen met reden: " + clubLbl(x.c.name)));
+    const a2 = bagAdvice(); bag.clubs.forEach(c => { if (bagAdvKeep(a2, c) !== a2.keepIds.has(c.id)) ok(a2.extra.some(x => x.c.id === c.id) && c.inBag !== false, "alleen een voorgestelde extra die al in je tas zit mag blijven"); });
+  } finally { c8.inBag = keep; }
+});
+test("Opslag en dataverbruik: opslag per onderdeel, downloads per soort, cache telt niet", () => {
+  const ks = [LS + ".c8.osm1", LS + ".history", LS + ".wx", LS + ".errlog", LS, LS + ".gfix.osm1", LS + ".trails", "ander.ding"], v = { [LS + ".c8.osm1"]: "x".repeat(1000) };
+  const p = storeParts(ks, k => v[k] || "ab");
+  eq(Object.keys(p).sort().join(), "bag,courses,errlog,fixes,rounds,trails,wx", "elk onderdeel apart, andere apps niet");
+  ok(p.courses > p.wx, "een baan is groter dan het weer");
+  const d = { m: "2026-12", c: {} };
+  ok(dataCount(d, { name: "https://api.open-meteo.com/v1/forecast?x", transferSize: 5000 }), "weer geteld");
+  ok(dataCount(d, { name: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/x/1/2/3.jpeg", transferSize: 0, encodedBodySize: 0 }), "luchtfoto zonder grootte: geschat");
+  ok(!dataCount(d, { name: "https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/x/1/2/4.jpeg", transferSize: 0, encodedBodySize: 20000 }), "uit de cache: telt niet");
+  ok(!dataCount(d, { name: location.origin + "/js/app.js", transferSize: 0 }), "app uit de service worker: telt niet");
+  eq(dataCat("https://service.pdok.nl/rws/ahn/wcs/v1_0?x"), "height", "hoogtekaart"); eq(dataCat("https://overpass-api.de/api/interpreter"), "course", "baangegevens");
+  eq(d.c.weather.join(), "5000,1,0", "weer: gemeten"); eq(d.c.tiles[2], 1, "luchtfoto's: ≈ geschat");
+  eq(fmtSize(512 * 1024), "512 kB", "kB"); eq(fmtSize(0), "0 kB", "niets"); ok(/^3[,.]4 MB$/.test(fmtSize(3.4 * 1048576)), "MB: " + fmtSize(3.4 * 1048576));
+});
+test("Versiegeschiedenis: datums met jaartal, 3.0–3.11 als één ingeklapt overzicht", () => {
+  ok(CHANGELOG.filter(c => c.d).every(c => /^\d+ december 2026$/.test(c.d)), "elke datum met jaartal");
+  const s = CHANGELOG.find(c => c.sum); ok(s && /3\.0 – 3\.11 · 15 december 2026/.test(s.h), "samenvatting 3.0–3.11");
+  ok(s.items.every(i => Array.isArray(i) && i.length >= 2 && i.slice(1).every(x => typeof x === "string")), "kop met subpunten, één niveau diep");
+  ok(!CHANGELOG.some(c => /^3\.([0-9]|1[01])\.\d+$/.test(c.v)), "geen losse 3.0–3.11-regels meer");
+  const keep = live.folds; try { live.folds = {}; ok(/data-fold="cl3\.0–3\.11"><summary>/.test(changelogHtml()), "ingeklapt"); } finally { live.folds = keep; }
+});
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Tasadvies: waarom meenemen met afstanden, erbij pakken en eruit halen, ruimte over": "Het tasadvies zegt nu ook waarom je een club meeneemt (welke slag, welke holes, welke afstand) en toont eerst wat er verandert. Is er plek, dan stelt het nuttige extra's voor.",
+  "Opslag en dataverbruik: opslag per onderdeel, downloads per soort, cache telt niet": "In Meer zie je wat de app bewaart en wat hij downloadt. Wat al op je iPhone stond, telt niet als download.",
+  "Versiegeschiedenis: datums met jaartal, 3.0–3.11 als één ingeklapt overzicht": "Elke datum heeft een jaartal, en versie 3.0 tot en met 3.11 staat samengevat zoals versie 1 en 2.",
   "Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets": "Hoe verder weg je tee-tijd, hoe grover de verwachting. Meer dan een week vooruit toont de app nog niets, omdat dat te onzeker is.",
   "Ronde plannen: kledingadvies uit de verwachting": "Uit temperatuur, regen, wind en onweer volgt een eenvoudig advies: laagjes, regenpak, windstopper, pet en zonnebrand.",
   "Tasadvies met verwachte wind: tegenwind maakt holes langer, andere clubs mee": "Met de verwachte wind van je tee-tijd rekent het tasadvies uit hoe lang elke hole echt speelt. Bij tegenwind neem je een langere club mee.",
   "Alleen bekijken: geen ronde, geen route, geen slagen; ver van de baan eerst vragen": "Thuis een baan bekijken bewaart niets: geen route, geen scores en geen slagen. Start je een echte ronde ver van de baan, dan vraagt de app het eerst.",
-  "Route: alleen punten bij de baan en niet sneller dan 25 km/u": "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.",
   "Tasadvies: bij thuis laten een concrete reden per club": "Bij clubs die thuis kunnen blijven staat waarom: te lang voor deze baan, bijna gelijk aan een club die meegaat, of geen afstand ingevuld.",
   "Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis opent dat blok": "De hindernissen klappen uit zoals de andere blokken. De knop Hindernis en een tik op water of bunker openen precies dat blok.",
   "Meer: handicap, licht/donker als schakelaars, regels en etiquette": "Je handicap pas je altijd aan in Meer. Licht of donker gaat met twee schakelaars, en er is een venster met regels, etiquette en veiligheid.",

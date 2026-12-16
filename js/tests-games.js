@@ -98,7 +98,7 @@ test("Wat is er nieuw: versie 1 staat ingeklapt en klapt uit met een tik", () =>
   const was=live.folds;
   try{live.folds={};let h=changelogHtml();ok(/<details class="fold clfold" data-fold="cl1"><summary><h3>Versie 1/.test(h),"ingeklapt");ok(!/<h3 class="clsep">Versie 1/.test(h),"geen losse kop meer");
     live.folds={cl1:true};h=changelogHtml();ok(/data-fold="cl1" open>/.test(h),"blijft open na tik");
-    live.folds={};h=changelogHtml();ok(/data-fold="cl2"><summary><h3>Versie 2 · 14 en 15 december/.test(h),"versie 2 ook ingeklapt");ok(!/2\.21\.0/.test(h),"geen losse 2.x-regels meer");}
+    live.folds={};h=changelogHtml();ok(/data-fold="cl2"><summary><h3>Versie 2 · 14 en 15 december 2026/.test(h),"versie 2 ook ingeklapt");ok(!/2\.21\.0/.test(h),"geen losse 2.x-regels meer");}
   finally{live.folds=was;}
 });
 test("Kaart: tik op een hindernis vindt die hindernis, ook vlak naast de rand", () => {
@@ -154,3 +154,15 @@ test("Echte app (Capacitor): betere onderdelen alleen als de plug-in er is; GPS 
   eq(platNeedsRestore(["caddy.v2"], ["caddy.v2"], "caddy."), false, "opslag staat er nog: niets doen");
   eq(platNeedsRestore([], [], "caddy."), false, "eerste keer: niets terug te zetten");
 });
+// Verplaatst uit tests-recent.js (3.16.0, groottegrens): Strava-route (3.14.0)
+test("Route: alleen punten bij de baan en niet sneller dan 25 km/u", () => {
+  const h = { line: [P(0, 0), P(400, 0)], green: square(400, 0, 10) };
+  ok(trailOk(null, P(200, 250), 0, [h]), "250 m naast de fairway telt");
+  ok(!trailOk(null, P(200, 450), 0, [h]), "450 m ernaast (parkeerplaats, thuis) telt niet");
+  ok(trailOk(null, P(5000, 0), 0, []), "zonder holes geen controle");
+  const last = [...P(0, 0), 0];
+  ok(trailOk(last, P(15, 0), 11000, [h]), "lopen: 15 m in 11 s");
+  ok(trailOk(last, P(60, 0), 11000, [h]), "golfkarretje: 60 m in 11 s (±20 km/u)");
+  ok(!trailOk(last, P(150, 0), 11000, [h]), "auto: 150 m in 11 s (±49 km/u)");
+});
+if (typeof TEST_INFO === "object") TEST_INFO["Route: alleen punten bij de baan en niet sneller dan 25 km/u"] = "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.";

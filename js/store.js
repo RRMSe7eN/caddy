@@ -58,3 +58,35 @@ function loadTheme(){try{const t=storeLS().getItem(THEME_KEY);return THEMES.some
 function applyTheme(t){if(t==="auto")delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;return t;}
 function setTheme(t){t=THEMES.some(x=>x[0]===t)?t:"auto";applyTheme(t);storeSet(THEME_KEY,t,false);return t;}
 applyTheme(loadTheme());
+
+/* ===== Opslag en dataverbruik (3.16.0, Meer › Opslag en data) =====
+   Opslag: alle sleutels van de app per onderdeel opgeteld (tekens × 2 bytes, een schatting). Rondes, tas en je baanaanpassingen
+   zijn hier niet te wissen (dat kan alleen bij Privacy en gegevens); weer en foutlogboek wel. */
+const STO_GROUPS=[["courses",/^\.(c8|slope|cinfo)\./],["fixes",/^\.(flips|gfix|tfix|grfix|hzfix|parfix|sifix|mine)\./],["rounds",/^\.(history|deleted|played|course)$/],
+  ["trails",/^\.trails?$/],["wx",/^\.wx$/],["errlog",/^\.errlog$/]];
+function storeParts(keys,get){const p={};(keys||storeKeys()).forEach(k=>{if(!k||!k.startsWith(LS))return;const r=k.slice(LS.length),g=(STO_GROUPS.find(x=>x[1].test(r))||["bag"])[0];
+  p[g]=(p[g]||0)+(((get?get(k):storeLS().getItem(k))||"").length+k.length)*2;});return p;}
+// Dataverbruik per maand, per soort. Gemeten met de Resource Timing van de browser. Geeft een site de grootte niet door
+// (bij kaarttegels en sommige diensten), dan telt een vaste schatting en staat er ≈ bij. Iets uit de cache telt niet.
+const DATA_KEY=LS+".data",DATA_EST={tiles:25e3,course:150e3,weather:4e3,height:30e3,sync:3e3,other:10e3};
+const dataYm=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");};
+function dataCat(u){let h;try{h=new URL(u,location.href);}catch(e){return null;}if(!/^https?:$/.test(h.protocol))return null;if(h.origin===location.origin)return"app";
+  const s=h.hostname+h.pathname;return/luchtfoto|arcgisonline/.test(s)?"tiles":/overpass|photon|nominatim/.test(s)?"course":/open-meteo/.test(s)?(/elevation/.test(s)?"height":"weather")
+    :/\/ahn\//.test(s)?"height":/googleapis|firebase/.test(s)?"sync":"other";}
+// Pure (getest): telt één download op bij d ({m,c:{soort:[bytes,aantal,geschat]}}); geeft true als er iets bij kwam
+function dataCount(d,e){const cat=dataCat(e.name);if(!cat)return false;let b=+e.transferSize||0,est=0;
+  if(!b){if(cat==="app"||+e.encodedBodySize>0)return false;b=DATA_EST[cat];est=1;} // 0 met bekende grootte = uit de cache
+  const c=d.c[cat]=d.c[cat]||[0,0,0];c[0]+=b;c[1]++;if(est)c[2]=1;return true;}
+let dataMem=null,dataT=0;
+function dataGet(){if(!dataMem||dataMem.m!==dataYm()){const s=storeGet(DATA_KEY,null);dataMem=s&&s.m===dataYm()&&s.c?s:{m:dataYm(),c:{}};}return dataMem;}
+const dataSave=()=>{clearTimeout(dataT);dataT=0;if(dataMem)storeSet(DATA_KEY,JSON.stringify(dataMem),false);};
+function dataReset(){dataMem={m:dataYm(),c:{}};dataSave();}
+if(!/tests\.html$/.test(location.pathname))try{ // niet op de testpagina: die mag de echte opslag niet raken
+  new PerformanceObserver(l=>{const d=dataGet();let n=0;l.getEntries().forEach(e=>{if(dataCount(d,e))n++;});if(n&&!dataT)dataT=setTimeout(dataSave,15000);}).observe({type:"resource",buffered:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&dataT)dataSave();});
+}catch(e){}
+// App-bestanden (service worker) en het totaal volgens Safari: pas meten als je het venster opent
+async function stoMeasure(){if(live.stoBusy)return;live.stoBusy=true;const r={};
+  try{if(navigator.storage&&navigator.storage.estimate)r.total=(await navigator.storage.estimate()).usage||0;}catch(e){}
+  try{if(window.caches){let n=0;for(const k of await caches.keys())if(k.startsWith("caddy-app-")){const c=await caches.open(k);for(const q of await c.keys()){const res=await c.match(q);if(res)n+=(await res.blob()).size;}}r.app=n;}}catch(e){}
+  live.sto=r;live.stoBusy=false;render();}

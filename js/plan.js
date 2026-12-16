@@ -2,7 +2,7 @@
    Ronde plannen (3.15.0): baan, datum en tee-tijd. Op Baan staat dan de kaart "Je volgende ronde" met de weersverwachting
    vanaf je tee-tijd (Open-Meteo), wat je aantrekt en welke clubs je meeneemt bij die wind (bagAdvice(wx) in bag.js).
    Hoe ver vooruit: meer dan 7 dagen = nog niets (te onzeker), 3–7 dagen = grof per dag, minder dan 3 dagen = per uur, 4 uur lang.
-   Ook "Alleen bekijken": de baan bekijken zonder ronde. Geen route, geen scores, geen "Is je bal hier?", niets bij Eerdere rondes. */
+   Ook "Alleen bekijken": de baan bekijken zonder ronde. Geen route, geen scores, geen "Is je bal hier?", niets bij Eerdere rondes. Plus de opschoonknoppen van Opslag en data. */
 "use strict";
 const PLAN={MAX_DAYS:14,HOURLY_DAYS:3,DAILY_DAYS:7,FAR_M:2000,HEAD_KMH:8};
 const pad2=n=>String(n).padStart(2,"0");
@@ -144,6 +144,9 @@ function planClick(btn){
   if(a==="viewGo"){ui.viewOnly=false;startRound();persist();render();window.scrollTo(0,0);return true;} // course.js: nu een echte ronde
   if(a==="viewStop"){ui.viewOnly=false;leaveRound();persist();closePanel();return true;}
   if(a==="farNo"){ui.confirmFar=false;render();return true;}
+  // Meer › Opslag en data (view-settings.js, store.js): weer, foutlogboek en de datateller opschonen
+  if(a==="stoWx"||a==="stoErr"){storeDel(LS+(a==="stoWx"?".wx":".errlog"));live.sto=null;toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
+  if(a==="stoData"){dataReset();toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
   if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;return false;} // events.js start de ronde
   if(ui.viewOnly&&a==="shotStart"){toast(t("vo.shot"),{kind:"info"});return true;}
   if(ui.viewOnly&&a==="finishRound"){openPanel("holes");return true;}

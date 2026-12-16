@@ -13,7 +13,7 @@
 const TOURS=[
   {id:"intro",min:1,steps:[{c:1},{sel:'[data-tab="baan"]'},{sel:'[data-tab="ronde"]'},{sel:'[data-tab="tas"]'},{sel:'[data-tab="set"]'},{sel:"#gpsBtn"},{sel:"#hdrVer"}]},
   {id:"start",min:1,tab:"baan",need:()=>!roundRunning(),steps:[{sel:"#q"},{sel:'[data-act="nearby"]'},{c:1}]},
-  {id:"bag",min:1,tab:"tas",steps:[{sel:'[data-section="in"]'},{sel:'[data-section="out"]'},{sel:'[data-act="addClub"]'},{sel:'[data-act="sortCarry"]'}]},
+  {id:"bag",min:1,tab:"tas",steps:[{sel:'[data-section="in"]'},{sel:'[data-section="out"],[data-fold="tasOut"]'},{sel:'[data-act="addClub"]'},{sel:'[data-act="sortCarry"]'}]},
   {id:"play",min:2,tab:"baan",need:()=>roundRunning(),alt:"start",steps:[{sel:"#map",clip:"#pdock"},{sel:'[data-act="nextHole"]'},{sel:'[data-act="mapView"]'},
     {sel:'[data-act="layerA"],[data-act="layerS"]'},{sel:".ptools"},{sel:"#pdock .qa-top,#pdock .pcard,#pdock"},{sel:'[data-act="shotStart"]'}]},
   {id:"score",min:1,tab:"ronde",need:()=>roundRunning(),alt:"start",steps:[{sel:".sc"},{sel:".stats"},{sel:'[data-panel="game"]'}]},

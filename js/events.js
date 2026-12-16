@@ -137,7 +137,7 @@ function onViewClick(e){
   if(a==="shotNo"){live.prompt=false;ui.ballLie=null;render();}
   if(a==="shotHere"){if(me()){live.askedAt=me();live.prompt=true;}render();}
   if(a==="shotCancel"){ui.shot=null;live.prompt=false;live.askedAt=null;persist();render();}
-  if(a==="applyBagAdvice"){const adv=bagAdvice();if(adv){bag.clubs.forEach(c=>{c.inBag=adv.keepIds.has(c.id);});ui.swapMsg=["tas.applied",{course:course.name,n:adv.take.length}];persist();render();window.scrollTo(0,0);}}
+  if(a==="applyBagAdvice"){const{adv}=bagAdvNow();if(adv){bag.clubs.forEach(c=>{c.inBag=bagAdvKeep(adv,c);}); /* view-shots.js: zelfde advies als op het scherm, ook met de wind van je geplande ronde */ui.swapMsg=["tas.applied",{course:course.name,n:adv.take.length}];persist();render();window.scrollTo(0,0);}}
   if(a==="autoLearn"){bag.autoLearn=bag.autoLearn===false;persist();render();}
   if(a==="clearShots"){if(ui.confirmShots){bag.shots=[];ui.confirmShots=false;persist();}else ui.confirmShots=true;render();}
   if(a==="flipHole"){const h=curHole();const m=h&&course.allHoles&&course.allHoles.find(x=>x.loop===h.loop&&x.no===h.no);if(m){course.flips=course.flips||{};const k=h.loop+"|"+h.no;
