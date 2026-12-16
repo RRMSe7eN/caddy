@@ -74,12 +74,12 @@ function signOut(){account=null;saveAccount();}
 /* Wisselen van account op één toestel. We onthouden wie hier het laatst was ingelogd (lastAcct). Logt daarna iemand
    anders in, dan eerst vragen: de gegevens van dit toestel wissen of samenvoegen? Zo komen rondes en notities van de
    vorige gebruiker niet ongemerkt in de cloud van de nieuwe. Nooit eerder ingelogd: dat zijn je eigen gegevens. */
-const KEEP_KEYS=[".account",".loginEmail",".skin",".theme",".lang",".linkpref",".lastAcct"];
+const KEEP_KEYS=[".account",".loginEmail",".theme",".lang",".linkpref",".lastAcct"];
 const lastAcct=()=>storeGet(LS+".lastAcct",null);
 function rememberAcct(){if(account)storeSet(LS+".lastAcct",JSON.stringify({uid:account.uid,email:account.email}),true);}
 const otherAcct=(prev,uid)=>!!(prev&&prev.uid&&uid&&prev.uid!==uid);
 const maskMail=e=>{const[n,d]=String(e||"").split("@");return n&&d?n[0]+"…@"+d:t("swa.other");};
-// Alle persoonlijke gegevens van dit toestel weg: tas, rondes, banen, correcties, route. Account, skin en thema blijven.
+// Alle persoonlijke gegevens van dit toestel weg: tas, rondes, banen, correcties, route. Account en thema blijven.
 function wipeLocal(){
   storeKeys().filter(k=>(k===LS||k.startsWith(LS+"."))&&!KEEP_KEYS.some(s=>k===LS+s)).forEach(k=>{try{storeLS().removeItem(k);}catch(e){}});
 }
@@ -129,7 +129,7 @@ async function deleteAccount(){
     return{ok:true};
   }finally{signOut();forgetCloud();try{storeLS().removeItem(LS+".lastAcct");}catch(e){}live.deleting=false;}
 }
-// Alles van dit apparaat af, ook je account en het bewaarde e-mailadres. Skin en thema blijven.
+// Alles van dit apparaat af, ook je account en het bewaarde e-mailadres. Thema blijft.
 function wipeAll(){signOut();wipeLocal();[".lastAcct",".loginEmail",".account"].forEach(k=>{try{storeLS().removeItem(LS+k);}catch(e){}});Plat.reload();}
 // Knoppen in het privacyvenster (events.js)
 async function privClick(a){

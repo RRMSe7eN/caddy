@@ -81,11 +81,11 @@ function hazardAt(rows,pt,tol){
     const q=P.map(xy);for(let j=0;j<q.length;j++)if(segD(q[j],q[(j+1)%q.length])<=tol)return i;}
   return -1;
 }
-// Op de kaart op een hindernis getikt (map.js): venster Hindernissen, die rij knippert en de hindernis licht op de kaart op
+// Op de kaart op een hindernis getikt (map.js): Uitleg bij het advies, blok Hindernissen open, die rij knippert en de hindernis licht op de kaart op
 function openHazard(i){
   const z=hazardRows(live.adv)[i];if(!z)return;const until=Date.now()+3000;
   live.hzPick={i,until};live.hzFlash={pts:z.pts,until};openPanel("hazards");
-  const el=document.querySelector(`.hzitem[data-hz="${i}"]`);if(el)el.scrollIntoView({block:"nearest"});
+  sheetScrollTo(document.querySelector(`.hzitem[data-hz="${i}"]`),60); // overlay.js
   setTimeout(()=>{if(live.hzPick&&Date.now()>=live.hzPick.until){live.hzPick=null;live.hzFlash=null;render();}},3100);
 }
 // Pure (getest): ligt een vlak (water/bunker) bij deze hole? Een hoekpunt binnen maxM van de holelijn, of de lijn loopt erdoorheen (rechthoek eromheen)

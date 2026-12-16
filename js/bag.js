@@ -144,6 +144,16 @@ function bagAdvice(){
   const why=c=>{const u=use[c.id];if(/putter/i.test(c.name))return t("ba.putt");if(!u)return t(c.id===cand[0].id?"ba.short":"ba.gap");
     const hs=a=>t("ba.holes",{n:a.length,h:a.join(", ")});
     const p=[];if(u.tee.length)p.push(u.tee.length>4?t("ba.teeN",{n:u.tee.length}):t("ba.tee",{h:hs(u.tee)}));if(u.layup.length)p.push(t("ba.lay",{h:hs(u.layup)}));if(u.appr.length)p.push(t("ba.appr",{h:hs(u.appr)}));return p.join(" · ");};
-  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:t(odd.has(c.id)?"ba.odd":+c.carry>0?"ba.notNeeded":"ba.noDist")}));
+  // Waarom thuislaten: concreet per club (getest in tests-games.js)
+  const gone=cand.filter(c=>keep.has(c.id)&&!keepIds.has(c.id)),took=cand.filter(c=>keepIds.has(c.id));
+  const leaveWhy=c=>{
+    if(odd.has(c.id))return t("ba.odd");if(!(+c.carry>0))return t(/putter/i.test(c.name)?"ba.notNeeded":"ba.noDist");
+    if(gone.includes(c)){const u=use[c.id],hs=u?[...u.tee,...u.layup,...u.appr]:[];return t(hs.length?"ba.cap":"ba.capNone",{h:hs.join(", ")});}
+    const top=took[took.length-1];if(top&&+c.carry>+top.carry)return t("ba.long",{club:clubLbl(top.name),m:Math.round(tot(top))});
+    const near=took.reduce((a,k)=>!a||Math.abs(k.carry-c.carry)<Math.abs(a.carry-c.carry)?k:a,null);
+    if(near&&Math.abs(near.carry-c.carry)<=6)return t("ba.same",{club:clubLbl(near.name),a:Math.round(+c.carry),b:Math.round(+near.carry)});
+    const lo=[...took].reverse().find(k=>+k.carry<+c.carry),hi=took.find(k=>+k.carry>+c.carry);
+    return lo&&hi?t("ba.between",{lo:clubLbl(lo.name),a:Math.round(+lo.carry),hi:clubLbl(hi.name),b:Math.round(+hi.carry)}):t("ba.notNeeded");};
+  const leave=bag.clubs.filter(c=>!keepIds.has(c.id)).map(c=>({c,reason:leaveWhy(c)}));
   return{holes:holes.length,take:bag.clubs.filter(c=>keepIds.has(c.id)).map(c=>({c,why:why(c)})),leave,keepIds};
 }

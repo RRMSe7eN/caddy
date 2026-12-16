@@ -121,10 +121,9 @@ test("Met GPS bij de tee: gewoon afslag (Driver mag, geen ligging); 150 m verder
   ok(!a.atTee, "niet meer bij de tee"); eq(a.steps[0].lbl === "Afslag", false, "geen afslag meer"); ok(a.steps[0].club !== "Driver", "geen Driver van de fairway");
   live.pos = null;
 });
-test("Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagina", () => {
-  eq(applySkin("bestaat-niet"), "klassiek", "onbekend = klassiek"); ok(!document.documentElement.dataset.skin, "klassiek heeft geen data-skin");
-  eq(applySkin("neon"), "neon", "neon"); eq(document.documentElement.dataset.skin, "neon", "pagina krijgt neon");
-  applySkin("klassiek");
+test("Licht of donker: automatisch, of vast licht of donker op de pagina", () => {
+  eq(applyTheme("dark"), "dark", "donker"); eq(document.documentElement.dataset.theme, "dark", "pagina krijgt donker");
+  applyTheme("auto"); ok(!document.documentElement.dataset.theme, "automatisch volgt de iPhone"); applyTheme(loadTheme());
 });test("Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit", () => {
   const H = 541, k = perspK();
   ok(k > 1.5 && k < 2.5, "kaart ongeveer 1,9 keer zo hoog");

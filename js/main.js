@@ -13,6 +13,7 @@ async function wake(on,quiet){
 if(!Plat.canWake())wb.hidden=true;
 wb.addEventListener("click",()=>wake(wb.getAttribute("aria-pressed")!=="true"));
 document.getElementById("gpsBtn").addEventListener("click",gpsInfoToast);
+{const hb=document.getElementById("hdrBeta");if(hb)hb.addEventListener("click",()=>{ui.panel=null;ui.tab="set";render();const g=document.getElementById("sg-beta");if(g)g.scrollIntoView({block:"start"});});} // BÈTA: naar Meer › Bèta
 {const hv=document.getElementById("hdrVer");if(hv){hv.textContent=versionLabel(APP_VERSION);hv.addEventListener("click",()=>openPanel("changelog"));}} // klein versienummer achter het logo
 // Terug in de app: weer bijwerken en zo nodig synchroniseren (ophalen hooguit elk kwartier, zie sync.js)
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(wb.getAttribute("aria-pressed")==="true")wake(true,true);ensureWeather();autoSync();});

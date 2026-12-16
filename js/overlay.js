@@ -16,7 +16,7 @@ const PANELS={
   baancheck:{label:()=>course?course.name:t("nav.course"),title:()=>t("pn.baancheck"),body:()=>baancheckBody()}, // view-extra.js
   gps:{label:()=>"GPS",title:()=>t("pn.gps"),body:()=>gpsHelpBody()},
   why:{label:holeLbl,title:()=>t("tool.advice"),body:()=>moreBody()},            // view-advice.js (nu samen met "more")
-  hazards:{label:holeLbl,title:()=>t("tool.hazards"),body:()=>hazardBody(live.adv)},
+
   green:{label:holeLbl,title:()=>t("pn.green"),body:()=>greenBody(curHole(),gpsInfo())},       // view-green.js
   game:{label:()=>t("pl.thisRound"),title:()=>t("pn.game"),body:()=>gameBody()},                    // view-game.js
   hcp:{label:()=>t("pl.thisRound"),title:()=>t("pn.hcp"),body:()=>hcpBody(roundStableford(hcpRound()))}, // view-ronde.js
@@ -26,7 +26,7 @@ const PANELS={
 
   strava:{label:()=>t("pl.thisRound"),title:()=>t("pn.strava"),body:()=>stravaBody()},           // trail.js
   account:{label:()=>t("pl.settings"),title:()=>t(account?"pn.account":"pn.login"),body:()=>accountCard()},  // view-account.js
-  skin:{label:()=>t("pl.settings"),title:()=>t("pn.skin"),body:()=>skinCard()},
+  rules:{label:()=>t("pl.settings"),title:()=>t("pn.rules"),body:()=>rulesBody()}, // view-settings.js
   storage:{label:()=>t("pl.settings"),title:()=>t("pn.storage"),body:()=>storageCard()},    // view-settings.js
   backup:{label:()=>t("pl.settings"),title:()=>t("pn.backup"),body:()=>backupBody()},     // view-tas.js
   privacy:{label:()=>t("pl.settings"),title:()=>t("pn.privacy"),body:()=>privacyBody()}, // view-settings.js
@@ -52,7 +52,11 @@ function gpsHelpBody(){
 }
 const PANEL_CLOSE_ON=["placeTee","placeGreen","placePin"];
 // Vanuit een venster een ander venster openen: het vorige onthouden, zodat ‹ Terug ernaar teruggaat (✕ sluit alles)
-function openPanel(name){ui.toolsOpen=false;live.panelStack=panelPush(live.panelStack,ui.panel,name);ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;}
+// "hazards" is geen eigen venster meer: Uitleg bij het advies met het blok Hindernissen uitgeklapt, en daarheen schuiven
+function openPanel(name){ui.toolsOpen=false;const hz=name==="hazards";if(hz){live.folds=Object.assign({},live.folds,{hz:true});name="why";}live.panelStack=panelPush(live.panelStack,ui.panel,name);ui.panel=name;ui.panelAnim=true;render();ui.panelAnim=false;
+  if(hz)sheetScrollTo(document.querySelector('details[data-fold="hz"]'));}
+// Alleen het venster schuiven (niet de pagina eronder), zodat el bovenaan in beeld staat
+function sheetScrollTo(el,pad){const sh=el&&el.closest(".sheet");if(sh)sh.scrollTop+=el.getBoundingClientRect().top-sh.getBoundingClientRect().top-(pad==null?8:pad);}
 function panelBack(){if(ui.panel==="game"&&typeof gamePrune==="function")gamePrune();const s=live.panelStack||[];ui.panel=s.length?s[s.length-1]:null;live.panelStack=s.slice(0,-1);render();}
 // Pure (getest): nieuwe stapel na openen. Zelfde venster of geen venster open = geen stap terug erbij
 function panelPush(stack,from,to){const s=(stack||[]).filter(n=>n!==to);return from&&from!==to?[...s.filter(n=>n!==from),from].slice(-5):from?s:[];}

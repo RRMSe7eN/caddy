@@ -29,6 +29,9 @@ function playClick(btn){
   if(d.act==="bkTrails"){ui.bkTrails=!ui.bkTrails;render();return true;} // Back-up: routes meenemen (backup.js)
   if(d.act==="restore"&&typeof trailFromBackup==="function")trailFromBackup(document.getElementById("backup").value); // routes erbij; de rest doet events.js
   if(d.act==="navStyle"){ui.navStyle=d.val==="labels"?"labels":null;persist();render();return true;} // Meer › Onderbalk
+  // Licht of donker (store.js): Automatisch uit = vast op wat je nu ziet; daarna kies je Donker aan of uit
+  if(d.act==="themeAuto"){const dark=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches;setTheme(loadTheme()==="auto"?(dark?"dark":"light"):"auto");render();return true;}
+  if(d.act==="themeDark"){setTheme(loadTheme()==="dark"?"light":"dark");render();return true;}
   if(d.act==="speakAuto"||d.act==="speakShort"){ui[d.act]=!ui[d.act];persist();render();return true;} // speak.js
   if(d.act==="speak"&&!course){speakNow(t("spk.sample"));return true;} // Meer › Voorlezen proberen zonder baan: een voorbeeldzin
   if(d.act==="speak"){const h=curHole();speakNow(speakText(h,holeAdvice(h,gpsInfo()),holeNoOf(ui.hole)));return true;} // speak.js

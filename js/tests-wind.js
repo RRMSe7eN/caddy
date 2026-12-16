@@ -173,8 +173,8 @@ test("Talen: meldingen, weer en account in het Engels", () => {
     eq(wxToastText("same", { time: "2026-12-15T10:15", spd: 14, gust: 24 }, 3).msg + "|" + wxToastText("err", null, 0).sub, "No new reading|No weather yet", "weermelding");
     eq(syncCountText({ club: 2, shot: 1, rounds: 1 }), "2 changes to your clubs, 1 measurement, 1 round", "synchronisatie");
     eq(authErr("EXPIRED_OOB_CODE"), "This link has expired. Request a new link.", "inlogfout");
-    eq(SKINS[1].name + "/" + THEMES[2][1] + "/" + t("gps.denied"), "Bright sunlight/Dark/Safari isn't allowed to use your location.", "skin, thema en GPS");
-    LANG = "nl"; eq(SKINS[1].name + "/" + authErr("EXPIRED_OOB_CODE"), "Fel zonlicht/Deze link is verlopen. Vraag een nieuwe link aan.", "Nederlands ongewijzigd");
+    eq(THEMES[2][1] + "/" + t("gps.denied"), "Dark/Safari isn't allowed to use your location.", "thema en GPS");
+    LANG = "nl"; eq(THEMES[2][1] + "/" + authErr("EXPIRED_OOB_CODE"), "Donker/Deze link is verlopen. Vraag een nieuwe link aan.", "Nederlands ongewijzigd");
   } finally { LANG = was; storeLS = keepLS; }
 });
 test("Talen: datums en vensterknoppen volgen de taal", () => {

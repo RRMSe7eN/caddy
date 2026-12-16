@@ -35,7 +35,7 @@ Object.assign(TEST_INFO,{
 "WHS: differential en geschatte handicap uit 3 rondes":"De geschatte handicap volgt de WHS-regels.",
 "Stableford van een bewaarde ronde":"Ook achteraf kloppen de punten van een ronde.",
 "Met GPS bij de tee: gewoon afslag (Driver mag, geen ligging); 150 m verder: volgende slag zonder Driver":"Op de tee mag de Driver; op de fairway adviseert de app hem niet meer.",
-"Skin kiezen: onbekende naam wordt Klassiek, keuze zet data-skin op de pagina":"Het uiterlijk wisselen werkt, en een onbekende keuze valt terug op Klassiek.",
+"Licht of donker: automatisch, of vast licht of donker op de pagina":"Licht of donker wisselen werkt, en Automatisch volgt weer je iPhone.",
 "Matchplay: stand, slagen op de moeilijkste holes en '3&2'":"Een matchplay-stand wordt goed bijgehouden en genoteerd.",
 "Skins: gelijk = doorschuiven, daarna wint de laagste alles":"Bij skins schuift een gelijke hole door naar de volgende.",
 "Scramble: teamhandicap volgens WHS (35% + 15%) en netto score":"De teamhandicap bij een scramble volgens de officiële regel.",

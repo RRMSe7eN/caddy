@@ -64,7 +64,7 @@ function startHcpHtml(holes){
   const rk=ratingKey(holes,course.name),cd=courseData(course.name,holes[0]&&holes[0].loop);
   const saved=(bag.ratings||{})[rk],rt=saved||defaultRating(cd);
   const tees=teeColorRow(rk);
-  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`${tees}<div class="small">Handicap ${esc(hcpText(bag.hcp))} · ${rt.t?esc(rt.t)+" · ":""}CR ${esc(nlNum(rt.cr))} · Slope ${rt.slope} <button type="button" class="linkbtn" data-act="startHcpEdit">${t("sh.edit")}</button></div>`;
+  if(bag.hcp!=null&&rt.cr&&rt.slope&&!ui.startHcpEdit)return`${tees}<div class="small">Handicap ${esc(hcpText(bag.hcp))} · ${rt.t?esc(rt.t)+" · ":""}CR ${esc(nlNum(rt.cr))} · Slope ${rt.slope} </div><button type="button" class="btn ghost wide" data-act="startHcpEdit">${t("sh.edit")}</button>`;
   const q=encodeURIComponent(course.name+" course rating slope");
   return`${tees}<div class="starthcp"><span class="label">${t("sh.title")} <span class="small">(${t("sh.optional")})</span></span>
     ${cd?teePills(rk,cd,rt):""}

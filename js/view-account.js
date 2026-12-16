@@ -42,14 +42,7 @@ function accountCard(){
     <div class="small">${t("acc.noPw")}</div>
   </section>`;
 }
-// Kaart Uiterlijk: skin kiezen (skins.js). Het voorbeeldvlakje toont de kleuren van die skin.
-function skinCard(){
-  const cur=loadSkin();
-  return`<section class="card"><h2>${t("pn.skin")}</h2>
-    <div class="skins">${SKINS.map(s=>`<button type="button" class="skin" data-skin="${s.id}" aria-pressed="${s.id===cur}"><span class="sw sw-${s.id}" aria-hidden="true"><i></i><i></i><i></i></span><b>${esc(s.name)}</b><span class="small">${esc(s.txt)}</span></button>`).join("")}</div>
-    ${cur==="klassiek"?`<div class="field"><span class="label">${t("skin.theme")}</span><div class="seg" role="group">${THEMES.map(([v,l])=>`<button type="button" data-theme="${v}" aria-pressed="${loadTheme()===v}">${l}</button>`).join("")}</div><span class="small">${t("skin.autoInfo")}</span></div>`:""}
-  </section>`;
-}// Net ingelogd en hier staat een andere tas dan in de cloud (sync.js fullSync): wat wil je houden?
+// Net ingelogd en hier staat een andere tas dan in de cloud (sync.js fullSync): wat wil je houden?
 function syncAskHtml(){
   const q=live.syncAsk;if(!q)return"";
   return`<div class="syncask"><b>${t("sa.q")}</b>

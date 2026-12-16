@@ -52,7 +52,7 @@ test("Uitleg bij het advies: plan bovenaan, de rest uitklapbaar, kaartlegenda", 
     why: null, aim: null, onHole: false, hz: [{ lo: 80, hi: 100, side: "voor" }], d: 300, pin: false };
   const h = adviceMore(a);
   ok(h.indexOf('class="plan"') < h.indexOf('data-fold="tips"'), "plan eerst");
-  ok(h.includes('data-panel="hazards"') && h.includes('data-fold="map"'), "hindernissen en kaartlegenda");
+  ok(h.includes('data-fold="hz"') && h.includes('data-fold="map"'), "hindernissen en kaartlegenda");
   eq((h.match(/class="lgsw"/g) || []).length, 7, "zeven onderdelen uitgelegd (met stipjes en verschoven mikpunt)");
 });
 test("Grijze knop zegt waarom: Ik sla nu zonder vers GPS", () => {
@@ -93,7 +93,7 @@ test("Meer: zes groepen in eigen vlakken, schakelaars in de lijst, geen venster 
     ok(/data-saver="1" role="switch" aria-checked="true"/.test(h), "batterij sparen is een schakelaar die aan staat");
     ok(!/data-panel="speak"/.test(h) && !PANELS.speak, "geen apart venster voor voorlezen");
     ok(!/data-act="speakShort"/.test(h), "kort voorlezen pas zichtbaar als voorlezen aan staat");
-    ["account", "tools", "lang", "skin", "storage", "backup", "privacy", "tours", "changelog"].forEach(p => ok(h.includes(`data-panel="${p}"`), "regel " + p));
+    ["account", "tools", "lang", "rules", "storage", "backup", "privacy", "tours", "changelog"].forEach(p => ok(h.includes(`data-panel="${p}"`), "regel " + p));
     const order = ["account", "tools", "lang", "storage", "tours"].map(p => h.indexOf(`data-panel="${p}"`));
     ok(order.every((v, i) => !i || v > order[i - 1]), "volgorde: account, op de baan, weergave, gegevens, hulp");
     ok(tourOf("more").steps.every(s => !s.sel || h.includes(s.sel.replace(/^\[|\]$/g, "").split("=")[0])), "rondleiding Instellingen vindt elk onderdeel");

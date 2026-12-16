@@ -52,6 +52,7 @@ function applyBox(svg,b){svg.setAttribute("viewBox",`${b.x.toFixed(1)} ${b.y.toF
 function bindMapGestures(){
 view.addEventListener("pointerdown",e=>{
   const svg=e.target.closest&&e.target.closest("#mapsvg");if(!svg||!live.mapBase)return;
+  if(e.isPrimary)mapPtrs.clear(); // eerste vinger van een nieuwe aanraking: vingers die nooit "los" meldden vergeten
   mapPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const cur=zoomBox(live.mapBase,live.mapView);
   // Op je oranje punt begonnen? Dan versleep je het punt in plaats van de kaart (map-wind.js)
@@ -87,7 +88,9 @@ function mapPtrEnd(e){
   // Na slepen of knijpen geen meting, maar wel opnieuw tekenen (letters en stippen op de juiste maat)
   if(moved){live.mapMovedAt=Date.now();render();}
 }
-view.addEventListener("pointerup",mapPtrEnd);view.addEventListener("pointercancel",mapPtrEnd);
+// Loslaten op de hele pagina opvangen: til je je vinger op boven de kop of de onderbalk, dan telt dat ook (anders bleef de kaart "vast")
+document.addEventListener("pointerup",mapPtrEnd,true);document.addEventListener("pointercancel",mapPtrEnd,true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){mapPtrs.clear();mapG=null;}});
 // iPhone: niet de pagina laten scrollen als je vinger op je punt begint
 view.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest("[data-drag]"))e.preventDefault();},{passive:false});
 }

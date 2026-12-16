@@ -54,8 +54,6 @@ function onViewClick(e){
   if(btn.dataset.cstar){const n=+btn.dataset.cstar,cur=((bag.reviews||{})[courseKey(live.cinfo)]||{}).s;setReview(live.cinfo,n===cur?0:n,null);
     document.querySelectorAll("[data-cstar]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.cstar<=(n===cur?0:n)));return;}
   if(btn.dataset.step){ui.dist=clampInt(ui.dist+ +btn.dataset.step,1,600,140);persist();render();return;}
-  if(btn.dataset.skin){setSkin(btn.dataset.skin);render();return;}
-  if(btn.dataset.theme){setTheme(btn.dataset.theme);render();return;} // skins.js
   // Opgeslagen baan verwijderen: meteen weg, met "Ongedaan maken" in de melding (toast.js)
   if(btn.dataset.forget){const id=btn.dataset.forget,c=savedCourses().find(x=>x.id===id),keys=[LS+".c8."+id,LS+".slope."+id],snap=keys.map(k=>[k,storeLS().getItem(k)]);
     if(forgetCourse(id)){render();toast(t("msg.courseDel",{name:c?c.name:t("nav.course")}),{undo:()=>{snap.forEach(([k,v])=>{if(v!=null)storeLS().setItem(k,v);});render();}});}return;}

@@ -20,6 +20,7 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(b.dataset.tab===ui.tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   const act=document.activeElement,fid=act&&(act.tagName==="INPUT"||act.tagName==="TEXTAREA")&&view.contains(act)?act.id:null;
   const sel=fid&&act.selectionStart!=null?[act.selectionStart,act.selectionEnd]:null;
+  {const hb=document.getElementById("hdrBeta"),on=typeof BETA!=="undefined"&&BETA.some(b=>betaOn(b.k));if(hb&&hb.hidden===on){hb.hidden=!on;hb.parentNode.parentNode.classList.toggle("beta",on);}} // label BÈTA bovenin
   if(ui.tab==="plan"||ui.tab==="slag")ui.tab="baan"; // Plan en Slag zijn opgegaan in Baan (Zelf rekenen is nu een venster)
   // Uitgeklapte uitleg (details met data-key) open houden als het scherm opnieuw getekend wordt (bijv. bij een GPS-update)
   const ss=view.querySelector(".sheet"),sst=ss?[ss.classList.contains("panel"),ss.scrollTop]:null; // venster: niet naar boven springen bij een tik

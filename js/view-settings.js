@@ -1,5 +1,5 @@
 /* Mijn Caddy - view-settings.js
-   Tabblad Meer (instellingen) in zes groepen: Account, Op de baan, Weergave, Gegevens, Bèta (proeffuncties, config.js BETA), Hulp en info. Ook de welkomstkaart voor de eerste keer.
+   Tabblad Meer (instellingen) in zes groepen: Account, In de baan, Weergave, Gegevens, Bèta (proeffuncties, config.js BETA), Hulp en info. Ook de welkomstkaart voor de eerste keer.
    Aan/uit (voorlezen, batterij) en de onderbalk stel je direct in de lijst in; een regel met › opent een venster (overlay.js). */
 "use strict";
 function viewSettings(){return settingsCard();}
@@ -9,7 +9,7 @@ function settingsCard(){
   const sw=(attr,on,l,sub)=>`<button type="button" class="setrow setsw" ${attr} role="switch" aria-checked="${!!on}"><span>${l}${sub?`<small>${sub}</small>`:""}</span><i class="sw" aria-hidden="true"></i></button>`;
   // Per groep een eigen vlak, met het kopje erboven (zoals Instellingen op de iPhone)
   const grp=(k,body)=>`<h3 class="setgrp" id="sg-${k}">${t("set.g."+k)}</h3><div class="card setcard" role="group" aria-labelledby="sg-${k}">${body}</div>`;
-  const sk=SKINS.find(s=>s.id===loadSkin())||SKINS[0],n=savedCourses().length;
+  const n=savedCourses().length,th=loadTheme();
   const speak=canSpeak()?`${sw('data-act="speakAuto"',ui.speakAuto,t("set.spkAuto"),t("spk.auto"))}
     ${ui.speakAuto?sw('data-act="speakShort"',ui.speakShort,t("set.spkShort"),t("spk.short")):""}
     <button type="button" class="setrow" data-act="speak"><span>${t("set.spkTry")}</span></button>
@@ -18,12 +18,14 @@ function settingsCard(){
   // Titel alleen voor VoiceOver: onderin staat Meer al gemarkeerd
   return`<section class="settings"><h2 class="vh">${t("set.title")}</h2>
     ${grp("acct",row("account",t(account?"pn.account":"pn.login"),t(account?"set.loggedIn":"set.optional")))}
-    ${grp("play",`${speak}
+    ${grp("play",`<label class="setrow setfield"><span>${t("set.hcp")}<small>${t("set.hcpSub")}</small></span><input id="hcpIdx" type="text" inputmode="decimal" autocomplete="off" value="${esc(hcpText(bag.hcp))}" placeholder="${t("hc.ph",{v:24.5})}"></label>
+    ${speak}
     ${sw('data-saver="1"',ui.saver,t("saver.title"),t("saver.sub"))}
     ${sw('data-act="trailFine"',ui.trailFine,t("set.trailFine"),t("set.trailFineSub"))}
     ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}`)}
     ${grp("look",`${row("lang",t("set.language"),esc(langInfo().name))}
-    ${row("skin",t("pn.skin"),esc(sk.name))}
+    ${sw('data-act="themeAuto"',th==="auto",t("set.themeAuto"),t("set.themeAutoSub"))}
+    ${th!=="auto"?sw('data-act="themeDark"',th==="dark",t("theme.dark"),t("set.themeDarkSub")):""}
     ${sw(`data-act="navStyle" data-val="${nav?"both":"labels"}"`,nav,t("set.navCompact"),t("set.navSub"))}`)}
     ${grp("data",`${row("storage",t("pn.storage"),t("set.nCourses",{n}))}
     ${row("backup",t("pn.backup"),t("set.asText"))}
@@ -32,11 +34,23 @@ function settingsCard(){
     <p class="small setinfo">${t("beta.info")}</p>`)}
     ${grp("help",`${row("tours",t("set.tours"),t("set.toursSub"))}
     <button type="button" class="setrow" data-act="repOpen"><span>${t("pn.report")}</span><span class="small">${t("set.repSub")} ›</span></button>
+    ${row("rules",t("pn.rules"),t("set.rulesSub"))}
     ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}`)}
     <div class="madeby">${t("set.madeBy")}</div>
   </section>`;
 }
 
+// Venster Regels en etiquette (Meer › Hulp en info): korte tips van de app zelf, daaronder officiële links (gecontroleerd 16-12-2026)
+const RULE_LINKS={etq:"https://www.golf.nl/golfsport/regels/etiquette",rog:{nl:"https://www.randa.org/nl-NL/rog/the-rules-of-golf",en:"https://www.randa.org/en/rog/the-rules-of-golf"},app:"https://apps.apple.com/app/id1435204099"};
+function rulesBody(){
+  const li=ks=>`<ul class="tips">${ks.map(k=>`<li><span>${t("rl."+k)}</span></li>`).join("")}</ul>`;
+  const a=(k,u)=>`<a class="setrow" href="${u}" target="_blank" rel="noopener"><span>${t("rl."+k)}<small>${t("rl."+k+"Sub")}</small></span><span class="small">↗</span></a>`;
+  return`<p class="small">${t("rl.intro")}</p>
+    <h3>${t("rl.safe")}</h3>${li(["fore","storm","reach"])}
+    <h3>${t("rl.care")}</h3>${li(["pitch","bunker","pace"])}
+    <h3>${t("rl.links")}</h3><div class="setcard">${a("etq",RULE_LINKS.etq)}${a("rog",RULE_LINKS.rog[LANG==="nl"?"nl":"en"])}${a("app",RULE_LINKS.app)}</div>
+    <p class="small">${t("rl.ext")}</p>`;
+}
 /* ===== Voorheen view-storage.js (samengevoegd zodat de upload onder 100 bestanden blijft) ===== */
 /* Mijn Caddy - view-storage.js
    Kaart "Opgeslagen banen" op Tas: welke banen staan op dit apparaat (offline te gebruiken), hoeveel ruimte,

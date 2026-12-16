@@ -34,7 +34,7 @@ function adviceMore(a,noLie){
     ${a.aim&&a.aim.mc?mcFold(a.aim.mc,foldOpen("mc")):""}
     ${a.mcTee?teeFold(a.mcTee,foldOpen("mct")):""}
     ${tp.own.length?`<details class="fold" data-fold="tips"${foldOpen("tips")}><summary><h3>${t("am.tips")} <small>${t("am.tipsN",{n:tp.own.length})}</small></h3><span class="small one">${esc(plain(tp.own[0]))}</span></summary><ul class="tips">${tp.own.map(x=>`<li><span>${x}</span></li>`).join("")}</ul></details>`:""}
-    ${nh?`<button type="button" class="fold foldlink" data-panel="hazards"><h3>⚠ ${t("am.hzHead",{n:nh})}</h3><span class="small">${t("am.hzSub")}</span></button>`:""}
+    ${nh?`<details class="fold" data-fold="hz"${foldOpen("hz")}><summary><h3>⚠ ${t("am.hzHead",{n:nh})}</h3><span class="small">${t("am.hzSub")}</span></summary>${hazardBody(a)}</details>`:""}
     ${mapLegend()}
     </div>
     <p class="small advfoot">${a.onHole?t(a.pin?"am.livePin":"am.liveMid",{m:r(a.d)}):t("am.fromTee")}</p>`;

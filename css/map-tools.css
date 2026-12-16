@@ -94,7 +94,7 @@
 .tsgroup .empty{margin:6px 0;padding:10px}
 .tsrow.dragging{background:var(--green-soft);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);position:relative;z-index:2}
 .tsrow .grip{flex:none}
-.holefixlink{width:100%;margin-top:12px}
+.holefixlink{display:block;width:100%;min-height:44px;margin-top:4px;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
 /* Green: snelknoppen voor de vlag, over de rechterrand van de tekening (verschuift niets) */
 .gquick{position:absolute;right:4px;bottom:26px;display:flex;flex-direction:column;gap:3px}
 .gquick button{min-width:46px;min-height:28px;padding:3px 4px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,20,15,.72);font-size:11px!important;color:#fff;font:600 12px/1 Inter,system-ui,sans-serif}
@@ -123,7 +123,9 @@
 /* Menu Hole en ronde (holeplay.js) en Wijzig naast de baannaam op Ronde */
 .hpround{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .hpround .row{margin:0}
-.hpround .btn{width:100%}
+.hpround .btn{width:100%;min-height:48px}
+.hpround .setcard{margin:0;padding:0 12px}
+.hpend{margin-top:6px} /* afronden of stoppen: los van de rest, onderaan */
 .rname{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .rname .linkbtn{font-size:13px}
 .gpsacc{display:inline-block;min-width:2.6em;font-variant-numeric:tabular-nums;text-align:left}

@@ -5,7 +5,20 @@
    gaat hij ingepakt naar het archief van de laatste TRAIL_KEEP rondes, dat ingelogd via de cloud meegaat en in de tekstback-up kan.
    Begint opnieuw bij elke nieuwe ronde (startRound in course.js roept trailReset aan). */
 "use strict";
-const TRAIL={MIN_M:8,NORMAL_M:15,EVERY_MS:120000,MAX_ACC:30,MAX_PTS:4000,SAVE_MS:30000};
+const TRAIL={MIN_M:8,NORMAL_M:15,EVERY_MS:120000,MAX_ACC:30,MAX_PTS:4000,SAVE_MS:30000,NEAR_M:300,MAX_KMH:25};
+// Pure (getest): telt dit punt mee? Alleen bij de baan (binnen NEAR_M van een holelijn of green; thuis of in de auto niet)
+// en niet sneller dan MAX_KMH sinds het vorige punt (autorijden of een GPS-sprong; een golfkarretje mag wel). holes leeg = niet controleren.
+function trailOk(last,p,t,holes){
+  if(holes&&holes.length&&!holes.some(h=>trailNearHole(p,h,TRAIL.NEAR_M)))return false;
+  return!(last&&t>last[2]&&dist([last[0],last[1]],p)/((t-last[2])/1000)*3.6>TRAIL.MAX_KMH);
+}
+function trailNearHole(p,h,maxM){
+  const kx=M_DEG*Math.cos(p[0]*DEG),xy=q=>[(q[1]-p[1])*kx,(q[0]-p[0])*M_DEG];
+  const segD=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,-(a[0]*dx+a[1]*dy)/l)):0;return Math.hypot(a[0]+u*dx,a[1]+u*dy);};
+  const L=(h.line||[]).map(xy);if(L.length===1&&Math.hypot(...L[0])<=maxM)return true;
+  for(let i=1;i<L.length;i++)if(segD(L[i-1],L[i])<=maxM)return true;
+  return(h.green||[]).some(q=>Math.hypot(...xy(q))<=maxM);
+}
 const trailMinM=()=>ui.trailFine?TRAIL.MIN_M:TRAIL.NORMAL_M; // Nauwkeurig 8 m, Normaal 15 m
 // Nieuwe lijst met dit punt erbij, of dezelfde lijst als het punt niets toevoegt. Punt: [lat, lon, tijd in ms]. minM: zonder = 8 m.
 function trailNext(pts,p,acc,t,minM){
@@ -44,7 +57,9 @@ function trailSave(){trailSaved=Date.now();storeSet(LS+".trail",JSON.stringify(t
 // Vanuit onPos (live.js): alleen tijdens een ronde op een gekozen baan
 function trailAdd(pos){
   if(!pos||!course||!course.picked)return;
-  const pts=trailPts(),next=trailNext(pts,[pos.lat,pos.lon],pos.acc,pos.t,trailMinM());
+  const pts=trailPts(),p=[pos.lat,pos.lon];
+  if(!trailOk(pts[pts.length-1],p,pos.t,course.allHoles||course.holes))return; // niet bij de baan of te snel
+  const next=trailNext(pts,p,pos.acc,pos.t,trailMinM());
   if(next===pts)return;
   trailMem.pts=next;
   if(Date.now()-trailSaved>TRAIL.SAVE_MS)trailSave();

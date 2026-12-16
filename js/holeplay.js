@@ -95,17 +95,22 @@ function sheetApply(s){
 function holeNoOf(i){const h=course&&course.holes[i];return h?(h.lap===2?(course.startPos||1)+i:h.no):i+1;}
 function holeCount(){return course&&course.holes.length?course.holes.length:round.holes.length;}
 // Het raster met holes (open na een tik op het nummer)
+// Holes in rijen van 9 (1–9, daaronder 10–18), met de par klein eronder. Daaronder de ronde als lijst zoals in Meer, afronden apart onderaan.
 function holePickHtml(){
   const rondeOnly=live.holesMode==="ronde"&&course&&course.picked;
-  const home=ui.backHole!=null?ui.backHole:ui.hole;
-  const btns=Array.from({length:holeCount()},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null;
-    return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="${t(i===home?"hp.holeHere":"c.holeN",{no:esc(holeNoOf(i))})}">${esc(holeNoOf(i))}${i===home?"<i>●</i>":""}</button>`;}).join("");
-  const about=`<button type="button" class="btn ghost" data-act="aboutCourse">${t("hp.about")}</button>`,nh=`<span class="small">· ${t("hp.nHoles",{n:holeCount()})}</span>`;
-  if(rondeOnly)return`<div class="hpround solo"><div><b>${esc(course.name)}</b> ${nh}</div>${courseSwitch()}${about}</div>`;
-  return`<div class="holepickgrid" role="group" aria-label="${t("hp.pickAria")}">${btns}</div>
-    <div class="small" style="text-align:center">${t("hp.legend")}</div>
-    <button type="button" class="btn ghost holefixlink" data-panel="holefix">${t("hp.fix",{no:esc(holeNoOf(ui.hole))})}${holeChanged(curHole())?" ✓":""}</button>
-    ${course&&course.picked?`<div class="hpround"><span class="label">${t("nav.round")}</span><div><b>${esc(course.name)}</b> ${nh}</div>${courseSwitch()}${about}${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost" data-act="roundEnd">${t("hp.roundEnd")}</button>`:""}</div>`:""}`;
+  const home=ui.backHole!=null?ui.backHole:ui.hole,n=holeCount();
+  const btns=Array.from({length:n},(_,i)=>{const rh=round.holes[i],done=rh&&rh.score!=null,h=course&&course.holes[i];
+    return`<button type="button" data-gohole="${i}" class="${i===ui.hole?"cur":""}${done?" done":""}" aria-label="${t(i===home?"hp.holeHere":"c.holeN",{no:esc(holeNoOf(i))})}${h&&h.par?", par "+h.par:""}">${esc(holeNoOf(i))}${h&&h.par?`<small>${h.par}</small>`:""}${i===home?"<i>●</i>":""}</button>`;}).join("");
+  const rowB=(act,l)=>`<button type="button" class="setrow" data-act="${act}"><span>${l}</span><span class="small">›</span></button>`;
+  const rows=ui.confirmCourse?courseSwitch():`<div class="setcard">${course.allHoles&&(course.loops.length>1||course.allHoles.length>1)&&course.picked?rowB("loops",t("cs.pickHoles")):""}${rowB("chooser",t("cs.otherCourse"))}${rowB("aboutCourse",t("hp.about"))}</div>`;
+  const nh=`<span class="small">· ${t("hp.nHoles",{n})}</span>`;
+  const rd=()=>`<div class="hpround${rondeOnly?" solo":""}">${rondeOnly?"":`<span class="label">${t("nav.round")}</span>`}<div><b>${esc(course.name)}</b> ${nh}</div>${rows}
+    ${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost hpend" data-act="roundEnd">${t("hp.roundEnd")}</button>`:""}</div>`;
+  if(rondeOnly)return rd();
+  return`<div class="holepickgrid" style="--n:${Math.min(9,n)}" role="group" aria-label="${t("hp.pickAria")}">${btns}</div>
+    <div class="small hplegend">${t("hp.legend")}</div>
+    <button type="button" class="linkbtn holefixlink" data-panel="holefix">${t("hp.fix",{no:esc(holeNoOf(ui.hole))})}${holeChanged(curHole())?" ✓":""} ›</button>
+    ${course&&course.picked?rd():""}`;
 }
 // Menu "Hole en ronde" (Hole 1 ▾, ook via Par · lengte): naar een hole springen, de hole corrigeren, (vanaf Ronde › Wijzig alleen de ronde)
 // en de ronde zelf: holes kiezen, andere baan, afronden of stoppen (courseSwitch in view-course.js, round-flow.js).

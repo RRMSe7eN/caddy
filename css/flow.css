@@ -59,6 +59,9 @@
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0}
 .setrow>span:first-child{min-width:0}
 .setsw small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px;line-height:1.3}
+.setfield small,a.setrow small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:2px;line-height:1.3}
+.setfield input{width:84px;flex-shrink:0;text-align:center;min-height:44px} /* handicap in Meer › In de baan */
+a.setrow{text-decoration:none}
 .sw{flex:0 0 auto;position:relative;width:50px;height:30px;border-radius:15px;background:rgba(128,128,128,.35);box-shadow:inset 0 0 0 1px rgba(128,128,128,.5);transition:background .15s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
 .setsw[aria-checked="true"] .sw{background:var(--green);box-shadow:none}

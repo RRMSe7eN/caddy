@@ -157,17 +157,17 @@ test("Eén maat voor meters, kapotte hole en time-out", () => {
   try { fetchT("x", {method: "GET"}, 50); } finally { window.fetch = f0; }
   ok(seen && seen.signal && seen.method === "GET", "verzoek krijgt een time-out mee");
 });
-test("Ander account op dit toestel: eerst vragen; wissen laat account en skin staan", () => {
+test("Ander account op dit toestel: eerst vragen; wissen laat account en thema staan", () => {
   const fs = fakeStore(1e6), acc0 = account, meta0 = Object.assign({}, syncMeta);
   withStore(fs, () => {
-    ["", ".history", ".mine", ".tfix.osm1", ".account", ".skin", ".lastAcct"].forEach(k => fs.setItem(LS + k, '{"uid":"A","email":"anna@voorbeeld.nl"}'));
+    ["", ".history", ".mine", ".tfix.osm1", ".account", ".theme", ".lastAcct"].forEach(k => fs.setItem(LS + k, '{"uid":"A","email":"anna@voorbeeld.nl"}'));
     try {
       account = {uid: "B", email: "bob@voorbeeld.nl"};
       const m = afterSignIn();
       ok(m.includes("Kies eerst"), "vraag bij ander account"); eq(syncMeta.switchFrom, "a…@voorbeeld.nl", "vorige gebruiker afgeschermd");
       eq(lastAcct().uid, "A", "nog niet onthouden voor de keuze");
       wipeLocal();
-      eq([...fs.m.keys()].sort().join(","), [LS + ".account", LS + ".lastAcct", LS + ".skin"].join(","), "alleen account, vorige-gebruiker en skin blijven");
+      eq([...fs.m.keys()].sort().join(","), [LS + ".account", LS + ".lastAcct", LS + ".theme"].join(","), "alleen account, vorige-gebruiker en thema blijven");
       syncMeta.switchFrom = null; rememberAcct(); eq(lastAcct().uid, "B", "nu B onthouden");
       ok(afterSignIn().includes("gesynchroniseerd") && !syncMeta.switchFrom, "zelfde account: geen vraag");
       ok(!otherAcct(null, "B"), "nooit eerder ingelogd: geen vraag (eigen gegevens)");
