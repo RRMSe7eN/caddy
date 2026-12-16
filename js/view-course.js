@@ -33,7 +33,9 @@ function loopPicker(){
     ${k?`<div class="small">${k>1?t("lp.playRange",{n:k,a:esc(lbl(a-1)),b:esc(lbl(b-1))}):t("lp.playOne",{a:esc(lbl(a-1))})}</div>`:""}
     ${k?startHcpHtml(hs.slice(a-1,b)):""}
     ${k?bcLine(hs.slice(a-1,b)):""}
-    <button class="btn wide" type="button" data-act="startLoops" ${k?"":offAttr("lp.whyOff")}>${t("lp.start")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>
+    ${ui.confirmFar&&k?`<div class="confirm" style="width:100%"><span>${t("far.q",{km:fmtFix(farFromCourse()/1000,1)})}</span><button class="btn" type="button" data-act="viewStart">${t("vo.btn")}</button><button class="btn ghost" type="button" data-act="startLoops">${t("far.go")}</button><button class="btn ghost" type="button" data-act="farNo">${t("far.no")}</button></div>`
+    :`<button class="btn wide" type="button" data-act="startLoops" ${k?"":offAttr("lp.whyOff")}>${t("lp.start")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>
+    ${k?`<div class="row lpmore"><button class="btn ghost" type="button" data-act="viewStart">👁 ${t("vo.btn")}</button><button class="btn ghost" type="button" data-panel="plan">📅 ${t("rp.btn")}</button></div>`:""}`}
   </section>`;
 }
 function courseListHtml(){

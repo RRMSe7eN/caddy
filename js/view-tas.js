@@ -52,12 +52,13 @@ function clubRow(c){
   </div>${ui.picking===c.id?pickerHtml():""}`;
 }
 function bagAdviceCard(){
-  const adv=bagAdvice();
+  // Geplande ronde op deze baan met weer (plan.js)? Dan rekent het advies met de verwachte wind en temperatuur
+  const ps=ui.plan&&course&&planSame(ui.plan.c,course)?planSumNow():null,adv=bagAdvice(planWxOf(ps));
   if(!adv)return`<section class="card"><h2>${t("tas.advTitle")}</h2><div class="small">${t("tas.advNone")}</div></section>`;
   const same=bag.clubs.every(c=>(c.inBag!==false)===adv.keepIds.has(c.id));
   return`<section class="card">
     <h2>${t("tas.advTitle")}</h2>
-    <div class="small">${t("tas.advSub",{course:esc(course.name),n:adv.holes})}</div>
+    <div class="small">${t("tas.advSub",{course:esc(course.name),n:adv.holes})}${ps?` ${t("rp.tasNote",{when:esc(dayLbl(ui.plan.at)+" "+hhmm(ui.plan.at))})}`:""}</div>
     <div class="label">${t("tas.take",{n:adv.take.length})}</div>
     <div class="breakdown" style="grid-template-columns:auto 1fr;gap:5px 12px">${adv.take.map(({c,why})=>`<span><b>${cN(c)}</b></span><span class="small" style="text-align:left">${esc(why)}</span>`).join("")}</div>
     ${adv.leave.length?`<div class="label">${t("tas.leave",{n:adv.leave.length})}</div>

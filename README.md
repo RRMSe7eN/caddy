@@ -71,6 +71,7 @@ Gewone website zonder installatie- of bouwstappen. De scripts worden in deze vol
 | `js/tee-color.js` | Van welke tee je speelt (kleur per baan) en waar je staat (tee, fairway, rough, bunker, green): de kleur van de kaart onderin Baan |
 | `js/round-flow.js` | Ook de link "Route tot nu naar Strava"; Ronde afronden of stoppen (bewaren tot zover of niet), ook vanaf de laatste hole |
 | `js/trail.js` | Je looproute tijdens een ronde (punt elke 15 m, of 8 m met Nauwkeurig) en het GPX-bestand voor Strava; de routes van de laatste 5 bewaarde rondes, ingepakt bewaard (trailPack), samengevoegd (trailMerge) en ingelogd in de cloud (trails/last, trailSync). Alleen punten bij de baan en niet sneller dan 25 km/u (trailOk), zodat een autorit niet in de route komt. Onderaan het venster Naar Strava (was view-strava.js) |
+| `js/plan.js` | Ronde plannen (sinds 3.15.0): baan, datum en tee-tijd; de kaart "Je volgende ronde" met de weersverwachting (per uur binnen 3 dagen, per dag tot 7 dagen), kledingadvies en clubs bij de verwachte wind (`bagAdvice(wx)` in bag.js). Ook "Alleen bekijken" (geen route, scores of slagen) en de vraag als je een ronde start ver van de baan. Alleen de plek van de baan gaat naar Open-Meteo. |
 | `js/view-slag.js` | Venster Zelf rekenen: afstand, wind en ligging zelf invullen (zonder GPS of holedata, of op de range) |
 | `js/view-ronde.js` | Zonder lopende ronde: melding "Nog geen ronde bezig"; Tabblad Ronde als scorekaart (tik op een score om te wijzigen, Baan blijft op je hole), het scoreformulier van Hole af, handicap |
 | `js/view-history.js` | Tabblad Ronde: statistieken (met geschatte handicap) en eerdere rondes |
@@ -108,7 +109,7 @@ De app is Nederlands (standaard) en Engels. Je kiest de taal bij Meer › Taal /
 ## Nieuwe versie uitbrengen
 
 1. Verhoog `APP_VERSION` in `js/config.js` volgens major.minor.patch (vanaf 2.0.0: major = grote verandering, minor = nieuwe functie, patch = oplossing of kleine aanpassing) en zet hetzelfde nummer achter elke `?v=` in `index.html` en `tests.html`, en bij `VERSION` in `sw.js` (anders blijven apparaten de oude bewaarde versie gebruiken). Open daarna `tests.html`: de test "Versienummer overal gelijk" meldt het als je er één vergeten bent.
-2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
+2. Upload alle bestanden **in één keer** (GitHub staat hooguit 100 bestanden per upload toe; houd het totaal daaronder; nu 99 bestanden, dus een nieuw bestand kan alleen als er een vervalt). Twee uploads kort na elkaar breken de eerste publicatie af, en dan staat er een tijdje een half bijgewerkte, kapotte site online.
 3. Wacht tot bij het tabblad **Actions** van de repository een groen vinkje staat (meestal 1–5 minuten). Pas dan staat de nieuwe versie online.
 4. Controleer onderaan het tabblad **Tas** dat het nieuwe versienummer staat.
 

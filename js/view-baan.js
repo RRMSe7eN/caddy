@@ -5,10 +5,10 @@
 "use strict";
 function viewBaan(){
   if(live.loadMsg)return loadCard();
-  if(!course||ui.chooser)return welcomeCard()+chooser(); // welkomstkaart: view-settings.js
+  if(!course||ui.chooser)return welcomeCard()+planCard()+chooser(); // planCard: plan.js // welkomstkaart: view-settings.js
   const h=curHole();
   const top=`<section class="card coursebar"><div style="min-width:0"><span class="label">${t("nav.course")}</span><b>${esc(course.name)}</b></div>${courseSwitch()}</section>`;
-  if(course.picked===false)return top+loopPicker();
+  if(course.picked===false)return top+planCard()+loopPicker();
   if(!h)return top+`<section class="card"><h2>${t("baan.noHoles")}</h2><div>${t("baan.noHolesTxt")}</div><button class="btn ghost" type="button" data-panel="calc">${t("tool.calc")}</button><h3>${t("baan.weather")}</h3>${weatherBody()}</section>`;
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
@@ -24,7 +24,7 @@ function viewBaan(){
       <div class="pmid"><button type="button" class="holepick" data-act="pickHoles" aria-label="${t("baan.holePickAria",{no:esc(holeNo)})}">${t("c.holeN",{no:esc(holeNo)})}<small>▾</small></button>
         <button type="button" class="plbl" data-act="pickHoles" aria-label="${t("baan.holeMenuAria")}">Par ${h.par}${h.parTagged===false?"?":""} · ${r(holeLen(h))} m${h.hcp?` · SI ${h.hcp}`:""}${h.lap===2?" · "+t("baan.lap2"):""}</button></div>
       ${ui.hole>=n-1?`<button type="button" class="pbtn" data-act="finishRound" aria-label="${t("baan.lastHoleAria")}">🏁</button>`:`<button type="button" class="pbtn" data-act="nextHole" aria-label="${t("baan.nextHoleAria")}">›</button>`}
-      ${distBox(h,g,el)}${placing()?"":backHoleHtml()||nextTeePill()}
+      ${distBox(h,g,el)}${placing()?"":viewPill()||backHoleHtml()||nextTeePill()}
     </div>
     <div class="pleft">${wxChip()}${toolCol("L",h,adv)}</div>
     ${mapToolsHtml(h,adv)}
@@ -90,12 +90,16 @@ function loadCard(){
 // Elke seconde de balk bijwerken zolang er geladen wordt
 function loadTicker(){clearInterval(live.loadIv);live.loadIv=setInterval(()=>{if(!live.loadMsg){clearInterval(live.loadIv);return;}if(ui.tab==="baan"&&!ui.panel)render();},1000);}
 // Weervenster (tik op het weerknopje): droog of nat in één zin, dan nu + de komende 4 uur per uur
-function weatherBody(){
-  const w=live.wx;if(!w)return`<div class="small">${live.wxBusy?t("wx.loading"):esc(t(live.wxErr||"wx.noneYet"))}</div>`;
+// Eén rij van de weertabel (ook gebruikt door de geplande ronde, plan.js)
+function wxRow(l,x,now){
   const arrow=d=>`<i class="wxar" style="transform:rotate(${r((d+180)%360)}deg)" aria-hidden="true">↑</i>`,dir=d=>COMPASS[Math.round(d/45)%8];
-  const row=(l,x,now)=>`<tr${now?' class="now"':""}><th>${l}</th><td class="wxk">${ico(wxKind(x.code))}</td>
+  return`<tr${now?' class="now"':""}><th>${l}</th><td class="wxk">${ico(wxKind(x.code))}</td>
     <td>${x.pp!=null?`${r(x.pp)}%${x.mm>=0.1?` <small>${fmtFix(x.mm,1)} mm</small>`:""}`:x.mm>=0.1?`${fmtFix(x.mm,1)} mm`:t("wx.dryCell")}</td>
     <td>${arrow(x.dir)} ${r(x.spd)}${x.gust>=x.spd+8?` <small>↯${r(x.gust)}</small>`:""} <small>${dir(x.dir)}</small></td><td>${r(x.temp)}°</td></tr>`;
+}
+function weatherBody(){
+  const w=live.wx;if(!w)return`<div class="small">${live.wxBusy?t("wx.loading"):esc(t(live.wxErr||"wx.noneYet"))}</div>`;
+  const row=wxRow;
   const at=live.wxAt?new Date(live.wxAt).toTimeString().slice(0,5):"";
   return`<div class="wxsum${wetNow(w)||(w.hours||[]).some(wetHour)?" wet":""}">${esc(wxSummary(w))}</div>
     <table class="wxtab"><thead><tr><th></th><th></th><th>${t("wx.colRain")}</th><th>${t("wx.colWind")}</th><th>${t("wx.colTemp")}</th></tr></thead>

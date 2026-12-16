@@ -7,6 +7,7 @@ function playClick(btn){
   if(panelClick(btn))return true;    // overlay.js: panelen openen en sluiten
   if(hzClick(d))return true; // bunker of water tekenen en verwijderen (hieronder)
   if(holePickClick(btn))return true; // holeplay.js: hole kiezen en terug
+  if(planClick(btn))return true; // plan.js: ronde plannen, Alleen bekijken, waarschuwing ver van de baan
   if(d.act==="checkVersion"){checkVersion(true);return true;} // toast.js (versie controleren)
   if(d.act==="toolsToggle"){ui.toolsOpen=!ui.toolsOpen;render();return true;} // map-tools.js
   if(d.pinq){greenQuick(d.pinq);render();return true;} // view-green.js: vlag voor / midden / achter

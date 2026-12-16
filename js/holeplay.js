@@ -105,7 +105,8 @@ function holePickHtml(){
   const rows=ui.confirmCourse?courseSwitch():`<div class="setcard">${course.allHoles&&(course.loops.length>1||course.allHoles.length>1)&&course.picked?rowB("loops",t("cs.pickHoles")):""}${rowB("chooser",t("cs.otherCourse"))}${rowB("aboutCourse",t("hp.about"))}</div>`;
   const nh=`<span class="small">· ${t("hp.nHoles",{n})}</span>`;
   const rd=()=>`<div class="hpround${rondeOnly?" solo":""}">${rondeOnly?"":`<span class="label">${t("nav.round")}</span>`}<div><b>${esc(course.name)}</b> ${nh}</div>${rows}
-    ${roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost hpend" data-act="roundEnd">${t("hp.roundEnd")}</button>`:""}</div>`;
+    ${ui.viewOnly&&!ui.confirmCourse?`<button type="button" class="btn hpend" data-act="viewGo">${t("vo.start")}</button><button type="button" class="btn ghost" data-act="viewStop">${t("vo.stop")}</button>`
+      :roundRunning()&&!ui.confirmCourse?`<button type="button" class="btn ghost hpend" data-act="roundEnd">${t("hp.roundEnd")}</button>`:""}</div>`;
   if(rondeOnly)return rd();
   return`<div class="holepickgrid" style="--n:${Math.min(9,n)}" role="group" aria-label="${t("hp.pickAria")}">${btns}</div>
     <div class="small hplegend">${t("hp.legend")}</div>

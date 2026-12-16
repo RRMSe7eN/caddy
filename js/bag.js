@@ -34,7 +34,7 @@ const brandAbbr=b=>{const k=Object.keys(BRAND_ABBR).find(x=>sameName(x,b));retur
 // ui.shot = lopende slag {start,clubId,name,hole,t}; bag.shots = vastgelegde slagen
 const shotClubs=()=>bag.clubs.filter(c=>c.inBag!==false&&+c.carry>0&&!/putter/i.test(c.name));
 function shotWatch(){
-  const s=ui.shot;if(!s||!live.pos||live.prompt)return;
+  const s=ui.shot;if(!s||!live.pos||live.prompt||ui.viewOnly)return; // Alleen bekijken: geen "Is je bal hier?"
   const p=me(),now=Date.now();
   live.track=(live.track||[]).concat([{p,t:now}]).filter(x=>now-x.t<30000);
   if(live.askedAt&&dist(live.askedAt,p)<15)return; // hier al gevraagd
@@ -101,9 +101,16 @@ function recordShot(q){
   if(ui.saver&&typeof restartGps==="function")restartGps();
 }
 /* ---------- Tasadvies: welke clubs neem je mee voor deze ronde ---------- */
-function bagAdvice(){
-  if(!course||!course.holes||!course.holes.length)return null;
-  const holes=course.holes;
+// Pure (getest): hoeveel langer (+) of korter (−) een hole speelt bij wind en temperatuur wx {spd,dir,temp} (wind.js). Zonder wx: 0
+function holeWindPct(h,wx){
+  if(!wx||!h||!h.line||h.line.length<2)return 0;
+  return lengthPct(windParts(wx,brg(h.line[0],h.line[h.line.length-1])).head,wx.temp==null?20:wx.temp);
+}
+// wx (optioneel): de verwachte wind en temperatuur van je geplande ronde (plan.js). Dan rekent het advies met hoe lang elke hole echt speelt.
+function bagAdvice(wx){
+  // Nog geen ronde gestart (startscherm, geplande ronde)? Dan de holes die je daar gekozen hebt
+  const holes=course&&course.holes&&course.holes.length?course.holes:course&&course.allHoles&&typeof selectedHoles==="function"?selectedHoles():[];
+  if(!holes.length)return null;
   const tot=c=>+c.total||+c.carry;
   // Alle clubs die je hebt (ook "niet in mijn tas"), zonder putter en zonder duidelijk foute metingen
   const all=bag.clubs.filter(c=>+c.carry>0&&!/putter/i.test(c.name));
@@ -117,7 +124,7 @@ function bagAdvice(){
   // Per club onthouden op wélke holes je hem gebruikt (holenummer zoals op de scorekaart, ook bij 2× een lus van 9)
   const use={};let hn="";const add=(c,role)=>{use[c.id]=use[c.id]||{tee:[],layup:[],appr:[]};if(!use[c.id][role].includes(hn))use[c.id][role].push(hn);};
   holes.forEach((h,i)=>{hn=String(h.lap===2?(course.startPos||1)+i:h.no);
-    const L=h.len||0;if(!L)return;
+    const L=Math.round((h.len||0)*(1+holeWindPct(h,wx)));if(!L)return;
     // Dogleg (wind.js): net als het advies per hole eerst naar de bocht, niet recht over de bomen
     const dl=h.line&&h.line.length>2?doglegToFollow(h.line,greenCenter(h),course.feats):null;
     if(!dl&&(h.par===3||L<=longest.carry+5)){add(pick(L),"appr");return;}

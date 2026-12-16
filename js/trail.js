@@ -56,7 +56,7 @@ function trailPts(){
 function trailSave(){trailSaved=Date.now();storeSet(LS+".trail",JSON.stringify(trailMem),false);}
 // Vanuit onPos (live.js): alleen tijdens een ronde op een gekozen baan
 function trailAdd(pos){
-  if(!pos||!course||!course.picked)return;
+  if(!pos||!course||!course.picked||ui.viewOnly)return; // Alleen bekijken (plan.js): geen route
   const pts=trailPts(),p=[pos.lat,pos.lon];
   if(!trailOk(pts[pts.length-1],p,pos.t,course.allHoles||course.holes))return; // niet bij de baan of te snel
   const next=trailNext(pts,p,pos.acc,pos.t,trailMinM());

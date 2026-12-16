@@ -3,7 +3,7 @@
    laatste hole op Baan). Stoppen = eventueel bewaren tot zover en terug naar het startscherm van Baan.
    Daarna kiest Baan opnieuw de holes (course.picked=false); een baan zonder holes blijft gewoon open. */
 "use strict";
-const roundRunning=()=>!!(course&&course.picked&&course.holes&&course.holes.length);
+const roundRunning=()=>!!(course&&course.picked&&course.holes&&course.holes.length)&&!ui.viewOnly; // Alleen bekijken (plan.js) is geen ronde
 function leaveRound(){
   if(course&&course.allHoles&&course.allHoles.length)course.picked=false;
   ui.backHole=null;ui.shot=null;ui.confirmFinish=false;ui.confirmStop=false;

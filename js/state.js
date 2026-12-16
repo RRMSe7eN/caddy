@@ -28,8 +28,8 @@ function loadLocal(){try{const s=storeGet(LS,null);if(s){if(s.bag&&Array.isArray
 // dat elk ui-veld in de code op precies één van de twee lijsten staat.
 const UI_KEEP=["tab","hole","backHole","dist","pin","pins","pinsV","lie","wdx","wdy","wind","elev","temp","planLen","planPar",
   "shot","shotClub","lastShot","slagNote","loopSel","courseQ","mapLayers","mapStyle","navStyle","saver","toolMore","toolSides",
-  "rangeFrom","rangeTo","rangeMode","beta","trailFine","trendM","trendPick","speakAuto","speakShort","welcomeDone","tourDone","acctEmail","acctStep"];
-const UI_TEMP=["armed","ballLie","shotLie","armedRound","confirmCourse","confirmReset","confirmShots","confirmSignOut",
+  "rangeFrom","rangeTo","rangeMode","beta","trailFine","trendM","trendPick","speakAuto","speakShort","welcomeDone","tourDone","acctEmail","acctStep","plan","viewOnly"];
+const UI_TEMP=["confirmFar","armed","ballLie","shotLie","armedRound","confirmCourse","confirmReset","confirmShots","confirmSignOut",
   "confirmFinish","confirmStop","chooser","picking","pickQ","swapMsg","flash","shotMsg",
   "sheet","sheetAnim","panel","panelAnim","histOpen","roundMsg","acctLink","acctMsg","acctBusy","startHcpEdit","summary","toolsOpen","bkTrails"];
 const uiKeep=o=>{const k={};UI_KEEP.forEach(n=>{if(o&&o[n]!==undefined)k[n]=o[n];});return k;};

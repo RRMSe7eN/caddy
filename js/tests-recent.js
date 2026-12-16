@@ -1,0 +1,124 @@
+/* Mijn Caddy - tests-recent.js (tests van de nieuwste versies; oudere staan in de andere tests-bestanden)
+   3.14.0: Strava-route alleen bij de baan, redenen bij clubs die thuis kunnen blijven, hindernissen als uitklapblok,
+   Meer (handicap, licht/donker, regels en etiquette), de hole-kiezer in rijen van 9. (Loslaten van de kaart: alleen in de app te testen, daar staat de kaart.)
+   3.15.0: ronde plannen (verwachting per uur of per dag, kleding, tasadvies met wind) en Alleen bekijken. De vaste kop: alleen in de app te zien. */
+"use strict";
+test("Route: alleen punten bij de baan en niet sneller dan 25 km/u", () => {
+  const h = { line: [P(0, 0), P(400, 0)], green: square(400, 0, 10) };
+  ok(trailOk(null, P(200, 250), 0, [h]), "250 m naast de fairway telt");
+  ok(!trailOk(null, P(200, 450), 0, [h]), "450 m ernaast (parkeerplaats, thuis) telt niet");
+  ok(trailOk(null, P(5000, 0), 0, []), "zonder holes geen controle");
+  const last = [...P(0, 0), 0];
+  ok(trailOk(last, P(15, 0), 11000, [h]), "lopen: 15 m in 11 s");
+  ok(trailOk(last, P(60, 0), 11000, [h]), "golfkarretje: 60 m in 11 s (±20 km/u)");
+  ok(!trailOk(last, P(150, 0), 11000, [h]), "auto: 150 m in 11 s (±49 km/u)");
+});
+test("Tasadvies: bij thuis laten een concrete reden per club", () => {
+  testBag(); neutral(); testCourse(9);
+  bag.clubs.push({ id: "tx", name: "Hybride", carry: 0, total: 0, brand: "", inBag: true });
+  const L = bagAdvice().leave, why = n => (L.find(x => x.c.name === n) || {}).reason || "";
+  ok(/langer dan nodig.*8-ijzer/.test(why("Driver")), "Driver: " + why("Driver"));
+  ok(/tussen je PW \(100 m\) en 8-ijzer \(120 m\)/.test(why("9-ijzer")), "9-ijzer (10 m verschil is normaal, niet 'hetzelfde'): " + why("9-ijzer"));
+  bag.clubs.push({ id: "ty", name: "Gap wedge", carry: 104, total: 106, brand: "", inBag: true });
+  const w = (bagAdvice().leave.find(x => x.c.name === "Gap wedge") || {}).reason || "";
+  ok(/bijna hetzelfde als je PW/.test(w), "4 m verschil: bijna hetzelfde (" + w + ")");
+  ok(/geen afstand ingevuld/.test(why("Hybride")), "zonder afstand: " + why("Hybride"));
+  ok(!L.some(x => /niet nodig op deze holes/.test(x.reason)), "geen algemene zin meer");
+});
+test("Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis opent dat blok", () => {
+  testBag(); neutral();
+  const a = { steps: [{ club: "7-ijzer", txt: "" }], tips: [], hzTips: [], where: "vanaf de tee", k: 1,
+    hz: [{ t: "water", side: "voor", lo: 100, hi: 130, close: 0, pts: [square(110, 0, 10)] }] };
+  const h = adviceMore(a, true);
+  ok(/<details class="fold" data-fold="hz"/.test(h) && /data-hz="0"/.test(h), "blok met de lijst (tik = naar de kaart)");
+  ok(!/data-panel="hazards"/.test(h) && !PANELS.hazards, "geen apart venster meer");
+  ok(/name==="hazards"/.test(openPanel.toString()) && /hz:true/.test(openPanel.toString()), "Hindernis-knop en tik op de kaart: Uitleg met dit blok open");
+});
+test("Meer: handicap, licht/donker als schakelaars, regels en etiquette", () => {
+  const kt = loadTheme(), kh = bag.hcp;
+  try {
+    bag.hcp = 18.4; setTheme("auto"); let h = settingsCard();
+    ok(/id="hcpIdx"/.test(h) && h.includes(hcpText(18.4)), "handicap staat in Meer");
+    ok(h.indexOf('id="hcpIdx"') < h.indexOf('id="sg-look"'), "bij In de baan");
+    ok(/data-act="themeAuto" role="switch" aria-checked="true"/.test(h) && !/data-act="themeDark"/.test(h), "automatisch aan: geen Donker-schakelaar");
+    setTheme("dark"); h = settingsCard();
+    ok(/data-act="themeAuto" role="switch" aria-checked="false"/.test(h) && /data-act="themeDark" role="switch" aria-checked="true"/.test(h), "automatisch uit: Donker verschijnt");
+    eq(document.documentElement.dataset.theme, "dark", "donker toegepast");
+    ok(!/data-panel="skin"/.test(h) && !PANELS.skin && typeof SKINS === "undefined", "geen venster Uiterlijk en geen skins meer");
+    ok(/data-panel="rules"/.test(h), "regel Regels en etiquette");
+    const r = rulesBody();
+    ok(/FORE/.test(r) && /golf\.nl\/golfsport\/regels\/etiquette/.test(r) && /randa\.org\/nl-NL/.test(r), "tips en officiële links");
+    ok(/target="_blank" rel="noopener"/.test(r), "opent los in Safari");
+    eq(t("set.g.play"), "In de baan", "golfterm");
+  } finally { setTheme(kt); bag.hcp = kh; }
+});
+test("Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan", () => {
+  // holeChanged en roundRunning horen bij het kaartscherm en de rondeflow, die de testpagina niet laadt: dan even nadoen
+  const keep = { c: course, h: ui.hole, m: live.holesMode, cc: ui.confirmCourse }, fake = { holeChanged: () => false, roundRunning: () => true };
+  const stub = Object.keys(fake).filter(k => typeof globalThis[k] === "undefined"); stub.forEach(k => { globalThis[k] = fake[k]; });
+  try {
+    testBag(); neutral(); testCourse(9); course.holes = selectedHoles(); Object.assign(course, { flips: {}, gfix: {}, tfix: {} });
+    live.holesMode = "baan"; ui.backHole = null; ui.confirmCourse = false;
+    const h = holePickHtml();
+    ok(/style="--n:9"/.test(h), "9 per rij");
+    eq((h.match(/data-gohole=/g) || []).length, 18, "18 holes");
+    ok(/<small>3<\/small>/.test(h), "par eronder");
+    ok(/class="setrow" data-act="aboutCourse"/.test(h), "Over deze baan als regel in een lijst");
+    ok(h.indexOf('data-act="chooser"') < h.indexOf('data-act="roundEnd"'), "afronden onderaan");
+  } finally { course = keep.c; ui.hole = keep.h; live.holesMode = keep.m; ui.confirmCourse = keep.cc; stub.forEach(k => { delete globalThis[k]; }); }
+});
+test("Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets", () => {
+  const now = new Date(2026, 11, 16, 9, 0).getTime(), h = 36e5;
+  eq(planMode(now + 30 * h, now), "hourly", "morgen: per uur"); eq(planMode(now + 5 * 24 * h, now), "daily", "over 5 dagen: per dag");
+  eq(planMode(now + 10 * 24 * h, now), "far", "over 10 dagen: nog niets"); eq(planMode(now - 4 * h, now), "past", "4 uur na de tee-tijd: voorbij");
+  const at = new Date(2026, 11, 17, 10, 30).getTime(), times = Array.from({ length: 24 }, (_, i) => `2026-12-17T${pad2(i)}:00`), z = v => times.map(() => v);
+  const hs = planHours({ time: times, temperature_2m: times.map((_, i) => i), precipitation_probability: z(10), precipitation: z(0), weather_code: z(1), wind_speed_10m: z(12), wind_gusts_10m: z(20), wind_direction_10m: z(270) }, at);
+  eq(hs.length, 5, "tee-tijd plus 4 uur"); eq(hs[0].t, "10:00", "begint bij het uur van de tee-tijd"); eq(hs[4].temp, 14, "tot 14:00");
+});
+test("Ronde plannen: kledingadvies uit de verwachting", () => {
+  const s = planSum([{ temp: 4, pp: 70, mm: 1, code: 61, spd: 32, gust: 50, dir: 0 }, { temp: 6, pp: 60, mm: 1, code: 61, spd: 30, gust: 48, dir: 0 }], null);
+  eq(planWear(s).join(), "pw.cold,pw.rain,pw.wind", "koud, nat en winderig");
+  eq(planWear(planSum([{ temp: 25, pp: 0, mm: 0, code: 0, spd: 8, gust: 12, dir: 0 }], null)).join(), "pw.sun", "warm en zonnig");
+  eq(planWear(planSum([{ temp: 17, pp: 10, mm: 0, code: 2, spd: 10, gust: 15, dir: 0 }], null)).join(), "pw.fine", "gewoon golfweer");
+  ok(planWear(planSum([{ temp: 18, pp: 80, mm: 4, code: 95, spd: 20, gust: 40, dir: 0 }], null)).includes("pw.storm"), "onweer");
+  const d = planSum(null, { time: ["2026-12-20"], temperature_2m_min: [2], temperature_2m_max: [7], precipitation_probability_max: [20], wind_speed_10m_max: [15], wind_gusts_10m_max: [25], wind_direction_10m_dominant: [200], weather_code: [3] });
+  eq(d.temp, 4.5, "per dag: gemiddelde van min en max"); eq(planWear(d).join(), "pw.cold", "koud");
+});
+test("Tasadvies met verwachte wind: tegenwind maakt holes langer, andere clubs mee", () => {
+  testBag(); neutral(); testCourse(9);
+  const h = course.holes[0], head = { spd: 40, dir: 0, temp: 20 }, tail = { spd: 40, dir: 180, temp: 20 };
+  ok(holeWindPct(h, head) > 0.05, "40 km/u tegen: langer"); ok(holeWindPct(h, tail) < 0, "mee: korter"); eq(holeWindPct(h, null), 0, "zonder wind niets");
+  ok(holeWindPct(h, { spd: 0, dir: 0, temp: 5 }) > 0, "kou: ook langer");
+  const a0 = bagAdvice(), a1 = bagAdvice(head), names = a => a.take.map(x => x.c.name);
+  ok(names(a0).includes("8-ijzer"), "zonder wind: 8-ijzer voor 120 m");
+  const appr = a => (a.take.find(x => /approach/.test(x.why)) || { c: {} }).c;
+  eq(appr(a0).name, "8-ijzer", "zonder wind: 8-ijzer naar de green");
+  ok(+appr(a1).carry > +appr(a0).carry, "tegenwind (120 m speelt als ±149 m): langere club naar de green, " + appr(a1).name);
+  eq(planWindInfo(course.holes, head).n, 9, "alle 9 holes tegenwind"); ok(planWindInfo(course.holes, head).worst.m > 130, "langste hole speelt langer dan 120 m");
+});
+test("Alleen bekijken: geen ronde, geen route, geen slagen; ver van de baan eerst vragen", () => {
+  const keep = { v: ui.viewOnly, c: course, p: live.pos, s: ui.shot, tm: JSON.stringify(trailMem) };
+  try {
+    testBag(); neutral(); testCourse(9); course.center = P(0, 0); ui.viewOnly = true;
+    const rr = typeof roundRunning === "function"; // round-flow.js staat niet op de testpagina: dat deel is in de app gecontroleerd
+    if (rr) ok(!roundRunning(), "bekijken telt niet als ronde");
+    const n0 = trailPts().length; trailAdd({ lat: P(50, 0)[0], lon: P(50, 0)[1], acc: 5, t: Date.now() }); eq(trailPts().length, n0, "geen route");
+    ui.shot = { club: "7-ijzer", from: P(0, 0) }; live.pos = { lat: P(0, 0)[0], lon: P(0, 0)[1], acc: 5, t: Date.now() }; live.prompt = false;
+    shotWatch(); ok(!live.prompt, "geen \"Is je bal hier?\"");
+    ok(planClick({ dataset: { act: "shotStart" } }), "Ik sla nu: eerst een ronde starten");
+    ui.viewOnly = false; if (rr) ok(roundRunning(), "zonder bekijken wel een ronde");
+    live.pos = { lat: P(5000, 0)[0], lon: P(5000, 0)[1], acc: 5, t: Date.now() }; ok(farFromCourse() > 4000, "5 km van de baan");
+    live.pos = { lat: P(300, 0)[0], lon: P(300, 0)[1], acc: 5, t: Date.now() }; eq(farFromCourse(), 0, "op de baan: niet vragen");
+  } finally { ui.viewOnly = keep.v; course = keep.c; live.pos = keep.p; ui.shot = keep.s; trailMem = JSON.parse(keep.tm); live.prompt = false; }
+});
+if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets": "Hoe verder weg je tee-tijd, hoe grover de verwachting. Meer dan een week vooruit toont de app nog niets, omdat dat te onzeker is.",
+  "Ronde plannen: kledingadvies uit de verwachting": "Uit temperatuur, regen, wind en onweer volgt een eenvoudig advies: laagjes, regenpak, windstopper, pet en zonnebrand.",
+  "Tasadvies met verwachte wind: tegenwind maakt holes langer, andere clubs mee": "Met de verwachte wind van je tee-tijd rekent het tasadvies uit hoe lang elke hole echt speelt. Bij tegenwind neem je een langere club mee.",
+  "Alleen bekijken: geen ronde, geen route, geen slagen; ver van de baan eerst vragen": "Thuis een baan bekijken bewaart niets: geen route, geen scores en geen slagen. Start je een echte ronde ver van de baan, dan vraagt de app het eerst.",
+  "Route: alleen punten bij de baan en niet sneller dan 25 km/u": "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.",
+  "Tasadvies: bij thuis laten een concrete reden per club": "Bij clubs die thuis kunnen blijven staat waarom: te lang voor deze baan, bijna gelijk aan een club die meegaat, of geen afstand ingevuld.",
+  "Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis opent dat blok": "De hindernissen klappen uit zoals de andere blokken. De knop Hindernis en een tik op water of bunker openen precies dat blok.",
+  "Meer: handicap, licht/donker als schakelaars, regels en etiquette": "Je handicap pas je altijd aan in Meer. Licht of donker gaat met twee schakelaars, en er is een venster met regels, etiquette en veiligheid.",
+  "Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan": "Holes 1 t/m 9 op één rij en 10 t/m 18 eronder. De rondeknoppen staan als lijst; afronden staat apart onderaan.",
+});
