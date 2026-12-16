@@ -5,7 +5,7 @@
 // Naar een volgende hole (of ronde afronden): heeft de huidige hole nog geen score, vraag die dan eerst
 function goToHole(to){
   const cur=round.holes[Math.min(ui.hole,round.holes.length-1)];
-  if(cur&&cur.score==null&&ui.tab!=="ronde"){openSheet(ui.hole,to);return;}
+  if(cur&&cur.score==null&&ui.tab!=="ronde"&&!ui.viewOnly){openSheet(ui.hole,to);return;} /* Alleen bekijken (plan.js): geen scores */
   ui.sheet=null;
   if(to==null){finishOrAsk();return;} // round-flow.js
   setHole(to);render();window.scrollTo(0,0);

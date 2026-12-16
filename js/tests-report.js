@@ -77,6 +77,9 @@ async function versionCheck(){
 }
 versionCheck().then(showResults);
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan": "Holes 1 t/m 9 op één rij en 10 t/m 18 eronder. De rondeknoppen staan als lijst; afronden staat apart onderaan.",
+  "Route: alleen punten bij de baan en niet sneller dan 25 km/u": "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.",
+  "Meer: handicap, licht/donker als schakelaars, regels en etiquette": "Je handicap pas je altijd aan in Meer. Licht of donker gaat met twee schakelaars, en er is een venster met regels, etiquette en veiligheid.",
   "Kaartwolk: dezelfde 300 ballen als de berekening, gekleurd naar ligging": "De stipjes op de kaart zijn precies de ballen waarmee de app het mikpunt kiest. Zo zie je zelf waarom: op het gekozen mikpunt vallen er minder in het water dan op de vlag.",
   "Perspectief (achter de bal): kantelen en een tik terugrekenen komen op hetzelfde punt uit": "In POV (bèta) is de kaart gekanteld. Tik je erop, dan rekent de app terug naar de juiste plek op de baan, zodat afstand en advies kloppen.",
   "Strava-route: Normaal (15 m) of Nauwkeurig (8 m), ingepakt bewaren, samenvoegen en terugzetten": "Je looproute wordt klein bewaard (±1 m nauwkeurig), zodat de laatste 5 routes ook via de cloud en in de tekstback-up mee kunnen. Van twee apparaten worden ze netjes samengevoegd.",

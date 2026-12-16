@@ -50,7 +50,7 @@ function viewRonde(){
   H.forEach(x=>{if(x.score!=null){if(x.putts!=null&&x.score-x.putts<=x.par-2)gir++;if(x.par>3&&x.fw){fwN++;if(x.fw==="hit")fwH++;}}});
   const name=round.course||(course&&course.name)||"";
   // Alleen bekijken (plan.js): geen scorekaart, wel uitleg en een knop om alsnog te starten
-  if(ui.viewOnly&&course&&course.picked)return`<section class="card noround"><h2>👁 ${t("vo.btn")}</h2><div>${t("vo.ronde")}</div><button type="button" class="btn" data-act="viewGo">${t("vo.start")}</button><button type="button" class="btn ghost" data-act="viewStop">${t("vo.stop")}</button></section>`;
+  if(ui.viewOnly&&course&&course.picked)return`<section class="card noround"><h2>${ico("eye")} ${t("vo.btn")}</h2><div>${t("vo.ronde")}</div><button type="button" class="btn" data-act="viewGo">${t("vo.start")}</button><button type="button" class="btn ghost" data-act="viewStop">${t("vo.stop")}</button></section>`;
   // Geen ronde bezig: geen lege scorekaart om in te vullen, wel statistieken en eerdere rondes
   if(!roundRunning())return`${summaryCard()}${ui.summary?"":`<section class="card noround"><h2>${t("rd.none")}</h2><div>${t("rd.noneHelp")}</div><button type="button" class="btn" data-act="goBaan">${t("rd.toBaan")}</button></section>`}${statsCard()}${coachCard()}${historyCard()}`;
   return`${summaryCard()}

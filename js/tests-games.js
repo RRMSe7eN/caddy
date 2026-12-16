@@ -165,4 +165,3 @@ test("Route: alleen punten bij de baan en niet sneller dan 25 km/u", () => {
   ok(trailOk(last, P(60, 0), 11000, [h]), "golfkarretje: 60 m in 11 s (±20 km/u)");
   ok(!trailOk(last, P(150, 0), 11000, [h]), "auto: 150 m in 11 s (±49 km/u)");
 });
-if (typeof TEST_INFO === "object") TEST_INFO["Route: alleen punten bij de baan en niet sneller dan 25 km/u"] = "Start je de ronde thuis of rijd je weg zonder af te ronden, dan komt de autorit niet in je Strava-route. Een golfkarretje telt wel mee.";

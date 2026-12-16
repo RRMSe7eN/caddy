@@ -70,14 +70,23 @@ async function planWx(force){
     const j=await res.json();if(!j.hourly)throw new Error("geen weer");
     live.planWx={key:planKey(p),got:Date.now(),hourly:j.hourly,daily:j.daily};}
   catch(e){live.planWx={key:planKey(p),got:Date.now(),err:true};}
-  live.planBusy=false;render();
+  live.planBusy=false;planRedraw();
 }
-// Kaart "Je volgende ronde" op Baan (boven Kies je baan, of boven de start van een ronde)
+// Niet hertekenen terwijl een venster open is of je in een veld zit (de datum- of tijdkiezer van je iPhone liep daardoor vast, 3.17.0).
+// Sluit je het venster, dan tekent closePanel toch opnieuw.
+function planRedraw(){const a=document.activeElement;if(ui.panel||ui.sheet||a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render();}
+// Bij Kies je baan: alleen een regel, een tik opent die baan (de hele weerkaart staat op het startscherm van die baan)
+function planLine(){
+  const p=ui.plan;if(!p||!p.c||planMode(p.at,Date.now())==="past")return"";
+  return`<button type="button" class="card planline" data-act="planGo"><span class="pl-ico">${ico("cal")}</span><span><span class="label">${t("rp.title")}</span><b>${esc(p.c.name)}</b><span class="small">${esc(dayLbl(p.at))} · ${hhmm(p.at)}</span></span><i aria-hidden="true">›</i></button>`;
+}
+// Kaart "Je volgende ronde" op het startscherm van de geplande baan (niet bij een andere baan)
 function planCard(){
-  const p=ui.plan;if(!p||!p.c)return"";
+  if(ui.panel!=="plan")live.planDay=null; // venster dicht: de volgende keer weer beginnen bij de geplande (of morgen)
+  const p=ui.plan;if(!p||!p.c||!course||!planSame(course,p.c))return"";
   const now=Date.now(),mode=planMode(p.at,now);if(mode==="past"){ui.plan=null;persist();return"";}
-  setTimeout(()=>planWx(),0);
-  const w=live.planWx&&live.planWx.key===planKey(p)?live.planWx:null,here=course&&planSame(course,p.c);
+  if(!ui.panel)setTimeout(()=>planWx(),0);
+  const w=live.planWx&&live.planWx.key===planKey(p)?live.planWx:null,here=true;
   let wx="";
   if(mode==="far")wx=`<div class="small">${t("rp.far",{date:esc(dayLbl(p.at-PLAN.DAILY_DAYS*864e5))})}</div>`;
   else if(!w||live.planBusy&&!w.hourly)wx=`<div class="small">${t(w&&w.err?"rp.fail":"rp.loading")}</div>`;
@@ -88,11 +97,10 @@ function planCard(){
     if(s){wx+=`<div class="label">${t("rp.wear")}</div><ul class="tips">${planWear(s).map(k=>`<li><span>${t(k)}</span></li>`).join("")}</ul>`;
       if(here)wx+=planBagHtml(s);}
     wx+=`<div class="small">${t("rp.updated",{at:hhmm(w.got)})}</div>`;}
-  const btn=here?(course.picked===false?`<button class="btn ghost" type="button" data-act="viewStart">${t("rp.view")}</button>`:"")
-    :`<button class="btn ghost" type="button" data-act="planGo">${t("rp.goCourse")}</button>`;
-  return`<section class="card plancard"><span class="label">${t("rp.title")}</span>
+  const btn="";
+  return`<section class="card plancard"><span class="label">${ico("cal")} ${t("rp.title")}</span>
     <div><b>${esc(p.c.name)}</b></div><div class="small">${esc(dayLbl(p.at))} · ${hhmm(p.at)}</div>
-    ${wx}<div class="row">${btn}${here?`<button class="btn ghost" type="button" data-panel="plan">${t("rp.edit")}</button>`:""}<button class="btn ghost" type="button" data-act="planDel">${t("rp.del")}</button></div></section>`;
+    ${wx}<div class="row">${btn}<button class="btn ghost" type="button" data-panel="plan">${t("rp.edit")}</button><button class="btn ghost" type="button" data-act="planDel">${t("rp.del")}</button></div></section>`;
 }
 // Clubs bij deze wind: wat komt erbij of kan thuisblijven ten opzichte van het gewone tasadvies
 function planBagHtml(s){
@@ -110,44 +118,56 @@ function planBody(){
   if(!course)return`<div class="small">${t("rp.noCourse")}</div>`;
   const p=ui.plan&&planSame(ui.plan.c,course)?ui.plan:null,now=new Date();
   const sel=p?localDay(p.at):localDay(Date.now()+864e5);
-  const opts=Array.from({length:PLAN.MAX_DAYS+1},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),v=localDay(d.getTime());
-    return`<option value="${v}"${v===sel?" selected":""}>${i===0?t("rp.today"):i===1?t("rp.tomorrow"):esc(dayLbl(d.getTime()))}</option>`;}).join("");
+  // Datum als knoppen (schuiven), geen keuzelijst: die kon op de iPhone vastlopen. Gekozen dag in live.planDay.
+  if(!live.planDay)live.planDay=sel;
+  const days=Array.from({length:PLAN.MAX_DAYS+1},(_,i)=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i),v=localDay(d.getTime());
+    return`<button type="button" class="chip" data-planday="${v}" aria-pressed="${v===live.planDay}">${i===0?t("rp.today"):i===1?t("rp.tomorrow"):esc(dayLbl(d.getTime()))}</button>`;}).join("");
   return`<div class="small">${t("rp.intro",{course:esc(course.name)})}</div>
-    <div class="row"><label class="field"><span class="label">${t("rp.date")}</span><select id="planDate">${opts}</select></label>
-    <label class="field"><span class="label">${t("rp.time")}</span><input id="planTime" type="time" step="300" value="${p?hhmm(p.at):"10:00"}"></label></div>
+    <div class="field"><span class="label" id="planDateL">${t("rp.date")}</span><div class="chips daychips" role="group" aria-labelledby="planDateL">${days}</div></div>
+    <label class="field"><span class="label">${t("rp.time")}</span><input id="planTime" type="time" step="300" value="${p?hhmm(p.at):"10:00"}"></label>
     <button class="btn wide" type="button" data-act="planSave">${t("rp.save")}</button>
     <p class="small">${t("rp.privacy")}</p>`;
 }
 // Bovenin het kaartscherm bij Alleen bekijken: één tik = echte ronde starten
-const viewPill=()=>ui.viewOnly&&course&&course.picked?`<button type="button" class="backpill viewpill" data-act="viewGo" aria-label="${t("vo.pillAria")}">👁 ${t("vo.pill")}</button>`:"";
+const viewPill=()=>ui.viewOnly&&course&&course.picked?`<button type="button" class="backpill viewpill" data-act="viewGo" aria-label="${t("vo.pillAria")}">${ico("eye")} ${t("vo.pill")}</button>`:"";
+// Startscherm: Spelen gekozen voor deze baan? (ui.startMode = baan-id; niet bewaard, na herstarten weer de drie keuzes)
+const startPlay=()=>!!course&&ui.startMode===course.type+course.id;
 // Ver van de baan (meer dan 2 km, met GPS)? Dan eerst vragen bij Ronde starten
 function farFromCourse(){
   const p=typeof me==="function"?me():null;if(!p||!course||!course.center||!live.pos||Date.now()-live.pos.t>5*60000)return 0;
   const d=dist(p,course.center);return d>PLAN.FAR_M?d:0;
 }
 function startView(){
-  ui.viewOnly=true;ui.confirmFar=false;ui.backHole=null;ui.panel=null;ui.shot=null;
+  ui.viewOnly=true;ui.confirmFar=false;ui.backHole=null;ui.panel=null;ui.shot=null;ui.startMode=null;
+  if(!course.picked&&!selectedHoles().length&&course.loops.length)ui.loopSel=[course.loops[0]]; // nog geen lus gekozen: de eerste
+  if(!course.picked&&!selectedHoles().length){ui.viewOnly=false;return;}
   if(!course.picked){const hs=selectedHoles(),[a,b]=rangeOf(hs.length);course.holes=hs.slice(a-1,b);course.startPos=a;course.picked=true;}
   ui.hole=0;setHole(0);saveCourse();persist();ui.tab="baan";render();window.scrollTo(0,0);
 }
 // Klikken: true = afgehandeld (play-actions.js)
 function planClick(btn){
   const a=btn.dataset.act;
-  if(a==="planSave"){const d=document.getElementById("planDate"),tm=document.getElementById("planTime");if(!d||!course)return true;
-    const at=new Date(`${d.value}T${tm&&tm.value||"10:00"}`).getTime();
+  if(btn.dataset.planday){live.planDay=btn.dataset.planday;document.querySelectorAll("[data-planday]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));return true;}
+  if(a==="planSave"){const tm=document.getElementById("planTime");if(!course||!live.planDay)return true;
+    const at=new Date(`${live.planDay}T${tm&&tm.value||"10:00"}`).getTime();
     if(!(at>Date.now()-36e5)){toast(t("rp.pastTime"),{kind:"warn"});return true;}
     ui.plan={c:{type:course.type,id:course.id,name:course.name,center:course.center},at};live.planWx=null;persist();closePanel();planWx(true);
     toast(t("rp.saved",{when:dayLbl(at)+" "+hhmm(at)}),{kind:"ok"});return true;}
   if(a==="planDel"){ui.plan=null;live.planWx=null;persist();render();return true;}
   if(a==="planGo"){if(ui.plan)loadCourse(ui.plan.c);return true;}
-  if(a==="viewStart"){if(course&&selectedHoles().length)startView();return true;}
-  if(a==="viewGo"){ui.viewOnly=false;startRound();persist();render();window.scrollTo(0,0);return true;} // course.js: nu een echte ronde
+  if(a==="viewStart"){if(course)startView();return true;}
+  // Spelen vanuit Bekijken: eerst naar het startscherm met lus, holes en tee (twee stappen, niet meteen een ronde)
+  if(a==="viewGo"){ui.viewOnly=false;leaveRound();ui.startMode=course.type+course.id;ui.panel=null;live.panelStack=[];ui.tab="baan";persist();render();window.scrollTo(0,0);return true;}
+  if(a==="modePlay"){ui.startMode=course.type+course.id;ui.confirmFar=false;render();window.scrollTo(0,0);return true;}
+  if(a==="modeBack"){ui.startMode=null;ui.confirmFar=false;render();window.scrollTo(0,0);return true;}
   if(a==="viewStop"){ui.viewOnly=false;leaveRound();persist();closePanel();return true;}
   if(a==="farNo"){ui.confirmFar=false;render();return true;}
   // Meer › Opslag en data (view-settings.js, store.js): weer, foutlogboek en de datateller opschonen
   if(a==="stoWx"||a==="stoErr"){storeDel(LS+(a==="stoWx"?".wx":".errlog"));live.sto=null;toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
   if(a==="stoData"){dataReset();toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
-  if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;return false;} // events.js start de ronde
+  if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;ui.startMode=null;
+    if(ui.plan&&course&&planSame(ui.plan.c,course)){ui.plan=null;live.planWx=null;} // de geplande ronde begint: weerkaart weg
+    return false;} // events.js start de ronde
   if(ui.viewOnly&&a==="shotStart"){toast(t("vo.shot"),{kind:"info"});return true;}
   if(ui.viewOnly&&a==="finishRound"){openPanel("holes");return true;}
   return false;

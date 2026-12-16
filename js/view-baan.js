@@ -5,10 +5,11 @@
 "use strict";
 function viewBaan(){
   if(live.loadMsg)return loadCard();
-  if(!course||ui.chooser)return welcomeCard()+planCard()+chooser(); // planCard: plan.js // welkomstkaart: view-settings.js
+  if(!course||ui.chooser)return welcomeCard()+planLine()+chooser(); // planLine: plan.js // welkomstkaart: view-settings.js
   const h=curHole();
   const top=`<section class="card coursebar"><div style="min-width:0"><span class="label">${t("nav.course")}</span><b>${esc(course.name)}</b></div>${courseSwitch()}</section>`;
-  if(course.picked===false)return top+planCard()+loopPicker();
+  // Startscherm (3.17.0): eerst kiezen tussen Spelen, Bekijken en Plannen; Spelen toont daarna lus, holes en tee (plan.js startPlay)
+  if(course.picked===false)return top+(startPlay()?loopPicker()+planCard():startChoice()+planCard());
   if(!h)return top+`<section class="card"><h2>${t("baan.noHoles")}</h2><div>${t("baan.noHolesTxt")}</div><button class="btn ghost" type="button" data-panel="calc">${t("tool.calc")}</button><h3>${t("baan.weather")}</h3>${weatherBody()}</section>`;
   const g=gpsInfo(),n=course.holes.length,on=g&&!g.far;
   const el=live.elevGreen[ui.hole]!=null&&live.elevMe!=null&&on?live.elevGreen[ui.hole]-live.elevMe:null;
@@ -107,4 +108,9 @@ function weatherBody(){
     ${(w.hours||[]).length?"":`<div class="small">${t("wx.hourlyLater")}</div>`}
     <div class="small">${live.wxAt&&Date.now()-live.wxAt>3600000?t("wx.stale")+" ":""}${t("wx.foot",{at})}</div>
     <button type="button" class="btn ghost" data-act="wxRefresh" ${live.wxBusy?"disabled":""}>${live.wxBusy?t("pv.busy"):t("wx.refresh")}</button>`;
+}
+// Startscherm van een baan: wat wil je doen? Grote regels met een lijn-icoon (map-tools.js ICON), zoals de rest van de app
+function startChoice(){
+  const b=(k,ic,attr)=>`<button type="button" class="choice" ${attr}><span class="ch-ico">${ico(ic)}</span><span><b>${t("sc."+k)}</b><span class="small">${t("sc."+k+"Sub")}</span></span><i aria-hidden="true">›</i></button>`;
+  return`<section class="card"><h2>${t("sc.title")}</h2><div class="choices">${b("play","flag",'data-act="modePlay"')}${b("view","eye",'data-act="viewStart"')}${b("plan","cal",'data-panel="plan"')}</div></section>`;
 }

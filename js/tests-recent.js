@@ -1,8 +1,9 @@
 /* Mijn Caddy - tests-recent.js (tests van de nieuwste versies; oudere staan in de andere tests-bestanden)
    3.14.0 (de Strava-route-test staat in tests-games.js): redenen bij clubs die thuis kunnen blijven, hindernissen als uitklapblok,
-   Meer (handicap, licht/donker, regels en etiquette), de hole-kiezer in rijen van 9. (Loslaten van de kaart: alleen in de app te testen, daar staat de kaart.)
+   Meer (handicap, licht/donker, regels en etiquette), de hole-kiezer staat in tests.js. (Loslaten van de kaart: alleen in de app te testen, daar staat de kaart.)
    3.15.0: ronde plannen (verwachting per uur of per dag, kleding, tasadvies met wind) en Alleen bekijken. De vaste kop: alleen in de app te zien.
-   3.16.0: tasadvies (erbij pakken, eruit halen, ruimte over, afstanden), Tas-blokken onthouden open/dicht, versiegeschiedenis 3.0–3.11 samengevat, opslag en dataverbruik. */
+   3.16.0: tasadvies (erbij pakken, eruit halen, ruimte over, afstanden), Tas-blokken onthouden open/dicht, versiegeschiedenis 3.0–3.11 samengevat, opslag en dataverbruik.
+   3.17.0: startscherm met Spelen, Bekijken en Plannen; datumknoppen; weer tekent een open venster niet opnieuw. */
 "use strict";
 test("Tasadvies: bij thuis laten een concrete reden per club", () => {
   testBag(); neutral(); testCourse(9);
@@ -24,39 +25,6 @@ test("Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis open
   ok(/<details class="fold" data-fold="hz"/.test(h) && /data-hz="0"/.test(h), "blok met de lijst (tik = naar de kaart)");
   ok(!/data-panel="hazards"/.test(h) && !PANELS.hazards, "geen apart venster meer");
   ok(/name==="hazards"/.test(openPanel.toString()) && /hz:true/.test(openPanel.toString()), "Hindernis-knop en tik op de kaart: Uitleg met dit blok open");
-});
-test("Meer: handicap, licht/donker als schakelaars, regels en etiquette", () => {
-  const kt = loadTheme(), kh = bag.hcp;
-  try {
-    bag.hcp = 18.4; setTheme("auto"); let h = settingsCard();
-    ok(/id="hcpIdx"/.test(h) && h.includes(hcpText(18.4)), "handicap staat in Meer");
-    ok(h.indexOf('id="hcpIdx"') < h.indexOf('id="sg-look"'), "bij In de baan");
-    ok(/data-act="themeAuto" role="switch" aria-checked="true"/.test(h) && !/data-act="themeDark"/.test(h), "automatisch aan: geen Donker-schakelaar");
-    setTheme("dark"); h = settingsCard();
-    ok(/data-act="themeAuto" role="switch" aria-checked="false"/.test(h) && /data-act="themeDark" role="switch" aria-checked="true"/.test(h), "automatisch uit: Donker verschijnt");
-    eq(document.documentElement.dataset.theme, "dark", "donker toegepast");
-    ok(!/data-panel="skin"/.test(h) && !PANELS.skin && typeof SKINS === "undefined", "geen venster Uiterlijk en geen skins meer");
-    ok(/data-panel="rules"/.test(h), "regel Regels en etiquette");
-    const r = rulesBody();
-    ok(/FORE/.test(r) && /golf\.nl\/golfsport\/regels\/etiquette/.test(r) && /randa\.org\/nl-NL/.test(r), "tips en officiële links");
-    ok(/target="_blank" rel="noopener"/.test(r), "opent los in Safari");
-    eq(t("set.g.play"), "In de baan", "golfterm");
-  } finally { setTheme(kt); bag.hcp = kh; }
-});
-test("Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan", () => {
-  // holeChanged en roundRunning horen bij het kaartscherm en de rondeflow, die de testpagina niet laadt: dan even nadoen
-  const keep = { c: course, h: ui.hole, m: live.holesMode, cc: ui.confirmCourse }, fake = { holeChanged: () => false, roundRunning: () => true };
-  const stub = Object.keys(fake).filter(k => typeof globalThis[k] === "undefined"); stub.forEach(k => { globalThis[k] = fake[k]; });
-  try {
-    testBag(); neutral(); testCourse(9); course.holes = selectedHoles(); Object.assign(course, { flips: {}, gfix: {}, tfix: {} });
-    live.holesMode = "baan"; ui.backHole = null; ui.confirmCourse = false;
-    const h = holePickHtml();
-    ok(/style="--n:9"/.test(h), "9 per rij");
-    eq((h.match(/data-gohole=/g) || []).length, 18, "18 holes");
-    ok(/<small>3<\/small>/.test(h), "par eronder");
-    ok(/class="setrow" data-act="aboutCourse"/.test(h), "Over deze baan als regel in een lijst");
-    ok(h.indexOf('data-act="chooser"') < h.indexOf('data-act="roundEnd"'), "afronden onderaan");
-  } finally { course = keep.c; ui.hole = keep.h; live.holesMode = keep.m; ui.confirmCourse = keep.cc; stub.forEach(k => { delete globalThis[k]; }); }
 });
 test("Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets", () => {
   const now = new Date(2026, 11, 16, 9, 0).getTime(), h = 36e5;
@@ -138,7 +106,24 @@ test("Versiegeschiedenis: datums met jaartal, 3.0–3.11 als één ingeklapt ove
   ok(!CHANGELOG.some(c => /^3\.([0-9]|1[01])\.\d+$/.test(c.v)), "geen losse 3.0–3.11-regels meer");
   const keep = live.folds; try { live.folds = {}; ok(/data-fold="cl3\.0–3\.11"><summary>/.test(changelogHtml()), "ingeklapt"); } finally { live.folds = keep; }
 });
+test("Startscherm en plannen: kiezen, Spelen in twee stappen, datumknoppen, niet hertekenen", () => {
+  const keep = { c: course, p: ui.plan, m: ui.startMode, pn: ui.panel, d: live.planDay, w: live.planWx, r: window.render }; let n = 0; window.render = () => n++;
+  try {
+    testBag(); neutral(); testCourse(9); Object.assign(course, { type: "osm", id: "t1", name: "Testbaan", picked: false, center: P(0, 0) }); ui.panel = null;
+    ok(!startPlay(), "eerst de drie keuzes"); planClick({ dataset: { act: "modePlay" } }); ok(startPlay(), "Spelen: lus, holes en tee");
+    planClick({ dataset: { act: "modeBack" } }); ok(!startPlay(), "‹ Terug: weer de keuzes");
+    const b = planBody(); ok(!/<select id="planDate"/.test(b) && (b.match(/data-planday=/g) || []).length === 15, "15 dagknoppen, geen keuzelijst");
+    const day = localDay(Date.now() + 2 * 864e5); n = 0; planClick({ dataset: { planday: day } }); eq(live.planDay, day, "dag gekozen zonder hertekenen"); eq(n, 0, "niet hertekend");
+    ui.panel = "plan"; n = 0; planRedraw(); eq(n, 0, "venster open: weer komt binnen zonder hertekenen"); ui.panel = null; planRedraw(); eq(n, 1, "venster dicht: wel");
+    ui.plan = { c: { type: course.type, id: course.id, name: course.name, center: course.center }, at: Date.now() + 864e5 };
+    ok(/data-act="planGo"/.test(planLine()) && !/wxtab/.test(planLine()), "bij Kies je baan: één regel");
+    const other = course; course = Object.assign({}, other, { id: "ander" }); eq(planCard(), "", "andere baan: geen weerkaart"); course = other;
+    ui.startMode = course.type + course.id; live.pos = null; eq(planClick({ dataset: { act: "startLoops" } }), false, "ronde start (events.js)");
+    eq(ui.plan, null, "geplande ronde gestart: weerkaart weg"); ok(!startPlay(), "startscherm weer schoon");
+  } finally { course = keep.c; ui.plan = keep.p; ui.startMode = keep.m; ui.panel = keep.pn; live.planDay = keep.d; live.planWx = keep.w; if (keep.r) window.render = keep.r; else delete window.render; }
+});
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Startscherm en plannen: kiezen, Spelen in twee stappen, datumknoppen, niet hertekenen": "Op het startscherm kies je eerst Spelen, Bekijken of Plannen. Spelen toont eerst lus, holes en tee. De datum kies je met knoppen, en binnenkomend weer laat een open venster met rust.",
   "Tasadvies: waarom meenemen met afstanden, erbij pakken en eruit halen, ruimte over": "Het tasadvies zegt nu ook waarom je een club meeneemt (welke slag, welke holes, welke afstand) en toont eerst wat er verandert. Is er plek, dan stelt het nuttige extra's voor.",
   "Opslag en dataverbruik: opslag per onderdeel, downloads per soort, cache telt niet": "In Meer zie je wat de app bewaart en wat hij downloadt. Wat al op je iPhone stond, telt niet als download.",
   "Versiegeschiedenis: datums met jaartal, 3.0–3.11 als één ingeklapt overzicht": "Elke datum heeft een jaartal, en versie 3.0 tot en met 3.11 staat samengevat zoals versie 1 en 2.",
@@ -148,6 +133,4 @@ if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
   "Alleen bekijken: geen ronde, geen route, geen slagen; ver van de baan eerst vragen": "Thuis een baan bekijken bewaart niets: geen route, geen scores en geen slagen. Start je een echte ronde ver van de baan, dan vraagt de app het eerst.",
   "Tasadvies: bij thuis laten een concrete reden per club": "Bij clubs die thuis kunnen blijven staat waarom: te lang voor deze baan, bijna gelijk aan een club die meegaat, of geen afstand ingevuld.",
   "Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis opent dat blok": "De hindernissen klappen uit zoals de andere blokken. De knop Hindernis en een tik op water of bunker openen precies dat blok.",
-  "Meer: handicap, licht/donker als schakelaars, regels en etiquette": "Je handicap pas je altijd aan in Meer. Licht of donker gaat met twee schakelaars, en er is een venster met regels, etiquette en veiligheid.",
-  "Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan": "Holes 1 t/m 9 op één rij en 10 t/m 18 eronder. De rondeknoppen staan als lijst; afronden staat apart onderaan.",
 });

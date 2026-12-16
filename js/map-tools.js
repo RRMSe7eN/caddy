@@ -28,6 +28,9 @@ const ICON={
   more:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.4"/>',
   close:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
   gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
+  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>', // Bekijken (plan.js)
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" stroke-width="2.4"/>', // Plannen
+  flag:'<path d="M6 21V3.5"/><path d="M6 4h11l-2.5 4L17 12H6"/>', // Spelen
   check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   expand:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
   shrink:'<path d="M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4"/>',

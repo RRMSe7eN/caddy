@@ -58,12 +58,13 @@ function viewTas(){
   // Favoriete afstand: welke club is dat ongeveer? (binnen 10 m)
   const fc=playable().reduce((a,c)=>!a||Math.abs(c.carry-bag.fav)<Math.abs(a.carry-bag.fav)?c:a,null),fcOk=fc&&Math.abs(fc.carry-bag.fav)<=10;
   return `
-  <div class="row tassort"><span class="small">${t("tas.sort")}</span><button class="pill" type="button" data-act="sortClub" aria-pressed="${!bag.manual}">${t("tas.byClub")}</button><button class="pill" type="button" data-act="sortCarry">${t("tas.byDist")}</button>${bag.manual?`<span class="small">${t("tas.ownOrder")}</span>`:""}</div>
   <section class="card">
     <div class="row" style="justify-content:space-between"><h2>${t("tas.inBag")}</h2><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="pill" type="button" data-panel="overview" aria-label="${t("pn.overview")}">📊</button><span class="pill num" style="font-size:14px${n>14?";color:var(--warn);border-color:var(--warn)":""}">${t("tas.nClubs",{n})}</span></span></div>
     ${bag.example?`<div class="flagline soft"><i></i><div>${t("tas.example",{acc:account?t("tas.exCloud"):t("tas.exLogin",{btn:`<button type="button" class="linkbtn" data-panel="account">${t("pn.login")}</button>`})})}</div></div>`:""}
     ${ui.swapMsg?`<div class="flagline soft" aria-live="polite"><i></i><div>${esc(swapText(ui.swapMsg))}</div></div>`:""}
     ${n>14?`<div class="warnnote">${t("tas.over14")}</div>`:""}
+    <div class="tassort"><span class="small" id="tasSortL">${t("tas.sort")}${bag.manual?" "+t("tas.ownOrder"):""}</span><div class="seg" role="group" aria-labelledby="tasSortL"><button type="button" data-act="sortClub" aria-pressed="${!bag.manual}">${t("tas.byClub")}</button><button type="button" data-act="sortCarry" aria-pressed="false">${t("tas.byDist")}</button></div></div>
+    <div class="small tashint">${t("tas.hint")}</div>
     <div class="bag" data-section="in">
       ${head}
       ${inBag.length?inBag.map(clubRow).join(""):`<div class="empty">${t("tas.empty")}</div>`}
@@ -71,7 +72,6 @@ function viewTas(){
     ${ui.picking==="new"?pickerHtml():`<button class="btn" type="button" data-act="addClub">${t("tas.add")}</button>`}
     <div class="row" style="flex-wrap:nowrap"><label for="fav" class="small" style="flex:1">${t("tas.fav")}${fcOk?` <b>${t("tas.favClub",{club:cN(fc)})}</b>`:""}</label><input id="fav" type="text" inputmode="numeric" value="${bag.fav}" style="width:72px;text-align:center" aria-label="${t("tas.favAria")}"><span class="small">m</span></div>
     <div class="small">${t("tas.favSub")}</div>
-    <div class="small">${t("tas.hint")}</div>
   </section>
   <section class="card"><details class="fold" data-fold="tasOut"${foldOpen("tasOut")||(ui.picking==="new-out"||outBag.some(c=>c.id===ui.picking)?" open":"")}>
     <summary><h2>${t("tas.outBag")}</h2><span class="pill num" style="font-size:14px">${t("tas.nOut",{n:outBag.length})}</span></summary>

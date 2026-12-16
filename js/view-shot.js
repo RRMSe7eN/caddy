@@ -27,7 +27,7 @@ function playCard(adv){
   }
   const clubs=shotClubs(),sel=clubs.length?shotSel(clubs):null,name=sel?(clubs.find(c=>c.id===sel)||{}).name:"";
 
-  const go=clubs.length?`<button class="btn pc-go" type="button" data-act="shotStart" ${(w=>w?offAttr(w[0],w[1]):"")(goWhy(live.pos,Date.now(),live.gpsErr,live.watch!=null))}>${t("shot.go")}</button>`:"";
+  const go=clubs.length&&!ui.viewOnly?`<button class="btn pc-go" type="button" data-act="shotStart" ${(w=>w?offAttr(w[0],w[1]):"")(goWhy(live.pos,Date.now(),live.gpsErr,live.watch!=null))}>${t("shot.go")}</button>`:"";
   return`<div class="pcard">${playTop(adv,clubs,sel,name,go)}</div>`;
 }
 // Eén regel: club (tik = kiezen), het advies erachter (tik = Uitleg; of naar je punt op de kaart, ✕ = weg) en "Ik sla nu"

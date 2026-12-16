@@ -53,13 +53,9 @@ header{position:sticky;top:0;z-index:30;background:var(--bg);margin:calc(-12px -
 body.playing header{border-bottom-color:transparent}
 html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))} /* naar een onderdeel springen: niet achter de kop */
 /* Ronde plannen en Alleen bekijken (plan.js) */
-.plancard .row,.lpmore{flex-wrap:wrap;gap:8px}
-.plancard .row .btn,.lpmore .btn{flex:1 1 auto;min-height:44px}
 .plancard .wxtab{margin-top:4px}
 .ptop .viewpill{background:var(--flag);color:var(--flag-ink);font-weight:700;min-height:44px}
 /* Tas (3.16.0): sorteren boven beide lijsten; Niet in mijn tas en Tasadvies inklapbaar (data-fold "tas…", onthouden in ui.tasFold) */
-.tassort{margin:0 2px 10px;gap:6px}
-.tassort .pill{min-height:44px;padding-inline:14px}
 .card>.fold{margin:0;border-top:0}
 .card>.fold>summary{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;padding:4px 26px 4px 0;min-height:44px}
 .card>.fold>summary h2{margin:0}
@@ -70,3 +66,26 @@ html{scroll-padding-top:calc(80px + env(safe-area-inset-top,0px))} /* naar een o
 .advsub summary{padding:8px 26px 8px 0;min-height:44px;justify-content:center}
 .courses .pill{min-height:44px;padding-inline:14px}
 .card>.fold[open]>summary>.small{display:none} /* open: de inhoud zegt het al */
+.plancard .row{flex-wrap:wrap;gap:8px}.plancard .row .btn{flex:1 1 auto;min-height:44px}
+.plancard>.label .ico,.lp-h .ico{width:16px;height:16px;vertical-align:-3px}
+/* Startscherm (3.17.0): Spelen, Bekijken, Plannen als grote regels met lijn-icoon */
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);color:inherit;font:inherit;text-align:left}
+.choice>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.choice b{font-size:16px}.choice>i{font-style:normal;font-size:20px;color:var(--muted)}
+.ch-ico{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface);color:var(--green)}
+.ch-ico .ico{width:22px;height:22px}
+.lpback{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 0;padding:0 4px 0 0}
+section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
+/* Bij Kies je baan: de geplande ronde als één regel */
+.planline{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;color:inherit;font:inherit}
+.planline>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}.planline>i{font-style:normal;font-size:20px;color:var(--muted)}
+.pl-ico{color:var(--green)}.pl-ico .ico{width:24px;height:24px}
+/* Ronde plannen: dagen als knoppen die je opzij schuift */
+.daychips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.daychips .chip{flex:none;min-height:44px;padding-inline:14px}
+.viewpill .ico{width:16px;height:16px;vertical-align:-3px}
+/* Tas: volgorde in de kaart, boven de lijst */
+.tassort{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin:8px 0 4px}
+.tassort .seg{flex:1 1 200px}.tassort .seg button{min-height:44px}
+.tashint{margin:0 0 6px}

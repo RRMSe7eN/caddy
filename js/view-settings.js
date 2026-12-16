@@ -22,7 +22,8 @@ function settingsCard(){
     ${speak}
     ${sw('data-saver="1"',ui.saver,t("saver.title"),t("saver.sub"))}
     ${sw('data-act="trailFine"',ui.trailFine,t("set.trailFine"),t("set.trailFineSub"))}
-    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}`)}
+    ${row("tools",t("pn.tools"),(()=>{const s=sidesNow();return t("set.sides",{l:s.L.length,r:s.R.length});})())}
+    ${row("rules",t("pn.rules"),t("set.rulesSub"))}`)}
     ${grp("look",`${row("lang",t("set.language"),esc(langInfo().name))}
     ${sw('data-act="themeAuto"',th==="auto",t("set.themeAuto"),t("set.themeAutoSub"))}
     ${th!=="auto"?sw('data-act="themeDark"',th==="dark",t("theme.dark"),t("set.themeDarkSub")):""}
@@ -34,13 +35,12 @@ function settingsCard(){
     <p class="small setinfo">${t("beta.info")}</p>`)}
     ${grp("help",`${row("tours",t("set.tours"),t("set.toursSub"))}
     <button type="button" class="setrow" data-act="repOpen"><span>${t("pn.report")}</span><span class="small">${t("set.repSub")} ›</span></button>
-    ${row("rules",t("pn.rules"),t("set.rulesSub"))}
     ${row("changelog",t("set.version",{v:esc(versionLabel(APP_VERSION))}),t("set.whatsNew"))}`)}
     <div class="madeby">${t("set.madeBy")}</div>
   </section>`;
 }
 
-// Venster Regels en etiquette (Meer › Hulp en info): korte tips van de app zelf, daaronder officiële links (gecontroleerd 16-12-2026)
+// Venster Regels en etiquette (Meer › In de baan, sinds 3.17.0): korte tips van de app zelf, daaronder officiële links (gecontroleerd 16-12-2026)
 const RULE_LINKS={etq:"https://www.golf.nl/golfsport/regels/etiquette",rog:{nl:"https://www.randa.org/nl-NL/rog/the-rules-of-golf",en:"https://www.randa.org/en/rog/the-rules-of-golf"},app:"https://apps.apple.com/app/id1435204099"};
 function rulesBody(){
   const li=ks=>`<ul class="tips">${ks.map(k=>`<li><span>${t("rl."+k)}</span></li>`).join("")}</ul>`;

@@ -185,3 +185,22 @@ test("Talen: datums en vensterknoppen volgen de taal", () => {
     eq(fmtYmd("onbekend"), "onbekend", "geen datum blijft zoals hij is");
   } finally { LANG = was; }
 });
+// Verplaatst uit tests-recent.js (3.17.0, groottegrens): Meer (3.14.0); regels en etiquette staan sinds 3.17.0 bij In de baan
+test("Meer: handicap, licht/donker als schakelaars, regels en etiquette", () => {
+  const kt = loadTheme(), kh = bag.hcp;
+  try {
+    bag.hcp = 18.4; setTheme("auto"); let h = settingsCard();
+    ok(/id="hcpIdx"/.test(h) && h.includes(hcpText(18.4)), "handicap staat in Meer");
+    ok(h.indexOf('id="hcpIdx"') < h.indexOf('id="sg-look"'), "bij In de baan");
+    ok(/data-act="themeAuto" role="switch" aria-checked="true"/.test(h) && !/data-act="themeDark"/.test(h), "automatisch aan: geen Donker-schakelaar");
+    setTheme("dark"); h = settingsCard();
+    ok(/data-act="themeAuto" role="switch" aria-checked="false"/.test(h) && /data-act="themeDark" role="switch" aria-checked="true"/.test(h), "automatisch uit: Donker verschijnt");
+    eq(document.documentElement.dataset.theme, "dark", "donker toegepast");
+    ok(!/data-panel="skin"/.test(h) && !PANELS.skin && typeof SKINS === "undefined", "geen venster Uiterlijk en geen skins meer");
+    ok(/data-panel="rules"/.test(h) && h.indexOf('data-panel="rules"') < h.indexOf('id="sg-look"'), "Regels en etiquette bij In de baan");
+    const r = rulesBody();
+    ok(/FORE/.test(r) && /golf\.nl\/golfsport\/regels\/etiquette/.test(r) && /randa\.org\/nl-NL/.test(r), "tips en officiële links");
+    ok(/target="_blank" rel="noopener"/.test(r), "opent los in Safari");
+    eq(t("set.g.play"), "In de baan", "golfterm");
+  } finally { setTheme(kt); bag.hcp = kh; }
+});

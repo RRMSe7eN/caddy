@@ -162,3 +162,20 @@ test("Hindernis met 20 km/u tegenwind (×1,12): 146 m carry nodig = 5-ijzer", ()
   testBag(); const hc = hazardClubs(100, 120, 1.12);
   eq(hc.over && hc.over.name, "5-ijzer", "eroverheen met tegenwind");
 });
+
+// Verplaatst uit tests-recent.js (3.17.0, groottegrens): hole-kiezer (3.14.0)
+test("Hole-kiezer: rijen van 9, par klein eronder, ronde als lijst en afronden onderaan", () => {
+  // holeChanged en roundRunning horen bij het kaartscherm en de rondeflow, die de testpagina niet laadt: dan even nadoen
+  const keep = { c: course, h: ui.hole, m: live.holesMode, cc: ui.confirmCourse }, fake = { holeChanged: () => false, roundRunning: () => true };
+  const stub = Object.keys(fake).filter(k => typeof globalThis[k] === "undefined"); stub.forEach(k => { globalThis[k] = fake[k]; });
+  try {
+    testBag(); neutral(); testCourse(9); course.holes = selectedHoles(); Object.assign(course, { flips: {}, gfix: {}, tfix: {} });
+    live.holesMode = "baan"; ui.backHole = null; ui.confirmCourse = false;
+    const h = holePickHtml();
+    ok(/style="--n:9"/.test(h), "9 per rij");
+    eq((h.match(/data-gohole=/g) || []).length, 18, "18 holes");
+    ok(/<small>3<\/small>/.test(h), "par eronder");
+    ok(/class="setrow" data-act="aboutCourse"/.test(h), "Over deze baan als regel in een lijst");
+    ok(h.indexOf('data-act="chooser"') < h.indexOf('data-act="roundEnd"'), "afronden onderaan");
+  } finally { course = keep.c; ui.hole = keep.h; live.holesMode = keep.m; ui.confirmCourse = keep.cc; stub.forEach(k => { delete globalThis[k]; }); }
+});
