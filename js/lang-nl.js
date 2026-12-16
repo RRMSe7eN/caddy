@@ -1247,6 +1247,8 @@ I18N.nl={
   "sc.back":"Terug",
   "set.g.data":"Gegevens",
   "set.g.beta":"Bèta",
+  "set.noHcp":"Nog geen handicap",
+  "set.betaOn":"{n} van {m} aan",
   "beta.pov":"POV-weergave",
   "beta.povSub":"Extra stand onder de kaartknop: de kaart gekanteld, alsof je achter de bal staat",
   "beta.info":"Bèta-functies zijn nieuw en kunnen nog veranderen. Ze staan standaard uit en gelden alleen op dit apparaat.",

@@ -184,3 +184,12 @@ test("Weer: droog of nat en de komende 4 uur", () => {
   eq(rainSoon({ code: 1, mm: 0, hours: hs }), false, "eerste uur droog: geen druppel");
   eq(rainSoon({ code: 1, mm: 0, hours: hs.slice(2) }), true, "regen binnen het uur: druppel");
 });
+// 3.20.0: Meer in inklapbare vlakken
+test("Meer: vlakken klappen in, Account en In de baan standaard open, samenvatting als het dicht is", () => {
+  const kf = ui.tasFold; try {
+    ui.tasFold = {}; let h = settingsCard(); const op = k => new RegExp(`data-fold="set-${k}" open`).test(h);
+    ok(op("acct") && op("play") && !op("look") && !op("data") && !op("beta") && !op("help"), "standaard: alleen Account en In de baan open");
+    eq((h.match(/class="setfold"/g) || []).length, 6, "zes vlakken"); ok(h.includes(esc(langInfo().name) + " · "), "Weergave dicht: taal en thema");
+    ui.tasFold = { "set-play": false, "set-help": true }; h = settingsCard(); ok(!op("play") && op("help"), "eigen keuze wint en blijft bewaard");
+  } finally { ui.tasFold = kf; }
+});

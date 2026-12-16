@@ -8,7 +8,8 @@ function settingsCard(){
   const row=(p,l,v)=>`<button type="button" class="setrow" data-panel="${p}"><span>${l}</span><span class="small">${v} ›</span></button>`;
   const sw=(attr,on,l,sub)=>`<button type="button" class="setrow setsw" ${attr} role="switch" aria-checked="${!!on}"><span>${l}${sub?`<small>${sub}</small>`:""}</span><i class="sw" aria-hidden="true"></i></button>`;
   // Per groep een eigen vlak, met het kopje erboven (zoals Instellingen op de iPhone)
-  const grp=(k,body)=>`<h3 class="setgrp" id="sg-${k}">${t("set.g."+k)}</h3><div class="card setcard" role="group" aria-labelledby="sg-${k}">${body}</div>`;
+  // 3.20.0: elk vlak klapt in (onthouden, overlay.js foldOpen); dicht zie je onder de kop een korte samenvatting
+  const grp=(k,body)=>`<details class="setfold" data-fold="set-${k}"${foldOpen("set-"+k)}><summary><h3 class="setgrp" id="sg-${k}">${t("set.g."+k)}</h3><span class="small setsum">${setSum(k)}</span></summary><div class="card setcard" role="group" aria-labelledby="sg-${k}">${body}</div></details>`;
   const n=savedKeys().length,th=loadTheme();
   const speak=canSpeak()?`${sw('data-act="speakAuto"',ui.speakAuto,t("set.spkAuto"),t("spk.auto"))}
     ${ui.speakAuto?sw('data-act="speakShort"',ui.speakShort,t("set.spkShort"),t("spk.short")):""}
@@ -126,4 +127,11 @@ async function reportSend(how){
 function langBody(){
   return`<div class="langlist" role="radiogroup" aria-label="${t("set.language")}">${Object.keys(LANGS).map(l=>`<button type="button" class="setrow langrow" role="radio" data-act="lang" data-val="${l}" lang="${l}" aria-checked="${l===LANG}"><span>${esc(LANGS[l].name)}</span><span class="small">${l===LANG?"✓":""}</span></button>`).join("")}</div>
     <p class="small">${t("set.langHelp")}</p>`;
+}
+// Samenvatting onder een dichtgeklapt vlak van Meer: de stand in één regel
+function setSum(k){
+  const th=loadTheme(),on=BETA.filter(b=>betaOn(b.k)).length;
+  return k==="acct"?t(account?"set.loggedIn":"set.optional"):k==="play"?(bag.hcp!=null?"Handicap "+esc(hcpText(bag.hcp)):t("set.noHcp"))
+    :k==="look"?esc(langInfo().name)+" · "+t("theme."+th):k==="data"?fmtSize(storeKbNow()*1024)+" · "+t("set.nCourses",{n:savedKeys().length})
+    :k==="beta"?t("set.betaOn",{n:on,m:BETA.length}):k==="help"?t("set.version",{v:esc(versionLabel(APP_VERSION))}):"";
 }

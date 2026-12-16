@@ -68,7 +68,7 @@ function tourShow(){
     <p id="tourT" aria-live="polite">${t(msg||"tour."+T.id+"."+i)}</p>
     <div class="tourbtns">${msg?`<button type="button" class="btn ghost" data-tour-act="stop">${t("tour.stop")}</button>${alt}`
       :`<button type="button" class="btn ghost" data-tour-act="stop" aria-label="${t("tour.stop")}">✕</button><button type="button" class="btn ghost" data-tour-act="back"${first?" disabled":""}>${t("tour.back")}</button><button type="button" class="btn" data-tour-act="next">${t(last?"tour.done":"tour.next")}</button>`}</div></div>`;
-  const e=msg?null:tourEl(T.steps[i]);if(e)tourScroll(e);
+  const e=msg?null:tourEl(T.steps[i]);if(e){const d=e.closest("details:not([open])");if(d)d.open=true;tourScroll(e);} // ingeklapt vlak (Meer, Tas): eerst open
   tourPlace();box.querySelector(".tourbox").focus({preventScroll:true});
 }
 // Kaartscherm (body.playing): staat alles al in beeld en mag niet verschuiven (je kunt het zelf niet terugschuiven),

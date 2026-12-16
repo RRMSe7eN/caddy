@@ -104,3 +104,12 @@ section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
 .storow .pill{min-height:44px}
 /* Instelscherm (3.19.0): schakelaar Spelen | Bekijken bovenaan */
 .lpmode{margin:2px 0 8px}.lpmode button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.lpmode .ico{width:17px;height:17px}
+/* Meer (3.20.0): vlakken klappen in; kop is de tikzone (≥44 px), pijltje rechts, samenvatting alleen als het dicht is */
+.setfold>summary{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:48px;padding:6px 34px 6px 14px;position:relative;cursor:pointer}
+.setfold>summary::-webkit-details-marker{display:none}
+.setfold>summary::after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;opacity:.6;transition:transform .2s}
+.setfold[open]>summary::after{transform:translateY(-50%) rotate(90deg)}
+.setfold>summary .setgrp{margin:0}
+.setfold[open]>summary .setsum{display:none}
+.setsum{flex:1 1 100%;opacity:.75}
+.setfold+.setfold,.settings h2+.setfold{margin-top:4px}

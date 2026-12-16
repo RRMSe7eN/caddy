@@ -73,7 +73,9 @@ function panelClick(t){
   return false;
 }
 // Uitklapblokken (<details data-fold="naam">) blijven open of dicht als het scherm ververst (GPS, een tik op een knop)
-// Blokken op Tas (data-fold "tas…") onthouden het ook na herstarten (ui.tasFold); de rest alleen zolang de app open is
-const foldOpen=k=>(/^tas/.test(k)?(ui.tasFold||{})[k]:live.folds&&live.folds[k])?" open":"";
+// Blokken op Tas ("tas…") en op Meer ("set-…", 3.20.0) onthouden het ook na herstarten (ui.tasFold); de rest alleen zolang de app open is.
+// FOLD_DEF: wat open staat zolang je het nooit zelf hebt dichtgeklapt (Account en In de baan)
+const FOLD_DEF={"set-acct":1,"set-play":1},keepFold=k=>/^(tas|set-)/.test(k);
+const foldOpen=k=>{if(keepFold(k)){const f=ui.tasFold||{};return(k in f?f[k]:FOLD_DEF[k])?" open":"";}return live.folds&&live.folds[k]?" open":"";};
 document.addEventListener("toggle",e=>{const d=e.target,k=d&&d.dataset&&d.dataset.fold;if(!k)return;
-  if(/^tas/.test(k)){if(!!(ui.tasFold||{})[k]!==d.open){ui.tasFold=Object.assign({},ui.tasFold,{[k]:d.open});persist();}}else{live.folds=live.folds||{};live.folds[k]=d.open;}},true);
+  if(keepFold(k)){if(!!foldOpen(k)!==d.open){ui.tasFold=Object.assign({},ui.tasFold,{[k]:d.open});persist();}}else{live.folds=live.folds||{};live.folds[k]=d.open;}},true);

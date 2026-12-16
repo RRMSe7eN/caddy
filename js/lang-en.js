@@ -1247,6 +1247,8 @@ I18N.en={
   "sc.back":"Back",
   "set.g.data":"Your data",
   "set.g.beta":"Beta",
+  "set.noHcp":"No handicap yet",
+  "set.betaOn":"{n} of {m} on",
   "beta.pov":"POV view",
   "beta.povSub":"Extra step on the map button: the map tilted, as if you're standing behind the ball",
   "beta.info":"Beta features are new and may still change. They're off by default and only apply on this device.",
