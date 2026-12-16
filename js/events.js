@@ -89,7 +89,7 @@ function onViewClick(e){
   if(a==="nearby")findNearby();
   if(a==="searchName")searchName(document.getElementById("q").value);
   if(a==="gps")startGps();
-  const pickLoops=()=>{course.picked=false;if(course.loops.length===1)ui.loopSel=[course.loops[0]];saveCourse();};
+  const pickLoops=()=>{const v=!!ui.viewOnly;course.picked=false;if(course.loops.length===1)ui.loopSel=[course.loops[0]];saveCourse();toSetup(v);}; /* plan.js: instelscherm op Baan */
   const closeP=()=>{ui.panel=null;live.panelStack=[];}; // vanuit het menu Hole en ronde
   if(a==="chooser"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="chooser";else{ui.chooser=true;live.search=null;closeP();}render();}
   if(a==="loops"){if(round.holes.some(x=>x.score!=null))ui.confirmCourse="loops";else{pickLoops();closeP();}render();}

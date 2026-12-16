@@ -130,15 +130,19 @@ function planBody(){
 }
 // Bovenin het kaartscherm bij Alleen bekijken: één tik = echte ronde starten
 const viewPill=()=>ui.viewOnly&&course&&course.picked?`<button type="button" class="backpill viewpill" data-act="viewGo" aria-label="${t("vo.pillAria")}">${ico("eye")} ${t("vo.pill")}</button>`:"";
-// Startscherm: Spelen gekozen voor deze baan? (ui.startMode = baan-id; niet bewaard, na herstarten weer de drie keuzes)
+// Startscherm: instelscherm open voor deze baan? (ui.startMode = baan-id, ui.startView = Bekijken; niet bewaard, na herstarten weer de drie keuzes)
 const startPlay=()=>!!course&&ui.startMode===course.type+course.id;
+// Bekijken: valt er iets te kiezen? Eén lus van hooguit 9 holes = nee, dan meteen naar de kaart
+const viewNeedsPick=()=>!!course&&(course.loops.length>1||course.allHoles.length>9);
+// Naar het instelscherm (lus, holes, tee) op Baan, in Spelen of Bekijken. Ook vanaf Andere holes kiezen (events.js) en Spelen in de bekijkmodus.
+function toSetup(view){ui.viewOnly=false;ui.startMode=course.type+course.id;ui.startView=!!view;ui.confirmFar=false;ui.panel=null;live.panelStack=[];ui.tab="baan";persist();render();window.scrollTo(0,0);}
 // Ver van de baan (meer dan 2 km, met GPS)? Dan eerst vragen bij Ronde starten
 function farFromCourse(){
   const p=typeof me==="function"?me():null;if(!p||!course||!course.center||!live.pos||Date.now()-live.pos.t>5*60000)return 0;
   const d=dist(p,course.center);return d>PLAN.FAR_M?d:0;
 }
 function startView(){
-  ui.viewOnly=true;ui.confirmFar=false;ui.backHole=null;ui.panel=null;ui.shot=null;ui.startMode=null;
+  ui.viewOnly=true;ui.confirmFar=false;ui.backHole=null;ui.panel=null;live.panelStack=[];ui.shot=null;ui.startMode=null;ui.startView=false;
   if(!course.picked&&!selectedHoles().length&&course.loops.length)ui.loopSel=[course.loops[0]]; // nog geen lus gekozen: de eerste
   if(!course.picked&&!selectedHoles().length){ui.viewOnly=false;return;}
   if(!course.picked){const hs=selectedHoles(),[a,b]=rangeOf(hs.length);course.holes=hs.slice(a-1,b);course.startPos=a;course.picked=true;}
@@ -157,15 +161,17 @@ function planClick(btn){
   if(a==="planGo"){if(ui.plan)loadCourse(ui.plan.c);return true;}
   if(a==="viewStart"){if(course)startView();return true;}
   // Spelen vanuit Bekijken: eerst naar het startscherm met lus, holes en tee (twee stappen, niet meteen een ronde)
-  if(a==="viewGo"){ui.viewOnly=false;leaveRound();ui.startMode=course.type+course.id;ui.panel=null;live.panelStack=[];ui.tab="baan";persist();render();window.scrollTo(0,0);return true;}
-  if(a==="modePlay"){ui.startMode=course.type+course.id;ui.confirmFar=false;render();window.scrollTo(0,0);return true;}
-  if(a==="modeBack"){ui.startMode=null;ui.confirmFar=false;render();window.scrollTo(0,0);return true;}
+  if(a==="viewGo"){leaveRound();toSetup(false);return true;}
+  if(a==="modePlay"){const top=!startPlay();ui.startMode=course.type+course.id;ui.startView=false;ui.confirmFar=false;render();if(top)window.scrollTo(0,0);return true;}
+  if(a==="modeView"){if(!startPlay()&&!viewNeedsPick()){startView();return true;} // niets te kiezen: meteen de kaart
+    const top=!startPlay();ui.startMode=course.type+course.id;ui.startView=true;ui.confirmFar=false;render();if(top)window.scrollTo(0,0);return true;}
+  if(a==="modeBack"){ui.startMode=null;ui.startView=false;ui.confirmFar=false;render();window.scrollTo(0,0);return true;}
   if(a==="viewStop"){ui.viewOnly=false;leaveRound();persist();closePanel();return true;}
   if(a==="farNo"){ui.confirmFar=false;render();return true;}
   // Meer › Opslag en data (view-settings.js, store.js): weer, foutlogboek en de datateller opschonen
   if(a==="stoTemp"){storeDel(LS+".wx");storeDel(LS+".errlog");live.sto=null;kbMemo=null;toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
   if(a==="stoData"){dataReset();toast(t("sto.cleaned"),{kind:"ok"});render();return true;}
-  if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;ui.startMode=null;
+  if(a==="startLoops"){if(ui.viewOnly)ui.viewOnly=false;if(!ui.confirmFar&&farFromCourse()){ui.confirmFar=true;render();return true;}ui.confirmFar=false;ui.startMode=null;ui.startView=false;
     if(ui.plan&&course&&planSame(ui.plan.c,course)){ui.plan=null;live.planWx=null;} // de geplande ronde begint: weerkaart weg
     return false;} // events.js start de ronde
   if(ui.viewOnly&&a==="shotStart"){toast(t("vo.shot"),{kind:"info"});return true;}

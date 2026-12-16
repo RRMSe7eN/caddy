@@ -102,3 +102,5 @@ section h2 .ico{width:20px;height:20px;vertical-align:-3px;color:var(--green)}
 .stolist>.storow:first-child{border-top:0}
 .storow>span:first-child{display:flex;flex-direction:column;gap:1px;min-width:0}.storow>i{font-style:normal;font-size:20px;color:var(--muted)}
 .storow .pill{min-height:44px}
+/* Instelscherm (3.19.0): schakelaar Spelen | Bekijken bovenaan */
+.lpmode{margin:2px 0 8px}.lpmode button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px}.lpmode .ico{width:17px;height:17px}

@@ -112,5 +112,5 @@ function weatherBody(){
 // Startscherm van een baan: wat wil je doen? Grote regels met een lijn-icoon (map-tools.js ICON), zoals de rest van de app
 function startChoice(){
   const b=(k,ic,attr)=>`<button type="button" class="choice" ${attr}><span class="ch-ico">${ico(ic)}</span><span><b>${t("sc."+k)}</b><span class="small">${t("sc."+k+"Sub")}</span></span><i aria-hidden="true">›</i></button>`;
-  return`<section class="card"><h2>${t("sc.title")}</h2><div class="choices">${b("play","flag",'data-act="modePlay"')}${b("view","eye",'data-act="viewStart"')}${b("plan","cal",'data-panel="plan"')}</div></section>`;
+  return`<section class="card"><h2>${t("sc.title")}</h2><div class="choices">${b("play","flag",'data-act="modePlay"')}${b("view","eye",'data-act="modeView"')}${b("plan","cal",'data-panel="plan"')}</div></section>`;
 }

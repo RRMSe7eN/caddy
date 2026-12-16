@@ -193,3 +193,21 @@ test("Tas sorteren en opslagvenster: keuze zichtbaar, Aangepast na slepen, vier 
     const s = storageCard(); ok(/data-panel="courses"/.test(s) && /data-panel="privacy"/.test(s) && /<details class="fold">/.test(s), "banen ›, jouw gegevens ›, uitleg ingeklapt");
   } finally { bag.manual = km; bag.clubs = kc; }
 });
+// Verplaatst uit tests-recent.js (3.19.0, groottegrens): ronde plannen (3.15.0)
+test("Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets", () => {
+  const now = new Date(2026, 11, 16, 9, 0).getTime(), h = 36e5;
+  eq(planMode(now + 30 * h, now), "hourly", "morgen: per uur"); eq(planMode(now + 5 * 24 * h, now), "daily", "over 5 dagen: per dag");
+  eq(planMode(now + 10 * 24 * h, now), "far", "over 10 dagen: nog niets"); eq(planMode(now - 4 * h, now), "past", "4 uur na de tee-tijd: voorbij");
+  const at = new Date(2026, 11, 17, 10, 30).getTime(), times = Array.from({ length: 24 }, (_, i) => `2026-12-17T${pad2(i)}:00`), z = v => times.map(() => v);
+  const hs = planHours({ time: times, temperature_2m: times.map((_, i) => i), precipitation_probability: z(10), precipitation: z(0), weather_code: z(1), wind_speed_10m: z(12), wind_gusts_10m: z(20), wind_direction_10m: z(270) }, at);
+  eq(hs.length, 5, "tee-tijd plus 4 uur"); eq(hs[0].t, "10:00", "begint bij het uur van de tee-tijd"); eq(hs[4].temp, 14, "tot 14:00");
+});
+test("Ronde plannen: kledingadvies uit de verwachting", () => {
+  const s = planSum([{ temp: 4, pp: 70, mm: 1, code: 61, spd: 32, gust: 50, dir: 0 }, { temp: 6, pp: 60, mm: 1, code: 61, spd: 30, gust: 48, dir: 0 }], null);
+  eq(planWear(s).join(), "pw.cold,pw.rain,pw.wind", "koud, nat en winderig");
+  eq(planWear(planSum([{ temp: 25, pp: 0, mm: 0, code: 0, spd: 8, gust: 12, dir: 0 }], null)).join(), "pw.sun", "warm en zonnig");
+  eq(planWear(planSum([{ temp: 17, pp: 10, mm: 0, code: 2, spd: 10, gust: 15, dir: 0 }], null)).join(), "pw.fine", "gewoon golfweer");
+  ok(planWear(planSum([{ temp: 18, pp: 80, mm: 4, code: 95, spd: 20, gust: 40, dir: 0 }], null)).includes("pw.storm"), "onweer");
+  const d = planSum(null, { time: ["2026-12-20"], temperature_2m_min: [2], temperature_2m_max: [7], precipitation_probability_max: [20], wind_speed_10m_max: [15], wind_gusts_10m_max: [25], wind_direction_10m_dominant: [200], weather_code: [3] });
+  eq(d.temp, 4.5, "per dag: gemiddelde van min en max"); eq(planWear(d).join(), "pw.cold", "koud");
+});

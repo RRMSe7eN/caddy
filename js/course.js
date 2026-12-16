@@ -177,6 +177,7 @@ function selectedHoles(){
   if(first.length>9||!first.length)return first;
   const sec=(ui.loopSel||[])[1];
   if(sec&&sec!==prim&&course.loops.includes(sec))return first.concat(of(sec));
+  if(ui.startView||ui.viewOnly)return first; // Bekijken (3.19.0): een lus van 9 niet twee keer doorlopen
   return first.concat(first.map(h=>Object.assign({},h,{lap:2})));
 }
 function rangeOf(N){

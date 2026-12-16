@@ -20,20 +20,23 @@ function loopPicker(){
   // Bij een lus van 9 holes: tweede helft is dezelfde lus nog eens, of een andere volle 9-holes lus
   const seconds=primN&&primN<=9?[prim,...course.loops.filter(l=>l!==prim&&fullNine(prim)&&fullNine(l))]:[];
   const second=(ui.loopSel||[])[1]||prim;
-  return`<section class="card"><button type="button" class="linkbtn lpback" data-act="modeBack">‹ ${t("sc.back")}</button><h2>${ico("flag")} ${t("lp.title")}</h2>
+  const vw=!!ui.startView,md=(act,on,ic,k)=>`<button type="button" data-act="${act}" aria-pressed="${on}">${ico(ic)} ${t(k)}</button>`; // 3.19.0: één instelscherm voor Spelen en Bekijken
+  return`<section class="card"><button type="button" class="linkbtn lpback" data-act="modeBack">‹ ${t("sc.back")}</button>
+    <div class="seg lpmode" role="group" aria-label="${t("sc.title")}">${md("modePlay",!vw,"flag","sc.play")}${md("modeView",vw,"eye","sc.view")}</div><h2>${t(vw?"lp.viewTitle":"lp.title")}</h2>
     ${multi?`<div class="small">${t("lp.multi")}</div>
     <div class="list" role="radiogroup">${course.loops.map(l=>{const on=l===prim,cnt=course.allHoles.filter(h=>h.loop===l).length;
-      return`<button type="button" role="radio" data-loop="${esc(l)}" aria-checked="${on}" aria-pressed="${on}" style="${on?"border-color:var(--green);border-width:2px":""}"><span><b>${esc(l||t("lp.main"))}</b></span><span>${t("hp.nHoles",{n:cnt})}${cnt<=9?" · 2× = 18":""}</span></button>`;}).join("")}</div>`:""}
-    ${seconds.length>1?`<div class="field"><span class="label">${t("lp.second9")}</span>${seg("loop2",seconds.map(l=>[l,l===prim?t("lp.sameLoop"):l]),second)}</div>`:""}
+      return`<button type="button" role="radio" data-loop="${esc(l)}" aria-checked="${on}" aria-pressed="${on}" style="${on?"border-color:var(--green);border-width:2px":""}"><span><b>${esc(l||t("lp.main"))}</b></span><span>${t("hp.nHoles",{n:cnt})}${cnt<=9&&!vw?" · 2× = 18":""}</span></button>`;}).join("")}</div>`:""}
+    ${seconds.length>1&&!vw?`<div class="field"><span class="label">${t("lp.second9")}</span>${seg("loop2",seconds.map(l=>[l,l===prim?t("lp.sameLoop"):l]),second)}</div>`:""}
     ${N>1?`<div class="field"><span class="label">${t("lp.which")}</span>
-      ${seg("rangeMode",[["all",t("lp.all",{n:N})],["front",t("lp.first",{n:Math.min(9,N)})],...(N>9?[["back",t("lp.last",{n:N-9})]]:[]),["custom",t("lp.custom")]],mode)}</div>
+      ${seg("rangeMode",[["all",t("lp.all",{n:N})],...(N>9?[["front",t("lp.first",{n:9})]]:[]),...(N>9?[["back",t("lp.last",{n:N-9})]]:[]),["custom",t("lp.custom")]],mode)}</div>
       ${mode==="custom"?`<div class="row"><label class="field"><span class="label">${t("lp.from")}</span><select id="rangeFrom">${opts(a)}</select></label><label class="field"><span class="label">${t("lp.to")}</span><select id="rangeTo">${opts(b)}</select></label></div>
         <div class="small">${t("lp.customHelp")}</div>`:""}`:""}
-    ${primN&&primN<=9&&second===prim?`<div class="small">${t("lp.twice",{n:primN})}</div>`:""}
-    ${k?`<div class="small">${k>1?t("lp.playRange",{n:k,a:esc(lbl(a-1)),b:esc(lbl(b-1))}):t("lp.playOne",{a:esc(lbl(a-1))})}</div>`:""}
-    ${k?startHcpHtml(hs.slice(a-1,b)):""}
+    ${!vw&&primN&&primN<=9&&second===prim?`<div class="small">${t("lp.twice",{n:primN})}</div>`:""}
+    ${k?`<div class="small">${k>1?t(vw?"lp.viewRange":"lp.playRange",{n:k,a:esc(lbl(a-1)),b:esc(lbl(b-1))}):t(vw?"lp.viewOne":"lp.playOne",{a:esc(lbl(a-1))})}</div>`:""}
+    ${k?(vw?teeColorRow(ratingKey(hs.slice(a-1,b),course.name)):startHcpHtml(hs.slice(a-1,b))):""}
     ${k?bcLine(hs.slice(a-1,b)):""}
-    ${ui.confirmFar&&k?`<div class="confirm" style="width:100%"><span>${t("far.q",{km:fmtFix(farFromCourse()/1000,1)})}</span><button class="btn" type="button" data-act="viewStart">${t("vo.btn")}</button><button class="btn ghost" type="button" data-act="startLoops">${t("far.go")}</button><button class="btn ghost" type="button" data-act="farNo">${t("far.no")}</button></div>`
+    ${vw?`<button class="btn wide" type="button" data-act="viewStart" ${k?"":offAttr("lp.whyOff")}>${t("lp.viewGo")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>`
+    :ui.confirmFar&&k?`<div class="confirm" style="width:100%"><span>${t("far.q",{km:fmtFix(farFromCourse()/1000,1)})}</span><button class="btn" type="button" data-act="viewStart">${t("vo.btn")}</button><button class="btn ghost" type="button" data-act="startLoops">${t("far.go")}</button><button class="btn ghost" type="button" data-act="farNo">${t("far.no")}</button></div>`
     :`<button class="btn wide" type="button" data-act="startLoops" ${k?"":offAttr("lp.whyOff")}>${t("lp.start")}${k?` (${t("hp.nHoles",{n:k})})`:""}</button>
     `}
   </section>`;

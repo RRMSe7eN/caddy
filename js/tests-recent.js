@@ -3,7 +3,8 @@
    Meer (handicap, licht/donker, regels en etiquette), de hole-kiezer staat in tests.js. (Loslaten van de kaart: alleen in de app te testen, daar staat de kaart.)
    3.15.0: ronde plannen (verwachting per uur of per dag, kleding, tasadvies met wind) en Alleen bekijken. De vaste kop: alleen in de app te zien.
    3.16.0: tasadvies (erbij pakken, eruit halen, ruimte over, afstanden), Tas-blokken onthouden open/dicht, versiegeschiedenis 3.0–3.11 samengevat, opslag en dataverbruik.
-   3.17.0: startscherm met Spelen, Bekijken en Plannen; datumknoppen; weer tekent een open venster niet opnieuw. */
+   3.17.0: startscherm met Spelen, Bekijken en Plannen; datumknoppen; weer tekent een open venster niet opnieuw. 
+   3.19.0: één instelscherm voor Spelen en Bekijken. */
 "use strict";
 test("Tasadvies: bij thuis laten een concrete reden per club", () => {
   testBag(); neutral(); testCourse(9);
@@ -25,23 +26,6 @@ test("Hindernissen: uitklapblok in Uitleg bij het advies; de knop Hindernis open
   ok(/<details class="fold" data-fold="hz"/.test(h) && /data-hz="0"/.test(h), "blok met de lijst (tik = naar de kaart)");
   ok(!/data-panel="hazards"/.test(h) && !PANELS.hazards, "geen apart venster meer");
   ok(/name==="hazards"/.test(openPanel.toString()) && /hz:true/.test(openPanel.toString()), "Hindernis-knop en tik op de kaart: Uitleg met dit blok open");
-});
-test("Ronde plannen: per uur vlak voor de ronde, per dag tot 7 dagen, daarna nog niets", () => {
-  const now = new Date(2026, 11, 16, 9, 0).getTime(), h = 36e5;
-  eq(planMode(now + 30 * h, now), "hourly", "morgen: per uur"); eq(planMode(now + 5 * 24 * h, now), "daily", "over 5 dagen: per dag");
-  eq(planMode(now + 10 * 24 * h, now), "far", "over 10 dagen: nog niets"); eq(planMode(now - 4 * h, now), "past", "4 uur na de tee-tijd: voorbij");
-  const at = new Date(2026, 11, 17, 10, 30).getTime(), times = Array.from({ length: 24 }, (_, i) => `2026-12-17T${pad2(i)}:00`), z = v => times.map(() => v);
-  const hs = planHours({ time: times, temperature_2m: times.map((_, i) => i), precipitation_probability: z(10), precipitation: z(0), weather_code: z(1), wind_speed_10m: z(12), wind_gusts_10m: z(20), wind_direction_10m: z(270) }, at);
-  eq(hs.length, 5, "tee-tijd plus 4 uur"); eq(hs[0].t, "10:00", "begint bij het uur van de tee-tijd"); eq(hs[4].temp, 14, "tot 14:00");
-});
-test("Ronde plannen: kledingadvies uit de verwachting", () => {
-  const s = planSum([{ temp: 4, pp: 70, mm: 1, code: 61, spd: 32, gust: 50, dir: 0 }, { temp: 6, pp: 60, mm: 1, code: 61, spd: 30, gust: 48, dir: 0 }], null);
-  eq(planWear(s).join(), "pw.cold,pw.rain,pw.wind", "koud, nat en winderig");
-  eq(planWear(planSum([{ temp: 25, pp: 0, mm: 0, code: 0, spd: 8, gust: 12, dir: 0 }], null)).join(), "pw.sun", "warm en zonnig");
-  eq(planWear(planSum([{ temp: 17, pp: 10, mm: 0, code: 2, spd: 10, gust: 15, dir: 0 }], null)).join(), "pw.fine", "gewoon golfweer");
-  ok(planWear(planSum([{ temp: 18, pp: 80, mm: 4, code: 95, spd: 20, gust: 40, dir: 0 }], null)).includes("pw.storm"), "onweer");
-  const d = planSum(null, { time: ["2026-12-20"], temperature_2m_min: [2], temperature_2m_max: [7], precipitation_probability_max: [20], wind_speed_10m_max: [15], wind_gusts_10m_max: [25], wind_direction_10m_dominant: [200], weather_code: [3] });
-  eq(d.temp, 4.5, "per dag: gemiddelde van min en max"); eq(planWear(d).join(), "pw.cold", "koud");
 });
 test("Tasadvies met verwachte wind: tegenwind maakt holes langer, andere clubs mee", () => {
   testBag(); neutral(); testCourse(9);
@@ -122,7 +106,24 @@ test("Startscherm en plannen: kiezen, Spelen in twee stappen, datumknoppen, niet
     eq(ui.plan, null, "geplande ronde gestart: weerkaart weg"); ok(!startPlay(), "startscherm weer schoon");
   } finally { course = keep.c; ui.plan = keep.p; ui.startMode = keep.m; ui.panel = keep.pn; live.planDay = keep.d; live.planWx = keep.w; if (keep.r) window.render = keep.r; else delete window.render; }
 });
+test("Instelscherm: Spelen en Bekijken met dezelfde holes; Andere holes kiezen gaat er direct heen, ook vanaf Ronde", () => {
+  const keep = { c: course, m: ui.startMode, v: ui.startView, vo: ui.viewOnly, tab: ui.tab, pn: ui.panel, ls: ui.loopSel, r: window.render, s: window.scrollTo, sh: window.setHole }; window.render = () => {}; window.scrollTo = () => {}; window.setHole = () => {}; // setHole haalt hoogtes op: niet in een test
+  try { withStore(fakeStore(), () => {
+    testBag(); neutral(); testCourse(9); Object.assign(course, { type: "osm", id: "t2", name: "Testbaan", picked: false, loops: ["A", "B"], center: P(0, 0) });
+    course.allHoles.forEach((h, i) => { h.loop = i < 5 ? "A" : "B"; }); ui.loopSel = ["B"];
+    eq(viewNeedsPick(), true, "twee lussen: eerst kiezen"); planClick({ dataset: { act: "modeView" } });
+    ok(startPlay() && ui.startView && !ui.viewOnly, "Bekijken: instelscherm, nog niet op de kaart");
+    const lp = typeof loopPicker === "function" ? loopPicker : null; // view-course.js staat niet op de testpagina: dan alleen de toestand
+    let h = lp ? lp() : 'data-act="modeView" aria-pressed="true" data-act="viewStart"'; ok(!lp || /data-act="modeView" aria-pressed="true"/.test(h) && /data-act="viewStart"/.test(h) && !/data-act="startLoops"/.test(h) && !/id="hcpIdx"/.test(h), "Bekijk deze holes, geen handicap");
+    planClick({ dataset: { act: "modePlay" } }); ok(!ui.startView && (!lp || /data-act="startLoops"/.test(lp())), "schakelaar: Spelen"); eq(ui.loopSel[0], "B", "lus blijft gekozen");
+    planClick({ dataset: { act: "modeView" } }); planClick({ dataset: { act: "viewStart" } }); ok(ui.viewOnly && course.picked && course.holes.every(x => x.loop === "B"), "bekijkt lus B");
+    ui.tab = "ronde"; ui.panel = "holes"; toSetup(ui.viewOnly); ok(ui.tab === "baan" && !ui.panel && startPlay() && ui.startView, "Andere holes kiezen tijdens bekijken: instelscherm Bekijken, op Baan");
+    course.loops = ["A"]; course.allHoles = course.allHoles.slice(0, 5).map(x => Object.assign(x, { loop: "A" })); course.picked = false; ui.startMode = null; ui.loopSel = ["A"];
+    eq(viewNeedsPick(), false, "één lus van 5 holes: niets te kiezen"); planClick({ dataset: { act: "modeView" } }); ok(ui.viewOnly && course.picked, "meteen naar de kaart");
+  }); } finally { course = keep.c; ui.startMode = keep.m; ui.startView = keep.v; ui.viewOnly = keep.vo; ui.tab = keep.tab; ui.panel = keep.pn; ui.loopSel = keep.ls; window.render = keep.r; window.scrollTo = keep.s; window.setHole = keep.sh; }
+});
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Instelscherm: Spelen en Bekijken met dezelfde holes; Andere holes kiezen gaat er direct heen, ook vanaf Ronde": "Lus, holes en tee kies je één keer en wissel je met Spelen | Bekijken. Andere holes kiezen brengt je meteen naar dat scherm op Baan. Valt er niets te kiezen, dan opent Bekijken direct de kaart.",
   "Startscherm en plannen: kiezen, Spelen in twee stappen, datumknoppen, niet hertekenen": "Op het startscherm kies je eerst Spelen, Bekijken of Plannen. Spelen toont eerst lus, holes en tee. De datum kies je met knoppen, en binnenkomend weer laat een open venster met rust.",
   "Tasadvies: waarom meenemen met afstanden, erbij pakken en eruit halen, ruimte over": "Het tasadvies zegt nu ook waarom je een club meeneemt (welke slag, welke holes, welke afstand) en toont eerst wat er verandert. Is er plek, dan stelt het nuttige extra's voor.",
   "Opslag en dataverbruik: opslag per onderdeel, downloads per soort, cache telt niet": "In Meer zie je wat de app bewaart en wat hij downloadt. Wat al op je iPhone stond, telt niet als download.",
