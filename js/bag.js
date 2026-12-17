@@ -145,7 +145,7 @@ function bagAdvice(wx){
   // Gaten opvullen: tussen twee clubs die je nodig hebt meer dan 20 m? Neem een club mee die daartussen valt, voor slagen tussen de afstanden in
   const kept=()=>cand.filter(c=>keep.has(c.id));
   let k=kept();
-  for(let i=1;i<k.length;i++){const gap=k[i].carry-k[i-1].carry;if(gap>20){const mid=cand.find(c=>!keep.has(c.id)&&c.carry>k[i-1].carry+6&&c.carry<k[i].carry-6);if(mid){keep.add(mid.id);k=kept();i=0;}}}
+  for(let i=1;i<k.length;i++){const gap=k[i].carry-k[i-1].carry;if(gap>20){const ms=cand.filter(c=>!keep.has(c.id)&&c.carry>k[i-1].carry+6&&c.carry<k[i].carry-6),mid=ms.length&&chooseClub(ms,ms[0].carry,c=>+c.carry).club;if(mid){keep.add(mid.id);k=kept();i=0;}}}
   // Maximaal 14 clubs: minst gebruikte vallen af
   let list=bag.clubs.filter(c=>keep.has(c.id));
   if(list.length>14){const score=c=>{const u=use[c.id];return(c.fav?99:0)+(u?u.tee.length+u.layup.length+u.appr.length:0);}; /* ★ gaat als laatste weg */list=list.sort((a,b)=>score(b)-score(a)).slice(0,14);}

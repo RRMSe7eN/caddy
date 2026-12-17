@@ -72,7 +72,13 @@ view.addEventListener("pointermove",e=>{
   const dx=e.clientX-mapG.start.x,dy=e.clientY-mapG.start.y;
   if(!mapG.moved&&Math.hypot(dx,dy)<8)return; // nog een tik, geen sleep
   if(mapG.drag&&!mapG.pinch){mapG.moved=true;dragTapMove(svg,e);e.preventDefault();return;}
-  if(mapG.box.z<=1)return; // passend in beeld: slepen scrolt gewoon de pagina
+  if(mapG.box.z<=1){ // passend in beeld: verticaal scrolt de pagina, horizontaal vegen = andere hole (3.23.0)
+    if(!mapG.sw&&!mapG.drag&&ui.tab==="baan"&&course&&course.holes&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.5)mapG.sw={pts:[],el:svg.closest(".map")||svg};
+    if(!mapG.sw)return;
+    const n=course.holes.length,end=dx<0?ui.hole>=n-1:ui.hole<=0; /* geen hole meer die kant op: stroef */
+    mapG.moved=true;mapG.sw.dx=dx;mapG.sw.pts.push({y:dx,t:Date.now()});if(mapG.sw.pts.length>8)mapG.sw.pts.shift();
+    const el=mapG.sw.el;el.style.transition="none";el.style.transform=`translateX(${Math.round(end?dx*0.25:dx)}px)`;e.preventDefault();return;
+  }
   mapG.moved=true;
   setMapView({key:mapKey(),z:mapG.box.z,cx:mapG.box.x+mapG.box.w/2-dx*scale,cy:mapG.box.y+mapG.box.h/2-dy*scale});
   applyBox(svg,zoomBox(live.mapBase,live.mapView));e.preventDefault();
@@ -82,7 +88,8 @@ function mapPtrEnd(e){
   // Van twee vingers naar één: verder schuiven vanaf hier (anders springt de kaart)
   if(mapPtrs.size===1&&mapG){const r=[...mapPtrs.values()][0];mapG.start=r;mapG.box=zoomBox(live.mapBase,live.mapView);mapG.pinch=null;return;}
   if(mapPtrs.size)return;
-  const moved=mapG&&mapG.moved,onDot=mapG&&mapG.drag;mapG=null;
+  const moved=mapG&&mapG.moved,onDot=mapG&&mapG.drag,sw=mapG&&mapG.sw;mapG=null;
+  if(sw&&holeSwipeEnd(sw,e.type==="pointerup"))return;
   // Kort getikt op je oranje mikpunt (niet gesleept)? Dan haal je het weg
   if(onDot&&!moved&&e.type==="pointerup"){const was=live.tap;live.tap=null;live.mapMovedAt=Date.now();render();toast(t("bt.pointDeleted"),{undo:()=>{live.tap=was;render();}});return;}
   // Na slepen of knijpen geen meting, maar wel opnieuw tekenen (letters en stippen op de juiste maat)
@@ -97,6 +104,25 @@ view.addEventListener("touchstart",e=>{if(e.target.closest&&e.target.closest("[d
 // Alleen in de app (de testpagina heeft geen scherm)
 if(typeof view!=="undefined")bindMapGestures();
 const mapJustMoved=()=>live.mapMovedAt&&Date.now()-live.mapMovedAt<450;
+/* Vegen naar een andere hole (3.23.0), zoals de vensters (swipe.js): voorbij HSW.part van de breedte of met een duidelijke
+   snelle veeg = naar de volgende (naar links vegen) of vorige hole; anders veert de kaart terug. Rustig (< SWIPE.calm px/ms)
+   telt niet als flick. Puur (getest): 1 = volgende, −1 = vorige, 0 = terugveren. */
+const HSW={part:0.35,min:40};
+function holeSwipeGo(dx,v,w){
+  const ad=Math.abs(dx);let sv=(v||0)*Math.sign(dx);if(sv>0&&sv<SWIPE.calm)sv=0; /* sv: snelheid in de veegrichting (− = teruggehaald) */
+  return ad>=HSW.min&&ad+Math.max(-2,Math.min(3,sv))*SWIPE.proj>=w*HSW.part?(dx<0?1:-1):0;
+}
+function holeSwipeEnd(sw,up){
+  const el=sw.el,w=el.clientWidth||320,n=course&&course.holes?course.holes.length:0;
+  let go=up?holeSwipeGo(sw.dx||0,swipeVel(sw.pts),w):0;
+  if((go>0&&ui.hole>=n-1)||(go<0&&ui.hole<=0))go=0;
+  live.mapMovedAt=Date.now();
+  el.style.transition="transform .2s cubic-bezier(.2,.8,.2,1)";
+  if(!go){el.style.transform="";setTimeout(()=>{el.style.transition="";},220);return true;}
+  el.style.transform=`translateX(${go>0?-w:w}px)`;
+  setTimeout(()=>{el.style.transition="";el.style.transform="";if(go>0)goToHole(ui.hole+1);else{setHole(ui.hole-1);render();}},180);
+  return true;
+}
 // Volgende tee (holeplay.js): na de knop Volgende tee past ook die tee in het beeld; Hole zet het terug
 const peekPts=()=>{const nt=live.peekTee===mapKey()&&nextTeeOf(ui.hole);return nt?[nt.pt]:[];};
 // Punt aan de rand van het zichtbare stuk kaart (b) in de richting van T, met px/py marge; null als T in beeld is.

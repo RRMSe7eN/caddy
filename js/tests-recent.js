@@ -13,8 +13,8 @@ test("Tasadvies: bij thuis laten een concrete reden per club", () => {
   ok(/langer dan nodig.*8-ijzer/.test(why("Driver")), "Driver: " + why("Driver"));
   ok(/tussen je PW \(100 m\) en 8-ijzer \(120 m\)/.test(why("9-ijzer")), "9-ijzer (10 m verschil is normaal, niet 'hetzelfde'): " + why("9-ijzer"));
   bag.clubs.push({ id: "ty", name: "Gap wedge", carry: 104, total: 106, brand: "", inBag: true });
-  const w = (bagAdvice().leave.find(x => x.c.name === "Gap wedge") || {}).reason || "";
-  ok(/bijna hetzelfde als je PW/.test(w), "4 m verschil: bijna hetzelfde (" + w + ")");
+  const w = (bagAdvice().leave.find(x => x.c.name === "PW") || {}).reason || ""; /* 3.23.0: binnen 5 m wint de meeste loft */
+  ok(/bijna hetzelfde als je Gap wedge/.test(w), "4 m verschil: PW thuis (" + w + ")");
   ok(/geen afstand ingevuld/.test(why("Hybride")), "zonder afstand: " + why("Hybride"));
   ok(!L.some(x => /niet nodig op deze holes/.test(x.reason)), "geen algemene zin meer");
 });

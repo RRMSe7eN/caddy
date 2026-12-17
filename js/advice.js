@@ -27,11 +27,12 @@ function playsLike(d){
 }
 /* Club kiezen (3.22.0):
    1. De kortste club die er komt (minstens tot 2 m voor het doel).
-   2. Gaan twee clubs even ver: die met de meeste loft (ijzer 7 vóór hout 5; volgorde CATALOG, clubRank in bag.js).
+   2. Gaan twee clubs (bijna) even ver: die met de meeste loft (ijzer 7 vóór hout 5; volgorde CATALOG, clubRank in bag.js).
+      Sinds 3.23.0 telt "bijna": clubs die er komen en hooguit CLUB_NEAR m verder gaan dan de kortste die er komt.
    3. Voorkeursclub (★ in Tas): komt er precies één ook en gaat die hooguit FAV_OVER m verder, dan die.
       Geen, meerdere of alle clubs ★: gewoon regel 1 en 2. De gewone keuze wordt dan het alternatief.
    Sinds 3.22.2 één gedeelde regel (chooseClub): het tasadvies (bag.js bagAdvice) kiest precies zo. */
-const FAV_OVER=8;
+const FAV_OVER=8,CLUB_NEAR=5;
 const favMark=n=>bag.clubs.some(c=>c.fav&&c.name===n)?" ★":"";
 function pickClub(p,lieF){
   const list=playable();if(!list.length)return null;
@@ -41,9 +42,9 @@ function pickClub(p,lieF){
 function chooseClub(list,p,eff){
   const idx=list.findIndex(c=>eff(c)>=p-2);
   if(idx<0)return{club:list[list.length-1],short:true};
-  const same=list.filter(c=>Math.abs(eff(c)-eff(list[idx]))<1);
+  const same=list.filter(c=>eff(c)>=p-2&&eff(c)<=eff(list[idx])+CLUB_NEAR);
   let c=same.reduce((a,x)=>clubRank(x)>clubRank(a)?x:a,same[0]),alt=null;
-  if(same.length>1)alt=same.find(x=>x!==c);
+  if(same.length>1)alt=c!==list[idx]?list[idx]:same.find(x=>x!==c);
   else if(idx>0&&eff(c)-p>6&&eff(list[idx-1])>=p-9)alt=list[idx-1];
   const favs=list.filter(x=>x.fav&&eff(x)>=p-2&&eff(x)<=Math.max(eff(c),p)+FAV_OVER),allFav=list.every(x=>x.fav);
   let fav=false;
@@ -197,4 +198,14 @@ function holeAdvice(h,g){
   const aim=adviceAim(ctx),tap=tapShot(ctx);lastPlan.aim=aim;lastPlan.tapShot=tap;
   // k: hoeveel langer (of korter) de slagen spelen door wind en temperatuur, voor de hindernislijst
   return{steps,tips:tips.slice(0,5),hzTips,why,onHole,atTee,where,lie,d,hz,k:d>0?plays/d:1,pin:!!pin,aim,tap,mcTee:mcT&&steps[0]&&steps[0].club===mcT.club.name?mcT:null};
+}
+/* Tasoverzicht (3.23.0, view-tas.js): twee clubs die bijna even ver gaan (binnen CLUB_NEAR m) → "je hebt er waarschijnlijk
+   maar één nodig, het advies kiest de … (meer loft of ★)". Een club met minder loft die duidelijk korter gaat → "klopt die meting?".
+   list = speelbare clubs op carry (foute metingen zijn er al uit, bag.js outliers). Puur, getest in tests-features.js. */
+function clubPairNotes(list){
+  const out=[],seen=new Set();
+  for(let i=1;i<list.length;i++){const a=list[i-1],b=list[i];
+    if(b.carry-a.carry<=CLUB_NEAR){const r=chooseClub([a,b],a.carry,c=>+c.carry);out.push({k:"tas.near",a,b,pick:r.club});seen.add(a.id);seen.add(b.id);}}
+  list.forEach(a=>{if(seen.has(a.id))return;const b=list.find(x=>clubRank(x)>clubRank(a)&&+x.carry>+a.carry+CLUB_NEAR);if(b)out.push({k:"tas.shorter",a,b});});
+  return out;
 }

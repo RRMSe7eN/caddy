@@ -34,7 +34,8 @@ function overviewHtml(){
   const max=Math.max(1,...list.map(c=>+c.total||+c.carry));
   const gaps=[];
   const gl=playable();
-  for(let i=1;i<gl.length;i++){const g=gl[i].carry-gl[i-1].carry,v={g,a:cN(gl[i-1]),b:cN(gl[i])};if(g>18)gaps.push(t("tas.gapBig",v));if(g<5)gaps.push(t("tas.gapSmall",v));}
+  for(let i=1;i<gl.length;i++){const g=gl[i].carry-gl[i-1].carry,v={g,a:cN(gl[i-1]),b:cN(gl[i])};if(g>18)gaps.push(t("tas.gapBig",v));}
+  gaps.push(...clubPairNotes(gl).map(n=>t(n.k,{a:cN(n.a),am:n.a.carry,b:cN(n.b),bm:n.b.carry,pick:n.pick?cN(n.pick):""}))); // advice.js (3.23.0)
   return`${oddHtml}
     <div class="gapbar">${list.slice().reverse().map(c=>`<div class="gaprow"><span>${cN(c)}</span><span class="track"><b style="width:${(c.carry/max*100).toFixed(1)}%"></b>${c.total>c.carry?`<em style="left:${(c.carry/max*100).toFixed(1)}%;width:${((c.total-c.carry)/max*100).toFixed(1)}%"></em>`:""}</span><span class="num" style="font-size:17px;font-weight:600;text-align:right">${c.carry}</span></div>`).join("")}</div>
     <div class="small">${t("tas.legend")}</div>

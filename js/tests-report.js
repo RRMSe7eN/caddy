@@ -75,8 +75,34 @@ async function versionCheck(){
     const miss=[...keys].filter(k=>!(k in I18N.nl));ok(!miss.length,"onbekende sleutel: "+miss.slice(0,5).join(", "));
   });
 }
+/* Tests van 3.23.0 (hier, omdat de andere testbestanden tegen de groottegrens zitten; ze draaien vóór showResults) */
+test("Bijna even ver (binnen 5 m) telt als gelijk: meeste loft of ★ wint, met een melding in het overzicht", () => {
+  const b0=bag;testBag();bag.clubs=bag.clubs.filter(c=>!/^[56]-ijzer|Driver/.test(c.name));
+  bag.clubs.unshift({id:"i3",name:"3-ijzer",carry:148,total:163,brand:"",inBag:true},{id:"i4",name:"4-ijzer",carry:150,total:163,brand:"",inBag:true});
+  eq(pickClub(146,1).club.name,"4-ijzer","4-ijzer (meer loft) i.p.v. 3-ijzer");eq(pickClub(146,1).alt.name,"3-ijzer","3-ijzer als alternatief");
+  let n=clubPairNotes(playable());ok(n.some(x=>x.k==="tas.near"&&x.pick.name==="4-ijzer"),"melding bijna even ver");
+  bag.clubs[0].fav=true;eq(pickClub(146,1).club.name,"3-ijzer","★ op het 3-ijzer");delete bag.clubs[0].fav;
+  bag.clubs[0].carry=140;n=clubPairNotes(playable());ok(n.some(x=>x.k==="tas.shorter"&&x.a.name==="3-ijzer"),"3-ijzer duidelijk korter: klopt meting?");
+  eq(pickClub(128,1).club.name,"7-ijzer","10 m verschil blijft gewoon");
+  bag=b0;
+});
+test("Weermelding tijdens een ronde: regen in het komende uur, flink andere wind; niet twee keer per bui", () => {
+  const dry={code:1,mm:0,pp:0,t:"11:00"},wet={code:61,mm:1,pp:80,t:"11:00"},w=(h,spd,dir)=>({code:1,mm:0,spd,dir,hours:[h]});
+  eq(wxNotice(null,w(wet,10,200),null).k,"rain","regen op komst");eq(wxNotice(w(wet,10,200),w(wet,10,200),null),null,"zelfde bui: geen tweede melding");
+  eq(wxNotice(w(dry,10,200),w(dry,12,210),{spd:10,dir:200}),null,"kleine verandering: niets");
+  const s=wxNotice(w(dry,10,200),w(dry,22,200),{spd:10,dir:200});ok(s&&s.k==="wind"&&!s.turn&&s.spd===22,"10 km/u harder");
+  ok(wxNotice(w(dry,15,350),w(dry,15,40),{spd:15,dir:350}).turn,"50° gedraaid (over noord)");
+});
+test("Kaart: horizontaal vegen = andere hole, voorbij 35% of met een flick; rustig en kort veert terug", () => {
+  eq(holeSwipeGo(-140,0,375),1,"naar links voorbij 35%: volgende");eq(holeSwipeGo(150,0,375),-1,"naar rechts: vorige");
+  eq(holeSwipeGo(-60,-1.5,375),1,"snelle veeg");eq(holeSwipeGo(-100,-0.3,375),0,"rustig, voor 35%: terug");
+  eq(holeSwipeGo(-30,-3,375),0,"te kort");eq(holeSwipeGo(-140,1,375),0,"teruggehaald voor loslaten");
+});
 versionCheck().then(showResults);
 if (typeof TEST_INFO === "object") Object.assign(TEST_INFO, {
+  "Bijna even ver (binnen 5 m) telt als gelijk: meeste loft of ★ wint, met een melding in het overzicht": "Een 3-ijzer van 148 m en een 4-ijzer van 150 m gelden als gelijk: het advies kiest het 4-ijzer (meer loft), tenzij het 3-ijzer je voorkeursclub is. Gaat het 3-ijzer duidelijk korter, dan vraagt het overzicht of de meting klopt.",
+  "Weermelding tijdens een ronde: regen in het komende uur, flink andere wind; niet twee keer per bui": "Tijdens een ronde een melding als er binnen het uur regen komt (één keer per bui) of als de wind 10 km/u verandert of 45° draait.",
+  "Kaart: horizontaal vegen = andere hole, voorbij 35% of met een flick; rustig en kort veert terug": "Niet ingezoomd naar links of rechts vegen op de kaart gaat naar de volgende of vorige hole, net als bij de vensters: ver genoeg of snel genoeg, anders veert de kaart terug.",
   "Meer: vlakken klappen in, Account en In de baan standaard open, samenvatting als het dicht is": "Op Meer klap je elk vlak in of uit; de app onthoudt het. Een dicht vlak laat in één regel zien hoe het staat.",
   "Voorkeursclub: gelijke afstand = meeste loft, ★ wint als hij past, alles ★ = gewone regel": "Gaan hout 5 en ijzer 7 even ver, dan kiest de app het ijzer, tenzij het hout je voorkeursclub (★) is. Een ★ die te ver of te kort gaat telt niet mee.",
   "Tasadvies kiest als op de baan: ijzer 7 vóór even ver hout 5, ★ wint en komt anders als extra": "Het tasadvies gebruikt dezelfde kiesregel als het advies op de baan. Een voorkeursclub die niet nodig is, wordt als eerste extra voorgesteld als er plek is.",

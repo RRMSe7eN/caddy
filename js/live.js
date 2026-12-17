@@ -70,13 +70,13 @@ async function ensureWeather(force){
   const at=me()||(course&&course.center);
   if(!at)return"none";
   if(live.wxBusy||(!force&&Date.now()-live.wxAt<10*60000))return"skip";
-  const before=live.wx&&live.wx.time;let out="new";
+  const before=live.wx&&live.wx.time,pw=live.wx;let out="new";
   live.wxBusy=true;softRender();
   try{
     const res=await fetchT(`${METEO}forecast?latitude=${at[0].toFixed(4)}&longitude=${at[1].toFixed(4)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation,weather_code&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m&forecast_hours=6&wind_speed_unit=kmh&timezone=auto`);
     const j=await res.json();const c=j.current;
     live.wx={temp:c.temperature_2m,spd:c.wind_speed_10m,dir:c.wind_direction_10m,gust:c.wind_gusts_10m,time:c.time,code:c.weather_code,mm:c.precipitation,hours:wxHours(j.hourly,c.time)};
-    stormCheck(live.wx);
+    stormCheck(live.wx);wxNoticeCheck(pw);
     live.wxAt=Date.now();live.wxErr=null;
     // Bewaren: zonder internet toont de app het laatste weer, met hoe oud het is
     storeSet(LS+".wx",JSON.stringify({wx:live.wx,at:live.wxAt}),false);
@@ -215,6 +215,24 @@ function rainKind(w){
   const h=(w.hours&&w.hours[0])||{};
   if(wxKind(w.code)==="storm"||(h.code!=null&&wxKind(h.code)==="storm"))return"storm";
   return HEAVY_CODES.includes(w.code)||HEAVY_CODES.includes(h.code)||Math.max(w.mm||0,h.mm||0)>=2?"heavy":"light";
+}
+/* Weermelding tijdens een ronde (3.23.0): regen in het komende uur (één keer per bui) of flink andere wind
+   (10 km/u sterker/zwakker, of 45° gedraaid bij 10+ km/u) t.o.v. de laatste melding. Hooguit één per 30 min;
+   onweer (stormCheck) gaat altijd voor. Geen extra weersverzoeken: alleen bij de gewone update. wxNotice is puur (getest). */
+function wxNotice(prev,w,base){
+  if(!w)return null;const h=(w.hours||[])[0];
+  if(!wetNow(w)&&h&&wetHour(h)&&!(prev&&rainSoon(prev)))return{k:"rain",t:h.t};
+  if(base&&w.spd!=null){const turn=Math.abs(((w.dir-base.dir)%360+540)%360-180),up=w.spd-base.spd;
+    if(Math.abs(up)>=10||(turn>=45&&Math.max(w.spd,base.spd)>=10))return{k:"wind",spd:Math.round(w.spd),was:Math.round(base.spd),turn:turn>=45};}
+  return null;
+}
+function wxNoticeCheck(prev){
+  const w=live.wx;if(!w||typeof roundRunning!=="function"||!roundRunning()){live.wxBase=null;return;}
+  if(!live.wxBase){live.wxBase={spd:w.spd,dir:w.dir};}
+  const n=wxNotice(prev,w,live.wxBase);if(!n)return;
+  if(n.k==="wind")live.wxBase={spd:w.spd,dir:w.dir};
+  if(Date.now()-(live.wxSaidAt||0)<30*60000)return;live.wxSaidAt=Date.now();
+  toast(n.k==="rain"?t("wx.rainSoon",{t:n.t}):t(n.turn?"wx.windTurn":"wx.windUp",{spd:n.spd,was:n.was}),{kind:"warn",sub:t(n.k==="rain"?"wx.rainSub":"wx.windSub")});
 }
 // Onweer in de komende 4 uur: één keer per verwachting een duidelijke melding
 function stormCheck(w){
